@@ -120,4 +120,7 @@ if __name__ == "__main__":
         st_ = [r for r in rs if r["mode"] == "start"]
         res.append(dict(year=y, d0=d0, d1=d1, all=summ(rs), start=summ(st_), rows=rs, raw30=raw30, nraw=nraw))
         print(y, d0, d1, len(rs), len(st_), [(r["name"], r["ret"], r["how"]) for r in rs[:3]], "excl", sum(r["in"] is None for r in raw30[:30]), sum(r["in"] != "start" for r in raw30[:30]))
-    (HERE / "data/result.json").write_text(json.dumps(dict(last=LAST, n_stocks=len(B), years=res), ensure_ascii=False), encoding="utf8")
+    caps = [b[-1][1] * SH[c] / 1e8 for c, b in B.items() if IDX[b[-1][0]] >= IDX[LAST] - 5]
+    cur = dict(n=len(caps), ge=sum(x >= TH for x in caps), lt=sum(x < TH for x in caps), nodata=len(U) - len(B))
+    print("current", cur)
+    (HERE / "data/result.json").write_text(json.dumps(dict(last=LAST, n_stocks=len(B), cur=cur, years=res), ensure_ascii=False), encoding="utf8")

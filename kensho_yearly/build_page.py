@@ -57,7 +57,7 @@ function draw(){
   ex.hidden=false;
   const top=y.raw.slice(0,N), out=top.filter(r=>st?r[5]!=="start":r[5]===null);
   const li=out.map(r=>`<li>${top.indexOf(r)+1}位 ${r[1]} <span class="small">${r[0]}</span> ${pc(r[2])} <span class="small">起点${fmt(r[3])}・年内最大${fmt(r[4])}${r[5]==="cross"?"・途中到達として上の表の対象":""}</span></li>`).join("");
-  ex.innerHTML=`<strong>時価総額のせいで省かれた銘柄：上位${N}位のうち ${out.length}銘柄。</strong>時価総額で絞らずに${y.nraw.toLocaleString()}銘柄で順位をつけた場合の上位${N}位のうち、${st?"年初の時価総額が500億円未満だった":"年内に一度も500億円に届かなかった"}ため、この表に入っていない銘柄の数です（騰落率は前年末の終値から、年内上場は上場初日の終値から）。`+(out.length?`<details><summary>${out.length}銘柄を見る</summary><ul class="xl">${li}</ul></details>`:"");
+  ex.innerHTML=`<strong>時価総額のせいで省かれた銘柄：上位${N}位のうち ${out.length}銘柄。</strong>時価総額で絞らずに${y.nraw.toLocaleString()}銘柄で順位をつけた場合の上位${N}位のうち、${st?"年初の時価総額が500億円未満だった":"年内に一度も500億円に届かなかった"}ため、この表に入っていない銘柄の数です（騰落率は前年末の終値から、年内上場は上場初日の終値から）。`+`<br><span class="small">参考：${LAST.slice(5).replace("-","/")}終値で売買のある上場${CUR.n.toLocaleString()}銘柄のうち、時価総額500億円以上は<strong>${CUR.ge.toLocaleString()} / ${CUR.n.toLocaleString()}銘柄（${(CUR.ge/CUR.n*100).toFixed(1)}%）</strong>、500億円未満は<strong>${CUR.lt.toLocaleString()} / ${CUR.n.toLocaleString()}銘柄（${(CUR.lt/CUR.n*100).toFixed(1)}%）</strong>です（現時点の値で、その年の割合ではありません。株価が取れない${CUR.nodata}銘柄は含まず）。</span>`+(out.length?`<details><summary>${out.length}銘柄を見る</summary><ul class="xl">${li}</ul></details>`:"");
 }
 const yb=document.getElementById("yrs");
 D.forEach((y,i)=>{const b=document.createElement("button");b.textContent=y.year;b.onclick=()=>{Y=i;draw()};yb.appendChild(b)});
@@ -131,6 +131,7 @@ html = f'''<!doctype html>
 </div>
 <script>
 const LAST="{last}";
+const CUR={json.dumps(R["cur"])};
 const D={json.dumps(years, ensure_ascii=False, separators=(",", ":"))};
 {JS}
 </script></body></html>'''
