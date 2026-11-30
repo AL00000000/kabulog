@@ -178,14 +178,27 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
 </section>
 
 <section>
-<h2><span class="n">05</span>「500億円に届かなかった株」で比べてはいけない理由</h2>
+<h2><span class="n">05</span>上がった株に海外のお金は入ったか(大株主で確認)</h2>
+<p class="lead">§04の解釈を直接確かめた。株探の大株主ページ(上位10名・2024年3月〜2026年9月の半年ごと6時点)を全3,754銘柄ぶん取り、海外の名義(ステート・ストリート、JPモルガン、BNYメロン、HSBC、ノルウェー政府、ケイマン籍ファンドなど)の持株比率を合計して「海外比率」とした。2024年4月〜2025年9月に+50%上がった1,066件について、上がる直前の基準日から12か月後の基準日までの変化を、同じ基準日・同じ規模帯の全銘柄(対照群)と比べた。区間は月単位のクラスタ・ブートストラップ。</p>
+<div class="scroll"><table><thead><tr><th>上がった日の時価総額</th><th>件数</th><th>海外比率 上昇前</th><th>海外比率 1年の変化</th><th>対照群の変化</th><th>差(95%区間)</th><th>海外比率が増えた割合<br>上昇株 / 対照群</th><th>信託口 1年の変化<br>上昇株 / 対照群</th></tr></thead><tbody><tr><td>300億未満</td><td class="n">691</td><td class="n">1.25%</td><td class="n"><span class="pos">+0.2pt</span></td><td class="n"><span class="pos">+0.2pt</span></td><td class="n"><span class="pos">+0.1pt</span><span class="small"> (-0.28〜+0.42)</span></td><td class="n">17% / 12%</td><td class="n"><span class="neg">-0.2pt</span> / <span class="neg">-0.2pt</span></td></tr><tr><td>300〜3000億</td><td class="n">304</td><td class="n">2.20%</td><td class="n"><span class="pos">+1.0pt</span></td><td class="n"><span class="pos">+0.6pt</span></td><td class="n"><span class="pos">+0.5pt</span><span class="small"> (-0.20〜+0.96)</span></td><td class="n">28% / 23%</td><td class="n"><span class="neg">-0.2pt</span> / <span class="neg">-0.4pt</span></td></tr><tr><td>3000億以上</td><td class="n">71</td><td class="n">2.90%</td><td class="n"><span class="pos">+1.9pt</span></td><td class="n"><span class="pos">+1.2pt</span></td><td class="n"><span class="pos">+0.6pt</span><span class="small"> (-0.19〜+1.87)</span></td><td class="n">51% / 41%</td><td class="n"><span class="pos">+0.0pt</span> / <span class="neg">-0.5pt</span></td></tr></tbody></table></div><div class="scroll"><table><thead><tr><th>上がった日の時価総額</th><th>件数</th><th>海外比率と1年後成績の順位相関</th><th>海外比率が増えた株 1年後対照群差</th><th>増えなかった株</th></tr></thead><tbody><tr><td>300億未満</td><td class="n">691</td><td class="n">+0.028</td><td class="n"><span class="neg">-8.1%</span> <span class="small">(n=113)</span></td><td class="n"><span class="neg">-8.5%</span> <span class="small">(n=578)</span></td></tr><tr><td>300〜3000億</td><td class="n">304</td><td class="n">+0.118</td><td class="n"><span class="neg">-2.8%</span> <span class="small">(n=80)</span></td><td class="n"><span class="neg">-1.4%</span> <span class="small">(n=224)</span></td></tr><tr><td>3000億以上</td><td class="n">71</td><td class="n">+0.009</td><td class="n"><span class="pos">+20.9%</span> <span class="small">(n=34)</span></td><td class="n"><span class="neg">-0.1%</span> <span class="small">(n=37)</span></td></tr></tbody></table></div>
+<p><b>読み方:</b></p>
+<ul>
+<li><b>大型株ほど海外比率が増えている。ただしこれは上がった株に限らない。</b>対照群(普通の株)の1年の変化も、300億未満 +0.17pt、300〜3000億 +0.56pt、3000億以上 +1.24pt と大型ほど大きい。2024〜2026年に海外のお金が大型株に入っていたことは、上位10名の範囲で確認できる。</li>
+<li><b>上がった株は対照群より少し多く増えたが、区間はどの帯も0をまたぐ。</b>「上がった大型株にだけ海外が入った」とまでは言えない。</li>
+<li><b>海外が入った株が上がった後も強かったか</b>は、3000億円以上でだけ「増えた株 +20.9% 対 増えなかった株 -0.1%」と差が出たが、71件しかなく、順位相関はほぼ0(+0.009)。仕組みとしては確認できない。</li>
+</ul>
+<p><b>限界:</b> 上位10名しか見えない。小型株は創業家や取引先で上位10名が埋まり、海外の保有がほとんど見えない(上がる前の海外比率の平均は300億未満で1.25%)。小型株に海外が入らなかったのか、入っても見えないのかは区別できない。持株比率なので株価の上昇では変わらないが、海外が買ったのが上昇の原因か結果かも区別できない。データは2024年3月からで、PBR要請(2023年3月)の前と比べることもできない。正確に測るなら、有価証券報告書の「所有者別状況」(外国法人等の比率、全株主ベース)をEDINETから取る必要があり、それにはEDINET APIのキー(無料の利用登録)が要る。</p>
+</section>
+
+<section>
+<h2><span class="n">06</span>「500億円に届かなかった株」で比べてはいけない理由</h2>
 <p>仮説をそのまま「上がったが結局500億円に届かなかった株は行ってこいになったか」と集計すると、ほぼ必ず「はい」になる。届かなかったこと自体が「その後あまり上がらなかった」ことを意味するからで、検証にならない。</p>
 <p>実際、500億円未満で+50%上がった11,017件のうち、1年以内に500億円に届いたのは1,004件。1年後の騰落率の中央値は、届いた株が<span class="pos">+42.9%</span>、届かなかった株が<span class="neg">-7.7%</span>で、大きな差がつく。ただしこれは結果で分けただけの数字。</p>
 <p>そこで本ページは、<b>上がったその日の時価総額</b>で帯を分けた。その日に分かる情報だけで分けているので、「この規模の株が上がったのを見て買ったらどうなったか」の答えになっている。</p>
 </section>
 
 <section>
-<h2><span class="n">06</span>方法と限界</h2>
+<h2><span class="n">07</span>方法と限界</h2>
 <ul>
 <li><b>対象:</b> 現在上場している内国株 3,686銘柄の2000年以降の日足(Yahoo、配当なし)。</li>
 <li><b>上昇の定義:</b> 終値が60営業日前の終値から+50%以上になった最初の日。同じ銘柄は、その後250営業日は数えない(1回の上昇を何度も数えないため)。最後の判定日は2025-11-17(1年後まで測れる日)。</li>
