@@ -416,6 +416,7 @@ footer a { color: var(--accent); }
         <button class="tab" data-tab="kenshotob">TOBされる会社は安いのか</button>
         <button class="tab" data-tab="kenshonewhigh">新高値を毎日買い続けたら</button>
         <button class="tab" data-tab="kenshosize">2026年前半から後半にかけて大型株から中型株に資金流入</button>
+        <button class="tab" data-tab="kenshoyearly" title="2026-11-30掲載・自動更新なし">500億円以上の年間騰落率ランキング</button>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">個別株</span>
           <button class="tab" data-tab="kenshogmo">GMO各社とアクティビスト</button>
@@ -1263,6 +1264,11 @@ footer a { color: var(--accent); }
   <div id="view-kenshosize" hidden>
     <div class="embed-note">内国株の全銘柄を<b>基準日の時価総額で5帯</b>に分け、2026年前半（12/30→6/30）と後半（6/30→11/4）の騰落率を比べたレポート。騰落率の首位は大型から中型に移り、500億円以下は中央値が両期間ともマイナス。「資金流入」は騰落率からの解釈で、資金の流れそのものは測っていない — <a href="./kensho_size.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="2026年前半から後半にかけて大型株から中型株に資金流入 — 仮説検証レポート" data-src="./kensho_size.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshoyearly" hidden>
+    <div class="embed-note">時価総額<b>500億円以上</b>の内国株だけで、<b>2002〜2026年の暦年ごと</b>の騰落率を順位づけ（年ごとに上位10/30/50・下位10）。年の途中で500億円に届いた銘柄は届いた日の終値から測り、「年初から500億円以上のみ」にも切替可。時価総額は株価×その時点の株式数の概算で、2022年以前は株式数が2023年頃の値の代用。上場廃止銘柄は入らない（2026-11-30掲載、自動更新なし） — <a href="./kensho_yearly.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="時価総額500億円以上の年間騰落率ランキング" data-src="./kensho_yearly.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-kenshotob" hidden>
@@ -5084,7 +5090,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist",
 };
 function switchTab(name) {
