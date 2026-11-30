@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "events": [
   {
    "date": "2021-01-28",
@@ -1514,6 +1514,15 @@
    "url": "https://www.bls.gov/schedule/news_release/ppi.htm"
   },
   {
+   "date": "2027-01-14",
+   "time": "22:30頃",
+   "name": "決算 TSMC",
+   "country": "US",
+   "note": "TSM・日程確定(Yahoo)",
+   "source": "kessan",
+   "url": "https://finance.yahoo.com/quote/TSM/"
+  },
+  {
    "date": "2027-01-18",
    "time": "終日",
    "name": "米国市場 休場(Martin Luther King, Jr. Day)",
@@ -1578,21 +1587,30 @@
   },
   {
    "date": "2027-01-29",
+   "time": "06:00頃",
+   "name": "決算 KLA",
+   "country": "US",
+   "note": "KLAC・日程確定(Yahoo)",
+   "source": "kessan",
+   "url": "https://finance.yahoo.com/quote/KLAC/"
+  },
+  {
+   "date": "2027-01-29",
+   "time": "06:00頃",
+   "name": "決算 インテル",
+   "country": "US",
+   "note": "INTC・日程確定(Yahoo)",
+   "source": "kessan",
+   "url": "https://finance.yahoo.com/quote/INTC/"
+  },
+  {
+   "date": "2027-01-29",
    "time": "08:30",
    "name": "日本雇用統計(労働力調査)",
    "country": "JP",
    "note": null,
    "source": "jp_empsit",
    "url": "https://www.stat.go.jp/data/roudou/pdf/kohyo26.pdf"
-  },
-  {
-   "date": "2027-02-03",
-   "time": "06:00頃",
-   "name": "決算 AMD",
-   "country": "US",
-   "note": "AMD・日程確定(Yahoo)",
-   "source": "kessan",
-   "url": "https://finance.yahoo.com/quote/AMD/"
   },
   {
    "date": "2027-02-04",
@@ -1602,15 +1620,6 @@
    "note": "ARM・日程確定(Yahoo)",
    "source": "kessan",
    "url": "https://finance.yahoo.com/quote/ARM/"
-  },
-  {
-   "date": "2027-02-04",
-   "time": "06:00頃",
-   "name": "決算 クアルコム",
-   "country": "US",
-   "note": "QCOM・日程確定(Yahoo)",
-   "source": "kessan",
-   "url": "https://finance.yahoo.com/quote/QCOM/"
   },
   {
    "date": "2027-02-05",
@@ -1674,6 +1683,15 @@
    "note": "2027年1月分",
    "source": "jp_cpi",
    "url": "https://www.stat.go.jp/data/cpi/index.html"
+  },
+  {
+   "date": "2027-02-25",
+   "time": "06:00頃",
+   "name": "決算 エヌビディア",
+   "country": "US",
+   "note": "NVDA・日程確定(Yahoo)",
+   "source": "kessan",
+   "url": "https://finance.yahoo.com/quote/NVDA/"
   },
   {
    "date": "2027-03-02",
