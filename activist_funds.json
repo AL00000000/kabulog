@@ -1,0 +1,22 @@
+{
+  "_comment": "表示名 → EDINET の提出者名(filerName)に含まれる文字列。大文字小文字・全角半角は無視して照合する。足すときはここに1行追加。",
+  "funds": [
+    {"name": "エフィッシモ", "match": ["エフィッシモ", "Effissimo"]},
+    {"name": "シルチェスター", "match": ["シルチェスター", "Silchester"]},
+    {"name": "3Dインベストメント", "match": ["3D Investment", "3Dインベストメント", "スリーディー"]},
+    {"name": "カナメ・キャピタル", "match": ["カナメ", "Kaname"]},
+    {"name": "アクシウム(旧スイスアジア)", "match": ["アクシウム", "Axium", "スイス・アジア", "スイスアジア", "Swiss-Asia"]},
+    {"name": "ストラテジックキャピタル", "match": ["ストラテジックキャピタル", "Strategic Capital"]},
+    {"name": "AVI", "match": ["アセット・バリュー・インベスターズ", "Asset Value Investors"]},
+    {"name": "オアシス・マネジメント", "match": ["オアシス", "Oasis Management"]},
+    {"name": "ダルトン / NAVF", "match": ["ダルトン", "Dalton", "ニッポン・アクティブ・バリュー", "Nippon Active Value"]},
+    {"name": "村上系", "match": ["シティインデックスイレブンス", "エスグラントコーポレーション", "南青山不動産", "オフィスサポート", "株式会社レノ", "C&I Holdings", "村上世彰", "村上絢"]},
+    {"name": "エリオット", "match": ["エリオット", "Elliott"]},
+    {"name": "バリューアクト", "match": ["バリューアクト", "ValueAct"]},
+    {"name": "ひびき", "match": ["ひびき", "Hibiki"]},
+    {"name": "いちごアセット", "match": ["イチゴ・アセット", "いちごアセット", "Ichigo Asset"]},
+    {"name": "パリサー", "match": ["パリサー", "Palliser"]},
+    {"name": "タイヨウ", "match": ["タイヨウ", "Taiyo Pacific"]},
+    {"name": "ベイビュー", "match": ["ベイビュー", "Bay View"]}
+  ]
+}

@@ -1,0 +1,152 @@
+<title>今週のアクティビスト動向</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: TV経済番組のフリップ
+   IDEA 番組で映す「主要ファンドの大量保有報告」ボード
+   PICTURE 提出日ごとに区切った報告一覧の表そのもの
+   COLOUR 白地, 墨 #15202b, 紺 #1d3a5c(見出し帯), 赤=増/買い, 青=減/売り
+   TYPE Noto Sans JP 900 見出し + Noto Sans JP 本文
+   LAYOUT 紺の題字帯 → 集計の数字1行 → ファンド絞り込み → 表(横スクロール可) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--head:light-dark(#1d3a5c,#16304d);--headink:#ffffff;--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--tagbuy:light-dark(#e3edfb,#1b3556);--tagbuyink:light-dark(#1f4f9a,#a9c9ff);--tagsell:light-dark(#fde9d4,#4a3015);--tagsellink:light-dark(#9a5300,#ffc27a);--tagnew:light-dark(#dff4e4,#163d24);--tagnewink:light-dark(#1d7a3a,#8fe0a6);--tagout:light-dark(#eceff2,#2a333d);--tagoutink:light-dark(#4a535c,#c3ccd5);--zebra:light-dark(#f6f8fa,#131c27)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:22px}
+.top h1{margin:0;font-weight:900;font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:.02em}
+.top p{margin:8px 0 0;color:#c9d6e4;font-size:14px}
+.wrap{max-width:1240px;margin:0 auto}
+.main{padding-block:22px 40px}
+.sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:14px}
+.sub h2{margin:0;font-size:22px;font-weight:700}
+.sub span{color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:0 0 16px}
+.stat{border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:#fff}
+.chips button:focus-visible{outline:2px solid var(--down);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:13.5px}
+thead th{background:var(--head);color:var(--headink);font-weight:700;font-size:12.5px;text-align:left;padding:9px 8px;white-space:nowrap}
+thead th small{font-weight:400;opacity:.75;font-size:11px;margin-left:2px}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{padding:8px 8px;border-top:1px solid var(--rule);vertical-align:middle}
+tr.first td{border-top:2px solid color-mix(in srgb,var(--head) 55%,var(--rule))}
+td.date{font-weight:700;white-space:nowrap;color:var(--head)}
+:root[data-theme=dark] td.date{color:#9cc0ea}
+td.code{color:var(--mute);font-variant-numeric:tabular-nums}
+td.name{font-weight:700}
+td.fund{color:var(--mute)}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.k-buy{background:var(--tagbuy);color:var(--tagbuyink)}
+.k-sell{background:var(--tagsell);color:var(--tagsellink)}
+.k-new{background:var(--tagnew);color:var(--tagnewink)}
+.k-out{background:var(--tagout);color:var(--tagoutink)}
+.ratio b{font-weight:700}
+.ratio i{font-style:normal;color:var(--mute);margin:0 3px}
+.up{color:var(--up);font-weight:700}
+.down{color:var(--down);font-weight:700}
+.gap{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.gap .bar{width:60px;height:8px;background:var(--zebra);border-radius:2px;position:relative;overflow:hidden}
+.gap .bar i{position:absolute;top:0;bottom:0}
+.note{color:var(--mute);font-size:12.5px;margin:12px 0 0;line-height:1.7}
+.sample{display:inline-block;background:var(--tagsell);color:var(--tagsellink);border-radius:4px;padding:2px 8px;font-size:12.5px;font-weight:700}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+@media(max-width:600px){.top p{font-size:13px}.stat b{font-size:22px}}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 10px}
+.ctrl label{font-size:13px;color:var(--mute)}
+.ctrl select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.src{font-size:11px;color:var(--tagsellink);margin-left:4px}
+td.name a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--mute)}
+</style>
+</head><body>
+
+<header class="top band"><div class="wrap">
+  <h1>今週のアクティビストの動向</h1>
+  <p id="lead">主要ファンドの大量保有報告（EDINET）を提出日ごとに並べた表</p>
+</div></header>
+
+<main class="band main"><div class="wrap">
+  <div class="sub"><h2 id="h2">主要ファンドの大量保有報告</h2><span id="period"></span><span id="sampleFlag"></span></div>
+  <div class="ctrl"><label for="range">期間</label><select id="range"><option value="1">直近の営業日</option><option value="7" selected>直近1週間</option><option value="31">直近1か月</option><option value="92">直近3か月</option><option value="9999">全期間</option></select><span id="upd" style="font-size:13px;color:var(--mute)"></span></div>
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="chips" role="group" aria-label="ファンドで絞り込み"></div>
+  <div class="scroll"><table>
+    <thead><tr><th>提出日</th><th>ファンド</th><th>コード</th><th>銘柄</th><th>区分</th><th class="n">保有割合<small>(%) 前回→今回</small></th><th class="n">増減<small>(pt)</small></th><th class="n">推定単価</th><th class="n">推定金額<small>(億円)</small></th><th class="n">現在値</th><th class="n">現在値と推定単価の差<small>(%)</small></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="note" id="note"></p>
+</div></main>
+
+
+<script>
+{
+const KIND={buy:['買い増し','k-buy'],sell:['売却','k-sell'],new:['新規取得','k-new'],out:['5%割れ','k-out']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=d=>{const p=String(d).split('-');return p.length===3?(+p[1])+'/'+(+p[2]):d};
+const fmt=(v,dg)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('ja-JP',{minimumFractionDigits:dg,maximumFractionDigits:dg});
+const sgn=(v,dg)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.abs(v),dg);
+const cls=v=>v>0?'up':v<0?'down':'';
+const unitDg=u=>u!=null&&u<1000&&u%1!==0?1:0;
+const $=id=>document.getElementById(id);
+let ALL=[],pick='すべて',D={};
+
+function inRange(){
+  const n=+$('range').value;
+  const dates=[...new Set(ALL.map(r=>r.date))].sort().reverse();
+  if(!dates.length)return [];
+  let from;
+  if(n===1)from=dates[0];
+  else{const t=new Date(dates[0]+'T00:00:00');t.setDate(t.getDate()-(n-1));from=t.toISOString().slice(0,10);}
+  return ALL.filter(r=>r.date>=from);
+}
+
+function stats(list){
+  const buy=list.filter(r=>r.delta>0),sell=list.filter(r=>r.delta<0);
+  const sum=a=>a.reduce((s,r)=>s+(r.amount||0),0);
+  const funds=new Set(list.map(r=>r.fund)).size;
+  const top=Object.entries(list.reduce((m,r)=>(m[r.fund]=(m[r.fund]||0)+1,m),{})).sort((a,b)=>b[1]-a[1])[0];
+  return [[list.length+'件','報告件数（'+funds+'ファンド）'],[fmt(sum(buy),1)+'億円','買い側の推定金額（'+buy.length+'件）'],[fmt(sum(sell),1)+'億円','売り側の推定金額（'+sell.length+'件）'],[top?top[0]:'—','最多提出'+(top?'（'+top[1]+'件）':'')]]
+    .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
+}
+
+function render(){
+  const base=inRange();
+  const names=['すべて',...new Set(base.map(r=>r.fund))];
+  if(!names.includes(pick))pick='すべて';
+  $('chips').innerHTML=names.map(n=>`<button type="button" data-f="${esc(n)}" aria-pressed="${n===pick}">${esc(n)} ${n==='すべて'?base.length:base.filter(r=>r.fund===n).length}</button>`).join('');
+  const list=pick==='すべて'?base:base.filter(r=>r.fund===pick);
+  const ds=base.map(r=>r.date).sort();
+  $('period').textContent=ds.length?`提出日 ${ds[0].replaceAll('-','/')}〜${md(ds[ds.length-1])}　計${base.length}件`:'';
+  $('sampleFlag').innerHTML=list.some(r=>r.src==='tv')?'<span class="sample">一部見本データ</span>':'';
+  $('stats').innerHTML=stats(list);
+  const maxGap=Math.max(10,...list.map(r=>Math.abs(r.gap||0)));
+  let prev='';
+  $('rows').innerHTML=list.map(r=>{
+    const first=r.date!==prev;prev=r.date;
+    const k=KIND[r.kind]||KIND[r.delta>0?'buy':'sell'];
+    const w=r.gap==null?0:Math.min(50,Math.abs(r.gap)/maxGap*50);
+    const bar=r.gap==null?'':`<span class="bar" aria-hidden="true"><i style="left:${r.gap>=0?50:50-w}%;width:${w}%;background:var(${r.gap>=0?'--up':'--down'})"></i></span>`;
+    const nm=r.docID?`<a href="https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/${esc(r.docID)}.pdf" target="_blank" rel="noopener" title="${esc(r.doc||'')}">${esc(r.name)}</a>`:esc(r.name);
+    return `<tr class="${first?'first':''}"><td class="date">${first?esc(md(r.date)):''}</td><td class="fund" title="${esc(r.filer||'')}">${esc(r.fund)}</td><td class="code">${esc(r.code)}</td><td class="name">${nm}${r.src==='tv'?'<span class="src">見本</span>':''}</td><td><span class="tag ${k[1]}">${k[0]}</span></td><td class="n ratio">${fmt(r.before,2)}<i>→</i><b>${fmt(r.after,2)}</b></td><td class="n ${cls(r.delta)}">${sgn(r.delta,2)}</td><td class="n">${fmt(r.unit,unitDg(r.unit))}</td><td class="n">${fmt(r.amount,1)}</td><td class="n">${fmt(r.price,unitDg(r.price))}</td><td class="n"><span class="gap">${bar}<span class="${cls(r.gap)}">${sgn(r.gap,1)}</span></span></td></tr>`;
+  }).join('')||'<tr><td colspan="11" class="empty">この期間の報告はありません</td></tr>';
+}
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.f;render();});
+$('range').addEventListener('change',render);
+
+fetch('./data_activist/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  D=d;
+  ALL=(d.rows||[]).map(r=>({...r,delta:(r.after??0)-(r.before??0),gap:r.unit&&r.price?(r.price/r.unit-1)*100:null}));
+  $('upd').textContent='最終更新 '+(d.updated_at||d.updated||'—');
+  $('note').textContent='※毎営業日18:10(日本時間)にEDINETから自動取得。推定単価・推定金額は報告書の「最近60日間の取得又は処分の状況」からの推計値。売却・5%割れの推定金額は売却額。現在値は最終更新時点。出所：EDINET 大量保有報告書。「見本」は2026-11-27放送の画面から書き起こした値で、次の自動取得でEDINETの値に置き換わります。対象ファンドは activist_funds.json。';
+  render();
+}).catch(e=>{$('rows').innerHTML='<tr><td colspan="11" class="empty">データを読み込めませんでした</td></tr>';});
+}
+</script>
+</body></html>
