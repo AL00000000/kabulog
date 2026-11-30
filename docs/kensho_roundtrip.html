@@ -133,9 +133,9 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
 <div class="verdict"><b>結論: 一部だけ支持。「500億円」という線は見えない。</b>
 <ul>
 <li><b>+50%上がった株は、規模にかかわらず1年後は普通の株に負ける</b>(全期間で6帯とも対照群を6〜11pt下回る)。「上がった後に伸び悩む」のは小型株に限った性質ではない。</li>
-<li><b>小さいほど悪いのは確か。ただし差はなだらかで、500億円に段差はない。</b>1年後の対照群差は100億未満 -11.3 → 100〜300億 -10.2 → 300〜500億 -8.3 → 500〜1000億 -7.3 → 1000〜3000億 -7.9 → 3000億以上 -5.9pt。300〜500億と500〜1000億はほぼ同じ。</li>
+<li><b>6帯の中央値では小さいほど悪く見えるが、500億円に段差はなく、銘柄単位の相関は弱い。</b>1年後の対照群差は100億未満 -11.3 → 100〜300億 -10.2 → 300〜500億 -8.3 → 500〜1000億 -7.3 → 1000〜3000億 -7.9 → 3000億以上 -5.9pt。ただし10分位に細かく分けると順に並ばず、時価総額との順位相関は1年後で+0.01(ほぼゼロ)。3か月後でも+0.09にとどまる(§03)。</li>
 <li><b>規模による差が出るのは、上がってから最初の3か月。</b>3か月後の対照群差は100億未満 -7.8pt、500〜1000億 -2.3pt、3000億以上 +0.3pt で、区間もほぼ重ならない。小型株ほど早く崩れる。</li>
-<li><b>行ってこい(上昇分の8割以上を失う)は、どの帯でも2割強にとどまる。</b>「行ってこいになりやすい」というほど多くはない。中央値で見ると、1年後も上昇分の8割以上は残っている。</li>
+<li><b>行ってこい(上昇分の8割以上を失う)の頻度は規模とほぼ無関係。</b>どの帯でも2割強で、最も小さい10%(27億円以下)はむしろ16%と少ない。小型株は「さらに+50%」も多く、悪いのは中央値で、振れ幅が大きいと見るほうが実態に近い。中央値で見ると、1年後も上昇分の8割以上は残っている。</li>
 <li><b>時期で結果が変わる。</b>2020〜2025年は300億円未満がはっきり悪く(1年後 -13.2・-10.4pt)、3000億円以上だけ対照群並み(+0.2pt)。2001〜2012年は帯による差がない。</li>
 </ul></div>
 
@@ -164,14 +164,21 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
 </section>
 
 <section>
-<h2><span class="n">03</span>「500億円に届かなかった株」で比べてはいけない理由</h2>
+<h2><span class="n">03</span>細かく分けると: 相関はあるが弱い</h2>
+<p class="lead">6帯をやめ、件数が同じになるよう10分位に分けた。下の表は、時価総額(対数)とその後の成績の順位相関(スピアマン)。正の値 = 大きい株ほど成績が良い/行ってこいが多い。</p>
+<div class="scroll"><table><thead><tr><th>上がった日の時価総額(10分位)</th><th>件数</th><th>3か月後 対照群差</th><th>1年後 対照群差</th><th>行ってこい率</th><th>さらに+50%</th></tr></thead><tbody><tr><td>4〜27億円</td><td class="n">1,436</td><td class="n"><span class="neg">-8.3%</span></td><td class="n"><span class="neg">-7.1%</span></td><td class="n">16.0%</td><td class="n">21.9%</td></tr><tr><td>27〜45億円</td><td class="n">1,436</td><td class="n"><span class="neg">-8.4%</span></td><td class="n"><span class="neg">-11.4%</span></td><td class="n">22.8%</td><td class="n">17.1%</td></tr><tr><td>45〜67億円</td><td class="n">1,437</td><td class="n"><span class="neg">-8.6%</span></td><td class="n"><span class="neg">-13.5%</span></td><td class="n">24.0%</td><td class="n">18.1%</td></tr><tr><td>67〜98億円</td><td class="n">1,436</td><td class="n"><span class="neg">-6.7%</span></td><td class="n"><span class="neg">-13.5%</span></td><td class="n">23.2%</td><td class="n">17.2%</td></tr><tr><td>98〜143億円</td><td class="n">1,437</td><td class="n"><span class="neg">-4.0%</span></td><td class="n"><span class="neg">-8.6%</span></td><td class="n">22.9%</td><td class="n">17.9%</td></tr><tr><td>143〜215億円</td><td class="n">1,436</td><td class="n"><span class="neg">-6.7%</span></td><td class="n"><span class="neg">-12.6%</span></td><td class="n">25.1%</td><td class="n">16.5%</td></tr><tr><td>215〜345億円</td><td class="n">1,436</td><td class="n"><span class="neg">-5.0%</span></td><td class="n"><span class="neg">-9.6%</span></td><td class="n">25.6%</td><td class="n">14.6%</td></tr><tr><td>345〜634億円</td><td class="n">1,437</td><td class="n"><span class="neg">-2.4%</span></td><td class="n"><span class="neg">-7.2%</span></td><td class="n">22.7%</td><td class="n">16.6%</td></tr><tr><td>634〜1,622億円</td><td class="n">1,436</td><td class="n"><span class="neg">-1.5%</span></td><td class="n"><span class="neg">-8.5%</span></td><td class="n">24.2%</td><td class="n">15.6%</td></tr><tr><td>1,624〜1,760,650億円</td><td class="n">1,437</td><td class="n"><span class="neg">-0.4%</span></td><td class="n"><span class="neg">-6.2%</span></td><td class="n">19.1%</td><td class="n">14.1%</td></tr></tbody></table></div><div class="scroll"><table><thead><tr><th>時期</th><th>件数</th><th>3か月後 対照群差</th><th>1年後 対照群差</th><th>行ってこい(該当=1)</th></tr></thead><tbody><tr><td>全期間</td><td class="n">14,211</td><td class="n">+0.089</td><td class="n">+0.013</td><td class="n">+0.081</td></tr><tr><td>2001〜2012</td><td class="n">6,022</td><td class="n">+0.059</td><td class="n">-0.054</td><td class="n">+0.152</td></tr><tr><td>2013〜2019</td><td class="n">4,293</td><td class="n">+0.075</td><td class="n">+0.040</td><td class="n">+0.062</td></tr><tr><td>2020〜2025</td><td class="n">3,896</td><td class="n">+0.146</td><td class="n">+0.089</td><td class="n">+0.002</td></tr></tbody></table></div>
+<p><b>読み方:</b> 3か月後は小さいほど悪いという並びがおおむね見える(相関+0.09前後)。1年後は全期間で相関ほぼゼロで、10分位の並びもでこぼこ(最小の10%より30〜100億円台のほうが悪い)。行ってこい率は規模でほとんど変わらず、2001〜2012年はむしろ大きいほど多い。小型ほど「さらに+50%」の割合も高く、<b>小型株は上がった後の結果のばらつきが大きく、中央値が少し低い</b>、というのが正確なところ。相関0.1は、時価総額だけでは個別の結果をほとんど予想できない強さ。</p>
+</section>
+
+<section>
+<h2><span class="n">04</span>「500億円に届かなかった株」で比べてはいけない理由</h2>
 <p>仮説をそのまま「上がったが結局500億円に届かなかった株は行ってこいになったか」と集計すると、ほぼ必ず「はい」になる。届かなかったこと自体が「その後あまり上がらなかった」ことを意味するからで、検証にならない。</p>
 <p>実際、500億円未満で+50%上がった11,017件のうち、1年以内に500億円に届いたのは1,004件。1年後の騰落率の中央値は、届いた株が<span class="pos">+42.9%</span>、届かなかった株が<span class="neg">-7.7%</span>で、大きな差がつく。ただしこれは結果で分けただけの数字。</p>
 <p>そこで本ページは、<b>上がったその日の時価総額</b>で帯を分けた。その日に分かる情報だけで分けているので、「この規模の株が上がったのを見て買ったらどうなったか」の答えになっている。</p>
 </section>
 
 <section>
-<h2><span class="n">04</span>方法と限界</h2>
+<h2><span class="n">05</span>方法と限界</h2>
 <ul>
 <li><b>対象:</b> 現在上場している内国株 3,686銘柄の2000年以降の日足(Yahoo、配当なし)。</li>
 <li><b>上昇の定義:</b> 終値が60営業日前の終値から+50%以上になった最初の日。同じ銘柄は、その後250営業日は数えない(1回の上昇を何度も数えないため)。最後の判定日は2025-11-17(1年後まで測れる日)。</li>
