@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>取引参加者は株主の何割か（フェルミ推定）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1c; --surface:#101830; --surface-2:#16203c; --line:#1e2a48; --line-soft:#17203a;
+  --ink:#dbe4f5; --ink-2:#9fb0cd; --ink-3:#7787a5;
+  --brass:#ffd166; --teal:#5fd3b4; --slate:#4da3ff;
+  --pos:#4da3ff; --neg:#ff5b6a; --band:#16203c;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px -12px rgba(0,0,0,.75);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.85; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:100%;margin:0 auto;padding:0 4px 48px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;text-wrap:balance;line-height:1.4;margin:0}
+header.top{border-bottom:1px solid var(--line);padding:20px 0 26px;margin-bottom:40px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:16px}
+h1{font-size:clamp(28px,5.2vw,42px);letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:15px;margin-top:16px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:34px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px 20px 18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:31px;font-weight:600;color:var(--c,var(--ink));letter-spacing:-.02em;margin-top:10px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+section{margin-top:56px}
+h2{font-size:22px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);font-weight:600;letter-spacing:.08em}
+h3{font-size:16px;margin:30px 0 10px}
+p{margin:14px 0}
+.lead{color:var(--ink-2)}
+.small{font-size:13px;color:var(--ink-3);line-height:1.7}
+.scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 13px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{background:var(--surface-2);font-weight:700;font-size:11.5px;letter-spacing:.04em;color:var(--ink-2);border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
+td.l,th.l{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tr.hl td{background:var(--band)}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:2px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.badge.m{color:var(--teal);border-color:var(--teal)}
+.badge.i{color:var(--brass);border-color:var(--brass)}
+.badge.a{color:var(--slate);border-color:var(--slate)}
+ul{padding-left:1.15em;margin:12px 0}
+li{margin:7px 0;color:var(--ink-2);font-size:14px}
+li strong{color:var(--ink)}
+a{color:var(--brass);text-underline-offset:3px}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8}
+.note{background:var(--band);border:1px solid var(--line);border-radius:3px;padding:14px 18px;font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:18px 0}
+.note strong{color:var(--ink)}
+.caveats{margin-top:22px;display:grid;gap:2px}
+.cv{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:0 3px 3px 0;padding:16px 20px}
+.cv h4{margin:0 0 6px;font-size:14.5px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+.cv p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+@media (max-width:620px){ td:first-child,th:first-child{min-width:140px} }
+</style>
+<style>
+.ai{background:var(--band);border:1px solid var(--brass);border-left:4px solid var(--brass);border-radius:3px;padding:14px 18px;font-size:14px;color:var(--ink);line-height:1.75;margin:22px 0 0}
+blockquote.req{margin:14px 0;padding:12px 18px;border-left:3px solid var(--teal);background:var(--surface);color:var(--ink);font-size:14.5px}
+td.w{white-space:normal;min-width:240px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">仮説検証等 ／ 推定 ／ 2026-11-30 ／ 一般論（特定の銘柄ではない）</div>
+  <h1>取引参加者数は全ホルダーの何割か</h1>
+  <p class="sub">ある銘柄を1日・1ヶ月・半年のあいだに売買した人の数が、株主数の何割にあたるかを見積もったページです。デイトレーダーの何度もの売買は1人と数えます。</p>
+  <div class="ai"><strong>AI（Claude）によるフェルミ推定です。実測値ではありません。</strong>表の割合・頻度・人数はすべて仮置きの数字から積み上げたもので、どの銘柄についても確かめた数字ではありません。<span class="badge m">原文ママ</span>の部分だけが本人の言葉で、それ以外はAIの推定と解釈です。</div>
+
+  <div class="cards">
+    <div class="card" style="--c:var(--slate)"><div class="lbl">1日に売買した人<br>÷株主数（モデル銘柄）</div><div class="big">約3%</div><div class="foot">推定・幅1〜5%</div></div>
+    <div class="card" style="--c:var(--teal)"><div class="lbl">1ヶ月<br>÷株主数（モデル銘柄）</div><div class="big">約2割</div><div class="foot">推定・幅1〜3割</div></div>
+    <div class="card" style="--c:var(--brass)"><div class="lbl">半年<br>÷株主数（モデル銘柄）</div><div class="big">約5割</div><div class="foot">推定・幅3〜7割</div></div>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">00</span>本人の依頼</h2>
+  <p class="small"><span class="badge m">原文ママ</span>2026-11-30</p>
+  <blockquote class="req">ある株の市場の、一日、1ヶ月、半年の取引の参加者数（デイトレでガチャガチャは1人ト見なす）が、全ホルダーの何割かのフェルミ推定をして</blockquote>
+</section>
+
+<section>
+  <h2><span class="n">01</span>前提</h2>
+  <p class="lead"><span class="badge i">推定</span>ここから下はすべてClaudeの推定で、実測値ではありません。</p>
+  <p>銘柄ごとの「期間内に売買したユニークな人数」は公開されていないので、確定させる元データがありません。株主数は有価証券報告書で確定できますが、分子のほうは推定するしかありません。</p>
+  <ul>
+    <li><strong>分母＝全ホルダー</strong>：株主名簿上の株主数（基準日のスナップショット）</li>
+    <li><strong>分子＝期間内に1回以上売買したユニークな人・機関</strong>（同日の往復売買は1人）</li>
+    <li><strong>モデル銘柄</strong>：東証プライムの中型株。株主数3万人、時価総額1,000億円、売買代金5億円/日（回転率0.5%/日）</li>
+  </ul>
+  <h3>先に押さえる構造上の注意</h3>
+  <div class="caveats">
+    <div class="cv"><h4>1. デイトレーダーは分母に入らない</h4><p>持ち越さないので株主名簿に載りません。そのため「参加者÷株主数」は、デイトレが多い銘柄ほど水増しされ、100%を超えることもあります。</p></div>
+    <div class="cv"><h4>2. 株主数は機関を少なく数える</h4><p>信託銀行名義（日本マスタートラスト等）は1株主ですが、裏には多数のファンドがいます。人数の比で見るとき、機関はほぼ誤差になります。</p></div>
+    <div class="cv"><h4>3. 売買代金から人数を出す方法は使いにくい</h4><p>出来高の多くはHFT・アルゴ・デイトレの回転で、人数と比例しません。ここでは人ベースで積み上げ、売買代金は桁の確認にだけ使います。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>積み上げ</h2>
+  <p>株主を売買頻度で3層に分けます（割合・頻度はいずれも仮置き）。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>層</th><th>株主に占める割合</th><th class="l">想定する売買頻度</th><th>1日に動く確率</th><th>1ヶ月</th><th>半年</th></tr></thead>
+    <tbody>
+      <tr><td>長期保有（優待・放置・持株会など）</td><td class="n">60%</td><td class="l">3〜5年に1回</td><td class="n">0.1%</td><td class="n">2%</td><td class="n">12%</td></tr>
+      <tr><td>中期（数ヶ月単位のスイング）</td><td class="n">30%</td><td class="l">数ヶ月に1回</td><td class="n">1.5%</td><td class="n">30%</td><td class="n">85%</td></tr>
+      <tr><td>アクティブ（週単位で触る）</td><td class="n">10%</td><td class="l">週1回程度</td><td class="n">20%</td><td class="n">90%</td><td class="n">ほぼ100%</td></tr>
+      <tr class="hl"><td><strong>株主の加重合計</strong></td><td></td><td></td><td class="n">約2.5%</td><td class="n">約19%</td><td class="n">約42%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>これに株主名簿に載らないデイトレーダーを足します。</p>
+  <ul>
+    <li>平時の中型株で1日に300人程度と置く（材料が出た日は数千人に跳ねる）</li>
+    <li>同じ人が毎日来るわけではないので、ユニーク人数は期間が延びるほど増えるが比例はしない。1ヶ月で1日の約4倍（1,200人）、半年で約10倍（3,000人）と置く</li>
+  </ul>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>期間</th><th>株主のうち売買した人</th><th>デイトレ（ユニーク）</th><th>合計</th><th>株主数比</th></tr></thead>
+    <tbody>
+      <tr><td>1日</td><td class="n">約750人</td><td class="n">約300人</td><td class="n">約1,050人</td><td class="n">約3%（幅1〜5%）</td></tr>
+      <tr><td>1ヶ月</td><td class="n">約5,700人</td><td class="n">約1,200人</td><td class="n">約7,000人</td><td class="n">約2割（幅1〜3割）</td></tr>
+      <tr><td>半年</td><td class="n">約1万2,600人</td><td class="n">約3,000人</td><td class="n">約1万5,600人</td><td class="n">約5割（幅3〜7割）</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>売買代金での桁チェック</h3>
+  <p>売買代金5億円のうち、HFT・機関を除いた個人分を4割の2億円と置きます。売りと買いは別人なので、個人が関わった約定金額はのべ4億円。1人あたり1日の約定額を100万円とすると約400人です。</p>
+  <p>積み上げの約1,050人より少なくなります。1人あたり約定額を50万円にすれば800人で近づきます。1日の比率は1〜3%あたりが妥当で、上の3%はやや高めの見積もりと考えます。</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>銘柄タイプで大きく変わる</h2>
+  <p class="lead">モデル銘柄の数字を他に流用しないこと。比率を動かすのは主に「長期保有層の厚さ」と「デイトレの多さ」です。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>タイプ</th><th>1日</th><th>1ヶ月</th><th>半年</th><th class="l">理由</th></tr></thead>
+    <tbody>
+      <tr><td>優待株・ディフェンシブ（株主が多く、ほとんど動かない）</td><td class="n">0.3〜1%</td><td class="n">5〜10%</td><td class="n">15〜25%</td><td class="l w">長期保有層が8〜9割</td></tr>
+      <tr class="hl"><td>標準的な中型株（上のモデル）</td><td class="n">1〜5%</td><td class="n">1〜3割</td><td class="n">3〜7割</td><td class="l w"></td></tr>
+      <tr><td>超大型株（株主数十万〜100万人規模）</td><td class="n">1〜3%</td><td class="n">1〜2割</td><td class="n">3〜5割</td><td class="l w">株主の大半は長期だが、売買の厚みで参加者の絶対数は大きい</td></tr>
+      <tr><td>小型テーマ株・グロース（株主数千人、デイトレ多い）</td><td class="n">10〜100%超</td><td class="n">100%超もあり得る</td><td class="n">数倍もあり得る</td><td class="l w">分母（株主数）が小さく、名簿に載らないデイトレが分子を膨らませる</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>読み取れること</h2>
+  <p class="lead"><span class="badge i">解釈</span>Claudeの解釈です。</p>
+  <ul>
+    <li><strong>1日の値段は株主の数%の売買で決まっている。</strong>残りの9割以上はその日の価格形成に参加していない。本人のメモ（コア思想）にある「個人投資家の多い銘柄は価格発見機能が低い」と同じ方向の話で、価格を決めているのはごく一部の、しかも回転の速い参加者という見方になる。</li>
+    <li><strong>半年で見ても株主の半分前後は一度も売買しない。</strong>長期保有層の厚い銘柄は、需給が崩れたときに売り手が想定より少ない（下値が硬い）一方、上値を追う買い手も少ない。</li>
+    <li><strong>小型テーマ株で「株主数」を需給の厚みの指標にするのは危うい。</strong>実際の参加者は名簿外のデイトレが中心になり得る。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">05</span>確かめるなら</h2>
+  <p>人数そのものは公開データでは確定できません。近づける手段はあります。</p>
+  <ul>
+    <li><strong>株主数の推移</strong>（有価証券報告書・決算説明資料）：半年での株主の入れ替わりの下限がわかる</li>
+    <li><strong>所有者別状況の個人持株比率と株主数</strong>：長期保有層の厚さの目安</li>
+    <li><strong>信用買残・売残の推移と売買回転率</strong>：アクティブ層の厚さの目安</li>
+  </ul>
+</section>
+
+<footer>
+  2026-11-30掲載・自動更新なし。AI（Claude）によるフェルミ推定で、数字はすべて仮置きからの積み上げです。実測値ではありません。依頼文のみ本人の原文ママで、それ以外はAIの推定・解釈です。
+</footer>
+
+</div>
+</body>
+</html>

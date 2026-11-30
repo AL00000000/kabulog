@@ -403,7 +403,7 @@ footer a { color: var(--accent); }
       </div>
     </div>
     <div class="tabgroup">
-      <span class="tabgroup-label">仮説検証</span>
+      <span class="tabgroup-label">仮説検証等</span>
       <div class="tabgroup-items">
         <button class="tabgroup-toggle" id="kenshoToggle" type="button" aria-expanded="false" aria-controls="kenshoTabs"></button>
         <div class="tabgroup-sub" id="kenshoTabs" hidden>
@@ -419,6 +419,10 @@ footer a { color: var(--accent); }
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">個別株</span>
           <button class="tab" data-tab="kenshogmo">GMO各社とアクティビスト</button>
+        </div>
+        <div class="tabgroup-cat">
+          <span class="tabgroup-cat-label">推定（AIのフェルミ推定・実測なし）</span>
+          <button class="tab" data-tab="kenshofermi" title="2026-11-30掲載・自動更新なし">取引参加者は株主の何割か</button>
         </div>
         </div>
       </div>
@@ -1264,6 +1268,11 @@ footer a { color: var(--accent); }
   <div id="view-kenshotob" hidden>
     <div class="embed-note">「PBR1倍割れ是正要請で、評価されないくらいなら買収された方がいいと考える会社が増えたのでは」という仮説を、<b>2024年以降にTOBされた299社の公表直前PBR</b>で検証したレポート。普通の上場企業300社を対照群に置いた。TOB対象は市場平均より割安ではなく、仮説は否定 — <a href="./kensho_tob.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="TOBされる会社は安いのか — 仮説検証レポート" data-src="./kensho_tob.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshofermi" hidden>
+    <div class="embed-note"><b>AI（Claude）によるフェルミ推定で、実測値ではありません。</b>ある銘柄を1日・1ヶ月・半年に売買した人（デイトレの往復は1人）が株主数の何割かを、株主を売買頻度で3層に分けて積み上げた一般論。東証プライムの中型株（株主3万人）をモデルに、1日約3%・1ヶ月約2割・半年約5割と推定。小型テーマ株は名簿に載らないデイトレで100%を超え得る。本人の依頼（原文ママ）とAIの推定・解釈は分けて記載（2026-11-30掲載、自動更新なし） — <a href="./kensho_fermi_sankasha.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="取引参加者は株主の何割か — フェルミ推定" data-src="./kensho_fermi_sankasha.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-missedjt" hidden>
@@ -5075,7 +5084,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshogmo: "view-kenshogmo", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist",
 };
 function switchTab(name) {
