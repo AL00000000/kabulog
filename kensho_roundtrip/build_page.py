@@ -91,6 +91,39 @@ for nm, lo, hi in [("全期間", "2001", "2025"), ("2001〜2012", "2001", "2012"
     c = [math.log(x["cap"]) for x in e]
     CO[nm] = dict(n=len(e), ex60=spearman(c, [x["ex60"] for x in e]), ex250=spearman(c, [x["ex250"] for x in e]),
                   rt=spearman(c, [x["keep250"] <= 0.2 for x in e]))
+import random
+from collections import defaultdict
+
+
+def sp_ci(e, key, n=300):
+    g = defaultdict(list)
+    for x in e:
+        g[x["d"][:7]].append(x)
+    ms = list(g.values()); rnd = random.Random(1); vals = []
+    for _ in range(n):
+        smp = [y for m in (rnd.choice(ms) for _ in ms) for y in m]
+        vals.append(spearman([math.log(y["cap"]) for y in smp], [y[key] for y in smp]))
+    vals.sort()
+    return spearman([math.log(y["cap"]) for y in e], [y[key] for y in e]), vals[int(n * .025)], vals[int(n * .975)]
+
+
+REG = []
+for nm, lo, hi in [("2013-01〜2016-12", "2013-01", "2016-12"), ("2017-01〜2019-12", "2017-01", "2019-12"), ("2020-01〜2022-03", "2020-01", "2022-03"),
+                   ("2022-04〜2023-03(市場区分再編〜要請前)", "2022-04", "2023-03"), ("2023-04〜2025-11(PBR要請後)", "2023-04", "2025-12")]:
+    e = [x for x in EV if lo <= x["d"][:7] <= hi]
+    bands = [st.median([x["ex250"] for x in e if a <= x["cap"] < b]) * 100 for a, b in [(0, 300), (300, 3000), (3000, 1e12)]]
+    REG.append(dict(p=nm, n=len(e), c60=sp_ci(e, "ex60"), c250=sp_ci(e, "ex250"), b=bands))
+
+
+def regime_section():
+    h = ['<div class="scroll"><table><thead><tr><th>上がった日の時期</th><th>件数</th><th>相関 3か月後</th><th>相関 1年後</th><th>1年後 対照群差<br>300億未満 / 300〜3000億 / 3000億以上</th></tr></thead><tbody>']
+    for r in REG:
+        h.append(f'<tr><td>{r["p"]}</td><td class="n">{r["n"]:,}</td><td class="n">{r["c60"][0]:+.2f}<span class="small"> ({r["c60"][1]:+.2f}〜{r["c60"][2]:+.2f})</span></td>'
+                 f'<td class="n">{r["c250"][0]:+.2f}<span class="small"> ({r["c250"][1]:+.2f}〜{r["c250"][2]:+.2f})</span></td><td class="n">{" / ".join(f(v) for v in r["b"])}</td></tr>')
+    h.append("</tbody></table></div>")
+    return "".join(h)
+
+
 EV.sort(key=lambda x: x["cap"])
 DE = []
 for k in range(10):
@@ -186,14 +219,21 @@ html = f"""<!doctype html>
 </section>
 
 <section>
-<h2><span class="n">04</span>「500億円に届かなかった株」で比べてはいけない理由</h2>
+<h2><span class="n">04</span>東証のPBR要請(2023年3月)の前後</h2>
+<p class="lead">本人の追加の問い(要旨): 最近だけ規模の差が出るなら、東証のPBR改革で海外のお金が入りやすくなったという解釈も支持できるか。東証の「資本コストや株価を意識した経営」の要請は2023年3月31日(2022年4月は市場区分の再編)。この前後で、時価総額(対数)との順位相関を比べた。括弧は月単位クラスタ・ブートストラップの95%区間。</p>
+{regime_section()}
+<p><b>読み方:</b> 1年後の相関がはっきり0を上回るのは2023年4月以降だけ(それ以前は区間が0をまたぐ)。300億円未満は以前から悪いが、要請後は3000億円以上が対照群を上回り、差が開いた。<b>時期は一致する。ただし「海外のお金が原因」はこのデータでは判定できない。</b>同じ時期に、円安、金利上昇、AI・半導体の大型株相場、新NISA(2024年)、TOPIX見直しの公表が重なっている。外国人がプライムを買い越していた事実(株ログ「PBR要請とグロース株」)とは矛盾しないが、銘柄別に海外の保有がどう変わったかは測っていない。対照群差は同じ規模帯の普通の株を引いているので、「大型株全体が強かった」ことだけでは説明できず、<b>大型株は上がった後も買いが続き、小型株は続かなかった</b>という差を測っている。上昇後の期間は約2.7年で、相場局面1回分しかない。</p>
+</section>
+
+<section>
+<h2><span class="n">05</span>「500億円に届かなかった株」で比べてはいけない理由</h2>
 <p>仮説をそのまま「上がったが結局500億円に届かなかった株は行ってこいになったか」と集計すると、ほぼ必ず「はい」になる。届かなかったこと自体が「その後あまり上がらなかった」ことを意味するからで、検証にならない。</p>
 <p>実際、500億円未満で+50%上がった{RE["n"]:,}件のうち、1年以内に500億円に届いたのは{RE["reached"]:,}件。1年後の騰落率の中央値は、届いた株が{f(RE["r250_reached"])}、届かなかった株が{f(RE["r250_not"])}で、大きな差がつく。ただしこれは結果で分けただけの数字。</p>
 <p>そこで本ページは、<b>上がったその日の時価総額</b>で帯を分けた。その日に分かる情報だけで分けているので、「この規模の株が上がったのを見て買ったらどうなったか」の答えになっている。</p>
 </section>
 
 <section>
-<h2><span class="n">05</span>方法と限界</h2>
+<h2><span class="n">06</span>方法と限界</h2>
 <ul>
 <li><b>対象:</b> 現在上場している内国株 {R["n_stocks"]:,}銘柄の2000年以降の日足(Yahoo、配当なし)。</li>
 <li><b>上昇の定義:</b> 終値が60営業日前の終値から+50%以上になった最初の日。同じ銘柄は、その後250営業日は数えない(1回の上昇を何度も数えないため)。最後の判定日は{R["last_event"]}(1年後まで測れる日)。</li>
