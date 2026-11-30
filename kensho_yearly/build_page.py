@@ -18,7 +18,8 @@ for y in R["years"]:
                       rows=[[r["c"], r["name"], r["mkt"].replace("（内国株式）", ""), r["mode"] == "start", r["how"], r["sd"],
                              r["ret"], r["cap0"], r["cap1"]] for r in rs if r["c"] in keep],
                       rank_all={r["c"]: i + 1 for i, r in enumerate(rs) if r["c"] in keep},
-                      rank_st={r["c"]: i + 1 for i, r in enumerate(st_) if r["c"] in keep}))
+                      rank_st={r["c"]: i + 1 for i, r in enumerate(st_) if r["c"] in keep},
+                      raw=[[r["c"], r["name"], r["ret"], r["cap0"], r["capmax"], r["in"]] for r in y["raw30"]], nraw=y["nraw"]))
 last = R["last"]
 cur = years[-1]
 
@@ -50,6 +51,12 @@ function draw(){
   const s=st?y.start:y.all;
   document.getElementById("meta").textContent=`${y.year}年：${y.d0.replaceAll("-","/")}終値 → ${y.d1.replaceAll("-","/")}終値。対象${s.n.toLocaleString()}銘柄、中央値${s.med>0?"+":""}${s.med.toFixed(1)}%、上昇した割合${s.up}%。`;
   document.querySelectorAll("#yrs button").forEach((b,i)=>b.setAttribute("aria-pressed",i===Y));
+  const ex=document.getElementById("excl");
+  if(N<0){ex.hidden=true;return}
+  ex.hidden=false;
+  const top=y.raw.slice(0,N), out=top.filter(r=>st?r[5]!=="start":r[5]===null);
+  const li=out.map(r=>`<li>${top.indexOf(r)+1}位 ${r[1]} <span class="small">${r[0]}</span> ${pc(r[2])} <span class="small">起点${fmt(r[3])}・年内最大${fmt(r[4])}${r[5]==="cross"?"・途中到達として上の表の対象":""}</span></li>`).join("");
+  ex.innerHTML=`<strong>時価総額のせいで省かれた銘柄：上位${N}位のうち ${out.length}銘柄。</strong>時価総額で絞らずに${y.nraw.toLocaleString()}銘柄で順位をつけた場合の上位${N}位のうち、${st?"年初の時価総額が500億円未満だった":"年内に一度も500億円に届かなかった"}ため、この表に入っていない銘柄の数です（騰落率は前年末の終値から、年内上場は上場初日の終値から）。`+(out.length?`<details><summary>${out.length}銘柄を見る</summary><ul class="xl">${li}</ul></details>`:"");
 }
 const yb=document.getElementById("yrs");
 D.forEach((y,i)=>{const b=document.createElement("button");b.textContent=y.year;b.onclick=()=>{Y=i;draw()};yb.appendChild(b)});
@@ -68,6 +75,10 @@ td.nm{text-align:left;white-space:normal;min-width:170px}
 .how{font-size:11px;padding:1px 6px;border-radius:2px;border:1px solid var(--line);color:var(--ink-3);font-family:"Zen Kaku Gothic New",sans-serif}
 .how.x{color:var(--brass);border-color:var(--brass)}
 #tbl td:first-child,#tbl th:first-child{min-width:0}
+ul.xl{margin:6px 0 0;padding-left:0;list-style:none}
+#excl{margin-top:0}
+ul.xl li{margin:2px 0;font-size:12.5px}
+details summary{cursor:pointer;color:var(--brass);font-size:12.5px}
 </style>"""
 
 html = f'''<!doctype html>
@@ -92,6 +103,7 @@ html = f'''<!doctype html>
   <div class="ctl" id="topn"><span class="lbl">表示</span><button data-n="10" aria-pressed="false">上位10</button><button data-n="30" aria-pressed="true">上位30</button><button data-n="50" aria-pressed="false">上位50</button><button data-n="-10" aria-pressed="false">下位10</button></div>
   <p class="small" id="meta"></p>
   <div class="scroll"><table id="tbl"><thead><tr><th>順位</th><th style="text-align:left">銘柄</th><th>騰落率</th><th>起点</th><th>起点の時価総額</th><th>年末の時価総額</th></tr></thead><tbody></tbody></table></div>
+  <div class="note" id="excl"></div>
   <p class="small"><span class="how">年初</span> 前年最終営業日の終値から ／ <span class="how x">途中で到達</span> <span class="how x">上場後に到達</span> <span class="how x">上場日</span> その日の終値から（上場日は初値ではなく初日の終値。持株会社化などで新コードになった日も「上場日」になります）。銘柄名と市場区分は現在のものです。時価総額は概算です（下の「条件と限界」参照）。</p>
 </section>
 

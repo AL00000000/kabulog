@@ -67,7 +67,7 @@ def last_trading(y):
 def year_rows(y):
     d0, d1 = last_trading(y - 1), last_trading(y) if y < int(LAST[:4]) else LAST
     i0 = IDX[d0]
-    out = []
+    out, raw = [], []
     for c, b in B.items():
         ds = [x[0] for x in b]
         j1 = bisect.bisect_right(ds, d1) - 1
@@ -75,6 +75,12 @@ def year_rows(y):
             continue
         j0 = bisect.bisect_right(ds, d0) - 1
         ser = S[c]
+        # 時価総額で絞らない場合の起点(前年末の終値、年内上場なら上場日の終値)
+        jr = j0 if j0 >= 0 and IDX[b[j0][0]] >= i0 - 5 else j0 + 1
+        if jr < j1:
+            raw.append(dict(c=c, name=U[c]["name"], mkt=U[c]["mkt"], sd=b[jr][0], ret=round((b[j1][1] / b[jr][1] - 1) * 100, 1),
+                            cap0=round(b[jr][1] * shares_at(ser, b[jr][0]) / 1e8),
+                            capmax=round(max(b[j][1] * shares_at(ser, b[j][0]) / 1e8 for j in range(jr, j1 + 1)))))
         start = None
         if j0 >= 0 and IDX[b[j0][0]] >= i0 - 5 and b[j0][1] * shares_at(ser, b[j0][0]) / 1e8 >= TH:
             start = (b[j0][0], b[j0][1], "年初")
@@ -91,7 +97,11 @@ def year_rows(y):
         out.append(dict(c=c, name=U[c]["name"], mkt=U[c]["mkt"], mode=mode, how=start[2], sd=start[0], ed=b[j1][0],
                         ret=round((e / start[1] - 1) * 100, 1), cap0=round(start[1] * shares_at(ser, start[0]) / 1e8), cap1=round(e * shares_at(ser, b[j1][0]) / 1e8)))
     out.sort(key=lambda r: -r["ret"])
-    return d0, d1, out
+    raw.sort(key=lambda r: -r["ret"])
+    inc = {r["c"]: r["mode"] for r in out}
+    for r in raw[:50]:
+        r["in"] = inc.get(r["c"])  # None=時価総額で除外 / start / cross
+    return d0, d1, out, raw[:50], len(raw)
 
 
 def summ(rs):
@@ -103,8 +113,8 @@ def summ(rs):
 if __name__ == "__main__":
     res = []
     for y in YEARS:
-        d0, d1, rs = year_rows(y)
+        d0, d1, rs, raw30, nraw = year_rows(y)
         st_ = [r for r in rs if r["mode"] == "start"]
-        res.append(dict(year=y, d0=d0, d1=d1, all=summ(rs), start=summ(st_), rows=rs))
-        print(y, d0, d1, len(rs), len(st_), [(r["name"], r["ret"], r["how"]) for r in rs[:3]])
+        res.append(dict(year=y, d0=d0, d1=d1, all=summ(rs), start=summ(st_), rows=rs, raw30=raw30, nraw=nraw))
+        print(y, d0, d1, len(rs), len(st_), [(r["name"], r["ret"], r["how"]) for r in rs[:3]], "excl", sum(r["in"] is None for r in raw30[:30]), sum(r["in"] != "start" for r in raw30[:30]))
     (HERE / "data/result.json").write_text(json.dumps(dict(last=LAST, n_stocks=len(B), years=res), ensure_ascii=False), encoding="utf8")
