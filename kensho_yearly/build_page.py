@@ -16,7 +16,7 @@ for y in R["years"]:
     keep = {r["c"] for r in rs[:TOP] + rs[-BOT:] + st_[:TOP] + st_[-BOT:]}
     years.append(dict(year=y["year"], d0=y["d0"], d1=y["d1"], all=y["all"], start=y["start"],
                       rows=[[r["c"], r["name"], r["mkt"].replace("（内国株式）", ""), r["mode"] == "start", r["how"], r["sd"],
-                             r["ret"], r["cap0"], r["cap1"]] for r in rs if r["c"] in keep],
+                             r["ret"], r["cap0"], r["cap1"], r.get("now"), r.get("y0")] for r in rs if r["c"] in keep],
                       rank_all={r["c"]: i + 1 for i, r in enumerate(rs) if r["c"] in keep},
                       rank_st={r["c"]: i + 1 for i, r in enumerate(st_) if r["c"] in keep},
                       raw=[[r["c"], r["name"], r["ret"], r["cap0"], r["capmax"], r["in"]] for r in y["raw30"]], nraw=y["nraw"]))
@@ -47,7 +47,8 @@ function draw(){
   const tot=st?y.start.n:y.all.n;
   let rows=y.rows.filter(r=>rk[r[0]]!==undefined&&(!st||r[3])).sort((a,b)=>rk[a[0]]-rk[b[0]]);
   rows=N>0?rows.filter(r=>rk[r[0]]<=N):rows.filter(r=>rk[r[0]]>tot+N);
-  document.querySelector("#tbl tbody").innerHTML=rows.map(r=>`<tr><td class="r">${rk[r[0]]}</td><td class="nm">${r[1]} <span class="small">${r[0]}・${r[2]}</span></td><td class="n">${pc(r[6])}</td><td class="n"><span class="how${r[3]?"":" x"}">${r[4]}</span> ${r[5].slice(5).replace("-","/")}</td><td class="n">${fmt(r[7])}</td><td class="n">${fmt(r[8])}</td></tr>`).join("");
+  document.querySelector("#tbl tbody").innerHTML=rows.map(r=>`<tr><td class="r">${rk[r[0]]}</td><td class="nm">${r[1]} <span class="small">${r[0]}・${r[2]}</span></td><td class="n">${pc(r[6])}</td><td class="n"><span class="how${r[3]?"":" x"}">${r[4]}</span> ${r[5].slice(5).replace("-","/")}</td><td class="n">${fmt(r[7])}</td><td class="n">${r[10]?fmt(r[10][1])+(r[10][0]>y.d0?`<br><span class="small">${r[10][0].slice(5).replace("-","/")}上場</span>`:""):"—"}</td><td class="n">${r[10]?pc(r[10][2]):"—"}</td><td class="n">${fmt(r[8])}</td><td class="n">${r[9]==null?"—":pc(r[9])}</td></tr>`).join("");
+  document.getElementById("nowd").textContent=y.d1===LAST?"（今年は同じ）":"（"+LAST.slice(0,4)+"/"+LAST.slice(5).replace("-","/")+"終値）";
   const s=st?y.start:y.all;
   document.getElementById("meta").textContent=`${y.year}年：${y.d0.replaceAll("-","/")}終値 → ${y.d1.replaceAll("-","/")}終値。対象${s.n.toLocaleString()}銘柄、中央値${s.med>0?"+":""}${s.med.toFixed(1)}%、上昇した割合${s.up}%。`;
   document.querySelectorAll("#yrs button").forEach((b,i)=>b.setAttribute("aria-pressed",i===Y));
@@ -102,9 +103,9 @@ html = f'''<!doctype html>
   <div class="ctl" id="mode"><span class="lbl">対象</span><button data-m="all" aria-pressed="true">途中で500億到達も含む</button><button data-m="st" aria-pressed="false">年初から500億以上のみ</button></div>
   <div class="ctl" id="topn"><span class="lbl">表示</span><button data-n="10" aria-pressed="false">上位10</button><button data-n="30" aria-pressed="true">上位30</button><button data-n="50" aria-pressed="false">上位50</button><button data-n="-10" aria-pressed="false">下位10</button></div>
   <p class="small" id="meta"></p>
-  <div class="scroll"><table id="tbl"><thead><tr><th>順位</th><th style="text-align:left">銘柄</th><th>騰落率</th><th>起点</th><th>起点の時価総額</th><th>年末の時価総額</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="tbl"><thead><tr><th>順位</th><th style="text-align:left">銘柄</th><th>騰落率</th><th>起点</th><th>起点の時価総額</th><th>年初の時価総額<br><span class="small">途中から対象の銘柄</span></th><th>年初からの騰落率<br><span class="small">途中から対象の銘柄</span></th><th>年末の時価総額</th><th>年末→現在<br><span id="nowd"></span></th></tr></thead><tbody></tbody></table></div>
   <div class="note" id="excl"></div>
-  <p class="small"><span class="how">年初</span> 前年最終営業日の終値から ／ <span class="how x">途中で到達</span> <span class="how x">上場後に到達</span> <span class="how x">上場日</span> その日の終値から（上場日は初値ではなく初日の終値。持株会社化などで新コードになった日も「上場日」になります）。銘柄名と市場区分は現在のものです。時価総額は概算です（下の「条件と限界」参照）。</p>
+  <p class="small"><span class="how">年初</span> 前年最終営業日の終値から ／ <span class="how x">途中で到達</span> <span class="how x">上場後に到達</span> <span class="how x">上場日</span> その日の終値から（上場日は初値ではなく初日の終値。持株会社化などで新コードになった日も「上場日」になります）。「年初の時価総額」「年初からの騰落率」は年の途中で対象に入った銘柄だけに出し、前年最終営業日の終値（年内に上場した銘柄は上場初日の終値）を起点にします。年初から対象の銘柄は左の列と同じなので「—」です。「年末→現在」はその年の年末終値から{last.replace("-", "/")}終値までの株価の騰落率です（分割調整済み・配当含まず）。株価で測っているので、その後の増資・自社株買いによる時価総額の増減は含みません。今年の行は年末＝現在なので「—」です。銘柄名と市場区分は現在のものです。時価総額は概算です（下の「条件と限界」参照）。</p>
 </section>
 
 <section>
@@ -129,6 +130,7 @@ html = f'''<!doctype html>
 </footer>
 </div>
 <script>
+const LAST="{last}";
 const D={json.dumps(years, ensure_ascii=False, separators=(",", ":"))};
 {JS}
 </script></body></html>'''

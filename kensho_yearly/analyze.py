@@ -81,6 +81,7 @@ def year_rows(y):
             raw.append(dict(c=c, name=U[c]["name"], mkt=U[c]["mkt"], sd=b[jr][0], ret=round((b[j1][1] / b[jr][1] - 1) * 100, 1),
                             cap0=round(b[jr][1] * shares_at(ser, b[jr][0]) / 1e8),
                             capmax=round(max(b[j][1] * shares_at(ser, b[j][0]) / 1e8 for j in range(jr, j1 + 1)))))
+        y0 = (b[jr][0], round(b[jr][1] * shares_at(ser, b[jr][0]) / 1e8), round((b[j1][1] / b[jr][1] - 1) * 100, 1)) if jr < j1 else None
         start = None
         if j0 >= 0 and IDX[b[j0][0]] >= i0 - 5 and b[j0][1] * shares_at(ser, b[j0][0]) / 1e8 >= TH:
             start = (b[j0][0], b[j0][1], "年初")
@@ -95,7 +96,9 @@ def year_rows(y):
             continue
         e = b[j1][1]
         out.append(dict(c=c, name=U[c]["name"], mkt=U[c]["mkt"], mode=mode, how=start[2], sd=start[0], ed=b[j1][0],
-                        ret=round((e / start[1] - 1) * 100, 1), cap0=round(start[1] * shares_at(ser, start[0]) / 1e8), cap1=round(e * shares_at(ser, b[j1][0]) / 1e8)))
+                        ret=round((e / start[1] - 1) * 100, 1), cap0=round(start[1] * shares_at(ser, start[0]) / 1e8), cap1=round(e * shares_at(ser, b[j1][0]) / 1e8),
+                        y0=y0 if mode == "cross" else None,
+                        now=round((b[-1][1] / e - 1) * 100, 1) if IDX[b[-1][0]] >= IDX[LAST] - 5 and b[j1][0] < b[-1][0] else None))
     out.sort(key=lambda r: -r["ret"])
     raw.sort(key=lambda r: -r["ret"])
     inc = {r["c"]: r["mode"] for r in out}
