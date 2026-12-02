@@ -418,6 +418,7 @@ footer a { color: var(--accent); }
         <button class="tab" data-tab="kenshonewhigh">新高値を毎日買い続けたら</button>
         <button class="tab" data-tab="kenshosize">2026年前半から後半にかけて大型株から中型株に資金流入</button>
         <button class="tab" data-tab="kenshoroundtrip" title="2026-11-30掲載・自動更新なし">小型株の上昇は行ってこいになりやすいか</button>
+        <button class="tab" data-tab="kenshofomc" title="2026-12-02掲載・自動更新なし">FOMC直前の株価と事前確率</button>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">個別株</span>
           <button class="tab" data-tab="kenshogmo">GMO各社とアクティビスト</button>
@@ -1271,6 +1272,11 @@ footer a { color: var(--accent); }
   <div id="view-kenshoroundtrip" hidden>
     <div class="embed-note">「時価総額500億・300億円未満の株は、上がっても機関が買うラインに届かないと行ってこいになりやすい」という仮説を、<b>2001〜2025年に3か月で+50%以上上がった14,212件</b>で検証。上がった日の時価総額で6帯に分け、同じ年・同じ帯の普通の株と1年後を比べた。どの帯も対照群に負け、小さいほど3か月後が悪い傾向はあるが相関は弱く(1年後はほぼゼロ)、行ってこいの頻度は規模とほぼ無関係。500億円に段差なし。一部のみ支持。PBR要請後は規模の差が強まり、大株主上位10名では大型株ほど海外比率が増えていた（2026-11-30掲載、自動更新なし） — <a href="./kensho_roundtrip.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="小型株の上昇は行ってこいになりやすいか — 仮説検証レポート" data-src="./kensho_roundtrip.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshofomc" hidden>
+    <div class="embed-note">「FOMC前に利上げ確率が高かったときの直前数日の株価の動き」を、<b>1994〜2026年の定例FOMC 262回</b>で検証。事前確率は発表直前の金利先物から逆算。直前に本命が90%以上なら194回中193回がその通りで、「利上げ94%なのに据え置き」の型は統計にならない。直前5日に決まった型はなく、利上げ確率80%以上の15回は発表日にS&amp;Pが上がったのが3回だけ（2026-12-02掲載、自動更新なし） — <a href="./kensho_fomc.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="FOMC直前の株価と事前確率 — 仮説検証レポート" data-src="./kensho_fomc.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-kenshoyearly" hidden>
@@ -5099,7 +5105,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist",
 };
 function switchTab(name) {

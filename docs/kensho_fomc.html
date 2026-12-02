@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FOMC直前の株価と事前確率</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --brass-soft:#C9952F; --teal:#2F6A5C; --slate:#4E718D; --nikkei:#9A5340;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161A; --surface:#191E24; --surface-2:#20262D; --line:#2E353D; --line-soft:#252C33;
+    --ink:#E9E7E1; --ink-2:#A8AEB6; --ink-3:#79808A;
+    --brass:#DCA946; --brass-soft:#B9852C; --teal:#64AE9A; --slate:#86A9C6; --nikkei:#D28B70;
+    --pos:#5FB489; --neg:#D97B6D; --band:#242019;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161A; --surface:#191E24; --surface-2:#20262D; --line:#2E353D; --line-soft:#252C33;
+  --ink:#E9E7E1; --ink-2:#A8AEB6; --ink-3:#79808A;
+  --brass:#DCA946; --brass-soft:#B9852C; --teal:#64AE9A; --slate:#86A9C6; --nikkei:#D28B70;
+  --pos:#5FB489; --neg:#D97B6D; --band:#242019;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  font-size:15.5px; line-height:1.85; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 96px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;text-wrap:balance;line-height:1.4;margin:0}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* header */
+header.top{border-bottom:1px solid var(--line);padding:56px 0 30px;margin-bottom:40px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:16px}
+h1{font-size:clamp(28px,5.2vw,42px);letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:15px;margin-top:16px;max-width:62ch}
+
+/* answer cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:34px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px 20px 18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:31px;font-weight:600;color:var(--c,var(--ink));letter-spacing:-.02em;margin-top:10px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+
+section{margin-top:56px}
+h2{font-size:22px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);font-weight:600;letter-spacing:.08em}
+h3{font-size:16px;margin:30px 0 10px}
+p{margin:14px 0}
+.lead{color:var(--ink-2)}
+.small{font-size:13px;color:var(--ink-3);line-height:1.7}
+
+/* tables */
+.scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 13px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{background:var(--surface-2);font-weight:700;font-size:11.5px;letter-spacing:.04em;color:var(--ink-2);border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
+tbody tr:last-child td{border-bottom:none}
+tr.hl td{background:var(--band)}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:baseline}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+
+/* charts */
+figure{margin:22px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px 18px 14px;box-shadow:var(--shadow)}
+figcaption{font-size:12.5px;color:var(--ink-3);margin-top:12px;line-height:1.65}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:12.5px;margin-bottom:14px}
+.legend span{display:flex;align-items:center;gap:7px;color:var(--ink-2)}
+.legend i{width:14px;height:3px;border-radius:2px;display:block}
+
+/* caveat */
+.caveats{margin-top:22px;display:grid;gap:2px}
+.cv{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:0 3px 3px 0;padding:16px 20px}
+.cv h4{margin:0 0 6px;font-size:14.5px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+.cv p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:2px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);margin-right:8px;vertical-align:1px}
+.badge.m{color:var(--teal);border-color:var(--teal)}
+.badge.i{color:var(--brass);border-color:var(--brass)}
+
+ul{padding-left:1.15em;margin:12px 0}
+li{margin:7px 0;color:var(--ink-2);font-size:14px}
+li strong{color:var(--ink)}
+a{color:var(--brass);text-underline-offset:3px}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8}
+@media (max-width:620px){ td:first-child,th:first-child{min-width:140px} .wrap{padding:0 16px 70px} }
+
+/* process steps */
+.steps{counter-reset:st;display:grid;gap:2px;margin-top:20px}
+.step{background:var(--surface);border:1px solid var(--line);padding:18px 22px 18px 62px;position:relative;border-radius:3px}
+.step::before{counter-increment:st;content:counter(st);position:absolute;left:20px;top:18px;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--brass);border:1px solid var(--brass);border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.step h4{margin:0 0 6px;font-size:15px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+.step p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+.step p+p{margin-top:8px}
+.kv{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--surface-2);padding:1px 6px;border-radius:2px;border:1px solid var(--line)}
+.note{background:var(--band);border:1px solid var(--line);border-radius:3px;padding:14px 18px;font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:18px 0}
+.note strong{color:var(--ink)}
+
+.quote{border-left:3px solid var(--brass);padding:4px 0 4px 16px;color:var(--ink-2);margin:18px 0}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brass);padding:16px 20px;margin:26px 0;box-shadow:var(--shadow)}
+.verdict ul{margin:8px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">仮説検証 · FOMC · 1994–2026</div>
+  <h1>FOMC直前の株価は、事前の利上げ確率で動きが変わるか</h1>
+  <p class="sub">定例FOMC <span class="num">262</span>回（1994-02-04〜2026-10-28）で、発表直前に金利先物が織り込んでいた利上げ・利下げ確率と、
+  S&amp;P500・日経平均の直前5日／前日／発表日の動きを比べた。2026-12-02掲載、自動更新なし。</p>
+</header>
+
+<div class="cards">
+  <div class="card" style="--c:var(--teal)"><div class="lbl">直前に本命が90%以上だった会合で、その通りに決まった割合</div>
+    <div class="big">99.5%</div><div class="foot">193 / 194回</div></div>
+  <div class="card" style="--c:var(--brass)"><div class="lbl">「利上げ確率50%以上なのに据え置き」の回数</div>
+    <div class="big">2回</div><div class="foot">262回中</div></div>
+  <div class="card" style="--c:var(--neg)"><div class="lbl">利上げ確率80%以上の会合で、発表日にS&amp;Pが上がった割合</div>
+    <div class="big">20%</div><div class="foot">3 / 15回（平常時 54%）</div></div>
+  <div class="card" style="--c:var(--slate)"><div class="lbl">直前5日の騰落と、結果の予想外の幅との相関</div>
+    <div class="big">-0.09</div><div class="foot">直前の動きは結果を先取りしていない</div></div>
+</div>
+
+<div class="verdict">
+  <strong>結論</strong>
+  <ul>
+    <li><span class="badge m">実測</span><strong>「利上げ94%なのに据え置き」の型は統計にならない。</strong>直前に本命が90%以上なら194回中193回がその通りで、外れは1994年12月の1回だけ。</li>
+    <li><span class="badge m">実測</span><strong>直前5日には決まった型がない。</strong>利上げ確率80%以上の15回でも直前5日は -3.7%〜+2.2% にばらける。</li>
+    <li><span class="badge m">実測</span><strong>予想通りの利上げでも発表日は下がりやすい。</strong>利上げ確率80%以上の15回で発表日に上がったのは3回（平常時の上昇割合 54% なら偶然でこうなる確率 約1%）。</li>
+    <li><span class="badge m">実測</span><strong>利下げがほぼ確実な会合は、直前5日が上がりやすい</strong>（利下げ確率90%以上の6回すべて上昇）。回数は少ない。</li>
+    <li><span class="badge i">推論</span>切り口を多く試したうえでの数字なので、発表日の偏りもたまたまの可能性は残る。事前確率は発表10分前の値で、数日前の確率で同じ表を作ると的中率は下がるはず（未測定）。</li>
+  </ul>
+</div>
+
+<section>
+  <div class="eyebrow">依頼</div>
+  <h2>本人の依頼（原文ママ）</h2>
+  <p class="quote">FOMC 直前の株価の動きについて調べたい。まず前提として FOMC の前には市場の何%を利上げするか利上げしないかみたいな予想が出ていて、それらと直前の動きの相関みたいなことを調べたい。例えば、その前にもう一つ前提として、予想外の利下げがあったら株価は上がり、予想外の利上げがあったら株価は下がると前提とする。で、利上げ確率が高いと市場に評価されていたのに、据え置きだったというのは実質的に利下げ方向に動いたという解釈をしてほしい。そういう状況の中で、直前の、例えば、利上げ確率が 94% だった時の直前の、94% だった時の、直前数日のヘッジとかによる株価の動きとかを、ヘッジが実際の使用因かはどうでもいいので、統計を取って、どういう動きをしやすいかみたいな結論を出してほしい。</p>
+</section>
+
+<section>
+  <div class="eyebrow">方法</div>
+  <h2>事前確率の作り方とデータ</h2>
+  <div class="steps">
+    <div class="step"><h4>予想外の幅（実測データ）</h4>
+      <p>サンフランシスコ連銀の <a href="https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/" target="_blank" rel="noopener">USMPD</a> の <span class="kv">MP1</span>。声明発表の前10分〜後20分のフェデラルファンド金利先物の変化から計算した「政策金利の予想外の変更幅」。臨時会合は事前に織り込まれないので除外。</p></div>
+    <div class="step"><h4>実際の変更幅</h4>
+      <p>FRBの <a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm" target="_blank" rel="noopener">政策金利変更の履歴</a>。上限・下限のある期間は上限の動き。実施日は会合の翌日のことがあるので会合日から3日以内を対応させた。</p></div>
+    <div class="step"><h4>事前の確率</h4>
+      <p>実際の変更幅 − 予想外の幅 ＝ 発表直前の予想変更幅。これを25bp刻みで挟む2つの結果の確率に直した（例: 予想 +23.5bp →「据え置きか +25bp か」で +25bp が94%）。CME FedWatch と同じ金利先物を元にした考え方。</p>
+      <p>据え置き濃厚の会合も「据え置きか利上げか」「据え置きか利下げか」のどちらかの二択に入る。</p></div>
+    <div class="step"><h4>株価</h4>
+      <p>Yahoo の S&amp;P500・日経平均の日足終値。<b>直前5日</b>＝会合6営業日前の終値→前日終値、<b>前日</b>＝前々日→前日、<b>発表日</b>＝前日→発表日の終値（米国の発表は引け前）。日経は発表時刻に市場が閉まっているので、発表日の終値までの5営業日を直前とした。</p>
+      <p>平常時の基準（1994年以降の全営業日）: 5営業日 平均 +0.19%（上昇 58%）、1日 平均 +0.040%（上昇 54%）。</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">前提の確認</div>
+  <h2>予想外の利下げで上がり、予想外の利上げで下がるか</h2>
+  <p>発表をはさむ30分間のS&amp;P500（USMPDの値）。予想外の幅との相関は <span class="num">-0.30</span>（n=246）。前提は成り立つ。</p>
+  <div class="scroll"><table><thead><tr><th>結果</th><th>回数</th><th>30分の平均騰落</th><th>上昇割合</th></tr></thead><tbody><tr><td>予想より利下げ寄り(-5bp以上)</td><td class="n">17</td><td class="n pos">+0.25%</td><td class="n">76%</td></tr><tr><td>予想より利上げ寄り(+5bp以上)</td><td class="n">10</td><td class="n neg">-0.48%</td><td class="n">10%</td></tr><tr><td>ほぼ予想通り(±2bp以内)</td><td class="n">183</td><td class="n pos">+0.03%</td><td class="n">55%</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <div class="eyebrow">的中率</div>
+  <h2>直前の確率は、どのくらいその通りになったか</h2>
+  <p>「本命」＝市場が一番ありそうと見た結果。確率の数字より実際の的中率の方が高めで、FRBが市場を驚かせないよう事前に地ならしをするためとよく言われる<span class="badge i" style="margin-left:6px">推論</span>。</p>
+  <div class="scroll"><table><thead><tr><th>本命の確率</th><th>回数</th><th>その通り</th><th>的中率</th><th>帯の平均確率</th></tr></thead><tbody><tr class=hl><td>95%〜100%</td><td class="n">166</td><td class="n">166</td><td class="n">100.0%</td><td class="n">98.7%</td></tr><tr class=hl><td>90%〜95%</td><td class="n">28</td><td class="n">27</td><td class="n">96.4%</td><td class="n">92.6%</td></tr><tr><td>80%〜90%</td><td class="n">35</td><td class="n">33</td><td class="n">94.3%</td><td class="n">85.7%</td></tr><tr><td>70%〜80%</td><td class="n">15</td><td class="n">15</td><td class="n">100.0%</td><td class="n">76.8%</td></tr><tr><td>50%〜70%</td><td class="n">18</td><td class="n">14</td><td class="n">77.8%</td><td class="n">58.2%</td></tr></tbody></table></div>
+  <h3>80%以上で外れた会合</h3>
+  <ul><li><strong>1994-12-20</strong>: 事前は +0bp と +25bp のうち高い方が 90%（本命 90%）→ 実際は +0bp。直前5日 +1.88%・発表日 -0.18%</li><li><strong>2002-11-06</strong>: 事前は -50bp と -25bp のうち高い方が 81%（本命 81%）→ 実際は -50bp。直前5日 +3.77%・発表日 +0.91%</li><li><strong>2007-09-18</strong>: 事前は -50bp と -25bp のうち高い方が 85%（本命 85%）→ 実際は -50bp。直前5日 +1.72%・発表日 +2.92%</li></ul>
+  <h3>「利上げ確率50%以上なのに据え置き」（依頼の想定に当たる会合）</h3>
+  <ul><li><strong>1994-12-20</strong>: 利上げ確率 90% → 据え置き。直前5日 +1.88%・前日 -0.19%・発表日 -0.18%</li><li><strong>1996-09-24</strong>: 利上げ確率 52% → 据え置き。直前5日 +0.37%・前日 -0.08%・発表日 -0.13%</li></ul>
+  <p class="small">逆の「利下げ確率50%以上なのに据え置き」は0回。</p>
+</section>
+
+<section>
+  <div class="eyebrow">本題</div>
+  <h2>事前確率別の、直前と発表日の動き</h2>
+  <h3>据え置きか利上げかの二択だった会合（150回）</h3>
+  <div class="scroll"><table><thead><tr><th>区分</th><th>回数</th><th>直前5日 平均</th><th>直前5日 上昇割合</th><th>前日 平均</th><th>発表日 平均</th><th>発表日 上昇割合</th><th>日経 直前5日 平均</th></tr></thead><tbody><tr><td>利上げ確率 0%〜10%</td><td class="n">115</td><td class="n neg">-0.12%</td><td class="n">51%</td><td class="n neg">-0.01%</td><td class="n pos">+0.35%</td><td class="n">63%</td><td class="n neg">-0.13%</td></tr><tr><td>利上げ確率 10%〜50%</td><td class="n">18</td><td class="n pos">+0.57%</td><td class="n">56%</td><td class="n pos">+0.12%</td><td class="n neg">-0.18%</td><td class="n">39%</td><td class="n pos">+0.39%</td></tr><tr><td>利上げ確率 50%〜80%</td><td class="n">2</td><td class="n pos">+0.81%</td><td class="n">100%</td><td class="n neg">-0.10%</td><td class="n pos">+0.86%</td><td class="n">50%</td><td class="n pos">+0.42%</td></tr><tr class=hl><td>利上げ確率 80%〜90%</td><td class="n">6</td><td class="n neg">-0.27%</td><td class="n">33%</td><td class="n pos">+0.49%</td><td class="n neg">-0.73%</td><td class="n">17%</td><td class="n pos">+0.27%</td></tr><tr class=hl><td>利上げ確率 90%〜100%</td><td class="n">9</td><td class="n pos">+0.21%</td><td class="n">67%</td><td class="n pos">+0.03%</td><td class="n pos">+0.04%</td><td class="n">22%</td><td class="n pos">+1.47%</td></tr></tbody></table></div>
+  <h3>据え置きか利下げかの二択だった会合（56回）</h3>
+  <div class="scroll"><table><thead><tr><th>区分</th><th>回数</th><th>直前5日 平均</th><th>直前5日 上昇割合</th><th>前日 平均</th><th>発表日 平均</th><th>発表日 上昇割合</th><th>日経 直前5日 平均</th></tr></thead><tbody><tr><td>利下げ確率 0%〜10%</td><td class="n">36</td><td class="n pos">+0.64%</td><td class="n">67%</td><td class="n pos">+0.27%</td><td class="n pos">+0.12%</td><td class="n">47%</td><td class="n pos">+0.51%</td></tr><tr><td>利下げ確率 10%〜50%</td><td class="n">9</td><td class="n pos">+0.56%</td><td class="n">67%</td><td class="n neg">-0.48%</td><td class="n pos">+0.00%</td><td class="n">67%</td><td class="n neg">-0.47%</td></tr><tr><td>利下げ確率 50%〜80%</td><td class="n">4</td><td class="n pos">+0.11%</td><td class="n">75%</td><td class="n neg">-0.25%</td><td class="n pos">+0.50%</td><td class="n">75%</td><td class="n pos">+2.17%</td></tr><tr class=hl><td>利下げ確率 80%〜90%</td><td class="n">1</td><td class="n pos">+2.83%</td><td class="n">100%</td><td class="n pos">+0.95%</td><td class="n pos">+0.93%</td><td class="n">100%</td><td class="n pos">+2.46%</td></tr><tr class=hl><td>利下げ確率 90%〜100%</td><td class="n">6</td><td class="n pos">+0.90%</td><td class="n">100%</td><td class="n neg">-0.04%</td><td class="n neg">-0.05%</td><td class="n">67%</td><td class="n pos">+0.75%</td></tr></tbody></table></div>
+  <p class="small">50bp・75bp幅の利上げ・利下げが争点だった会合（2022年の大幅利上げなど）は、この2つの二択に入らないので表に含まない。全262回の平均は次のとおり。</p>
+  <div class="scroll"><table><thead><tr><th>区分</th><th>回数</th><th>直前5日 平均</th><th>直前5日 上昇割合</th><th>前日 平均</th><th>発表日 平均</th><th>発表日 上昇割合</th><th>日経 直前5日 平均</th></tr></thead><tbody><tr><td>全会合</td><td class="n">262</td><td class="n pos">+0.24%</td><td class="n">60%</td><td class="n pos">+0.13%</td><td class="n pos">+0.23%</td><td class="n">55%</td><td class="n pos">+0.23%</td></tr></tbody></table></div>
+  <h3>利上げ確率80%以上の各回</h3>
+  <div class="scroll"><table><thead><tr><th>会合</th><th>利上げ確率</th><th>実際</th><th>直前5日</th><th>発表日</th><th>翌日</th></tr></thead><tbody><tr><td class="num">1994-12-20</td><td class="n">90%</td><td class="n">+0bp</td><td class="n pos">+1.88%</td><td class="n neg">-0.18%</td><td class="n pos">+0.55%</td></tr><tr><td class="num">1997-03-25</td><td class="n">80%</td><td class="n">+25bp</td><td class="n neg">-0.61%</td><td class="n neg">-0.23%</td><td class="n pos">+0.18%</td></tr><tr><td class="num">1999-08-24</td><td class="n">85%</td><td class="n">+25bp</td><td class="n pos">+2.21%</td><td class="n pos">+0.24%</td><td class="n pos">+1.34%</td></tr><tr><td class="num">2004-08-10</td><td class="n">94%</td><td class="n">+25bp</td><td class="n neg">-3.74%</td><td class="n pos">+1.30%</td><td class="n neg">-0.30%</td></tr><tr><td class="num">2005-09-20</td><td class="n">82%</td><td class="n">+25bp</td><td class="n neg">-0.77%</td><td class="n neg">-0.79%</td><td class="n neg">-0.91%</td></tr><tr><td class="num">2006-01-31</td><td class="n">96%</td><td class="n">+25bp</td><td class="n pos">+1.69%</td><td class="n neg">-0.40%</td><td class="n pos">+0.19%</td></tr><tr><td class="num">2006-03-28</td><td class="n">98%</td><td class="n">+25bp</td><td class="n neg">-0.27%</td><td class="n neg">-0.64%</td><td class="n pos">+0.75%</td></tr><tr><td class="num">2015-12-16</td><td class="n">92%</td><td class="n">+25bp</td><td class="n neg">-0.98%</td><td class="n pos">+1.45%</td><td class="n neg">-1.50%</td></tr><tr><td class="num">2017-06-14</td><td class="n">92%</td><td class="n">+25bp</td><td class="n pos">+0.45%</td><td class="n neg">-0.10%</td><td class="n neg">-0.22%</td></tr><tr><td class="num">2017-12-13</td><td class="n">98%</td><td class="n">+25bp</td><td class="n pos">+1.31%</td><td class="n neg">-0.05%</td><td class="n neg">-0.41%</td></tr><tr><td class="num">2018-09-26</td><td class="n">96%</td><td class="n">+25bp</td><td class="n pos">+0.39%</td><td class="n neg">-0.33%</td><td class="n pos">+0.28%</td></tr><tr><td class="num">2018-12-19</td><td class="n">90%</td><td class="n">+25bp</td><td class="n neg">-3.44%</td><td class="n neg">-1.54%</td><td class="n neg">-1.58%</td></tr><tr><td class="num">2023-03-22</td><td class="n">90%</td><td class="n">+25bp</td><td class="n pos">+2.13%</td><td class="n neg">-1.65%</td><td class="n pos">+0.30%</td></tr><tr><td class="num">2023-05-03</td><td class="n">94%</td><td class="n">+25bp</td><td class="n pos">+1.18%</td><td class="n neg">-0.70%</td><td class="n neg">-0.72%</td></tr><tr><td class="num">2026-09-16</td><td class="n">88%</td><td class="n">+25bp</td><td class="n neg">-1.14%</td><td class="n neg">-0.45%</td><td class="n pos">+1.14%</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <div class="eyebrow">先取り</div>
+  <h2>直前の動きは結果を先取りしていたか</h2>
+  <p>直前5日の騰落と予想外の幅の相関 <span class="num">-0.09</span>、直前5日と発表日の騰落の相関 <span class="num">-0.10</span>。どちらもほぼゼロ。</p>
+  <div class="scroll"><table><thead><tr><th>区分</th><th>回数</th><th>直前5日 平均</th><th>直前5日 上昇割合</th><th>前日 平均</th><th>発表日 平均</th><th>発表日 上昇割合</th><th>日経 直前5日 平均</th></tr></thead><tbody><tr><td>予想より利下げ寄り(-5bp以上)</td><td class="n">21</td><td class="n pos">+0.36%</td><td class="n">57%</td><td class="n pos">+0.65%</td><td class="n pos">+0.36%</td><td class="n">48%</td><td class="n pos">+0.29%</td></tr><tr><td>予想より利上げ寄り(+5bp以上)</td><td class="n">16</td><td class="n neg">-0.30%</td><td class="n">69%</td><td class="n neg">-0.03%</td><td class="n pos">+0.20%</td><td class="n">50%</td><td class="n neg">-0.32%</td></tr><tr><td>予想通り(±5bp未満)</td><td class="n">225</td><td class="n pos">+0.26%</td><td class="n">59%</td><td class="n pos">+0.09%</td><td class="n pos">+0.22%</td><td class="n">56%</td><td class="n pos">+0.27%</td></tr></tbody></table></div>
+  <h3>年代別</h3>
+  <div class="scroll"><table><thead><tr><th>区分</th><th>回数</th><th>直前5日 平均</th><th>直前5日 上昇割合</th><th>前日 平均</th><th>発表日 平均</th><th>発表日 上昇割合</th><th>日経 直前5日 平均</th></tr></thead><tbody><tr><td>1994〜2007年</td><td class="n">112</td><td class="n pos">+0.19%</td><td class="n">54%</td><td class="n pos">+0.21%</td><td class="n pos">+0.22%</td><td class="n">59%</td><td class="n pos">+0.21%</td></tr><tr><td>2008〜2015年</td><td class="n">64</td><td class="n pos">+0.03%</td><td class="n">58%</td><td class="n pos">+0.04%</td><td class="n pos">+0.53%</td><td class="n">61%</td><td class="n neg">-0.28%</td></tr><tr><td>2016〜2026年</td><td class="n">86</td><td class="n pos">+0.45%</td><td class="n">69%</td><td class="n pos">+0.09%</td><td class="n pos">+0.03%</td><td class="n">44%</td><td class="n pos">+0.64%</td></tr></tbody></table></div>
+  <p>2016年以降は直前5日が上がりやすく（上昇割合 69%）、発表日は伸びない。学術研究では「FOMC発表前の24時間に株が上がる」現象が知られている（Lucca &amp; Moench, 2015）<span class="badge i" style="margin-left:6px">文献・今回は検証していない</span>。</p>
+</section>
+
+<section>
+  <div class="eyebrow">注意</div>
+  <h2>この検証の限界</h2>
+  <div class="caveats">
+    <div class="cv"><h4>確率は発表10分前の値</h4><p>FedWatchの過去の日次確率は無料で手に入らないため、発表直前の先物から逆算した。数日前に94%だったが直前に動いた、という会合はこの表では直前の値で分類される。</p></div>
+    <div class="cv"><h4>確率は25bp刻みの二択に直した近似</h4><p>FedWatchのように複数の幅に確率を割り振ってはいない。予想が+23.5bpなら「0bpか+25bpか」の二択とみなしている。</p></div>
+    <div class="cv"><h4>回数が少ない区分がある</h4><p>利上げ確率80%以上は15回、利下げ確率90%以上は6回。切り口を多く試しているので、偏りの一部は偶然の可能性がある。</p></div>
+    <div class="cv"><h4>2026年のデータ</h4><p>USMPDの最終更新は2026-10-30。株価はYahooの終値。</p></div>
+  </div>
+</section>
+
+<footer>
+  データ: Federal Reserve Bank of San Francisco, U.S. Monetary Policy Event-Study Database（Acosta, Ajello, Bauer, Loria, Miranda-Agrippino, 2025）／ Board of Governors of the Federal Reserve System, Open Market Operations ／ Yahoo Finance（S&amp;P500・日経平均）。<br>
+  集計スクリプト: kabutan-ranking/kensho_fomc（fetch_data.py → analyze.py → build_page.py）。投資判断の根拠にしないこと。
+</footer>
+</div>
+</body>
+</html>
