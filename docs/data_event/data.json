@@ -1273,7 +1273,7 @@
   {
    "date": "2026-11-30",
    "time": "上場日",
-   "name": "IPO ジャパンホームシールド（株）",
+   "name": "IPO ジャパンホームシールド（株）代表者インタビュー",
    "country": "JP",
    "note": "667A・上場承認 2026/10/26",
    "source": "ipo",
@@ -1557,15 +1557,6 @@
    "note": "ASML・日程確定(Yahoo)",
    "source": "kessan",
    "url": "https://finance.yahoo.com/quote/ASML/"
-  },
-  {
-   "date": "2027-01-27",
-   "time": "決算発表",
-   "name": "決算 サムスン電子",
-   "country": "KR",
-   "note": "005930.KS・日程確定(Yahoo)",
-   "source": "kessan",
-   "url": "https://finance.yahoo.com/quote/005930.KS/"
   },
   {
    "date": "2027-01-28",
