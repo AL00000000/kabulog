@@ -788,6 +788,7 @@ footer a { color: var(--accent); }
           <option value="120">直近120営業日</option>
         </optgroup>
         <optgroup label="起点の日を決める" id="pdPinGroup">
+          <option value="ytd">年初来（前年の大納会の終値から）</option>
           <option value="d:2026-09-25">2026-09-25から（9/28-）</option>
           <option value="d:2026-08-31">2026-08-31から（9/1-）</option>
           <option value="d:2026-06-23" selected>2026-06-23から（6.23-）</option>
@@ -3899,6 +3900,8 @@ function pdApplyPreset() {
   document.getElementById("pdToSel").value = dates[dates.length - 1];
   let ymd;
   if (v === "all") ymd = dates[0];
+  // 年初来。新年最初の営業日の値動きから含めたいので、起点は前年の最終営業日(大納会)の終値
+  else if (v === "ytd") ymd = dates.findLast(d => d < dates[dates.length - 1].slice(0, 4) + "-01-01") || dates[0];
   // 起点の日を決めるプリセット。休場日ならその後の最初の営業日にそろえる
   else if (v.startsWith("d:")) ymd = dates.find(d => d >= v.slice(2)) || dates[0];
   else ymd = dates[Math.max(0, dates.length - 1 - parseInt(v, 10))];
