@@ -1,0 +1,58 @@
+{
+ "date": "2026-12-03",
+ "as_of": "2026-12-03 20:30",
+ "counts": {
+  "all": 168,
+  "hit": 2,
+  "weak": 0
+ },
+ "items": [
+  {
+   "id": "1299419",
+   "time": "15:30",
+   "code": "6558",
+   "name": "Ｇ－クックビズ",
+   "title": "（開示事項の経過）希望退職者募集の結果に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261202590688.pdf",
+   "market": "東",
+   "cats": [
+    "人員削減"
+   ],
+   "pdf": {
+    "amounts": [
+     {
+      "k": "特別損失",
+      "v": "約48百万円"
+     }
+    ],
+    "scale": [],
+    "impact": null,
+    "excerpt": null,
+    "chars": 959
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1299348",
+   "time": "11:30",
+   "code": "3445",
+   "name": "ＲＳＴＥＣＨ",
+   "title": "(開示項目の経過)連結子会社（プライムウェーハ事業）の組織再編に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261203590959.pdf",
+   "market": "東",
+   "cats": [
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": null,
+    "excerpt": "本件取引は、プライムウェーハ事業の競争力強化を目的とするものです。GRITEKは、12インチプライ",
+    "chars": 2871
+   },
+   "conf": "高",
+   "repeat": 4
+  }
+ ]
+}
