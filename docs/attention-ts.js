@@ -115,8 +115,15 @@
         const s = c.s;
         r1.append(el('th', 'tv' + (c.member ? ' mem' : ''), yen(s.tv)));
         const th = el('th', 'ts-name' + (c.member ? ' mem' : ''));
-        th.append(el('span', s.name.length <= 6 ? 'nm nw' : 'nm', s.name), el('span', 'cd', s.code));
-        th.title = `${s.code} ${s.name}`;
+        // 銘柄名を押すと株探のチャートタブを別タブで開く
+        const a = el('a', 'stk');
+        a.href = `https://kabutan.jp/stock/chart?code=${encodeURIComponent(s.code)}`;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.draggable = false;
+        a.append(el('span', s.name.length <= 6 ? 'nm nw' : 'nm', s.name), el('span', 'cd', s.code));
+        th.append(a);
+        th.title = `${s.code} ${s.name}（株探のチャートを開く）`;
         head.append(th);
       }
     }
