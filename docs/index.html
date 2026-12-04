@@ -297,6 +297,9 @@ footer a { color: var(--accent); }
 .embed-note a { color: var(--accent); }
 @media (max-width: 720px) {
   .embed { height: calc(100vh - 210px); }
+  /* 注目銘柄はスマホでは画面いっぱいの高さにして、表の中だけで縦横スクロールできるようにする */
+  #view-bottomup .embed { height: calc(100svh - 12px); min-height: 480px; border-radius: 8px; }
+  #view-bottomup .embed-note { font-size: .72rem; padding-bottom: 6px; }
 }
 #g6Tbl tr.late td { background: #2a230f66; }
 #g6Tbl tr.late td:last-child { color: var(--new); font-weight: 600; }

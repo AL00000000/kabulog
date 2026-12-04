@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>注目銘柄 | 株ログ</title>
+<script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script>
 <style>
 :root{color-scheme:dark;font-family:system-ui,"Yu Gothic",sans-serif;background:#0c121c;color:#e2ebf5;line-height:1.8}
 *{box-sizing:border-box}body{margin:0;padding:28px}main{max-width:1100px;margin:auto}
@@ -23,6 +24,19 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 .ts-table thead th.ts-date{z-index:3}.ts-table td.up{color:#ffd9d9}.ts-table td.dn{color:#d9e9ff}
 .ts-note{font-size:12px;color:#95a9bf;margin:8px 2px 0}
 @media(max-width:640px){.ts-table th,.ts-table td{padding:6px 5px}.ts-name{min-width:58px}.ts-wrap{max-height:74vh}header{padding-bottom:12px;margin-bottom:14px}header p{font-size:14px;line-height:1.6}header small{font-size:11px}.views{margin-bottom:12px}}
+/* 株ログのタブに埋め込まれたとき:見出しは親ページにあるので省き、表を枠いっぱいに使う */
+.embedded header{display:none}.embedded body{padding:14px 16px}.embedded .ts-wrap{max-height:calc(100vh - 110px)}
+@media(max-width:640px){
+.embedded body{padding:8px 6px}.views{gap:4px;margin-bottom:8px}.views button{font-size:13px;min-height:34px;padding:3px 12px}
+#ts .ts-head{margin-bottom:6px;gap:2px 8px}#ts h2{font-size:15px}.ts-status{font-size:11px}
+.ts-table{font-size:12px}.ts-table th,.ts-table td{padding:5px 4px}
+.ts-name{min-width:50px;max-width:64px}.ts-name .nm{font-size:11px;line-height:1.2}.ts-name .cd{font-size:10px}
+.ts-table thead tr.tvrow th{height:26px;padding:2px 3px;font-size:10px}.ts-table thead tr:not(.tvrow) th{top:26px}
+.ts-table thead tr.tvrow th.tvl{font-size:10px;line-height:1.1}.tvl small{font-size:9px}
+.ts-date{padding-left:6px!important;padding-right:5px!important}.ts-date small{margin-left:2px;font-size:10px}
+.gbtn{padding:2px 3px;min-height:30px}
+.embedded .ts-wrap{max-height:calc(100vh - 84px)}.ts-note{font-size:11px}
+}
 </style>
 <main>
 <header><div class="eyebrow">個人的メモ / 手動更新</div><h1>注目銘柄</h1><p>個別企業の事業・変化・価格から、気になっている銘柄を整理する。</p><small>株ログに掲載するメモは公開されます。余白のローカルTODOとは別の保存先です。</small></header>
