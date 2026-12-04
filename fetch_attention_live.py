@@ -1,0 +1,82 @@
+# -*- coding: utf-8 -*-
+"""「注目銘柄」タブの当日行(前引け時点の前日比%)を作る。GitHub Actions で平日11:35ごろに動く。
+
+出力: docs/data_groups/attention_live.json
+  {"date": "YYYY-MM-DD", "as_of": "YYYY-MM-DD HH:MM", "p": {code: 前日比%}, "missing": [code...]}
+
+株価は Yahoo Finance の日足(当日分はその時点の値)。前日比 = 現在値 ÷ 前営業日終値 − 1。
+当日の足が無い銘柄(休場・売買停止など)は missing に入れ、別の日の値で埋めない。
+標準ライブラリだけで動く(Actions で pip を使わないため)。
+"""
+import json
+import re
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+BASE = Path(__file__).parent
+LIST = BASE / "docs" / "data_personal" / "bottom-up.json"
+OUT = BASE / "docs" / "data_groups" / "attention_live.json"
+JST = timezone(timedelta(hours=9))
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+HOSTS = ("query1", "query2")
+
+
+def chart(code):
+    last = None
+    for attempt in range(4):
+        host = HOSTS[attempt % 2]
+        url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{code}.T?range=5d&interval=1d"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.load(r)["chart"]["result"][0]
+        except Exception as e:                              # noqa: BLE001
+            last = e
+            time.sleep(2 + attempt * 3)
+    raise RuntimeError(f"{code}: {last}")
+
+
+def main():
+    now = datetime.now(JST)
+    today = now.strftime("%Y-%m-%d")
+    items = json.loads(LIST.read_text(encoding="utf-8")).get("items") or []
+    codes = list(dict.fromkeys(str(x.get("code") or "").upper() for x in items))
+    codes = [c for c in codes if re.fullmatch(r"\d[0-9A-Z]{3}", c)]
+    out, missing = {}, []
+    for code in codes:
+        try:
+            res = chart(code)
+            ts = res.get("timestamp") or []
+            closes = (res.get("indicators", {}).get("quote") or [{}])[0].get("close") or []
+            days = [datetime.fromtimestamp(t, JST).strftime("%Y-%m-%d") for t in ts]
+            price = res.get("meta", {}).get("regularMarketPrice")
+            if not days or days[-1] != today or price is None:
+                missing.append(code)
+                continue
+            prev = next((c for d, c in zip(reversed(days[:-1]), reversed(closes[:-1])) if c), None)
+            if not prev:
+                missing.append(code)
+                continue
+            out[code] = round((price / prev - 1) * 100, 2)
+        except Exception as e:                              # noqa: BLE001
+            print(f"取得失敗 {e}", flush=True)
+            missing.append(code)
+        time.sleep(0.4)
+    if not out:
+        print(f"{today}: 当日の値が1銘柄も無い(休場日か取得失敗)。書き出さない", flush=True)
+        return 0
+    OUT.write_text(json.dumps({"date": today, "as_of": now.strftime("%Y-%m-%d %H:%M"),
+                               "p": out, "missing": missing},
+                              ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"attention_live.json: {len(out)} 銘柄 / 取れず {len(missing)} ({now:%H:%M})", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

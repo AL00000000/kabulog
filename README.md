@@ -181,4 +181,6 @@ py fetch_watch.py --codes 6146  # 銘柄を追加した直後だけ
 - 銘柄は `docs/data_personal/bottom-up.json` の `items`、列の並びは同じファイルの `timeseries_order`(無い銘柄は items の順で右に続く)。
 - 株価は `docs/data_groups/prices.json`(分割補正済み)。`build_group_prices.py` の最後で `build_attention_ts.py` が `docs/data_groups/attention_ts.json` を書く。
 - ページはまず `attention_ts.json` を読み、古い/銘柄が合わないときは `data_groups/prices.json` から同じ計算をする(取りこぼしても表示は最新)。
+- 見出しの金額は直近20営業日の売買代金の1日平均(`data_groups/prices.json` の `tv`、終値×出来高の概算・百万円)。
+- **平日昼の当日行**: GitHub Actions(`.github/workflows/attention-live.yml`)が 11:35 / 11:55 / 12:30 JST に `fetch_attention_live.py` を動かし、Yahooの日足から前引け時点の前日比%を `docs/data_groups/attention_live.json` に書く。その日の分が書けたら後の回は何もしない。ページは当日分が終値データより新しいときだけ一番上に「前引け」行として出す。
 - 米国株など東証コードでない銘柄は表に出ない。

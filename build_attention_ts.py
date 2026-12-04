@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""「注目銘柄」タブの騰落率時系列(直近20営業日の前日比%)を作る。
+"""「注目銘柄」タブの騰落率時系列(直近20営業日の前日比%)と20日平均売買代金(百万円・終値×出来高)を作る。
 
 入力: docs/data_personal/bottom-up.json(銘柄と列の並び timeseries_order)
       docs/data_groups/prices.json(build_group_prices.py が毎日書く終値。分割補正済み)
@@ -51,7 +51,7 @@ def build():
         for i in range(len(dates) - n, len(dates)):
             a, b = c[i - 1], c[i]
             pct.append(round((b / a - 1) * 100, 2) if a and b else None)
-        cols.append({"code": code, "name": names[code], "close": c[-1], "p": pct})
+        cols.append({"code": code, "name": names[code], "close": c[-1], "tv": s.get("tv"), "p": pct})
     out = {"updated": dates[-1], "dates": out_dates, "stocks": cols, "skipped": skipped}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"attention_ts.json: {len(cols)} 銘柄 / {len(out_dates)} 日 ({out_dates[0]}〜{out_dates[-1]})"
