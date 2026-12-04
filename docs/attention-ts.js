@@ -59,8 +59,11 @@
   // 表に並べる列を作る。まとめ対象のテーマは最初の銘柄の位置に「まとめ列」を置き、開いていれば構成銘柄を続ける
   function columns(d) {
     const gmap = new Map((d.groups || []).map((g) => [g.theme, g.label || g.theme]));
+    const gsort = new Map((d.groups || []).map((g) => [g.theme, g.sort || '']));
     const members = new Map();
     for (const s of d.stocks) if (gmap.has(s.theme)) { if (!members.has(s.theme)) members.set(s.theme, []); members.get(s.theme).push(s); }
+    // sort:"tv" のまとめ列は、開いたときの構成銘柄を20日平均売買代金の多い順に並べる(毎日の数字で並び替わる)
+    for (const [t, m] of members) if (gsort.get(t) === 'tv') m.sort((a, b) => (b.tv ?? -1) - (a.tv ?? -1));
     const cols = [], done = new Set();
     for (const s of d.stocks) {
       const m = members.get(s.theme);
@@ -200,7 +203,8 @@
     const fresh = ts && (!idx || ts.updated >= idx.updated) &&
       ts.stocks.every((s) => codes.has(s.code)) &&
       [...codes].every((c) => ts.stocks.some((s) => s.code === c) || (ts.skipped || []).some((s) => s.code === c));
-    if (fresh) return render(ts, live);
+    // まとめ列の設定は bottom-up.json を直接見る(attention_ts.json の作り直しを待たずに反映するため)
+    if (fresh) return render({ ...ts, groups: list.timeseries_groups || ts.groups || [] }, live);
     root.querySelector('.ts-status').textContent = '株価ファイルから計算中…';
     return get('./data_groups/prices.json').then((pr) => render(fromPrices(list, pr), live));
   }).catch(() => {
