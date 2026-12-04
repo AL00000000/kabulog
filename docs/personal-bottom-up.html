@@ -39,13 +39,20 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 }
 @media(pointer:fine){.ts-wrap{cursor:grab}.ts-wrap .gbtn{cursor:pointer}}.ts-wrap.dragging{cursor:grabbing;user-select:none}.ts-wrap.dragging *{cursor:grabbing!important}
 .ts-name a.stk{display:block;color:inherit;text-decoration:none;border-radius:6px;padding:2px 0}.ts-name a.stk .nm{text-decoration:underline;text-decoration-color:#3c5068;text-underline-offset:3px}.ts-name a.stk:hover .nm{color:#68d8d5;text-decoration-color:#68d8d5}.ts-name a.stk:focus-visible{outline:2px solid #68d8d5;outline-offset:1px}@media(pointer:fine){.ts-wrap a.stk{cursor:pointer}}
+/* 上場来高値の更新:金色の枠。半年以上ぶりは一番新しい日だけ点滅 */
+.ts-table td.ath{box-shadow:inset 0 0 0 2px #ffd34d!important;font-weight:700}.ts-table td.ath-long{box-shadow:inset 0 0 0 3px #ffd34d!important}
+.ts-name.ath-name .nm{color:#ffd34d!important}.ts-name .athb{display:block;margin-top:2px;font-size:9px;line-height:1.2;color:#1a1300;background:#ffd34d;border-radius:4px;padding:1px 3px;white-space:normal;font-weight:700}
+@keyframes athBlink{0%,100%{box-shadow:inset 0 0 0 3px #ffd34d}50%{box-shadow:inset 0 0 0 3px rgba(255,211,77,.1);filter:brightness(1.35)}}
+@keyframes athBlinkName{0%,100%{background:#16233a}50%{background:#5a4510}}
+.ts-table td.blink{animation:athBlink 1s ease-in-out infinite}.ts-table thead th.ath-name.blink{animation:athBlinkName 1s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.ts-table td.blink,.ts-table thead th.ath-name.blink{animation:none}.ts-table thead th.ath-name.blink{background:#5a4510}}
 </style>
 <main>
 <header><div class="eyebrow">個人的メモ / 手動更新</div><h1>注目銘柄</h1><p>個別企業の事業・変化・価格から、気になっている銘柄を整理する。</p><small>株ログに掲載するメモは公開されます。余白のローカルTODOとは別の保存先です。</small></header>
 <nav class="views" role="tablist" aria-label="表示の切り替え"><button role="tab" data-v="ts" aria-selected="true">騰落率（20日）</button><button role="tab" data-v="memo" aria-selected="false">メモ</button></nav>
 <section id="ts" data-view="ts"><div class="ts-head"><h2>前日比%の推移</h2><span class="ts-status" role="status">読込中…</span></div>
 <div class="ts-wrap"></div>
-<p class="ts-note">前日比% = 当日終値 ÷ 前営業日終値 − 1（分割補正済み・配当なし）。上が新しい日付。平日11時半すぎからは、一番上に当日の前引け時点の行（前日終値比）が出ます。銘柄名の上の金額は直近20営業日の売買代金の1日平均（終値×出来高で概算）。LLMO関連は7銘柄を1列にまとめた単純平均で、押すと個別の列が開きます（売買代金は合計）。赤=上昇・青=下落、色の濃さは±6%で最大。横にスクロールすると他の銘柄が見えます。銘柄名を押すと株探のチャートが別タブで開きます。</p>
+<p class="ts-note">前日比% = 当日終値 ÷ 前営業日終値 − 1（分割補正済み・配当なし）。上が新しい日付。平日11時半すぎからは、一番上に当日の前引け時点の行（前日終値比）が出ます。銘柄名の上の金額は直近20営業日の売買代金の1日平均（終値×出来高で概算）。LLMO関連は7銘柄を1列にまとめた単純平均で、押すと個別の列が開きます（売買代金は合計）。赤=上昇・青=下落、色の濃さは±6%で最大。横にスクロールすると他の銘柄が見えます。銘柄名を押すと株探のチャートが別タブで開きます。<b style="color:#ffd34d">金色の枠</b>は上場来高値を更新した日（その日の高値が、それより前の全期間の高値を超えた日）。前回の高値から半年以上たっての更新は太い枠で、いちばん上の行（最新日）では点滅し、銘柄名にも印が付きます。Yahoo Financeの日足は2000年前後からしか無いので、それより前の高値は判定に入りません。</p>
 <p class="ts-note ts-skipped"></p></section>
 <div id="memo" data-view="memo" hidden>
 <p>Discord通知（日本時間）：水曜12時に週次、日本株は水曜始値どうし・米国株は火曜始値どうしを比較。毎日17時10分に日次、日本株は当日・米国株は前日の米国現地日の終値前日比。全件に新価格がない日は通知を省略します。</p>

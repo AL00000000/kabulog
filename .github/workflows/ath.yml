@@ -1,0 +1,41 @@
+# 上場来高値の更新を記録する(期間騰落率タブ・注目銘柄タブで目立たせる用)。fetch_ath.py の説明を参照。
+# 大引け後に2回。2回目は Yahoo の日足が遅れて出た銘柄の取りこぼしと、初回の続きを拾う。
+name: ath
+on:
+  schedule:
+    - cron: "40 7 * * 1-5"   # 16:40 JST
+    - cron: "10 9 * * 1-5"   # 18:10 JST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/ath.yml", "fetch_ath.py"]
+permissions:
+  contents: write
+concurrency:
+  group: ath
+  cancel-in-progress: false
+jobs:
+  ath:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: fetch
+        run: python fetch_ath.py --budget 1800
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data_ath
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Update all-time-high records $(TZ=Asia/Tokyo date '+%F %H:%M')"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

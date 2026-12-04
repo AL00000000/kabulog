@@ -83,8 +83,38 @@
     return td;
   }
 
+  // 上場来高値の更新(data_ath/events.json と前引けの attention_live.json の ath)。
+  // 更新した日のマスを金色の枠で囲む。半年以上ぶりの更新は、一番上の行(いちばん新しい日)のときだけ点滅させる
+  let athEv = new Map();
+  function setAth(j) {
+    athEv = new Map();
+    for (const [code, list] of Object.entries((j && j.ev) || {})) athEv.set(code, new Map(list.map((e) => [e[0], { prev: e[1], long: !!e[2] }])));
+  }
+  const athOf = (code, date, live) => live ? ((live.ath || {})[code] ? { prev: live.ath[code][0], long: !!live.ath[code][1] } : null)
+    : (athEv.get(code) || new Map()).get(date) || null;
+  function markAth(td, hits, top) {
+    if (!hits.length) return;
+    const long = hits.some((h) => h.e.long);
+    td.classList.add('ath');
+    if (long) td.classList.add('ath-long');
+    if (long && top) td.classList.add('blink');
+    td.title = hits.map((h) => `${h.name}：上場来高値を更新（前回の高値は ${h.e.prev}${h.e.long ? '・半年以上ぶり' : ''}）`).join('\n');
+  }
+
+  // 一番新しい日に上場来高値を更新した銘柄は、銘柄名も金色にする(半年以上ぶりなら点滅)
+  function markName(th, hits) {
+    if (!hits.length) return;
+    th.classList.add('ath-name');
+    if (hits.some((h) => h.e.long)) th.classList.add('blink');
+    const b = el('span', 'athb', hits.some((h) => h.e.long) ? '上場来高値 半年超' : '上場来高値');
+    th.append(b);
+  }
+
   function render(d, live) {
     last = [d, live];
+    const liveRow = live && live.date > d.dates[d.dates.length - 1];
+    const topDate = liveRow ? live.date : d.dates[d.dates.length - 1];
+    const topHits = (list) => list.map((s) => ({ name: s.name, e: athOf(s.code, topDate, liveRow ? live : null) })).filter((h) => h.e);
     root.querySelector('.ts-status').textContent =
       `${d.dates[0].slice(5).replace('-', '/')}〜${d.dates[d.dates.length - 1].slice(5).replace('-', '/')}・${d.stocks.length}銘柄`;
     const cols = columns(d);
@@ -113,6 +143,7 @@
           render(...last);
         });
         th.append(btn);
+        markName(th, topHits(c.m));
         head.append(th);
       } else {
         const s = c.s;
@@ -127,10 +158,12 @@
         a.append(el('span', s.name.length <= 6 ? 'nm nw' : 'nm', s.name), el('span', 'cd', s.code));
         th.append(a);
         th.title = `${s.code} ${s.name}（株探のチャートを開く）`;
+        markName(th, topHits([s]));
         head.append(th);
       }
     }
     const val = (c, get) => c.kind === 'group' ? mean(c.m.map(get)) : get(c.s);
+    const hitsAt = (c, date, lv) => (c.kind === 'group' ? c.m : [c.s]).map((s) => ({ name: s.name, e: athOf(s.code, date, lv) })).filter((h) => h.e);
     const body = table.createTBody();
     if (live && live.date > d.dates[d.dates.length - 1]) {
       const tr = body.insertRow();
@@ -141,7 +174,7 @@
       td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', '前引け'));
       td0.title = '取得 ' + live.as_of;
       tr.append(td0);
-      for (const c of cols) { const td = cell(val(c, (s) => live.p[s.code])); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); tr.append(td); }
+      for (const c of cols) { const td = cell(val(c, (s) => live.p[s.code])); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, live.date, live), true); tr.append(td); }
     }
     for (let i = d.dates.length - 1; i >= 0; i--) {
       const tr = body.insertRow();
@@ -150,7 +183,7 @@
       td0.scope = 'row';
       td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', WD[dt.getDay()]));
       tr.append(td0);
-      for (const c of cols) { const td = cell(val(c, (s) => s.p[i])); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); tr.append(td); }
+      for (const c of cols) { const td = cell(val(c, (s) => s.p[i])); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, d.dates[i], null), d.dates[i] === topDate); tr.append(td); }
     }
     const wrap = root.querySelector('.ts-wrap');
     const sl = wrap.scrollLeft, st = wrap.scrollTop;
@@ -198,7 +231,9 @@
     get('./data_groups/index.json').catch(() => null),
     get('./data_groups/attention_ts.json').catch(() => null),
     get('./data_groups/attention_live.json').catch(() => null),
-  ]).then(([list, idx, ts, live]) => {
+    get('./data_ath/events.json').catch(() => null),
+  ]).then(([list, idx, ts, live, ath]) => {
+    setAth(ath);
     const codes = new Set((list.items || []).map((x) => String(x.code || '').toUpperCase()));
     const fresh = ts && (!idx || ts.updated >= idx.updated) &&
       ts.stocks.every((s) => codes.has(s.code)) &&

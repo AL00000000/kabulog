@@ -2,7 +2,8 @@
 """「注目銘柄」タブの当日行(前引け時点の前日比%)を作る。GitHub Actions で平日11:35ごろに動く。
 
 出力: docs/data_groups/attention_live.json
-  {"date": "YYYY-MM-DD", "as_of": "YYYY-MM-DD HH:MM", "p": {code: 前日比%}, "missing": [code...]}
+  {"date": "YYYY-MM-DD", "as_of": "YYYY-MM-DD HH:MM", "p": {code: 前日比%}, "missing": [code...],
+   "ath": {code: [更新前の上場来高値の日付, 半年以上ぶりなら1]}}  … その時点までの高値で上場来高値を更新した銘柄
 
 株価は Yahoo Finance の日足(当日分はその時点の値)。前日比 = 現在値 ÷ 前営業日終値 − 1。
 当日の足が無い銘柄(休場・売買停止など)は missing に入れ、別の日の値で埋めない。
@@ -19,6 +20,7 @@ from pathlib import Path
 BASE = Path(__file__).parent
 LIST = BASE / "docs" / "data_personal" / "bottom-up.json"
 OUT = BASE / "docs" / "data_groups" / "attention_live.json"
+ATH = BASE / "docs" / "data_ath" / "state.json"   # fetch_ath.py が大引け後に書く上場来高値
 JST = timezone(timedelta(hours=9))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
@@ -46,7 +48,11 @@ def main():
     items = json.loads(LIST.read_text(encoding="utf-8")).get("items") or []
     codes = list(dict.fromkeys(str(x.get("code") or "").upper() for x in items))
     codes = [c for c in codes if re.fullmatch(r"\d[0-9A-Z]{3}", c)]
-    out, missing = {}, []
+    out, missing, ath = {}, [], {}
+    try:
+        ath_state = json.loads(ATH.read_text(encoding="utf-8")).get("s", {})
+    except Exception:                                       # noqa: BLE001
+        ath_state = {}
     for code in codes:
         try:
             res = chart(code)
@@ -65,6 +71,12 @@ def main():
                 missing.append(code)
                 continue
             out[code] = round((price / prev - 1) * 100, 2)
+            # 当日の高値が前日までの上場来高値を超えていれば記録する(判定は fetch_ath.py と同じ)
+            st = ath_state.get(code)
+            hi = meta.get("regularMarketDayHigh")
+            if st and hi and st[2] < today and hi > st[0] * (1 + 1e-9):
+                long_ = (datetime.fromisoformat(today) - datetime.fromisoformat(st[1])).days >= 182
+                ath[code] = [st[1], 1 if long_ else 0]
         except Exception as e:                              # noqa: BLE001
             print(f"取得失敗 {e}", flush=True)
             missing.append(code)
@@ -73,7 +85,7 @@ def main():
         print(f"{today}: 当日の値が1銘柄も無い(休場日か取得失敗)。書き出さない", flush=True)
         return 0
     OUT.write_text(json.dumps({"date": today, "as_of": now.strftime("%Y-%m-%d %H:%M"),
-                               "p": out, "missing": missing},
+                               "p": out, "missing": missing, "ath": ath},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"attention_live.json: {len(out)} 銘柄 / 取れず {len(missing)} ({now:%H:%M})", flush=True)
     return 0

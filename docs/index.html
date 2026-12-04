@@ -284,6 +284,15 @@ footer a { color: var(--accent); }
 .card .sub b { color: var(--text); font-weight: 600; }
 .card .sub .u { color: var(--up); }
 .card .sub .d { color: var(--down); }
+/* ---- 上場来高値の更新(期間騰落率タブ) ---- */
+td.ath-name { color: #ffd34d; font-weight: 700; }
+.ath-badge { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: .68rem; line-height: 1.5;
+  background: #ffd34d33; color: #ffd34d; border: 1px solid #ffd34d88; font-weight: 700; white-space: nowrap; vertical-align: 1px; }
+.ath-badge.long { background: #ffd34d; color: #1a1300; border-color: #ffd34d; }
+td.ath-long { box-shadow: inset 0 0 0 2px #ffd34d; }
+@keyframes athBlinkTd { 0%, 100% { background: transparent; box-shadow: inset 0 0 0 2px #ffd34d; } 50% { background: #5a451099; box-shadow: inset 0 0 0 2px #ffd34d22; } }
+td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { td.ath-blink { animation: none; background: #5a451099; box-shadow: inset 0 0 0 2px #ffd34d; } }
 /* ---- 外部サイト埋め込み ---- */
 .embed {
   display: block; width: 100%;
@@ -860,7 +869,7 @@ footer a { color: var(--accent); }
     <div data-sub="all">
       <div class="cards" id="pdCards"></div>
       <div class="hintRow">
-        <div class="hint">売買代金ランキング(上位500位)に<b>一度でも登場した銘柄</b>を母集団に、<b>開始日の終値を100として</b>終了日の終値までの騰落率を並べたものです。株価はYahoo Financeの終値で、<b>株式分割・併合だけを遡って調整</b>してあります(配当は調整していません。指数と同じ価格ベースにそろえるため)。<br>
+        <div class="hint">売買代金ランキング(上位500位)に<b>一度でも登場した銘柄</b>を母集団に、<b>開始日の終値を100として</b>終了日の終値までの騰落率を並べたものです。<b>銘柄名が金色で「上場来」の印が付いた銘柄は、終了日に上場来高値を更新</b>したもの（その日の高値が、それより前の全期間の高値を超えた。Yahoo Financeの日足が2000年前後からしか無いので、それより前の高値は判定に入りません）。前回の高値から半年以上たっての更新は「上場来・半年超」と濃い印になり、終了日が最新日なら点滅します。株価はYahoo Financeの終値で、<b>株式分割・併合だけを遡って調整</b>してあります(配当は調整していません。指数と同じ価格ベースにそろえるため)。<br>
         「対TOPIX」= 同じ期間の<b>TOPIX(指数そのもの)</b>の騰落率を引いた超過リターン。<b>株価も指数も配当を含まない価格ベース</b>なので、3月末・9月末の権利落ちは両方が同じように下がって相殺されます。地合いぶんを除いてどれだけ強かったかを見るための列です。「期間高値」は開始日〜終了日の終値ベースの最高値、「高値比」は終値がそこからどれだけ下がったか(0%なら期間の最高値で引けている)、「最大上昇率」は開始日から期間高値までの上昇率です。<b>高値比が大きくマイナスの銘柄は、期間中に急騰したあと大きく戻している</b>ことを意味します。<br>
         「平均売買代金」は直近20営業日の平均(終値×出来高)。小型株のノイズを外すため<b>既定で30億円以上に絞っています</b>(「すべて」で全銘柄、「100億円以上」でさらに絞り込み。同じボタンをもう一度押すと30億円に戻ります)。「代金順位」は最新営業日の売買代金ランキング順位で、空欄は現在500位圏外の銘柄です。<br>
         「1週間騰落率」〜「1年騰落率」は<b>終了日の終値</b>を、その1週間・1か月・3か月・6か月・1年前(休場日ならその前の営業日)の終値と比べたものです。開始日には関係しません。その時点で上場していない銘柄は「-」です。<br>
@@ -3851,8 +3860,25 @@ function pdRenderCards(bench, shown) {
     bcards;
 }
 
+// 上場来高値の更新(data_ath/events.json。GitHub Actions が大引け後に書く)。終了日に更新した銘柄の名前に印を付ける
+let pdAth = null, pdAthLoading = false;
+function pdAthLoad() {
+  if (pdAth || pdAthLoading) return;
+  pdAthLoading = true;
+  fetch("./data_ath/events.json?v=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      pdAth = new Map();
+      for (const [code, list] of Object.entries((j && j.ev) || {}))
+        pdAth.set(code, new Map(list.map(e => [e[0], { prev: e[1], long: !!e[2] }])));
+      if (pdSub !== "grp") pdRenderAll();
+    })
+    .catch(e => console.warn("上場来高値の記録を読めませんでした", e));
+}
+
 function pdRenderAll() {
   if (!pdData) return;
+  pdAthLoad();
   pdBuildHead();
   const { si, ei, bench, skipped } = pdCompute();
   const from = document.getElementById("pdFromSel").value;
@@ -3901,8 +3927,10 @@ function pdRenderAll() {
   } else {
     const frag = document.createDocumentFragment();
     const vis = colVisible("pd", PD_COLS);
+    const latest = to === pdData.dates[pdData.dates.length - 1];
     for (const s of rows) {
       const tr = document.createElement("tr");
+      const ath = pdAth && pdAth.get(s.code) ? pdAth.get(s.code).get(to) : null;
       for (const col of vis) {
         const v = s[col.key];
         const td = document.createElement("td");
@@ -3920,6 +3948,16 @@ function pdRenderAll() {
           else if (col.left) td.className = "tl";
           else if (col.color) td.className = signCls(v);
           td.textContent = col.fmt ? col.fmt(v, s) : (v == null ? "-" : v);
+        }
+        if (ath && col.key === "n") {
+          // 半年以上ぶりの更新は、終了日が最新日のときだけ点滅させる(過去の日を選んだときは太字の印だけ)
+          td.classList.add("ath-name");
+          if (ath.long) td.classList.add(latest ? "ath-blink" : "ath-long");
+          const b = document.createElement("span");
+          b.className = "ath-badge" + (ath.long ? " long" : "");
+          b.textContent = ath.long ? "上場来・半年超" : "上場来";
+          td.appendChild(b);
+          td.title = to + " に上場来高値を更新（前回の高値は " + ath.prev + (ath.long ? "・半年以上ぶり" : "") + "）";
         }
         tr.appendChild(td);
       }
