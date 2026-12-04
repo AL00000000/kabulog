@@ -351,31 +351,49 @@ footer a { color: var(--accent); }
     <div class="tabgroup">
       <span class="tabgroup-label">毎日更新</span>
       <div class="tabgroup-items">
-        <button class="tab" data-tab="ranking">売買代金ランキング</button>
-        <button class="tab" data-tab="turnover">市場活況度</button>
-        <button class="tab" data-tab="baibai">売買代金</button>
-        <button class="tab" data-tab="search">株探検索ランキング</button>
-        <button class="tab" data-tab="event">金融イベント</button>
-        <button class="tab" data-tab="congestion">コールセンター混雑</button>
-        <button class="tab" data-tab="selran">セルラン</button>
-        <button class="tab" data-tab="itayose">GMO板寄せ売買代金</button>
-        <button class="tab" data-tab="intraday">15:24→引け 分析</button>
-        <button class="tab" data-tab="yori">寄付からの値上がり率</button>
-        <button class="tab" data-tab="minute">分足チャート記録</button>
-        <button class="tab" data-tab="min5">TOPIX入替</button>
-        <button class="tab" data-tab="fx">為替・商品</button>
-        <button class="tab" data-tab="sector">業種別騰落</button>
-        <button class="tab" data-tab="stop">ストップ高・安</button>
-        <button class="tab" data-tab="newhigh">新高値</button>
-        <button class="tab" data-tab="lowvolume">出来高52週最低</button>
-        <button class="tab" data-tab="jigyou">事業整理の開示</button>
-        <button class="tab" data-tab="activist">アクティビスト動向</button>
-        <button class="tab" data-tab="stoplow">ストップ安→追証決済時検証</button>
-        <button class="tab" data-tab="streaks">指数連騰日数</button>
-        <button class="tab" data-tab="pts">PTS株価</button>
-        <button class="tab" data-tab="watch">半導体関連</button>
-        <button class="tab" data-tab="ichioshi">イチオシ決算カレンダー</button>
         <button class="tab active" data-tab="period">期間騰落率</button>
+        <button class="tab" data-tab="ranking">売買代金ランキング</button>
+        <button class="tab" data-tab="baibai">売買代金</button>
+        <button class="tab" data-tab="activist">アクティビスト動向</button>
+        <button class="tabgroup-toggle" id="dailyToggle" type="button" aria-expanded="false" aria-controls="dailyTabs"></button>
+        <div class="tabgroup-sub" id="dailyTabs" hidden>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">市場全体・指数</span>
+          <button class="tab" data-tab="turnover">市場活況度</button>
+          <button class="tab" data-tab="streaks">指数連騰日数</button>
+          <button class="tab" data-tab="sector">業種別騰落</button>
+          <button class="tab" data-tab="fx">為替・商品</button>
+          <button class="tab" data-tab="min5">TOPIX入替</button>
+          </div>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">値動き・需給</span>
+          <button class="tab" data-tab="yori">寄付からの値上がり率</button>
+          <button class="tab" data-tab="intraday">15:24→引け 分析</button>
+          <button class="tab" data-tab="itayose">GMO板寄せ売買代金</button>
+          <button class="tab" data-tab="pts">PTS株価</button>
+          <button class="tab" data-tab="stop">ストップ高・安</button>
+          <button class="tab" data-tab="newhigh">新高値</button>
+          <button class="tab" data-tab="lowvolume">出来高52週最低</button>
+          <button class="tab" data-tab="stoplow">ストップ安→追証決済時検証</button>
+          <button class="tab" data-tab="minute">分足チャート記録</button>
+          </div>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">開示・イベント</span>
+          <button class="tab" data-tab="jigyou">事業整理の開示</button>
+          <button class="tab" data-tab="ichioshi">イチオシ決算カレンダー</button>
+          <button class="tab" data-tab="event">金融イベント</button>
+          </div>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">テーマ銘柄</span>
+          <button class="tab" data-tab="watch">半導体関連</button>
+          </div>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">注目度</span>
+          <button class="tab" data-tab="search">株探検索ランキング</button>
+          <button class="tab" data-tab="congestion">コールセンター混雑</button>
+          <button class="tab" data-tab="selran">セルラン</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="tabgroup">
@@ -389,6 +407,8 @@ footer a { color: var(--accent); }
     <div class="tabgroup">
       <span class="tabgroup-label ended">更新終了</span>
       <div class="tabgroup-items">
+        <button class="tabgroup-toggle" id="endedToggle" type="button" aria-expanded="false" aria-controls="endedTabs"></button>
+        <div class="tabgroup-sub" id="endedTabs" hidden>
         <button class="tab is-ended" data-tab="kenshoyearly" title="2026-11-30掲載・自動更新なし">500億円以上の年間騰落率ランキング</button>
         <button class="tab is-ended" data-tab="tsetop5" title="2026-10-21掲載・自動更新なし">東証売買代金TOP5の推移</button>
         <button class="tab is-ended" data-tab="split">分割後1ヶ月騰落</button>
@@ -396,12 +416,11 @@ footer a { color: var(--accent); }
         <button class="tab is-ended" data-tab="karauri5" title="松井アプリから手動読み取り・自動更新なし">空売り5日集計</button>
         <button class="tab is-ended" data-tab="uchu">宇宙銘柄</button>
         <button class="tab is-ended" data-tab="topix">TOPIX入替確定(推定)</button>
-      </div>
-    </div>
-    <div class="tabgroup">
-      <span class="tabgroup-label">歴史的出来事</span>
-      <div class="tabgroup-items">
-        <button class="tab" data-tab="soxhistory">SOX指数と半導体史</button>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">歴史的出来事</span>
+          <button class="tab" data-tab="soxhistory">SOX指数と半導体史</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="tabgroup">
@@ -5143,19 +5162,26 @@ function switchTab(name) {
   clearBadge(name);   // 開いたら既読にしてNEWを消す
   kenshoToggleSync();
 }
-/* 仮説検証は普段は畳んでおく。畳んだ中のタブを開いているときはボタンを強調して、見失わないようにする */
+/* 仮説検証・毎日更新の後半・更新終了は普段は畳んでおく。畳んだ中のタブを開いているときはボタンを強調して、見失わないようにする */
+const TAB_TOGGLES = [["dailyToggle", "dailyTabs"], ["endedToggle", "endedTabs"], ["kenshoToggle", "kenshoTabs"]];
 function kenshoToggleSync() {
-  const btn = document.getElementById("kenshoToggle"), box = document.getElementById("kenshoTabs");
-  const open = !box.hidden;
-  btn.setAttribute("aria-expanded", open);
-  btn.textContent = open ? "閉じる ▴" : box.querySelectorAll(".tab").length + "件を表示 ▾";
-  btn.classList.toggle("has-active", !open && !!box.querySelector(".tab.active"));
+  for (const [bid, xid] of TAB_TOGGLES) {
+    const btn = document.getElementById(bid), box = document.getElementById(xid);
+    if (!btn || !box) continue;
+    const open = !box.hidden;
+    btn.setAttribute("aria-expanded", open);
+    btn.textContent = open ? "閉じる ▴" : box.querySelectorAll(".tab").length + "件を表示 ▾";
+    btn.classList.toggle("has-active", !open && !!box.querySelector(".tab.active"));
+  }
 }
-document.getElementById("kenshoToggle").onclick = () => {
-  const box = document.getElementById("kenshoTabs");
-  box.hidden = !box.hidden;
-  kenshoToggleSync();
-};
+for (const [bid, xid] of TAB_TOGGLES) {
+  const btn = document.getElementById(bid);
+  if (btn) btn.onclick = () => {
+    const box = document.getElementById(xid);
+    box.hidden = !box.hidden;
+    kenshoToggleSync();
+  };
+}
 document.querySelectorAll(".tab").forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
 switchTab(location.hash === "#bottomup" ? "bottomup" : location.hash === "#fusei" ? "fusei" : "period");
 
