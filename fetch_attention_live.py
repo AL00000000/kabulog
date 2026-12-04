@@ -53,11 +53,14 @@ def main():
             ts = res.get("timestamp") or []
             closes = (res.get("indicators", {}).get("quote") or [{}])[0].get("close") or []
             days = [datetime.fromtimestamp(t, JST).strftime("%Y-%m-%d") for t in ts]
-            price = res.get("meta", {}).get("regularMarketPrice")
-            if not days or days[-1] != today or price is None:
+            meta = res.get("meta", {})
+            price = meta.get("regularMarketPrice")
+            mt = meta.get("regularMarketTime")
+            # 当日に約定があるかは regularMarketTime で見る(日足の当日分が遅れて出ない銘柄があるため)
+            if price is None or not mt or datetime.fromtimestamp(mt, JST).strftime("%Y-%m-%d") != today:
                 missing.append(code)
                 continue
-            prev = next((c for d, c in zip(reversed(days[:-1]), reversed(closes[:-1])) if c), None)
+            prev = next((c for d, c in zip(reversed(days), reversed(closes)) if c and d < today), None)
             if not prev:
                 missing.append(code)
                 continue
