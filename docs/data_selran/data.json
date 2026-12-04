@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "apps": {
   "1015521325": {
    "name": "Fate/Grand Order",
@@ -2989,29 +2989,52 @@
    "apps": {
     "6756641135": {
      "name": "ホロライブドリームス",
-     "last": 75,
+     "last": 89,
      "high": 74,
-     "low": 75,
+     "low": 89,
+     "samples": 288
+    },
+    "951627670": {
+     "name": "ドラゴンボールZ ドッカンバトル",
+     "last": 227,
+     "high": 204,
+     "low": 227,
+     "samples": 288
+    }
+   },
+   "top1": {
+    "name": "ChatGPT",
+    "apid": "6448311069"
+   },
+   "top1_others": [
+    {
+     "name": "eFootball™",
+     "apid": "1117270703"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "apps": {
+    "6756641135": {
+     "name": "ホロライブドリームス",
+     "last": 86,
+     "high": 83,
+     "low": 89,
      "samples": 103
     },
     "951627670": {
      "name": "ドラゴンボールZ ドッカンバトル",
-     "last": 205,
-     "high": 205,
-     "low": 213,
+     "last": 229,
+     "high": 224,
+     "low": 229,
      "samples": 103
     }
    },
    "top1": {
-    "name": "eFootball™",
-    "apid": "1117270703"
-   },
-   "top1_others": [
-    {
-     "name": "ChatGPT",
-     "apid": "6448311069"
-    }
-   ]
+    "name": "ChatGPT",
+    "apid": "6448311069"
+   }
   }
  ]
 }
