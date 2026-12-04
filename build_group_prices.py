@@ -297,6 +297,13 @@ def main():
           f"({START}〜{split} / 古い起点日を選んだときだけ)", flush=True)
     print(f"  data_long/period.json   {mb(LONG / 'period.json'):.2f}MB "
           f"(全銘柄 {len(old)}銘柄 / 5年キャッシュ無し {nodata}銘柄は過去を出せない)", flush=True)
+
+    # 「注目銘柄」タブの騰落率時系列。失敗してもグループ別の出力は守る
+    try:
+        import build_attention_ts
+        build_attention_ts.build()
+    except Exception as e:                                  # noqa: BLE001
+        print(f"attention_ts.json の作成に失敗: {e}", flush=True)
     return 0
 
 

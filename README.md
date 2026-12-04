@@ -173,3 +173,12 @@ py fetch_watch.py --codes 6146  # 銘柄を追加した直後だけ
 
 - データの取得元は kabutan.jp です。データの正確性は保証しません。投資判断は自己責任でお願いします。
 - 市場休場日は更新されません。
+
+## 注目銘柄の騰落率時系列
+
+「注目銘柄」タブ(`docs/personal-bottom-up.html`)の「騰落率(20日)」表示。行=直近20営業日(新しい順)、列=銘柄、値=前日比%。
+
+- 銘柄は `docs/data_personal/bottom-up.json` の `items`、列の並びは同じファイルの `timeseries_order`(無い銘柄は items の順で右に続く)。
+- 株価は `docs/data_groups/prices.json`(分割補正済み)。`build_group_prices.py` の最後で `build_attention_ts.py` が `docs/data_groups/attention_ts.json` を書く。
+- ページはまず `attention_ts.json` を読み、古い/銘柄が合わないときは `data_groups/prices.json` から同じ計算をする(取りこぼしても表示は最新)。
+- 米国株など東証コードでない銘柄は表に出ない。
