@@ -208,6 +208,10 @@ footer a { color: var(--accent); }
 .tabgroup-new .tabgroup-label { color: var(--new); }
 .tab-home { display: none; }
 .tabgroup[hidden] { display: none; }
+.wkSmall { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 4px 10px; font-size: .88rem; }
+.wkSmall label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 32px; }
+.wkSmall input { width: 18px; height: 18px; accent-color: var(--accent); }
+.wkSmallNote { color: var(--muted); font-size: .8rem; }
 /* 更新終了は破線で「止まっている」ことを形でも示す */
 .tab.is-ended { border-style: dashed; opacity: .72; }
 .tab.is-ended:hover, .tab.is-ended.active { opacity: 1; }
@@ -911,17 +915,18 @@ footer a { color: var(--accent); }
       <span class="stat" id="wkStat"></span>
     </div>
     <div class="banner" id="wkBanner">読み込み中…</div>
-    <div class="hintRow">
-      <div class="hint"><b>1週間の騰落率(過去1週間リターン)のランキング</b>を、毎週金曜に記録して積み上げていくログです。上昇側・下落側の両方を残しています。<br>
-      <b>2024年10月〜2025年12月ぶんは、手動でスプレッドシートに記録していたものを取り込んだデータ</b>です（各週の上位90銘柄前後・上昇側のみ）。自動取得に切り替わった週からは上昇・下落とも300銘柄ずつ入っています。手動ぶんの基準日はシート名の週範囲から割り出した金曜日です。<br>
-      <b>「基準日」はサイト側が1週間リターンを計算した日付</b>で、株マップ.comの表記をそのまま持ってきています。取得時点の株価は「株価時点」に出しており、基準日と1日ずれることがあります(サイトのファクター値は前営業日基準で更新されるため)。<br>
-      「25日乖離」は25日移動平均からの乖離率で、<b>大きくプラスなら短期的に上がりすぎ</b>の目安です。「売買代金」は取得時点の値で、小型株のノイズを外したいときは下限を入れて絞り込めます。列見出しクリックで並び替えできます。</div>
-    </div>
+    <div class="wkSmall"><label><input type="checkbox" id="wkShowSmall"> 売買代金50億円未満も表示</label><span class="wkSmallNote" id="wkSmallNote"></span></div>
     <div class="tablecard">
       <table id="wkTbl">
         <thead><tr id="wkHeadRow"></tr></thead>
         <tbody id="wkBody"><tr><td class="loading" colspan="10">読み込み中…</td></tr></tbody>
       </table>
+    </div>
+    <div class="hintRow">
+      <div class="hint"><b>1週間の騰落率(過去1週間リターン)のランキング</b>を、毎週金曜に記録して積み上げていくログです。上昇側・下落側の両方を残しています。<br>
+      <b>2024年10月〜2025年12月ぶんは、手動でスプレッドシートに記録していたものを取り込んだデータ</b>です（各週の上位90銘柄前後・上昇側のみ）。自動取得に切り替わった週からは上昇・下落とも300銘柄ずつ入っています。手動ぶんの基準日はシート名の週範囲から割り出した金曜日です。<br>
+      <b>「基準日」はサイト側が1週間リターンを計算した日付</b>で、株マップ.comの表記をそのまま持ってきています。取得時点の株価は「株価時点」に出しており、基準日と1日ずれることがあります(サイトのファクター値は前営業日基準で更新されるため)。<br>
+      「25日乖離」は25日移動平均からの乖離率で、<b>大きくプラスなら短期的に上がりすぎ</b>の目安です。「売買代金」は取得時点の値で、<b>初期表示では売買代金50億円未満の銘柄を隠しています</b>（表の上のチェックで表示）。さらに絞りたいときは上の「売買代金 ≧」に下限を入れます。列見出しクリックで並び替えできます。</div>
     </div>
     <footer>
       データ取得元: <a href="https://jp.kabumap.com/servlets/kabumap/Action?SRC=stockRanking/base&ind=rtn1w&exch=all&d=d" target="_blank" rel="noopener">株マップ.com 株式ランキング(過去1週間リターン・全市場)</a> / 市場休場日は更新されません。<br>
@@ -4691,6 +4696,7 @@ async function skInit() {
 // ===== 週間騰落ログ =====
 let wkInited = false, wkIdx = null, wkData = null, wkSort = "rank", wkAsc = true;
 const wkCache = new Map();
+const WK_SMALL_LINE = 5000;   // 50億円(百万円単位)
 
 const WK_COLS = [
   { key: "rank",    label: "順位",   num: r => r.rank },
@@ -4732,10 +4738,12 @@ function wkRows() {
   const dir = document.getElementById("wkDirSel").value;
   const q = document.getElementById("wkQ").value.trim().toLowerCase();
   const sec = document.getElementById("wkSectorSel").value;
-  const minV = (+document.getElementById("wkMinVal").value || 0) * 100; // 億円→百万円
+  // 既定では売買代金50億円未満を隠す(本人の指定 2026-12-04)。チェックで表示。売買代金の無い行は判断できないので残す
+  const small = document.getElementById("wkShowSmall").checked;
+  const minV = Math.max((+document.getElementById("wkMinVal").value || 0) * 100, small ? 0 : WK_SMALL_LINE); // 億円→百万円
   let rows = (wkData[dir] || []).filter(r =>
     (!sec || r.sector === sec)
-    && (!minV || (r.value ?? 0) >= minV)
+    && (!minV || r.value == null || r.value >= minV)
     && (!q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q)));
 
   const col = WK_COLS.find(c => c.key === wkSort) || WK_COLS[0];
@@ -4815,6 +4823,9 @@ function wkRender() {
   tb.appendChild(frag);
   document.getElementById("wkStat").innerHTML =
     "表示 <b>" + rows.length + "</b> / " + total + " 銘柄";
+  const hiddenSmall = document.getElementById("wkShowSmall").checked ? 0
+    : (wkData[dir] || []).filter(r => r.value != null && r.value < WK_SMALL_LINE).length;
+  document.getElementById("wkSmallNote").textContent = hiddenSmall ? "（この週は " + hiddenSmall + " 銘柄を非表示中）" : "";
 
   const wd = "日月火水木金土"[new Date(wkData.base + "T00:00:00+09:00").getDay()];
   const manual = wkData.source === "manual-sheet";
@@ -4865,6 +4876,7 @@ async function wkInit() {
   document.getElementById("wkDirSel").onchange = () => { wkUpdateSectors(); wkRender(); };
   document.getElementById("wkSectorSel").onchange = wkRender;
   document.getElementById("wkMinVal").oninput = wkRender;
+  document.getElementById("wkShowSmall").onchange = wkRender;
   document.getElementById("wkQ").oninput = wkRender;
   if (wkIdx.dates.length) await wkShow(wkIdx.dates[0]);
 }
