@@ -417,7 +417,7 @@ def cmd_line(args):
 # ---------------------------------------------------------------- エントリポイント
 
 def build_parser():
-    p = argparse.ArgumentParser(description="監視銘柄リストの編集")
+    p = argparse.ArgumentParser(description="半導体関連(旧・監視銘柄リスト)の編集")
     sub = p.add_subparsers(dest="command", required=True)
 
     s = sub.add_parser("ls", help="リスト/フォルダをツリー表示")

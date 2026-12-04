@@ -51,7 +51,7 @@ RAWCLOSE = BASE / "cache_period" / "raw_close.json"   # 未調整の最新終値
 
 OUT0901 = BASE / "docs" / "data_0901"
 TOPIX_SUMMARY = BASE / "docs" / "data_topix" / "summary.json"
-WATCHLIST = BASE / "docs" / "data_watch" / "watchlist.json"   # 監視銘柄リスト(AI関連グループの元)
+WATCHLIST = BASE / "docs" / "data_watch" / "watchlist.json"   # 半導体関連リスト(AI関連グループの元)
 BOTTOMUP = BASE / "docs" / "data_personal" / "bottom-up.json"   # 「注目銘柄」タブのリスト
 START_0901 = "2026-08-31"  # 「9/1-」タブの起点。この日の終値を基準にするので9/1当日の値動きから乗る
 PASSIVE_0901 = 0.12        # パッシブ保有 ÷ 浮動株時価総額(TOPIXのウエイトは浮動株基準なので全銘柄共通)
@@ -182,7 +182,7 @@ def load_groups():
 
 
 def watchlist_ai_group():
-    """監視銘柄リストの「AI半導体」フォルダ(配下フォルダも全部)を「AI関連」グループにする。
+    """半導体関連リストの「AI半導体」フォルダ(配下フォルダも全部)を「AI関連」グループにする。
 
     フォルダに銘柄を足せば翌日の定時実行で自動的にグループにも入る。
     「AI日経」(日経225のうちウエートの大きいAI関連)は groups_623.csv に固定で持つ。"""
