@@ -152,6 +152,37 @@
       : '';
   }
 
+  // マウスで表を掴んでドラッグするとスクロールする(スマホ・タブレットは指で元々スクロールできるので触らない)
+  (function dragScroll() {
+    const wrap = root.querySelector('.ts-wrap');
+    if (!wrap) return;
+    let st = null, moved = false;
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      st = { x: e.clientX, y: e.clientY, l: wrap.scrollLeft, t: wrap.scrollTop, id: e.pointerId };
+      moved = false;
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (!st || e.pointerId !== st.id) return;
+      const dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      if (!moved) { moved = true; wrap.classList.add('dragging'); try { wrap.setPointerCapture(st.id); } catch (err) { /* 古いブラウザ */ } }
+      wrap.scrollLeft = st.l - dx;
+      wrap.scrollTop = st.t - dy;
+      e.preventDefault();
+    });
+    const end = (e) => {
+      if (!st || e.pointerId !== st.id) return;
+      st = null;
+      wrap.classList.remove('dragging');
+    };
+    wrap.addEventListener('pointerup', end);
+    wrap.addEventListener('pointercancel', end);
+    // ドラッグ直後のクリック(まとめ列ボタンの開閉など)は無視する
+    wrap.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    wrap.addEventListener('dragstart', (e) => e.preventDefault());
+  })();
+
   Promise.all([
     get('./data_personal/bottom-up.json'),
     get('./data_groups/index.json').catch(() => null),
