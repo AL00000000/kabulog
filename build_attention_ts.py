@@ -31,6 +31,7 @@ def build():
     order = [str(c).upper() for c in lst.get("timeseries_order") or []]
     codes = list(dict.fromkeys(order + [str(x.get("code") or "").upper() for x in items]))
     names = {str(x.get("code") or "").upper(): x.get("name") or "" for x in items}
+    themes = {str(x.get("code") or "").upper(): x.get("theme") or "" for x in items}
     codes = [c for c in codes if c in names]          # リストから消した銘柄は出さない
 
     pr = load(PRICES)
@@ -51,8 +52,9 @@ def build():
         for i in range(len(dates) - n, len(dates)):
             a, b = c[i - 1], c[i]
             pct.append(round((b / a - 1) * 100, 2) if a and b else None)
-        cols.append({"code": code, "name": names[code], "close": c[-1], "tv": s.get("tv"), "p": pct})
-    out = {"updated": dates[-1], "dates": out_dates, "stocks": cols, "skipped": skipped}
+        cols.append({"code": code, "name": names[code], "close": c[-1], "tv": s.get("tv"), "theme": themes[code], "p": pct})
+    out = {"updated": dates[-1], "dates": out_dates, "stocks": cols, "skipped": skipped,
+           "groups": lst.get("timeseries_groups") or []}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"attention_ts.json: {len(cols)} 銘柄 / {len(out_dates)} 日 ({out_dates[0]}〜{out_dates[-1]})"
           + (f" / 対象外 {len(skipped)}" if skipped else ""), flush=True)
