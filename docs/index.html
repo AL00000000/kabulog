@@ -204,6 +204,10 @@ footer a { color: var(--accent); }
   border-radius: 8px; padding: 8px 12px; font: inherit; font-size: .85rem; cursor: pointer;
 }
 .tabgroup-toggle:hover, .tabgroup-toggle.has-active { color: var(--text); border-color: var(--accent); }
+/* NEWが付いている間だけタブをここへ移す(元の場所には目印を残して戻す) */
+.tabgroup-new .tabgroup-label { color: var(--new); }
+.tab-home { display: none; }
+.tabgroup[hidden] { display: none; }
 /* 更新終了は破線で「止まっている」ことを形でも示す */
 .tab.is-ended { border-style: dashed; opacity: .72; }
 .tab.is-ended:hover, .tab.is-ended.active { opacity: 1; }
@@ -348,6 +352,10 @@ footer a { color: var(--accent); }
   </header>
 
   <nav class="tabs">
+    <div class="tabgroup tabgroup-new" id="newGroup" hidden>
+      <span class="tabgroup-label">NEW</span>
+      <div class="tabgroup-items" id="newTabs"></div>
+    </div>
     <div class="tabgroup">
       <span class="tabgroup-label">毎日更新</span>
       <div class="tabgroup-items">
@@ -5160,6 +5168,7 @@ function switchTab(name) {
   const ifr = view.querySelector("iframe[data-src]");
   if (ifr && !ifr.src) ifr.src = ifr.dataset.src;
   clearBadge(name);   // 開いたら既読にしてNEWを消す
+  if (typeof returnReadTabs === "function") returnReadTabs(name);
   kenshoToggleSync();
 }
 /* 仮説検証・毎日更新の後半・更新終了は普段は畳んでおく。畳んだ中のタブを開いているときはボタンを強調して、見失わないようにする */
@@ -5233,6 +5242,41 @@ const SEEN_KEY = "kabutanTabSeen";
 const readSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; } };
 const writeSeen = o => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (e) { /* 保存できなくても表示は続行 */ } };
 
+/* NEWの付いたタブは一番上の「NEW」段へ移し、元の場所には目印(.tab-home)を残す。
+   開いて既読になったタブは、見ている間はそのまま置き、別のタブへ移ったときに元の場所へ戻す。 */
+document.querySelectorAll(".tab").forEach((b, i) => { b.dataset.order = i; });
+function moveToNew(btn) {
+  if (btn.closest("#newTabs")) return;
+  const home = document.createElement("span");
+  home.className = "tab-home";
+  home.dataset.home = btn.dataset.tab;
+  btn.before(home);
+  const box = document.getElementById("newTabs");
+  const after = [...box.children].find(x => +x.dataset.order > +btn.dataset.order);
+  box.insertBefore(btn, after || null);
+  syncNewGroup();
+}
+function returnHome(btn) {
+  const home = document.querySelector(`.tab-home[data-home="${btn.dataset.tab}"]`);
+  if (!home) return;
+  home.replaceWith(btn);
+  syncNewGroup();
+}
+function syncNewGroup() {
+  document.getElementById("newGroup").hidden = !document.getElementById("newTabs").children.length;
+  // タブが全部NEW段へ移って空になった段は見出しごと隠す
+  document.querySelectorAll(".tabs .tabgroup:not(#newGroup)").forEach(g => {
+    g.hidden = !g.querySelector(".tab, .tabgroup-toggle");
+  });
+  kenshoToggleSync();
+}
+// 既読になったタブのうち、今開いているもの以外を元の場所へ戻す
+function returnReadTabs(activeName) {
+  document.querySelectorAll("#newTabs .tab").forEach(b => {
+    if (!b.querySelector(".newbadge") && b.dataset.tab !== activeName) returnHome(b);
+  });
+}
+
 function clearBadge(name) {
   const btn = document.querySelector(`.tab[data-tab="${name}"]`);
   const ymd = btn && btn.dataset.latest;
@@ -5295,6 +5339,7 @@ async function markUpdates() {
     b.textContent = "NEW";
     b.setAttribute("aria-label", `${ymd}に更新されました（未読）`);
     btn.appendChild(b);
+    if (!btn.classList.contains("active")) moveToNew(btn);
   }));
 
   // 初期表示中のタブは開いている扱いにして既読化
