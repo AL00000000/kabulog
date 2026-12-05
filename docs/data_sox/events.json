@@ -1,5 +1,5 @@
 {
-  "researched_at": "2026-11-28",
+  "researched_at": "2026-12-05",
   "scope": "半導体史の主要事象と、高値更新直前1〜14暦日のニュース候補。原因や網羅性を保証しない。",
   "pending": [
     {
@@ -2382,6 +2382,148 @@
         }
       ],
       "checked_at": "2026-11-28"
+    },
+    {
+      "id": "nvidia-export-compliance-2026nov",
+      "date": "2026-11-30",
+      "title": "NVIDIAが輸出管理・国家安全保障の順守体制拡充を発表",
+      "short": "NVIDIA輸出管理体制拡充",
+      "kind": "industry",
+      "evidence": "会社公式発表と当日のReuters報道を照合",
+      "note": "11/30米国9時に公表。米国外のNeocloud向けFleet Intelligenceによる製品の位置・識別確認、出荷後の現地確認、リモート利用規則への対応を説明。新設の最高コンプライアンス責任者はCEOと取締役会へ報告するとした。Reutersはこの報告系統への統治上の懸念も報道。会社の改善策であって、既存調査の終結や違反の不存在を認定したものではない。12/4急落に近接する事象として収録するが、改善策そのものを下落原因とは扱わない。",
+      "sources": [
+        {
+          "label": "NVIDIA 11/30 9:00 ET：公式発表",
+          "url": "https://www.globenewswire.com/news-release/2026/11/30/3411956/0/en/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs.html"
+        },
+        {
+          "label": "Reuters 11/30：順守体制と報告系統の論点",
+          "url": "https://www.investing.com/news/stock-market-news/nvidia-to-deploy-tracking-tools-to-curb-chip-smuggling-5056198"
+        }
+      ],
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "marvell-2027q3",
+      "date": "2026-12-01",
+      "market_date": "2026-12-02",
+      "title": "Marvell決算・AI売上見通し引き上げとLumentum取引の進捗更新",
+      "short": "Marvell決算・取引進捗",
+      "kind": "industry",
+      "evidence": "会社8-K添付決算と当日のReuters引け後報道を照合",
+      "note": "12/1米国引け後に発表。四半期売上高31億5,500万ドル（前年同期比52%増）、データセンター売上の伸びは75%。会社は2028年度売上見通しを再度引き上げると説明し、Lumentumとの取引の登録・共同委任状資料を提出。買収の第一報・完了ではなく、契約は11/1、公式合意公表は11/2に先行していた案件の追加情報。Reutersは見通し上方修正の一方で取引への懸念から時間外で株価が下落したと報道。市場対応日は12/2で、同日のSOXは-2.5942%。業績と取引懸念を分け、12/4の指数急落の原因とは断定しない。",
+      "sources": [
+        {
+          "label": "Marvell 12/1：公式決算とLumentum取引更新",
+          "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-133339/tm2630963d1_ex99-1.htm"
+        },
+        {
+          "label": "Marvell 11/2：先行する合意の8-K",
+          "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001193125-26-442717/d352474d8k.htm"
+        },
+        {
+          "label": "Reuters 12/1：見通しと取引懸念、時間外反応",
+          "url": "https://ca.marketscreener.com/news/marvell-lifts-full-year-revenue-outlook-shares-slip-on-lumentum-deal-worries-ce7851dfd08df721"
+        }
+      ],
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "huang-senate-hearing-2026dec",
+      "date": "2026-12-03",
+      "title": "Huangが米上院銀行委員会で輸出管理について公開証言",
+      "short": "Huang上院公開証言",
+      "kind": "macro",
+      "evidence": "委員会一次資料・議員の当日報告とAP報道を照合",
+      "note": "上院銀行委員会が12/3米東部10時から輸出管理の監督に関する公聴会を開催し、Huangが証言。Cramer議員の当日発表は国家安全保障や輸出管理遵守などへの質問を記録。APも超党派の厳しい追及と継続する調査を報道した。証言や議員の疑問を法令違反の確定としない。SOXは当日+3.9005%、翌12/4 -6.3966%で、証言が直ちに指数急落を招いたとは言えない。",
+      "sources": [
+        {
+          "label": "上院銀行委員会 12/3：公聴会・証人・開始時刻",
+          "url": "https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls"
+        },
+        {
+          "label": "Cramer議員 12/3：当日の質疑内容",
+          "url": "https://www.cramer.senate.gov/news/press-releases/cramer-questions-reinstated-nvidia-ceo-huang-at-banking-hearing-on-national-security-us-export-controls"
+        },
+        {
+          "label": "AP 12/3：公聴会の当日報道",
+          "url": "https://apnews.com/article/da122cf25a7d0532bc2c5c2cf8b04634"
+        }
+      ],
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "us-jobs-november-2026",
+      "date": "2026-12-04",
+      "title": "米11月雇用統計、非農業雇用6,000人減・失業率4.0%",
+      "short": "米雇用6,000人減",
+      "kind": "macro",
+      "evidence": "BLSの12/4当初公表値と当日の報道を照合",
+      "note": "BLSが12/4米東部8:30に公表した11月の非農業部門雇用は6,000人減、失業率は4.0%。当初発表の記録で、将来の改定値とは区別する。APは予想より弱い雇用で金利上昇懸念が和らぐ一方、景気への疑問も生じたと報道。SOXは-6.3966%だが、NVIDIAの提出遅延観測やAI投資への不安が併存し、雇用統計のみを原因とは確認できない。BLSリンクは最新版へ更新されるため、数値は2026/12/4公表版として固定記載。",
+      "sources": [
+        {
+          "label": "BLS 12/4 8:30 ET公表版（確認時点の現行ページ）",
+          "url": "https://www.bls.gov/news.release/empsit.nr0.htm"
+        },
+        {
+          "label": "Axios 12/4：雇用6,000人減・失業率4%",
+          "url": "https://www.axios.com/2026/12/04/jobs-november-federal-reserve-trump"
+        },
+        {
+          "label": "AP 12/4：弱い雇用とAI株売りを併記",
+          "url": "https://apnews.com/article/241e864d287230b0b68d809d508db46d"
+        }
+      ],
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "nvidia-10q-delay-report-2026",
+      "date": "2026-12-04",
+      "title": "NVIDIAの10-Q提出が遅れる見込みとSemafor記者、Reutersが追報",
+      "short": "NVIDIA提出遅延の観測",
+      "kind": "industry",
+      "evidence": "取引時間中までに出た報道、正式届出とは段階を分離",
+      "note": "12/4、Semafor記者の関係者情報をReutersが追報。期日当日の10-Q提出が遅れる見込みという段階で、理由や正式な期限超過の確認はこの報道時点では未確定。取引中のNVIDIA売りと同日SOX -6.3966%に近い候補。引け後16:45の正式届出・内部統制の重要な不備の公表を、取引中にすべて判明済みだったとして混ぜない。",
+      "sources": [
+        {
+          "label": "Reuters 12/4 16:13 UTC：Semafor記者の情報を追報",
+          "url": "https://malaysia.news.yahoo.com/nvidia-likely-delay-quarterly-financial-161325786.html"
+        },
+        {
+          "label": "Investing.com 12/4：提出遅延観測と取引中の下落",
+          "url": "https://www.investing.com/news/stock-market-news/nvidia-shares-slide-as-semafor-reports-company-expected-to-delay-10q-filing-5067502"
+        },
+        {
+          "label": "Axios 12/4引け後：観測と正式届出の時系列",
+          "url": "https://www.axios.com/2026/12/04/nvidia-jensen-huang-scrutiny-stock"
+        }
+      ],
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "nvidia-nt10q-2026dec",
+      "date": "2026-12-04",
+      "market_date": "2026-12-07",
+      "title": "NVIDIAが引け後に10-Q提出遅延と内部統制の重要な不備を正式届出",
+      "short": "NVIDIA提出遅延の正式届出",
+      "kind": "industry",
+      "evidence": "SEC NT 10-Q本文・受理時刻と引け後のAP報道を照合",
+      "note": "SEC受理は12/4米東部16:45:13。10/25終了四半期の10-Q提出遅延を届け出、内部統制の重要な不備と台湾での規制対象製品出荷・関連会計の再評価を説明。会社は過去の連結財務諸表の誤表示は生じていないとする一方、過去の統制有効性に関する結論の一部には依拠すべきでないと記載。財務諸表自体が虚偽と確定したものではない。正式公表は引け後のため次の米国取引日12/7へ対応し、12/4の急落原因には割り当てない。12/5確認時点で12/7の日足・反応は未収録。",
+      "sources": [
+        {
+          "label": "SEC 12/4：NT 10-Q本文",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm"
+        },
+        {
+          "label": "SEC受理記録：12/4 16:45:13",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/0001045810-26-000095-index.htm"
+        },
+        {
+          "label": "AP 12/4 23:19 UTC：正式届出と統制の不備",
+          "url": "https://apnews.com/article/0c915a08f80750566fd90d8086f9e270"
+        }
+      ],
+      "checked_at": "2026-12-05"
     }
   ]
 }

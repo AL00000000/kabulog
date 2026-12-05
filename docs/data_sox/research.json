@@ -1,5 +1,5 @@
 {
-  "researched_at": "2026-11-28",
+  "researched_at": "2026-12-05",
   "scope": "終値・日中高値の連続更新の始点118日を対象に、直前1〜14暦日のニュース候補を調査。67対象月の検索と企業・政府の発表照合。月単位の検索は全日付の記事精査や網羅を意味しない。",
   "searches": [
     {
@@ -449,7 +449,7 @@
       ]
     }
   ],
-  "drop_research_scope": "191急落日を全履歴から計算。直近は2026/11/24の-7.8801%を追加。11/23のNVIDIA CEO復帰公表、11/24のADI決算と議員声明、Reutersの同日市場報道を照合。11/24引け後のDell決算は当日の原因候補に割り当てない。候補への対応は悪材料や原因の認定ではなく、全191日の引き金や寄与率を確定したものではない。",
+  "drop_research_scope": "192急落日を全履歴から計算。直近は2026/12/4の-6.3966%。NVIDIA提出遅延観測・上院証言、Marvell決算、弱い米雇用統計を照合。12/4 16:45のNVIDIA正式届出は引け後で、翌取引日12/7へ対応させ12/4の原因候補には含めない。全192日の原因・寄与率を確定したものではない。",
   "deepseek_scope": "2025年1月27日の急落、2025年2月27日のNVIDIA決算後下落、複数モデル発表を区別。ショックの回数は未確定。",
   "weekly_updates": [
     {
@@ -604,6 +604,46 @@
         "site.investor.analog.com 2026 November 24 results",
         "Reuters November 24 2026 Dell AI servers 54.9 revenue",
         "November 24 2026 Coons Nvidia Reuters"
+      ]
+    },
+    {
+      "checked_at": "2026-12-05",
+      "period_start": "2026-11-30",
+      "period_end": "2026-12-04",
+      "price_rows_added": 5,
+      "previous_price_end": "2026-11-27",
+      "new_record_dates": [],
+      "drop_dates": [
+        "2026-12-04"
+      ],
+      "new_drop_dates": [
+        "2026-12-04"
+      ],
+      "event_ids": [
+        "nvidia-export-compliance-2026nov",
+        "marvell-2027q3",
+        "huang-senate-hearing-2026dec",
+        "us-jobs-november-2026",
+        "nvidia-10q-delay-report-2026",
+        "nvidia-nt10q-2026dec"
+      ],
+      "reviewed_event_ids": [
+        "nvidia-huang-reinstatement-2026",
+        "nvidia-sec-accounting-report-2026"
+      ],
+      "conclusion": "確定日足5日追加、全8203日。新高値なし。12/4 -6.3966%を追加し急落計192日。6事象を一次資料・当時報道で登録し年表138件。取引中の10-Q遅延観測と引け後の正式届出を分離、後者の市場対応日は12/7で反応未収録。BLS当初値と会社の統制説明を別主体の事実として記載し、全下落を単独材料に帰さない。冬の認知仮説への直接的な新証拠は今回得ていない。",
+      "preservation_note": "再取得による11/6・13・20・27の微小な精度差は採用せず既存8198日を維持し新規5日のみ追記。",
+      "price_crosscheck": {
+        "label": "Nasdaq指数概要の12/4表示値9,362.48とYahoo日足を照合（騰落率は日足から算出）",
+        "url": "https://indexes.nasdaqomx.com/Index/Overview/SOX"
+      },
+      "searches": [
+        "SOX semiconductor stocks December 4 2026 Reuters",
+        "semiconductor December 2026 1 2 3 Marvell Nvidia hearing Reuters",
+        "Reuters December 4 2026 stocks semiconductor jobs",
+        "Reuters November 30 2026 Nvidia export control compliance program",
+        "Reuters December 1 2026 Marvell Lumentum guidance",
+        "Reuters December 4 2026 Nvidia delay 10-Q Semafor"
       ]
     }
   ]
