@@ -30,6 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP
 table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13.5px}
 thead th{background:var(--head);color:#fff;font-weight:700;font-size:12.5px;text-align:left;padding:9px 8px;white-space:nowrap;cursor:pointer;user-select:none}
 thead th small{font-weight:400;opacity:.75;font-size:11px;margin-left:2px}
+#hnote{margin:6px 0 10px;padding:8px 10px;border-left:3px solid #d9a400;background:rgba(217,164,0,.08);font-size:12px;line-height:1.6}#hnote[hidden]{display:none}
 #ord{margin-left:12px;font-size:12px;color:var(--mute)}.ordbtn{margin-left:8px;font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}.ordbtn[hidden]{display:none}
 thead th[aria-sort=ascending]::after{content:" ▲";font-size:10px}
 thead th[aria-sort=descending]::after{content:" ▼";font-size:10px}
@@ -62,13 +63,14 @@ h3{font-size:16px;margin:22px 0 8px}
 
 <main class="band main"><div class="wrap">
   <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span><span id="ord" class="ordnote"></span><button type="button" id="ordReset" class="ordbtn" hidden>「強い買い」先頭に戻す</button></div>
+  <p class="hnote" id="hnote" hidden>過去の再現：手元の日足（分割調整済み）とIRBANKの通期実績から、毎年の年初（大発会）と7/1（休日なら次の営業日）の終値時点を計算したもの。当時のTradingViewの画面ではない。<b>今も上場している銘柄だけ</b>で、上場廃止した銘柄は入らない。EPS・ROEは期末から3か月たった直近の通期実績（TradingViewは直近12か月）。時価総額は2023年より前は今の株式数で概算。出来高は後の分割で調整済み。テクニカル評価とPERは空欄。「連続」は再現した時点（半年ごと）で数える。</p>
   <div class="stats" id="stats"></div>
   <div class="chips" id="chips" role="group" aria-label="業種で絞り込み"></div>
   <div class="scroll"><table>
     <thead><tr>
       <th class="n" data-k="rank">#</th><th data-k="code">コード</th><th data-k="name">銘柄</th><th data-k="sector">業種</th>
       <th data-k="ra">テクニカル評価<small>総合/MA/オシレーター</small></th>
-      <th class="n" data-k="streak">連続<small>(日)</small></th>
+      <th class="n" data-k="streak">連続<small id="stUnit">(日)</small></th>
       <th class="n" data-k="close">終値</th><th class="n" data-k="chg">前日比<small>(%)</small></th>
       <th class="n" data-k="tv">売買代金<small>(億円)</small></th><th class="n" data-k="mcap">時価総額<small>(億円)</small></th>
       <th class="n" data-k="gap200">200日線乖離<small>(%)</small></th><th class="n" data-k="per">PER</th><th class="n" data-k="roe">ROE<small>(%)</small></th>
@@ -92,20 +94,26 @@ const sgn=(v,dg=2)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.ab
 const cls=v=>v>0?'up':v<0?'down':'';
 const md=d=>{const p=d.split('-');return (+p[1])+'/'+(+p[2])};
 const label=v=>v==null?['—','t-etc']:v>0.5?['強い買い','t-sbuy']:v>0.1?['買い','t-buy']:v>=-0.1?['中立','t-etc']:v>=-0.5?['売り','t-etc']:['強い売り','t-etc'];
-let D={days:{}},DAYS=[],pick='すべて',sortK='strong',sortDir=1,ROWS=[],PREV=null;
+let D={days:{}},DAYS=[],H={days:{}},HDAYS=[],pick='すべて',sortK='strong',sortDir=1,ROWS=[],PREV=null;
+const isH=day=>day&&day.startsWith('h:');
+const src=day=>isH(day)?[H.days,HDAYS,day.slice(2)]:[D.days,DAYS,day];
+const fd=d=>{const p=d.split('-');return p[0]+'/'+(+p[1])+'/'+(+p[2])};
 
-function build(day){
-  const i=DAYS.indexOf(day);
-  PREV=i>0?D.days[DAYS[i-1]]:null;
+function build(sel){
+  const [S,L,day]=src(sel);
+  const i=L.indexOf(day);
+  PREV=i>0?S[L[i-1]]:null;
   const prevSet=PREV?new Set(PREV.map(r=>r.code)):null;
-  ROWS=D.days[day].map((r,j)=>{
-    let n=0;for(let k=i;k>=0;k--){if(D.days[DAYS[k]].some(x=>x.code===r.code))n++;else break;}
+  ROWS=S[day].map((r,j)=>{
+    let n=0;for(let k=i;k>=0;k--){if(S[L[k]].some(x=>x.code===r.code))n++;else break;}
     return {...r,rank:j+1,streak:n,isNew:prevSet?!prevSet.has(r.code):false};
   });
 }
 
 function render(){
-  const day=$('day').value;
+  const sel=$('day').value,[,L,day]=src(sel),hist=isH(sel);
+  $('hnote').hidden=!hist;
+  $('stUnit').textContent=hist?'(回)':'(日)';
   const secs={};ROWS.forEach(r=>secs[r.sector||'不明']=(secs[r.sector||'不明']||0)+1);
   const names=['すべて',...Object.entries(secs).sort((a,b)=>b[1]-a[1]).map(e=>e[0])];
   if(!names.includes(pick))pick='すべて';
@@ -116,8 +124,9 @@ function render(){
   const cur=new Set(ROWS.map(r=>r.code));
   const dropped=PREV?PREV.filter(r=>!cur.has(r.code)):[];
   const nNew=ROWS.filter(r=>r.isNew).length,nS=ROWS.filter(r=>r.ra>0.5).length;
-  const prevDay=DAYS[DAYS.indexOf(day)-1];
-  $('stats').innerHTML=[[ROWS.length+'銘柄','PO銘柄数'+(PREV?'（前回 '+PREV.length+'）':'')],[PREV?nNew+'銘柄':'—','新規入り'+(prevDay?'（'+md(prevDay)+'比）':'')],[PREV?dropped.length+'銘柄':'—','脱落'],[nS+'銘柄','テクニカル「強い買い」']]
+  const prevDay=L[L.indexOf(day)-1];
+  const pd=d=>hist?fd(d):md(d);
+  $('stats').innerHTML=[[ROWS.length+'銘柄','PO銘柄数'+(PREV?'（前回 '+PREV.length+'）':'')],[PREV?nNew+'銘柄':'—','新規入り'+(prevDay?'（'+pd(prevDay)+'比）':'')],[PREV?dropped.length+'銘柄':'—','脱落'],hist?['—','テクニカル評価（再現では無し）']:[nS+'銘柄','テクニカル「強い買い」']]
     .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
   $('rows').innerHTML=list.map(r=>{
     const [lb,lc]=label(r.ra);
@@ -126,8 +135,8 @@ function render(){
       `<td class="n">${fmt(r.close,r.close%1?1:0)}</td><td class="n ${cls(r.chg)}">${sgn(r.chg)}</td><td class="n">${fmt(r.tv,1)}</td><td class="n">${fmt(r.mcap)}</td>`+
       `<td class="n">${sgn(r.gap200,1)}</td><td class="n">${fmt(r.per,1)}</td><td class="n">${fmt(r.roe,1)}</td></tr>`;
   }).join('')||'<tr><td colspan="13" class="empty">該当なし</td></tr>';
-  $('dropH').textContent=prevDay?`前回（${md(prevDay)}）から外れた銘柄`:'前回から外れた銘柄';
-  $('drop').innerHTML=!PREV?'<span style="color:var(--mute)">記録が2日分たまると表示します</span>':dropped.length?dropped.map(r=>`<span>${esc(r.name)}<i>${esc(r.code)}</i></span>`).join(''):'<span style="color:var(--mute)">なし</span>';
+  $('dropH').textContent=prevDay?`前回（${pd(prevDay)}）から外れた銘柄`:'前回から外れた銘柄';
+  $('drop').innerHTML=!PREV?(hist?'<span style="color:var(--mute)">これより前の再現は無し</span>':'<span style="color:var(--mute)">記録が2日分たまると表示します</span>'):dropped.length?dropped.map(r=>`<span>${esc(r.name)}<i>${esc(r.code)}</i></span>`).join(''):'<span style="color:var(--mute)">なし</span>';
   document.querySelectorAll('thead th').forEach(th=>th.removeAttribute('aria-sort'));
   const th=document.querySelector(`thead th[data-k="${sortK}"]`);if(th)th.setAttribute('aria-sort',sortDir>0?'ascending':'descending');
   $('ord').textContent=sortK==='strong'?'並び：「強い買い」を先頭（その中は出来高順）':'並び：見出しクリック順';
@@ -139,13 +148,21 @@ document.querySelector('thead').addEventListener('click',e=>{const th=e.target.c
   if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=['rank','code','name','sector'].includes(k)?1:-1;}render();});
 $('ordReset').addEventListener('click',()=>{sortK='strong';sortDir=1;render();});
 $('day').addEventListener('change',()=>{build($('day').value);render();});
+const fillDays=()=>{
+  const cur=$('day').value;
+  const lab=d=>{const p=d.split('-');return fd(d)+(p[1]==='01'?'（年初）':p[2]==='01'?'':'（7/1が休場）');};
+  $('day').innerHTML='<optgroup label="毎日の記録">'+[...DAYS].reverse().map(x=>`<option value="${x}">${x.replaceAll('-','/')}</option>`).join('')+'</optgroup>'+
+    (HDAYS.length?'<optgroup label="過去の再現（年初と7/1）">'+[...HDAYS].reverse().map(x=>`<option value="h:${x}">${lab(x)}</option>`).join('')+'</optgroup>':'');
+  if(cur)$('day').value=cur;
+};
 
 fetch('./data_po/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;DAYS=Object.keys(d.days||{}).sort();
   if(!DAYS.length)throw 0;
-  $('day').innerHTML=[...DAYS].reverse().map(x=>`<option value="${x}">${x.replaceAll('-','/')}</option>`).join('');
+  fillDays();
   $('upd').textContent='最終取得 '+(d.updated_at||d.updated||'—');
   build(DAYS[DAYS.length-1]);render();
+  fetch('./data_po/history.json',{cache:'no-cache'}).then(r=>r.json()).then(h=>{H=h;HDAYS=Object.keys(h.days||{}).filter(k=>h.days[k].length||1).sort();fillDays();}).catch(()=>{});
 }).catch(()=>{$('rows').innerHTML='<tr><td colspan="13" class="empty">データを読み込めませんでした</td></tr>';});
 }
 </script>
