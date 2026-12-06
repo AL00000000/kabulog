@@ -74,6 +74,22 @@
   const token = () => ls.get('kabulog_gh_token') || '';
   let listOrder = [];          // bottom-up.json の timeseries_order
   let editing = false, editMsg = '';
+  // 銘柄メモの ●(stockmemo.js)。期間騰落率タブと同じく、メモありは赤・なしは青。
+  // 名前の行は thead にあり stockmemo.js の自動検出の対象外なので、ここで直接付ける。
+  // 押したときのモーダル表示とメモ読み込み後の色の更新は stockmemo.js 側が受け持つ。
+  const memoApi = () => { try { return window.StockMemo || (window.parent !== window ? window.parent.StockMemo : null) || null; } catch (e) { return null; } };
+  function memoDot(code, name) {
+    const sm = memoApi();
+    if (!sm) return null;
+    const b = document.createElement('button');
+    const h = !!(sm.hasMemo && sm.hasMemo(code));
+    b.type = 'button';
+    b.className = 'smemo-dot' + (h ? ' has' : '');
+    b.dataset.smemo = code;
+    b.dataset.smemoName = name || '';
+    b.title = (h ? 'メモあり' : 'メモを書く') + '(' + code + ')';
+    return b;
+  }
   const keyOf = (s, groups) => (groups || []).some((g) => g.theme === s.theme && s.theme) ? 'g:' + s.theme : s.code;
 
   // 列のキー(銘柄コード or g:テーマ)の並び。端末の並び → bottom-up.json の並び → それ以外 の順
@@ -282,7 +298,10 @@
         a.target = '_blank';
         a.rel = 'noopener';
         a.draggable = false;
-        a.append(el('span', s.name.length <= 6 ? 'nm nw' : 'nm', s.name), el('span', 'cd', s.code));
+        const cd = el('span', 'cd', s.code);
+        const dot = memoDot(s.code, s.name);
+        if (dot) cd.append(dot);
+        a.append(el('span', s.name.length <= 6 ? 'nm nw' : 'nm', s.name), cd);
         th.append(a);
         th.title = `${s.code} ${s.name}（株探のチャートを開く）`;
         markName(th, topHits([s]));
