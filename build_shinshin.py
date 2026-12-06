@@ -6,25 +6,34 @@
   (例: 1週間前に上場来高値をつけていて、それをまた抜いたもの)。
   → 「直前の上場来高値の日付」が判定日の6か月前より前なら新新高値。
 
-入力: fetch_newhigh.py の docs/data_newhigh/YYYY-MM-DD.json(ath=True の銘柄)と、
-      その日足キャッシュ cache_bars/(直近1年・高値は分割調整済み)・月足キャッシュ cache_bars_mo/(全期間)
+入力: fetch_newhigh.py の docs/data_newhigh/YYYY-MM-DD.json(その日の52週新高値=母集団 売買代金10億円以上)
+判定: 各銘柄の2000年からの日足(Yahoo・分割調整済み)を1本で取り、自前で上場来高値と前回の日を出す。
+  - 以前は「日足1年(cache_bars)+月足(cache_bars_mo)」を継ぎ合わせていたが、取った日の間に株式分割が
+    あると物差しがずれて誤判定した(2026-09の秋田銀8343が9回出ていた)。必ずこの1本で判定する
+  - 新高値タブの ath は月足の無い銘柄で None のまま残るので使わない(取りこぼす)
+  - 同値に並んだだけの日は更新に数えない(新高値タブは同値も上場来に含めている)
 出力: docs/data_shinshin/data.json
-  py build_shinshin.py   記録のある全日付を作り直す(数秒)
+  py build_shinshin.py   記録のある全日付を作り直す(日足の取得が要る銘柄だけ取る)
 """
 from __future__ import annotations
 
 import datetime as dt
 import json
 import re
+import statistics
 import sys
+import threading
+import time
+import urllib.request
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 NH = BASE / "docs" / "data_newhigh"
 OUT = BASE / "docs" / "data_shinshin" / "data.json"
-CACHE = BASE / "cache_bars"
-CACHE_MO = BASE / "cache_bars_mo"
+LONG = BASE / "cache_bars_long"
 MONTHS = 6
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
+URL = "https://query1.finance.yahoo.com/v8/finance/chart/{c}.T?period1=946684800&period2={b}&interval=1d"
 
 
 def months_before(d: dt.date, n: int) -> dt.date:
@@ -43,56 +52,115 @@ def load(p: Path):
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
-def prior_ath(code: str, day: str):
-    """day より前の上場来高値 (値, つけた日 'YYYY-MM-DD' または月足なら 'YYYY-MM', 日足で特定できたか)"""
-    c = load(CACHE / f"{code}.json")
-    mo = load(CACHE_MO / f"{code}.json")
-    daily = [b for b in (c or {}).get("bars", []) if b[0] < day and b[1]]
-    if not daily or not mo:   # 月足が無いと「1年来」を上場来と取り違えるので判定しない
+def fetch_long(need: dict[str, str]):
+    """need = {コード: 判定に要る最終日}。その日まで入っていなければ取り直す"""
+    LONG.mkdir(exist_ok=True)
+    todo = [c for c, last in need.items() if ((load(LONG / f"{c}.json") or {}).get("last") or "") < last]
+    if todo:
+        print(f"日足(2000年〜)を取得 {len(todo)}銘柄", flush=True)
+    lock = threading.Lock()
+
+    def work():
+        while True:
+            with lock:
+                if not todo:
+                    return
+                c = todo.pop()
+            for t in range(4):
+                try:
+                    d = json.load(urllib.request.urlopen(urllib.request.Request(
+                        URL.format(c=c, b=int(time.time())), headers={"User-Agent": UA}), timeout=30))
+                    r = (d.get("chart") or {}).get("result") or []
+                    bars = []
+                    if r and r[0].get("timestamp"):
+                        q = r[0]["indicators"]["quote"][0]
+                        for k, ts in enumerate(r[0]["timestamp"]):
+                            if q["close"][k] and q["high"][k]:
+                                bars.append([time.strftime("%Y-%m-%d", time.gmtime(ts + 9 * 3600)),
+                                             q["high"][k], q["close"][k]])
+                    if bars:
+                        (LONG / f"{c}.json").write_text(json.dumps({"last": bars[-1][0], "bars": bars}), encoding="utf-8")
+                    break
+                except Exception:  # noqa: BLE001
+                    time.sleep(3 * (t + 1))
+
+    ts = [threading.Thread(target=work) for _ in range(6)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+
+
+def clean(bars):
+    """Yahooの壊れた足(桁違い・1〜2日だけ1/10等)を除く。前後5本の終値の中央値の両方から50%以上外れ、
+    前後の中央値どうしは30%以内なら異常値(新高値タブと同じ考え方)。高値が終値の1.5倍超の足も除く"""
+    cl = [b[2] for b in bars]
+    out = []
+    for i, b in enumerate(bars):
+        pre, post = cl[max(0, i - 5):i], cl[i + 1:i + 6]
+        if len(pre) >= 3 and len(post) >= 3:
+            pm, nm = statistics.median(pre), statistics.median(post)
+            if abs(b[2] / pm - 1) > 0.5 and abs(b[2] / nm - 1) > 0.5 and abs(pm / nm - 1) < 0.3:
+                continue
+        if b[1] > b[2] * 1.5:
+            continue
+        out.append(b)
+    return out
+
+
+_CACHE: dict[str, list] = {}
+
+
+def judge(code: str, day: str):
+    """day に上場来高値を更新したなら (前回の上場来高値, つけた日, 当日高値)。更新でなければ False、判定不能なら None"""
+    if code not in _CACHE:
+        _CACHE[code] = clean((load(LONG / f"{code}.json") or {}).get("bars", []))
+    bars = _CACHE[code]
+    today = next((b for b in bars if b[0] == day), None)
+    before = [b for b in bars if b[0] < day]
+    if not today or not before:
         return None
-    d0 = daily[0][0]
-    # 月足は「日足が始まる月より前」の月だけ使う(重なる月は日足で見る)
-    mbars = [b for b in (mo or {}).get("bars", []) if b[0][:7] < d0[:7] and b[1]]
-    dmax = max(b[1] for b in daily)
-    mmax = max((b[1] for b in mbars), default=None)
-    if mmax is not None and mmax > dmax:
-        top = max(mbars, key=lambda b: b[1])
-        return mmax, top[0][:7], False
-    first = next(b for b in daily if b[1] == dmax)   # 同値に並んだだけの日は「更新」に数えない
-    return dmax, first[0], True
+    top = max(b[1] for b in before)
+    if today[1] <= top:          # 同値に並んだだけは更新に数えない
+        return False
+    first = next(b for b in before if b[1] == top)
+    return top, first[0], today[1]
 
 
 def main() -> int:
     dates = sorted(p.stem for p in NH.glob("*.json") if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.stem))
+    src = {day: load(NH / f"{day}.json") for day in dates}
+    # 上場来高値は52週新高値の中からしか出ないので、新高値リストの全銘柄を自前で判定する
+    need: dict[str, str] = {}
+    for day, d in src.items():
+        for s in d.get("stocks", []):
+            need[s["code"]] = max(need.get(s["code"], ""), day)
+    fetch_long(need)
     days, recon = {}, []
     for day in dates:
-        d = load(NH / f"{day}.json")
+        d = src[day]
         if d.get("reconstructed"):
             recon.append(day)
         cut = months_before(dt.date.fromisoformat(day), MONTHS).isoformat()
-        rows, n_ath = [], 0
+        rows, n_ath, n_unk = [], 0, 0
         for s in d.get("stocks", []):
-            if not s.get("ath"):
+            j = judge(s["code"], day)
+            if j is None:
+                n_unk += 1
+                continue
+            if j is False:
                 continue
             n_ath += 1
-            pa = prior_ath(s["code"], day)
-            if not pa:
+            val, when, high = j
+            if when > cut:
                 continue
-            val, when, exact = pa
-            # 月足でしか分からない高値は日足の始まり(約1年前)より前なので必ず6か月より前
-            if exact and when > cut:
-                continue
-            w = dt.date.fromisoformat(when if exact else when + "-01")
-            gap_m = (dt.date.fromisoformat(day) - w).days / 30.44
             rows.append({
                 "code": s["code"], "name": s.get("name"), "market": s.get("market"),
                 "close": s.get("close"), "chg": s.get("change_pct"), "value": s.get("value"),
-                "high": s.get("high"), "prev_ath": round(val, 1), "prev_ath_date": when,
-                "gap_months": round(gap_m, 1), "break_pct": round((s["high"] / val - 1) * 100, 2) if s.get("high") else None,
-                "since": s.get("ath_since"),
+                "high": round(high, 1), "prev_ath": round(val, 1), "prev_ath_date": when,
+                "gap_months": round((dt.date.fromisoformat(day) - dt.date.fromisoformat(when)).days / 30.44, 1),
+                "break_pct": round((high / val - 1) * 100, 2),
             })
         rows.sort(key=lambda r: -(r["gap_months"] or 0))
-        days[day] = {"rows": rows, "ath": n_ath, "cut": cut}
+        days[day] = {"rows": rows, "ath": n_ath, "cut": cut, "unknown": n_unk}
     if not days:
         print("新高値の記録が無い", file=sys.stderr)
         return 1
@@ -100,7 +168,7 @@ def main() -> int:
     OUT.write_text(json.dumps({"updated": dates[-1], "months": MONTHS, "reconstructed": recon, "days": days},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     last = days[dates[-1]]
-    print(f"{dates[-1]}: 上場来高値 {last['ath']} → 新新高値 {len(last['rows'])}(記録 {len(days)}日)")
+    print(f"{dates[-1]}: 上場来高値 {last['ath']} → 新新高値 {len(last['rows'])}(判定不能 {last['unknown']}・記録 {len(days)}日)")
     return 0
 
 
