@@ -46,3 +46,5 @@ cache_nisa_bars/
 memo_sync_state.json
 kensho_score/data/*.pkl
 kensho_score/data/n225.json
+cache_yahoo_fy/
+cache_irbank_fy/
