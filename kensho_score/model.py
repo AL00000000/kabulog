@@ -131,7 +131,7 @@ def main():
 
     # ---- 点数の答え合わせ ----
     ev = {}
-    for col, lab in (("score_me", "本人ルール"), ("score_tr", "データ版(前半で学習)"), ("score_xtr", "データ版+追加候補(前半で学習)")):
+    for col, lab in (("score_me", "本人ルール(順張り軸)"), ("score_tr", "データ版(前半で学習)"), ("score_xtr", "データ版+追加候補(前半で学習)")):
         e = {}
         for pn, a, b in (("all", "2016-01-01", "2099"), ("early", "2016-01-01", "2023-03-31"), ("late", LATE, "2099")):
             P = between(U, a, b)
