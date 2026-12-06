@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新新高値</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--head:light-dark(#1d3a5c,#16304d);--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--sbuy:light-dark(#c8202f,#d9434f);--buy:light-dark(#fde3e5,#4a1d22);--buyink:light-dark(#a3121f,#ffb3b8);--tagnew:light-dark(#dff4e4,#163d24);--tagnewink:light-dark(#1d7a3a,#8fe0a6);--zebra:light-dark(#f6f8fa,#131c27)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{background:var(--band);color:#fff;padding-top:24px;padding-bottom:18px}
+.top h1{margin:0;font-weight:900;font-size:clamp(26px,4.5vw,40px);line-height:1.1}
+.top p{margin:8px 0 0;color:#c9d6e4;font-size:13.5px}
+.wrap{max-width:1240px;margin:0 auto}
+.main{padding-block:20px 40px}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px}
+.ctrl label{font-size:13px;color:var(--mute)}
+.ctrl select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+#upd{font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:0 0 14px}
+.stat{border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:#fff}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13.5px}
+thead th{background:var(--head);color:#fff;font-weight:700;font-size:12.5px;text-align:left;padding:9px 8px;white-space:nowrap;cursor:pointer;user-select:none}
+thead th small{font-weight:400;opacity:.75;font-size:11px;margin-left:2px}
+#hnote{margin:6px 0 10px;padding:8px 10px;border-left:3px solid #d9a400;background:rgba(217,164,0,.08);font-size:12px;line-height:1.6}#hnote[hidden]{display:none}
+.t-unj{background:rgba(217,164,0,.15);color:#b07d00;margin-left:6px}
+#ord{margin-left:12px;font-size:12px;color:var(--mute)}.ordbtn{margin-left:8px;font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}.ordbtn[hidden]{display:none}
+thead th[aria-sort=ascending]::after{content:" ▲";font-size:10px}
+thead th[aria-sort=descending]::after{content:" ▼";font-size:10px}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{padding:7px 8px;border-top:1px solid var(--rule);vertical-align:middle}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td.code{color:var(--mute);font-variant-numeric:tabular-nums}
+td.name{font-weight:700;white-space:nowrap}
+td.name a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--mute)}
+td.sec{color:var(--mute);white-space:nowrap}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-sbuy{background:var(--sbuy);color:#fff}
+.t-buy{background:var(--buy);color:var(--buyink)}
+.t-etc{background:var(--zebra);color:var(--mute)}
+.t-new{background:var(--tagnew);color:var(--tagnewink);margin-left:6px}
+.raw{color:var(--mute);font-size:11.5px;margin-left:6px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+h3{font-size:16px;margin:22px 0 8px}
+.drop{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+.drop span{white-space:nowrap}.drop i{font-style:normal;color:var(--mute);margin-left:4px;font-size:12px}
+.note{color:var(--mute);font-size:12.5px;margin:14px 0 0;line-height:1.75}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.patseg{display:inline-flex;margin-right:10px}
+.patseg button{font:inherit;font-size:13px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;padding:3px 10px;cursor:pointer}
+.patseg button:first-child{border-radius:4px 0 0 4px}.patseg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.patseg button[aria-pressed=true]{background:var(--sbuy);color:#fff;border-color:var(--sbuy)}
+
+table{min-width:900px}
+.gap{font-weight:700}
+</style></head><body>
+<header class="top band"><div class="wrap">
+  <h1>新新高値</h1>
+  <p>上場来高値を更新した銘柄のうち、<b>ひとつ前の上場来高値が6か月以上前</b>のものだけ（直近半年の間にも上場来高値を更新していた銘柄＝高値を抜き続けている銘柄は除く）</p>
+</div></header>
+
+<main class="band main"><div class="wrap">
+  <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span></div>
+  <div class="stats" id="stats"></div>
+  <div class="scroll"><table>
+    <thead><tr>
+      <th data-k="code">コード</th><th data-k="name">銘柄</th><th data-k="market">市場</th>
+      <th class="n" data-k="gap_months">前回の上場来高値から<small>(か月)</small></th>
+      <th class="n" data-k="prev_ath_date">前回の上場来高値の日</th>
+      <th class="n" data-k="prev_ath">前回の上場来高値</th><th class="n" data-k="high">当日高値</th>
+      <th class="n" data-k="break_pct">更新幅<small>(%)</small></th>
+      <th class="n" data-k="close">終値</th><th class="n" data-k="chg">前日比<small>(%)</small></th>
+      <th class="n" data-k="value">売買代金<small>(億円)</small></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <h3>直近20営業日に出た新新高値</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>日付</th><th>コード</th><th>銘柄</th><th class="n">前回の上場来高値から<small>(か月)</small></th><th class="n">前回の上場来高値の日</th><th class="n">更新幅<small>(%)</small></th></tr></thead>
+    <tbody id="recent"></tbody>
+  </table></div>
+  <p class="note">※平日16:20ごろ、「新高値」タブの上場来高値の判定（株探の売買代金ランキングで<b>売買代金10億円以上</b>の銘柄が母集団）から作る。上場来高値は高値（ザラ場）ベース・分割調整済み。<br>
+  ※「前回の上場来高値の日」は当日より前で最も高い高値をつけた日（同値に並んだだけの日は数えない）。直近1年は日足で日付まで、それより前は月足なので月まで。6か月の境目は暦の6か月前の同じ日。<br>
+  ※「上場来」は厳密にはYahooが持つ全期間（多くの銘柄は2000〜2001年から）。それより前の高値は判定に入らない。<br>
+  ※日付に「（再現）」とある日は、新高値タブで後から日足で再現した日のデータから作ったもの。</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,dg=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('ja-JP',{minimumFractionDigits:dg,maximumFractionDigits:dg});
+const sgn=(v,dg=2)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.abs(v),dg);
+const cls=v=>v>0?'up':v<0?'down':'';
+const fd=d=>{const p=d.split('-');return p.length===2?p[0]+'/'+(+p[1])+'月':p[0]+'/'+(+p[1])+'/'+(+p[2])};
+const link=(c,n)=>`<a href="https://kabutan.jp/stock/chart?code=${esc(c)}" target="_blank" rel="noopener">${esc(n)}</a>`;
+let D=null,DAYS=[],sortK='gap_months',sortDir=-1;
+
+function render(){
+  const day=$('day').value,v=D.days[day];
+  $('stats').innerHTML=[[v.rows.length+'銘柄','新新高値'],[v.ath+'銘柄','上場来高値（母集団内）'],[fd(v.cut),'これより前の上場来高値なら対象']]
+    .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
+  const list=[...v.rows].sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*sortDir;});
+  $('rows').innerHTML=list.map(r=>`<tr><td class="code">${esc(r.code)}</td><td class="name">${link(r.code,r.name)}</td><td class="sec">${esc(r.market)}</td>`+
+    `<td class="n gap">${fmt(r.gap_months,1)}</td><td class="n">${fd(r.prev_ath_date)}</td><td class="n">${fmt(r.prev_ath,r.prev_ath%1?1:0)}</td><td class="n">${fmt(r.high,r.high%1?1:0)}</td>`+
+    `<td class="n up">${sgn(r.break_pct)}</td><td class="n">${fmt(r.close,r.close%1?1:0)}</td><td class="n ${cls(r.chg)}">${sgn(r.chg)}</td><td class="n">${fmt(r.value/100,1)}</td></tr>`).join('')
+    ||'<tr><td colspan="11" class="empty">この日の新新高値はなし（上場来高値の銘柄はすべて直近6か月以内にも上場来高値を更新していた）</td></tr>';
+  document.querySelectorAll('#rows').forEach(()=>{});
+  document.querySelectorAll('thead th[data-k]').forEach(th=>th.removeAttribute('aria-sort'));
+  const th=document.querySelector(`thead th[data-k="${sortK}"]`);if(th)th.setAttribute('aria-sort',sortDir>0?'ascending':'descending');
+}
+function recent(){
+  const ds=DAYS.slice(-20).reverse();
+  $('recent').innerHTML=ds.flatMap(d=>D.days[d].rows.map(r=>`<tr><td>${fd(d)}</td><td class="code">${esc(r.code)}</td><td class="name">${link(r.code,r.name)}</td><td class="n gap">${fmt(r.gap_months,1)}</td><td class="n">${fd(r.prev_ath_date)}</td><td class="n up">${sgn(r.break_pct)}</td></tr>`)).join('')
+    ||'<tr><td colspan="6" class="empty">なし</td></tr>';
+}
+document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;
+  if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=['code','name','market'].includes(k)?1:-1;}render();});
+$('day').addEventListener('change',render);
+fetch('./data_shinshin/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  D=d;DAYS=Object.keys(d.days).sort();const rc=new Set(d.reconstructed||[]);
+  $('day').innerHTML=[...DAYS].reverse().map(x=>`<option value="${x}">${fd(x)}（${d.days[x].rows.length}）${rc.has(x)?'（再現）':''}</option>`).join('');
+  $('upd').textContent='最終更新 '+d.updated;
+  render();recent();
+}).catch(()=>{$('rows').innerHTML='<tr><td colspan="11" class="empty">データを読み込めませんでした</td></tr>';});
+}
+</script>
+</body></html>
