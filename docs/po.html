@@ -70,7 +70,7 @@ h3{font-size:16px;margin:22px 0 8px}
   <div class="scroll"><table>
     <thead><tr>
       <th class="n" data-k="rank">#</th><th data-k="code">コード</th><th data-k="name">銘柄</th><th data-k="sector">業種</th>
-      <th class="n" data-k="streak">連続<small id="stUnit">(日)</small></th>
+      <th class="n" data-k="streak">連続<small id="stUnit">(週)</small></th>
       <th class="n" data-k="close">終値</th><th class="n" data-k="chg">前日比<small>(%)</small></th>
       <th class="n" data-k="tv">売買代金<small>(億円)</small></th><th class="n" data-k="mcap">時価総額<small>(億円)</small></th>
       <th class="n" data-k="gap200">200日線乖離<small>(%)</small></th><th class="n" data-k="per">PER</th><th class="n" data-k="roe">ROE<small>(%)</small></th>
@@ -80,7 +80,7 @@ h3{font-size:16px;margin:22px 0 8px}
   <h3 id="dropH">前回から外れた銘柄</h3>
   <div class="drop" id="drop"></div>
   <p class="note">※平日16:20（日本時間）に TradingView のスクリーナーから自動取得（約20分遅延・非公式の取得口なので仕様変更で止まる可能性あり）。並びは既定で出来高順（#の番号）。列の見出しを押すと並べ替え。<br>
-  ※「連続」はこのページで記録している営業日の範囲で数える（記録開始は2026-12-04。それより前はさかのぼれない）。日中に並びが崩れて引けで戻した場合も連続扱い。<br>
+  ※「連続(週)」は毎週の最後の営業日（ふつうは金曜）の引け時点で載っていたかを数える。その日に載っている銘柄は今週を1週目とし、前の週末にも続けて載っていた週を足す（週の途中で外れて週末に戻った場合も連続扱い）。2026-06-01〜11/27の週末は、記録が無いので日足から同じ条件で再現した値（分割調整済みの株価・EPS/ROEは通期実績・時価総額は概算のため、当時のTradingViewの画面とは少しずれうる）。12/4以降は毎日の記録の週末の値。毎週金曜の取得後に足していく。過去の再現（年初・7/1）を選んだときは、半年ごとの回数で数える。<br>
   ※各線が上向きかは判定していない（チロ方式の条件どおり）。200日線まで揃った時点で上昇はかなり進んでいる点に注意。売買代金は終値×出来高の概算。</p>
 </div></main>
 
@@ -94,6 +94,11 @@ const cls=v=>v>0?'up':v<0?'down':'';
 const md=d=>{const p=d.split('-');return (+p[1])+'/'+(+p[2])};
 let D={days:{}},DAYS=[],H={days:{}},HDAYS=[],pick='すべて',sortK='rank',sortDir=1,ROWS=[],PREV=null;
 const isH=day=>day&&day.startsWith('h:');
+let WK=null;
+// 連続週: その日に載っている銘柄は今週を1と数え、前の週末(金曜・休日なら週の最後の営業日)に続けて載っていた週を足す
+const wkStreak=(code,day)=>{const key=(typeof PAT!=='undefined'?PAT:'days'),w=WK&&WK[key];if(!w)return null;
+  const ends=Object.keys(w).sort();let n=1,k=ends.length-1;while(k>=0&&ends[k]>=day)k--;
+  for(;k>=0;k--){if(w[ends[k]].includes(code))n++;else break;}return n;};
 const src=day=>isH(day)?[H.days,HDAYS,day.slice(2)]:[D.days,DAYS,day];
 const fd=d=>{const p=d.split('-');return p[0]+'/'+(+p[1])+'/'+(+p[2])};
 
@@ -104,7 +109,7 @@ function build(sel){
   const prevSet=PREV?new Set(PREV.map(r=>r.code)):null;
   ROWS=S[day].map((r,j)=>{
     let n=0;for(let k=i;k>=0;k--){if(S[L[k]].some(x=>x.code===r.code))n++;else break;}
-    return {...r,rank:j+1,streak:n,isNew:prevSet?!prevSet.has(r.code):false};
+    return {...r,rank:j+1,streak:isH(sel)?n:(wkStreak(r.code,day)??n),isNew:prevSet?!prevSet.has(r.code):false};
   });
 }
 
@@ -113,7 +118,7 @@ function render(){
   $('hnote').hidden=!hist;
   const nU=ROWS.filter(r=>r.unj).length;
   $('hunj').textContent=hist&&nU?`この時点の${ROWS.length}銘柄のうち${nU}銘柄は業績条件が未判定です。`:'';
-  $('stUnit').textContent=hist?'(回)':'(日)';
+  $('stUnit').textContent=hist?'(回)':WK?'(週)':'(日)';
   const secs={};ROWS.forEach(r=>secs[r.sector||'不明']=(secs[r.sector||'不明']||0)+1);
   const names=['すべて',...Object.entries(secs).sort((a,b)=>b[1]-a[1]).map(e=>e[0])];
   if(!names.includes(pick))pick='すべて';
@@ -157,6 +162,7 @@ fetch('./data_po/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   fillDays();
   $('upd').textContent='最終取得 '+(d.updated_at||d.updated||'—');
   build(DAYS[DAYS.length-1]);render();
+  fetch('./data_po/weekly.json',{cache:'no-cache'}).then(r=>r.json()).then(w=>{WK=w;build($('day').value);render();}).catch(()=>{});
   fetch('./data_po/history.json',{cache:'no-cache'}).then(r=>r.json()).then(h=>{H=h;HDAYS=Object.keys(h.days||{}).filter(k=>h.days[k].length||1).sort();fillDays();}).catch(()=>{});
 }).catch(()=>{$('rows').innerHTML='<tr><td colspan="12" class="empty">データを読み込めませんでした</td></tr>';});
 }
