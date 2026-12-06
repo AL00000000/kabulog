@@ -228,11 +228,30 @@ def main() -> int:
         keep.sort(key=lambda x: -x["vol"])
         out[day] = keep
         print(key, day, f"株価条件 {len(rows)} → 掲載 {len(keep)}(うち業績未判定 {n_unj})")
+    add_short_and_returns(res)
     meta = {"generated": pd.Timestamp.now(tz="Asia/Tokyo").strftime("%Y-%m-%d %H:%M")}
     OUT.write_text(json.dumps({"meta": meta, **res}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     print("書き出し", OUT)
     return 0
 
+
+def add_short_and_returns(res: dict):
+    """略称(short_name.py)と、1か月・3か月・6か月・1年前の終値からの騰落率(%・暦の月で数える)を足す"""
+    from short_name import short
+    S = {}
+    for snaps in res.values():
+        for day, rows in snaps.items():
+            d = pd.Timestamp(day)
+            for r in rows:
+                r["short"] = short(r["code"], r.get("name"))
+                if r["code"] not in S:
+                    b = json.loads((BARS / f"{r['code']}.json").read_text(encoding="utf8"))
+                    S[r["code"]] = pd.Series([x[4] for x in b if x[4]], index=pd.to_datetime([x[0] for x in b if x[4]]))
+                c = S[r["code"]]
+                now = c[c.index <= d]
+                for k, m in (("r1m", 1), ("r3m", 3), ("r6m", 6), ("r1y", 12)):
+                    base = c[c.index <= d - pd.DateOffset(months=m)]
+                    r[k] = None if base.empty or now.empty else round((now.iloc[-1] / base.iloc[-1] - 1) * 100, 1)
 
 
 if __name__ == "__main__":

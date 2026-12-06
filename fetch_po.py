@@ -24,6 +24,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from short_name import short
+
 BASE = Path(__file__).resolve().parent
 OUT = BASE / "docs" / "data_po" / "data.json"
 HOLIDAYS = BASE / "docs" / "holidays.json"
@@ -38,6 +40,7 @@ COLUMNS = [
     "average_volume_10d_calc", "price_earnings_ttm", "earnings_per_share_diluted_ttm",
     "return_on_equity", "Recommend.All", "Recommend.MA", "Recommend.Other",
     "SMA5", "SMA10", "SMA20", "SMA25", "SMA50", "SMA75", "SMA100", "SMA200",
+    "Perf.1M", "Perf.3M", "Perf.6M", "Perf.Y",
 ]
 
 
@@ -133,13 +136,16 @@ def rows_of(items, sec):
         d = dict(zip(COLUMNS, item["d"]))
         code = item["s"].split(":")[-1]
         rows.append({
-            "code": code, "name": d["description"], "sector": sec.get(code, ""),
+            "code": code, "name": d["description"], "short": short(code, d["description"]), "sector": sec.get(code, ""),
             "close": d["close"], "chg": r2(d["change"]), "vol": d["volume"],
             "tv": round((d["close"] or 0) * (d["volume"] or 0) / 1e8, 1),   # 売買代金(億円)の概算
             "mcap": round((d["market_cap_basic"] or 0) / 1e8),
             "per": r2(d["price_earnings_ttm"], 1), "roe": r2(d["return_on_equity"], 1),
             "ra": r2(d["Recommend.All"]), "rm": r2(d["Recommend.MA"]), "ro": r2(d["Recommend.Other"]),
             "gap200": r2((d["close"] / d["SMA200"] - 1) * 100, 1) if d.get("SMA200") else None,
+            # 騰落率(%): TradingView の Perf.*(1か月・3か月・6か月・1年前の終値比)
+            "r1m": r2(d.get("Perf.1M"), 1), "r3m": r2(d.get("Perf.3M"), 1),
+            "r6m": r2(d.get("Perf.6M"), 1), "r1y": r2(d.get("Perf.Y"), 1),
         })
     return rows
 
