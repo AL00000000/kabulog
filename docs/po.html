@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POランキング（パーフェクトオーダー銘柄）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--head:light-dark(#1d3a5c,#16304d);--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--sbuy:light-dark(#c8202f,#d9434f);--buy:light-dark(#fde3e5,#4a1d22);--buyink:light-dark(#a3121f,#ffb3b8);--tagnew:light-dark(#dff4e4,#163d24);--tagnewink:light-dark(#1d7a3a,#8fe0a6);--zebra:light-dark(#f6f8fa,#131c27)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{background:var(--band);color:#fff;padding-top:24px;padding-bottom:18px}
+.top h1{margin:0;font-weight:900;font-size:clamp(26px,4.5vw,40px);line-height:1.1}
+.top p{margin:8px 0 0;color:#c9d6e4;font-size:13.5px}
+.wrap{max-width:1240px;margin:0 auto}
+.main{padding-block:20px 40px}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px}
+.ctrl label{font-size:13px;color:var(--mute)}
+.ctrl select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+#upd{font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:0 0 14px}
+.stat{border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:#fff}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13.5px}
+thead th{background:var(--head);color:#fff;font-weight:700;font-size:12.5px;text-align:left;padding:9px 8px;white-space:nowrap;cursor:pointer;user-select:none}
+thead th small{font-weight:400;opacity:.75;font-size:11px;margin-left:2px}
+thead th[aria-sort=ascending]::after{content:" ▲";font-size:10px}
+thead th[aria-sort=descending]::after{content:" ▼";font-size:10px}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{padding:7px 8px;border-top:1px solid var(--rule);vertical-align:middle}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td.code{color:var(--mute);font-variant-numeric:tabular-nums}
+td.name{font-weight:700;white-space:nowrap}
+td.name a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--mute)}
+td.sec{color:var(--mute);white-space:nowrap}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-sbuy{background:var(--sbuy);color:#fff}
+.t-buy{background:var(--buy);color:var(--buyink)}
+.t-etc{background:var(--zebra);color:var(--mute)}
+.t-new{background:var(--tagnew);color:var(--tagnewink);margin-left:6px}
+.raw{color:var(--mute);font-size:11.5px;margin-left:6px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+h3{font-size:16px;margin:22px 0 8px}
+.drop{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+.drop span{white-space:nowrap}.drop i{font-style:normal;color:var(--mute);margin-left:4px;font-size:12px}
+.note{color:var(--mute);font-size:12.5px;margin:14px 0 0;line-height:1.75}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+</style>
+</head><body>
+
+<header class="top band"><div class="wrap">
+  <h1>POランキング</h1>
+  <p>パーフェクトオーダー銘柄（日足）：終値 ＞ 10日線 ＞ 20日線 ＞ 50日線 ＞ 100日線 ＞ 200日線 ／ 時価総額300億円超・10日平均出来高50万株以上・EPS黒字・ROE10%以上</p>
+</div></header>
+
+<main class="band main"><div class="wrap">
+  <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span></div>
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="chips" role="group" aria-label="業種で絞り込み"></div>
+  <div class="scroll"><table>
+    <thead><tr>
+      <th class="n" data-k="rank">#</th><th data-k="code">コード</th><th data-k="name">銘柄</th><th data-k="sector">業種</th>
+      <th data-k="ra">テクニカル評価<small>総合/MA/オシレーター</small></th>
+      <th class="n" data-k="streak">連続<small>(日)</small></th>
+      <th class="n" data-k="close">終値</th><th class="n" data-k="chg">前日比<small>(%)</small></th>
+      <th class="n" data-k="tv">売買代金<small>(億円)</small></th><th class="n" data-k="mcap">時価総額<small>(億円)</small></th>
+      <th class="n" data-k="gap200">200日線乖離<small>(%)</small></th><th class="n" data-k="per">PER</th><th class="n" data-k="roe">ROE<small>(%)</small></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <h3 id="dropH">前回から外れた銘柄</h3>
+  <div class="drop" id="drop"></div>
+  <p class="note">※平日16:20（日本時間）に TradingView のスクリーナーから自動取得（約20分遅延・非公式の取得口なので仕様変更で止まる可能性あり）。並びは出来高順。<br>
+  ※テクニカル評価は TradingView の既成指標（移動平均15個とオシレーター11個の買い/売りの平均）。0.5超＝強い買い、0.1超＝買い。PO銘柄は移動平均側がほぼ満点になるため、強い買いと買いの差は実質オシレーター側（短期の勢いが続いているか鈍っているか）で決まる。将来の成績を示すものではない。<br>
+  ※「連続」はこのページで記録している営業日の範囲で数える（記録開始は2026-12-04。それより前はさかのぼれない）。日中に並びが崩れて引けで戻した場合も連続扱い。<br>
+  ※各線が上向きかは判定していない（チロ方式の条件どおり）。200日線まで揃った時点で上昇はかなり進んでいる点に注意。売買代金は終値×出来高の概算。</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,dg=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('ja-JP',{minimumFractionDigits:dg,maximumFractionDigits:dg});
+const sgn=(v,dg=2)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.abs(v),dg);
+const cls=v=>v>0?'up':v<0?'down':'';
+const md=d=>{const p=d.split('-');return (+p[1])+'/'+(+p[2])};
+const label=v=>v==null?['—','t-etc']:v>0.5?['強い買い','t-sbuy']:v>0.1?['買い','t-buy']:v>=-0.1?['中立','t-etc']:v>=-0.5?['売り','t-etc']:['強い売り','t-etc'];
+let D={days:{}},DAYS=[],pick='すべて',sortK='rank',sortDir=1,ROWS=[],PREV=null;
+
+function build(day){
+  const i=DAYS.indexOf(day);
+  PREV=i>0?D.days[DAYS[i-1]]:null;
+  const prevSet=PREV?new Set(PREV.map(r=>r.code)):null;
+  ROWS=D.days[day].map((r,j)=>{
+    let n=0;for(let k=i;k>=0;k--){if(D.days[DAYS[k]].some(x=>x.code===r.code))n++;else break;}
+    return {...r,rank:j+1,streak:n,isNew:prevSet?!prevSet.has(r.code):false};
+  });
+}
+
+function render(){
+  const day=$('day').value;
+  const secs={};ROWS.forEach(r=>secs[r.sector||'不明']=(secs[r.sector||'不明']||0)+1);
+  const names=['すべて',...Object.entries(secs).sort((a,b)=>b[1]-a[1]).map(e=>e[0])];
+  if(!names.includes(pick))pick='すべて';
+  $('chips').innerHTML=names.map(n=>`<button type="button" data-s="${esc(n)}" aria-pressed="${n===pick}">${esc(n)} ${n==='すべて'?ROWS.length:secs[n]}</button>`).join('');
+  let list=pick==='すべて'?ROWS:ROWS.filter(r=>(r.sector||'不明')===pick);
+  list=[...list].sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*sortDir;});
+  const cur=new Set(ROWS.map(r=>r.code));
+  const dropped=PREV?PREV.filter(r=>!cur.has(r.code)):[];
+  const nNew=ROWS.filter(r=>r.isNew).length,nS=ROWS.filter(r=>r.ra>0.5).length;
+  const prevDay=DAYS[DAYS.indexOf(day)-1];
+  $('stats').innerHTML=[[ROWS.length+'銘柄','PO銘柄数'+(PREV?'（前回 '+PREV.length+'）':'')],[PREV?nNew+'銘柄':'—','新規入り'+(prevDay?'（'+md(prevDay)+'比）':'')],[PREV?dropped.length+'銘柄':'—','脱落'],[nS+'銘柄','テクニカル「強い買い」']]
+    .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
+  $('rows').innerHTML=list.map(r=>{
+    const [lb,lc]=label(r.ra);
+    return `<tr><td class="n">${r.rank}</td><td class="code">${esc(r.code)}</td><td class="name"><a href="https://kabutan.jp/stock/chart?code=${esc(r.code)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.isNew?'<span class="tag t-new">新規</span>':''}</td><td class="sec">${esc(r.sector||'—')}</td>`+
+      `<td><span class="tag ${lc}">${lb}</span><span class="raw">${fmt(r.ra,2)}/${fmt(r.rm,2)}/${fmt(r.ro,2)}</span></td><td class="n">${r.streak}</td>`+
+      `<td class="n">${fmt(r.close,r.close%1?1:0)}</td><td class="n ${cls(r.chg)}">${sgn(r.chg)}</td><td class="n">${fmt(r.tv,1)}</td><td class="n">${fmt(r.mcap)}</td>`+
+      `<td class="n">${sgn(r.gap200,1)}</td><td class="n">${fmt(r.per,1)}</td><td class="n">${fmt(r.roe,1)}</td></tr>`;
+  }).join('')||'<tr><td colspan="13" class="empty">該当なし</td></tr>';
+  $('dropH').textContent=prevDay?`前回（${md(prevDay)}）から外れた銘柄`:'前回から外れた銘柄';
+  $('drop').innerHTML=!PREV?'<span style="color:var(--mute)">記録が2日分たまると表示します</span>':dropped.length?dropped.map(r=>`<span>${esc(r.name)}<i>${esc(r.code)}</i></span>`).join(''):'<span style="color:var(--mute)">なし</span>';
+  document.querySelectorAll('thead th').forEach(th=>th.removeAttribute('aria-sort'));
+  const th=document.querySelector(`thead th[data-k="${sortK}"]`);if(th)th.setAttribute('aria-sort',sortDir>0?'ascending':'descending');
+}
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.s;render();});
+document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;
+  if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=['rank','code','name','sector'].includes(k)?1:-1;}render();});
+$('day').addEventListener('change',()=>{build($('day').value);render();});
+
+fetch('./data_po/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  D=d;DAYS=Object.keys(d.days||{}).sort();
+  if(!DAYS.length)throw 0;
+  $('day').innerHTML=[...DAYS].reverse().map(x=>`<option value="${x}">${x.replaceAll('-','/')}</option>`).join('');
+  $('upd').textContent='最終取得 '+(d.updated_at||d.updated||'—');
+  build(DAYS[DAYS.length-1]);render();
+}).catch(()=>{$('rows').innerHTML='<tr><td colspan="13" class="empty">データを読み込めませんでした</td></tr>';});
+}
+</script>
+</body></html>

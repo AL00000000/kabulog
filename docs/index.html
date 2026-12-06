@@ -380,6 +380,7 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
         <button class="tab" data-tab="ranking">売買代金ランキング</button>
         <button class="tab" data-tab="baibai">売買代金</button>
         <button class="tab" data-tab="activist">アクティビスト動向</button>
+        <button class="tab" data-tab="po" title="パーフェクトオーダー銘柄・毎営業日16:20更新">POランキング</button>
         <button class="tabgroup-toggle" id="dailyToggle" type="button" aria-expanded="false" aria-controls="dailyTabs"></button>
         <div class="tabgroup-sub" id="dailyTabs" hidden>
           <div class="tabgroup-cat">
@@ -1241,6 +1242,10 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
   <div id="view-activist" hidden>
     <div class="embed-note">主要ファンドの大量保有報告(EDINET・毎営業日更新) — <a href="./activist.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="アクティビスト動向" data-src="./activist.html" loading="lazy"></iframe>
+  </div>
+  <div id="view-po" hidden>
+    <div class="embed-note">パーフェクトオーダー銘柄(TradingView・毎営業日更新) — <a href="./po.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="POランキング" data-src="./po.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-itayose" hidden>
@@ -5190,7 +5195,7 @@ const VIEW_ID = {
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
   kenshotob: "view-kenshotob", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
-  bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist",
+  bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po",
 };
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -5265,6 +5270,7 @@ const FEEDS = {
   lowvolume: { kind: "index", url: "./data_lowvolume/index.json", freq: "daily" },
   jigyou:   { kind: "index", url: "./data_jigyou/index.json", freq: "daily" },
   activist: { kind: "field", url: "./data_activist/data.json", field: "updated", freq: "daily" },
+  po: { kind: "field", url: "./data_po/data.json", field: "updated", freq: "daily" },
   turnover: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
   baibai: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
   selran: { kind: "field", url: "./data_selran/data.json", field: "updated", freq: "daily" },
