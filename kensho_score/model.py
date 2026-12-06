@@ -20,7 +20,10 @@ ROOT = HERE.parent
 OUT = ROOT / "docs" / "data_kensho_score"
 X = pd.read_pickle(HERE / "data" / "result.pkl")
 R, RULES, EXTRAS = X["R"], X["rules"], X.get("extras", [])
-NAMES = pd.read_pickle(HERE / "data" / "panel.pkl")["names"]
+_P = pd.read_pickle(HERE / "data" / "panel.pkl")
+NAMES, TD = _P["names"], _P["close"].index
+TPOS = {d: i for i, d in enumerate(TD)}
+HDAYS = {"1m": 21, "3m": 63, "6m": 126, "1y": 252}
 KEYS = [k for k, *_ in RULES]
 SIGN = {k: s for k, _, s, _ in RULES}
 HS = ["1m", "3m", "6m", "1y"]
@@ -63,24 +66,50 @@ def bucket_table(S, col, h, edges):
     return [{"b": int(b), "med": round(float(m[b]), 2), "n": round(float(n[b]), 1)} for b in m.index if not np.isnan(m[b])]
 
 
-def portfolio(S, col, n=30):
+def portfolio(S, col, ret="fh", n=30):
+    """毎月末に col の上位n(同点は売買代金順)を等金額で買い、翌月末に売る。点数が無い銘柄(学習前)は除く。"""
     rows = []
-    for d, g in S[S["f1m"].notna()].groupby("date"):
+    for d, g in S[S[ret].notna() & S[col].notna()].groupby("date"):
         g = g.sort_values([col, "tv20"], ascending=[False, False])
-        top = g.head(n)["f1m"].clip(-0.9, 5).mean()
-        bot = g.sort_values([col, "tv20"], ascending=[True, False]).head(n)["f1m"].clip(-0.9, 5).mean()
-        rows.append({"date": d.strftime("%Y-%m-%d"), "top": top, "bot": bot, "all": g["f1m"].clip(-0.9, 5).mean()})
-    return pd.DataFrame(rows)
+        top = g.head(n)[ret].mean()
+        bot = g.sort_values([col, "tv20"], ascending=[True, False]).head(n)[ret].mean()
+        rows.append({"date": d.strftime("%Y-%m-%d"), "top": top, "bot": bot, "all": g[ret].mean()})
+    return pd.DataFrame(rows).set_index("date") if rows else pd.DataFrame(columns=["top", "bot", "all"])
 
 
-def topix_monthly(dates):
-    b = json.loads((HERE / "data" / "topix1306.json").read_text(encoding="utf8"))
-    s = pd.Series({pd.Timestamp(d): v for d, v in b})
-    s[s.index < "2015-01-05"] /= 10                       # 2015年1月の1:10分割がYahooで未調整
-    s = s[(s.pct_change().abs() < 0.5) | (s.index == s.index[0])]  # 2026年3月末の桁ずれ2日分を落とす
-    s = s.reindex(pd.DatetimeIndex(sorted(set(s.index) | set(dates)))).ffill()
-    v = s.reindex(dates)
-    return (v.shift(-1) / v - 1)
+def walk_forward(U, keys, min_months=24, gap=4):
+    """毎月末、その時点で答え(3か月後)が出そろっている月だけで重みを決めて点数をつける。
+    gap=4: 4か月以上前の月末だけ使う(63営業日後の騰落率が確定済み)。学習が min_months か月そろうまでは点数なし。"""
+    dates = sorted(U["date"].unique())
+    out = pd.Series(np.nan, index=U.index)
+    last = {}
+    for k, d in enumerate(dates):
+        if k - gap + 1 < min_months:
+            continue
+        tr = U[U["date"] <= dates[k - gap]]
+        w = to_points(fit(tr, keys))
+        m = U["date"] == d
+        out[m] = (U.loc[m, keys].astype(float) * w).sum(axis=1)
+        last = w
+    return out, dates[min_months + gap - 1], last
+
+
+def load_index(name):
+    b = json.loads((HERE / "data" / name).read_text(encoding="utf8"))
+    s = pd.Series({pd.Timestamp(d): v for d, v in b}).sort_index()
+    if name == "topix1306.json":
+        s[s.index < "2015-01-05"] /= 10                       # 2015年1月の1:10分割がYahooで未調整
+        med = s.rolling(11, center=True, min_periods=3).median()
+        s = s[(s / med).between(0.67, 1.5)]                   # 2026-03-30/31 の桁ずれ(1/10)を落とす。前後の中央値と比べる
+    return s
+
+
+def idx_ret(s, a, b):
+    """a の終値 → b の終値の騰落率(その日に値が無ければ直前の値)。"""
+    if a is None or b is None or pd.isna(a) or pd.isna(b):
+        return np.nan
+    x, y = s[:pd.Timestamp(a)], s[:pd.Timestamp(b)]
+    return float(y.iloc[-1] / x.iloc[-1] - 1) if len(x) and len(y) else np.nan
 
 
 def rule_rows(S, label, rules=None):
@@ -115,50 +144,73 @@ def main():
     R["score_me"] = R["score"]
     U = R[R["mcap"] > 500].copy()                          # 本人の対象
     keys_u = [k for k in KEYS if k != "small"]               # 500億超では「500億以下」は常に0
+    keys_x = keys_u + [e[0] for e in EXTRAS]
 
     # ---- データ版の重み ----
+    # 説明用(結果論): 期間をまとめて逆算した重み。ルール表の「データ版の点」にだけ使う
     w_train = fit(between(U, *TRAIN), keys_u)
     w_late = fit(between(U, LATE, "2099"), keys_u)
     w_full = fit(U, keys_u)
-    pts_train, pts_full = to_points(w_train), to_points(w_full)
-    U["score_tr"] = (U[keys_u].astype(float) * pts_train).sum(axis=1)   # 前半で決めた点数(後半の採点用)
-    U["score_data"] = (U[keys_u].astype(float) * pts_full).sum(axis=1)  # 全期間で決めた点数(表示用)
-    keys_x = keys_u + [e[0] for e in EXTRAS]
+    pts_full = to_points(w_full)
     w_xtrain = fit(between(U, *TRAIN), keys_x)
     w_xlate = fit(between(U, LATE, "2099"), keys_x)
-    U["score_xtr"] = (U[keys_x].astype(float) * to_points(w_xtrain)).sum(axis=1)
-    # 全期間版の学習には後半も入るので、後半の成績を語るのは score_tr を使う
+    # 答え合わせ・ランキング用: 毎月その時点で答えが出ている過去だけで重みを決める(先読みなし)
+    U["score_wf"], wf_start, pts_now = walk_forward(U, keys_u)
+    U["score_xwf"], _, _ = walk_forward(U, keys_x)
+    U["score_data"] = U["score_wf"]
 
     # ---- 点数の答え合わせ ----
     ev = {}
-    for col, lab in (("score_me", "本人ルール(順張り軸)"), ("score_tr", "データ版(前半で学習)"), ("score_xtr", "データ版+追加候補(前半で学習)")):
+    for col, lab in (("score_me", "本人ルール(順張り軸)"), ("score_wf", "データ版(毎月その時点までで学習)"), ("score_xwf", "データ版+追加候補(同)")):
         e = {}
+        V = U[U[col].notna()]
         for pn, a, b in (("all", "2016-01-01", "2099"), ("early", "2016-01-01", "2023-03-31"), ("late", LATE, "2099")):
-            P = between(U, a, b)
-            e[pn] = {h: {"ic": round(float(ic_by_date(P, col, h).mean()), 4)} for h in HS}
+            P = between(V, a, b)
+            e[pn] = {h: {"ic": None if len(P) == 0 else round(float(ic_by_date(P, col, h).mean()), 4)} for h in HS}
         e["ic_year"] = {}
-        ic3 = ic_by_date(U, col, "3m")
+        ic3 = ic_by_date(V, col, "3m")
         for y, v in ic3.groupby(ic3.index.year):
             e["ic_year"][int(y)] = round(float(v.mean()), 3)
+        e["start"] = V["date"].min().strftime("%Y-%m-%d")
         ev[col] = {"label": lab, **e}
     buckets = {
         "score_me": {h: bucket_table(U, "score_me", h, [-99, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 99]) for h in HS},
     }
     BL = ["-4以下", "-3", "-2", "-1", "0", "+1", "+2", "+3", "+4以上"]
 
-    # ---- 上位30を毎月買い替え ----
-    tpx = topix_monthly(sorted(U["date"].unique()))
-    pf = {}
-    for col in ("score_me", "score_tr", "score_xtr"):
-        p = portfolio(U, col)
-        p["topix"] = [tpx.get(pd.Timestamp(d), np.nan) for d in p["date"]]
-        pf[col] = p
+    # ---- 上位30を毎月入れ替え(月末の終値で買い→翌月末の終値で売る) ----
+    TPX, NK = load_index("topix1306.json"), load_index("n225.json")
+    nd_of = U.groupby("date")["nd"].first()
     pf_out = []
-    for i in range(len(pf["score_me"])):
-        a, b, x = pf["score_me"].iloc[i], pf["score_tr"].iloc[i], pf["score_xtr"].iloc[i]
-        pf_out.append({"date": a["date"], "me_top": round(a["top"] * 100, 2), "me_bot": round(a["bot"] * 100, 2),
-                       "data_top": round(b["top"] * 100, 2), "data_bot": round(b["bot"] * 100, 2), "x_top": round(x["top"] * 100, 2),
-                       "all": round(a["all"] * 100, 2), "topix": None if np.isnan(a["topix"]) else round(a["topix"] * 100, 2)})
+    P = {(c, r): portfolio(U, c, r) for c in ("score_me", "score_wf", "score_xwf") for r in ("fh", "fl")}
+    for d in P[("score_me", "fh")].index:
+        dt, nd = pd.Timestamp(d), nd_of[pd.Timestamp(d)]
+        i, j = TPOS[dt], TPOS[nd]
+        a_l, b_l = TD[i + 1], (TD[j + 1] if j + 1 < len(TD) else None)
+        row = {"date": d, "nd": nd.strftime("%Y-%m-%d"), "nd_l": None if b_l is None else b_l.strftime("%Y-%m-%d")}
+        for c, nm in (("score_me", "me"), ("score_wf", "data"), ("score_xwf", "x")):
+            for r, suf in (("fh", ""), ("fl", "_l")):
+                t = P[(c, r)]
+                ok = d in t.index and not np.isnan(t.loc[d, "top"])
+                row[nm + "_top" + suf] = round(float(t.loc[d, "top"]) * 100, 3) if ok else None
+                row[nm + "_bot" + suf] = round(float(t.loc[d, "bot"]) * 100, 3) if ok else None
+        for r, suf in (("fh", ""), ("fl", "_l")):
+            t = P[("score_me", r)]
+            row["all" + suf] = None if d not in t.index or np.isnan(t.loc[d, "all"]) else round(float(t.loc[d, "all"]) * 100, 3)
+        row["topix"], row["n225"] = (round(idx_ret(s_, dt, nd) * 100, 3) for s_ in (TPX, NK))
+        row["topix_l"], row["n225_l"] = (None if b_l is None else round(idx_ret(s_, a_l, b_l) * 100, 3) for s_ in (TPX, NK))
+        pf_out.append(row)
+
+    # 指数の「その後」(3か月・6か月・1年=63/126/252営業日後の終値)。ランキング・検索の比較用
+    idx_fwd = {}
+    for d in sorted(R["date"].unique()):
+        i = TPOS[pd.Timestamp(d)]
+        o = {}
+        for h in ("3m", "6m", "1y"):
+            k = i + HDAYS[h]
+            if k < len(TD) and k <= TPOS[R["date"].max()] + 252 and R.loc[R["date"] == d, "f" + h].notna().any():
+                o[h] = {"to": TD[k].strftime("%Y-%m-%d"), "topix": round(idx_ret(TPX, TD[i], TD[k]) * 100, 1), "n225": round(idx_ret(NK, TD[i], TD[k]) * 100, 1)}
+        idx_fwd[pd.Timestamp(d).strftime("%Y-%m-%d")] = o
 
     # ---- 月ごとのランキング(上位30) ----
     memos = json.loads((ROOT / "docs" / "data_memo" / "memos.json").read_text(encoding="utf8"))
@@ -170,7 +222,10 @@ def main():
             g["p" + h] = g["f" + h].rank(pct=True)
         out = {}
         for col in ("score_me", "score_data"):
-            t = g.sort_values([col, "tv20"], ascending=[False, False]).head(30)
+            if g[col].isna().all():
+                out[col], out[col + "_sum"] = [], None
+                continue
+            t = g[g[col].notna()].sort_values([col, "tv20"], ascending=[False, False]).head(30)
             out[col] = [{
                 "c": r.code, "n": NAMES.get(r.code, ""), "s": float(getattr(r, col)),
                 "f": [k for k in keys_u if getattr(r, k)], "mc": int(r.mcap), "tv": round(float(r.tv20), 1),
@@ -178,22 +233,22 @@ def main():
                 **{"p" + h: None if np.isnan(getattr(r, "p" + h)) else int(round(float(getattr(r, "p" + h)) * 100)) for h in ("3m", "6m", "1y")},
                 "av": r.code in avoid,
             } for r in t.itertuples()]
-        # その月の上位30の答え(中央値)と全体
-        for col in ("score_me", "score_data"):
-            t = g.sort_values([col, "tv20"], ascending=[False, False]).head(30)
-            out[col + "_sum"] = {h: None if t["f" + h].isna().all() else round(float((t["f" + h].median() - g["f" + h].median()) * 100), 2) for h in ("3m", "6m", "1y")}
+            out[col + "_sum"] = {h: None if t["f" + h].isna().all() else {
+                "top": round(float(t["f" + h].mean() * 100), 1), "top_med": round(float(t["f" + h].median() * 100), 1),
+                "all_med": round(float(g["f" + h].median() * 100), 1)} for h in ("3m", "6m", "1y")}
         rank[d.strftime("%Y-%m-%d")] = out
 
     summary = {
         "generated": pd.Timestamp.now(tz="Asia/Tokyo").strftime("%Y-%m-%d %H:%M"),
-        "data_end": R["date"].max().strftime("%Y-%m-%d"),
+        "data_end": TD[-1].strftime("%Y-%m-%d"),
         "n_dates": int(U["date"].nunique()), "n_u": round(float(U.groupby("date").size().mean())),
+        "wf_start": pd.Timestamp(wf_start).strftime("%Y-%m-%d"),
         "rules_u": rule_rows(U, "500億超"), "rules_all": rule_rows(R, "全銘柄"),
         "extras_u": rule_rows(U, "500億超", [(k, n, 0, d) for k, n, d in EXTRAS]),
         "xweights": [{"key": k, "train": round(float(w_xtrain[k]), 2), "late": round(float(w_xlate[k]), 2)} for k in keys_x],
         "weights": [{"key": k, "train": round(float(w_train[k]), 2), "late": round(float(w_late[k]), 2), "full": round(float(w_full[k]), 2),
-                     "pts_train": float(pts_train[k]), "pts": float(pts_full[k]), "me": SIGN[k]} for k in keys_u],
-        "eval": ev, "buckets": buckets, "bucket_labels": BL, "portfolio": pf_out, "rank": rank,
+                     "pts": float(pts_full[k]), "pts_now": float(pts_now[k]), "me": SIGN[k]} for k in keys_u],
+        "eval": ev, "buckets": buckets, "bucket_labels": BL, "portfolio": pf_out, "rank": rank, "idx_fwd": idx_fwd,
     }
     (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 
@@ -211,18 +266,14 @@ def main():
         lk[code] = {"n": NAMES.get(code, ""), "v": a}
     (OUT / "lookup.json").write_text(json.dumps({"dates": [d.strftime("%Y-%m-%d") for d in dates], "s": lk}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 
-    print("weights(train)", w_train.round(2).to_dict())
-    print("weights(late)", w_late.round(2).to_dict())
-    print("pts", pts_full.to_dict())
+    print("wf_start", wf_start, "pts_now", pts_now.to_dict())
     for col in ev:
-        print(col, {pn: {h: ev[col][pn][h]["ic"] for h in HS} for pn in ("all", "early", "late")})
-    print("xweights(train)", w_xtrain.round(2).to_dict())
-    print("xweights(late)", w_xlate.round(2).to_dict())
-    for col in ("score_me", "score_tr", "score_xtr"):
-        p = pf[col]
-        for c in ("top", "bot", "all", "topix"):
-            s = p[c].dropna()
-            print(col, c, "累計", round(((1 + s).prod() - 1) * 100, 1), "%  後半", round(((1 + p[p.date >= LATE][c].dropna()).prod() - 1) * 100, 1))
+        print(col, ev[col]["start"], {pn: {h: ev[col][pn][h]["ic"] for h in HS} for pn in ("all", "early", "late")})
+    pf = pd.DataFrame(pf_out)
+    for start in ("2016-01", "2018-01", wf_start.strftime("%Y-%m"), "2023-04"):
+        q = pf[pf.date >= start]
+        print(start, q.date.iloc[0], "->", q.nd.iloc[-1], {c: round(((1 + q[c].astype(float) / 100).prod() - 1) * 100, 1) if q[c].notna().all() else None
+              for c in ("me_top", "me_top_l", "data_top", "data_top_l", "data_bot", "x_top", "all", "all_l", "topix", "topix_l", "n225", "n225_l")})
 
 
 if __name__ == "__main__":

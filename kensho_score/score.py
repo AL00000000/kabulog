@@ -60,10 +60,12 @@ v60 = V.rolling(60, min_periods=40).mean()
 max252 = C.rolling(252, min_periods=200).max()
 min1d63 = ret1.rolling(63, min_periods=40).min()
 pos = {d: i for i, d in enumerate(idx)}
+Cf = C.ffill()   # 売る日に値が無い(売買停止・上場廃止)ときは最後の値で売ったことにする
 
 rows = []
-for d in ends:
+for k_end, d in enumerate(ends):
     i = pos[d]
+    nd = ends[k_end + 1] if k_end + 1 < len(ends) else None
     c = C.iloc[i]
     ok = c.notna() & C.iloc[max(0, i - 252)].notna() & (V.iloc[i - 20:i + 1].sum() > 0)
     f = pd.DataFrame(index=C.columns)
@@ -108,6 +110,14 @@ for d in ends:
             f["f" + k] = C.iloc[i + h] / c - 1
         else:
             f["f" + k] = np.nan
+    # 入れ替え用: この月末の終値で買い→翌月末の終値で売る(fh)。1日遅れ版: 翌営業日の終値で買い→翌月末の翌営業日の終値で売る(fl)
+    if nd is not None:
+        j = pos[nd]
+        f["fh"] = Cf.iloc[j] / c - 1
+        f["fl"] = Cf.iloc[j + 1] / Cf.iloc[i + 1] - 1 if j + 1 < len(idx) else np.nan
+    else:
+        f["fh"] = f["fl"] = np.nan
+    f["nd"] = nd
     f = f[ok & f["mcap"].notna()].copy()
     for k in [r[0] for r in RULES] + [e[0] for e in EXTRAS]:
         f[k] = f[k].fillna(False).astype(bool)
