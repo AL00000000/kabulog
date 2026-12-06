@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
 """POランキングの過去分を、毎年の「年初(大発会)」と「7/1(当日か直後の営業日)」で再現する。
 
-  py build_po_history.py            株価側の候補を作り、IRBANKの業績キャッシュで絞って書き出す
-  py build_po_history.py --fetch    足りないIRBANK業績(年次CSV)をゆっくり取ってから同上
+  py build_po_history.py            株価側の候補を作り、Yahoo業績キャッシュで絞って書き出す
+  py build_po_history.py --fetch    足りないYahoo業績を取ってから同上(--reuse で株価側の候補を使い回す)
 
 条件(fetch_po.py と同じチロ方式をできる範囲で):
   終値 > SMA10 > SMA20 > SMA50 > SMA100 > SMA200(日足・分割調整済み)
   時価総額 > 300億円(終値 × 発行済株式数の概算)
   10日平均出来高 50万株以上(分割調整済みの株数)
-  EPS > 0・ROE 10%以上(IRBANKの年次実績。期末から3か月たった決算だけを使う=当時わかっていた値)
+  EPS > 0・ROE 10%以上(Yahooの通期 純利益>0・純利益/期末自己資本。期末から3か月たった決算だけを使う=当時わかっていた値)
+  ※無料で取れる業績は2023年度ぶん(4期)からしか無い(Yahoo・IRBANKとも)。それより前の時点は業績条件を判定できず、
+    株価・出来高・時価総額の条件だけで載せて「業績未判定」の印を付ける
 
 再現の限界(ページの注記にも書く):
 - 日足は kensho_yearly/data/bars(Yahoo・今上場している銘柄だけ)。上場廃止した銘柄は入らない
@@ -22,7 +24,6 @@
 from __future__ import annotations
 
 import csv
-import io
 import json
 import sys
 import time
@@ -40,7 +41,7 @@ SH_NOW = BASE / "kensho_yearly" / "data" / "shares_now.json"
 SH_HIST = BASE / "kensho_yearly" / "data" / "shares_hist"
 NAMES = BASE / "docs" / "data_sector33" / "prices.json"
 SECTOR = BASE / "sector33.csv"
-IRB = BASE / "cache_irbank_fy"
+FYC = BASE / "cache_yahoo_fy"
 OUT = BASE / "docs" / "data_po" / "history.json"
 CAND = BASE / "cache_period" / "po_history_candidates.json"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
@@ -129,61 +130,51 @@ def build_candidates():
     return snaps
 
 
-def fetch_irbank(codes: list[str]):
-    IRB.mkdir(exist_ok=True)
-    todo = [c for c in codes if not (IRB / f"{c}.csv").exists()]
-    print(f"IRBANK 取得 {len(todo)} 銘柄(取得済み {len(codes) - len(todo)})", flush=True)
-    wait = 4.0
-    for n, code in enumerate(todo, 1):
-        for t in range(40):
-            try:
-                req = urllib.request.Request(f"https://f.irbank.net/files/{code}/fy-profit-and-loss.csv", headers={"User-Agent": UA})
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    s = r.read().decode("utf-8-sig", "replace")
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    s = ""
-                else:
-                    s = None
-            except Exception:  # noqa: BLE001
-                s = None
-            if s is not None and "表示制限中" not in s:
-                (IRB / f"{code}.csv").write_text(s, encoding="utf8")
-                break
-            wait = min(wait * 1.5, 30)
-            print(f"  制限中 {code} 待ち{wait * 10:.0f}秒", flush=True)
-            time.sleep(wait * 10)
-        else:
-            print("  取れないので中断", flush=True)
-            return
-        time.sleep(wait)
-        if n % 50 == 0:
-            wait = max(4.0, wait * 0.8)
-            print(f"  {n}/{len(todo)}", flush=True)
+def fetch_yahoo_fy(codes: list[str]):
+    """Yahooの通期 純利益・自己資本(2023年度以降の4期ほど)を cache_yahoo_fy/{code}.json に置く"""
+    import threading
+    FYC.mkdir(exist_ok=True)
+    todo = [c for c in codes if not (FYC / f"{c}.json").exists()]
+    print(f"Yahoo 業績 取得 {len(todo)} 銘柄", flush=True)
+    lock = threading.Lock()
+
+    def work():
+        while True:
+            with lock:
+                if not todo:
+                    return
+                c = todo.pop()
+            url = (f"https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{c}.T"
+                   f"?type=annualNetIncomeCommonStockholders,annualStockholdersEquity&period1=946684800&period2={int(time.time())}")
+            for t in range(4):
+                try:
+                    d = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30))
+                    v = {}
+                    for r in d["timeseries"]["result"] or []:
+                        k = r["meta"]["type"][0]
+                        for x in r.get(k) or []:
+                            if x and x.get("reportedValue"):
+                                v.setdefault(x["asOfDate"], {})["ni" if "NetIncome" in k else "eq"] = x["reportedValue"]["raw"]
+                    (FYC / f"{c}.json").write_text(json.dumps(sorted(v.items())), encoding="utf8")
+                    break
+                except Exception:  # noqa: BLE001
+                    time.sleep(5 * (t + 1))
+
+    ts = [threading.Thread(target=work) for _ in range(6)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
 
 
 def fy_table(code: str) -> list[tuple[str, float | None, float | None]]:
-    """[(決算期末 YYYY-MM-末日, EPS, ROE)]。読めない値は None"""
-    p = IRB / f"{code}.csv"
+    """[(決算期末, 純利益, ROE%)]"""
+    p = FYC / f"{code}.json"
     if not p.exists():
         return []
     out = []
-    lines = [l for l in p.read_text(encoding="utf8").splitlines() if l.strip()]
-    hdr = next((i for i, l in enumerate(lines) if l.startswith("年度,")), None)
-    if hdr is None:
-        return []
-    for r in csv.DictReader(io.StringIO("\n".join(lines[hdr:]))):
-        y = (r.get("年度") or "").strip()
-        if len(y) != 7 or "/" not in y:
-            continue
-        def num(k):
-            v = (r.get(k) or "").strip()
-            try:
-                return float(v)
-            except ValueError:
-                return None
-        end = (pd.Timestamp(y.replace("/", "-") + "-01") + pd.offsets.MonthEnd(0)).strftime("%Y-%m-%d")
-        out.append((end, num("EPS"), num("ROE")))
+    for end, v in json.loads(p.read_text(encoding="utf8")):
+        ni, eq = v.get("ni"), v.get("eq")
+        roe = ni / eq * 100 if ni is not None and eq else None
+        out.append((end, ni, roe))
     return sorted(out)
 
 
@@ -194,16 +185,15 @@ def known_fy(tbl, day: str):
 
 
 def main() -> int:
-    snaps = build_candidates()
+    snaps = json.loads(CAND.read_text(encoding="utf8")) if "--reuse" in sys.argv and CAND.exists() else build_candidates()
     codes = sorted({r["code"] for rows in snaps.values() for r in rows})
     if "--fetch" in sys.argv:
-        fetch_irbank(codes)
-    names = {}
+        fetch_yahoo_fy(codes)
     with SECTOR.open(encoding="utf-8-sig") as fh:
-        sec = {r["コード"]: r["33業種"] for r in csv.DictReader(fh)}
-        fh.seek(0)
-        names2 = {r["コード"]: r.get("銘柄名", "") for r in csv.DictReader(fh)}
-    out, missing, RT = {}, set(), {}
+        rows_ = list(csv.DictReader(fh))
+    sec = {r["コード"]: r["33業種"] for r in rows_}
+    names = {r["コード"]: r.get("銘柄名", "") for r in rows_}
+    out, RT = {}, {}
 
     def rating(code, day):
         if code not in RT:
@@ -213,30 +203,29 @@ def main() -> int:
             RT[code] = ratings(df, ichi_shift=0, trend="sma50")
         t = RT[code]
         return t.loc[day] if day in t.index else None
+
     for day, rows in snaps.items():
-        keep = []
+        keep, n_unj = [], 0
         for r in rows:
-            tbl = fy_table(r["code"])
-            if not tbl:
-                missing.add(r["code"])
-                continue
-            fy = known_fy(tbl, day)
-            if not fy or fy[1] is None or fy[2] is None or fy[1] <= 0 or fy[2] < 10:
-                continue
+            fy = known_fy(fy_table(r["code"]), day)
+            if fy and fy[1] is not None and fy[2] is not None:
+                if fy[1] <= 0 or fy[2] < 10:
+                    continue
+                biz = {"roe": round(fy[2], 1), "fy": fy[0][:7]}
+            else:
+                biz = {"roe": None, "unj": 1}   # その時点で分かる業績が手元に無い=業績条件は未判定
+                n_unj += 1
             x = rating(r["code"], day)
             tv = {} if x is None else {"ra": round(float(x["all"]), 2), "rm": round(float(x["ma"]), 2), "ro": round(float(x["osc"]), 2)}
-            keep.append({**r, **tv, "name": names.get(r["code"]) or names2.get(r["code"]) or r["code"],
-                         "sector": sec.get(r["code"], ""), "roe": round(fy[2], 1), "fy": fy[0][:7]})
+            keep.append({**r, **tv, **biz, "name": names.get(r["code"]) or r["code"], "sector": sec.get(r["code"], "")})
         keep.sort(key=lambda x: -x["vol"])
         out[day] = keep
-        print(day, f"候補{len(rows)} → 業績条件後 {len(keep)}")
-    if missing:
-        print(f"IRBANK業績が無い銘柄 {len(missing)}(除外した)。--fetch で取る")
-    meta = {"generated": pd.Timestamp.now(tz="Asia/Tokyo").strftime("%Y-%m-%d %H:%M"),
-            "missing_fundamentals": len(missing)}
+        print(day, f"株価条件 {len(rows)} → 掲載 {len(keep)}(うち業績未判定 {n_unj})")
+    meta = {"generated": pd.Timestamp.now(tz="Asia/Tokyo").strftime("%Y-%m-%d %H:%M")}
     OUT.write_text(json.dumps({"meta": meta, "days": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     print("書き出し", OUT)
     return 0
+
 
 
 if __name__ == "__main__":

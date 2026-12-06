@@ -31,6 +31,7 @@ table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13.5px}
 thead th{background:var(--head);color:#fff;font-weight:700;font-size:12.5px;text-align:left;padding:9px 8px;white-space:nowrap;cursor:pointer;user-select:none}
 thead th small{font-weight:400;opacity:.75;font-size:11px;margin-left:2px}
 #hnote{margin:6px 0 10px;padding:8px 10px;border-left:3px solid #d9a400;background:rgba(217,164,0,.08);font-size:12px;line-height:1.6}#hnote[hidden]{display:none}
+.t-unj{background:rgba(217,164,0,.15);color:#b07d00;margin-left:6px}
 #ord{margin-left:12px;font-size:12px;color:var(--mute)}.ordbtn{margin-left:8px;font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}.ordbtn[hidden]{display:none}
 thead th[aria-sort=ascending]::after{content:" ▲";font-size:10px}
 thead th[aria-sort=descending]::after{content:" ▼";font-size:10px}
@@ -63,7 +64,7 @@ h3{font-size:16px;margin:22px 0 8px}
 
 <main class="band main"><div class="wrap">
   <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span><span id="ord" class="ordnote"></span><button type="button" id="ordReset" class="ordbtn" hidden>「強い買い」先頭に戻す</button></div>
-  <p class="hnote" id="hnote" hidden>過去の再現：手元の日足（分割調整済み）とIRBANKの通期実績から、毎年の年初（大発会）と7/1（休日なら次の営業日）の終値時点を計算したもの。当時のTradingViewの画面ではない。<b>今も上場している銘柄だけ</b>で、上場廃止した銘柄は入らない。EPS・ROEは期末から3か月たった直近の通期実績（TradingViewは直近12か月）。時価総額は2023年より前は今の株式数で概算。出来高は後の分割で調整済み。テクニカル評価はTradingViewが過去の値を出さないため、公開されている計算規則で日足から計算し直した値（2026/12/4の実値33件と照合し、総合評価は31件で小数2桁まで一致、残り2件も0.05差）。PERは空欄。「連続」は再現した時点（半年ごと）で数える。</p>
+  <p class="hnote" id="hnote" hidden><b id="hunj"></b>過去の再現：手元の日足（分割調整済み）とYahooの通期実績から、毎年の年初（大発会）と7/1（休日なら次の営業日）の終値時点を計算したもの。当時のTradingViewの画面ではない。<b>今も上場している銘柄だけ</b>で、上場廃止した銘柄は入らない。EPS・ROEは期末から3か月たった直近の通期実績（TradingViewは直近12か月）。<b>無料で取れる業績の過去データは2023年度分からしか無いため、2023年前半より前の時点は業績条件（EPS黒字・ROE10%以上）を判定できていない</b>（「業績未判定」の印。株価・出来高・時価総額の条件だけで載せている。2023年7月以降で業績条件を掛けると候補の約6割が落ちるので、それより前の時点は本来の数より多く出ている）。時価総額は2023年より前は今の株式数で概算。終値・出来高は後の株式分割で調整済み（例：ソニーの2013年の終値は当時の約1/5で表示）。テクニカル評価はTradingViewが過去の値を出さないため、公開されている計算規則で日足から計算し直した値（2026/12/4の実値33件と照合し、総合評価は31件で小数2桁まで一致、残り2件も0.05差）。PERは空欄。「連続」は再現した時点（半年ごと）で数える。</p>
   <div class="stats" id="stats"></div>
   <div class="chips" id="chips" role="group" aria-label="業種で絞り込み"></div>
   <div class="scroll"><table>
@@ -113,6 +114,8 @@ function build(sel){
 function render(){
   const sel=$('day').value,[,L,day]=src(sel),hist=isH(sel);
   $('hnote').hidden=!hist;
+  const nU=ROWS.filter(r=>r.unj).length;
+  $('hunj').textContent=hist&&nU?`この時点の${ROWS.length}銘柄のうち${nU}銘柄は業績条件が未判定です。`:'';
   $('stUnit').textContent=hist?'(回)':'(日)';
   const secs={};ROWS.forEach(r=>secs[r.sector||'不明']=(secs[r.sector||'不明']||0)+1);
   const names=['すべて',...Object.entries(secs).sort((a,b)=>b[1]-a[1]).map(e=>e[0])];
@@ -130,7 +133,7 @@ function render(){
     .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
   $('rows').innerHTML=list.map(r=>{
     const [lb,lc]=label(r.ra);
-    return `<tr><td class="n">${r.rank}</td><td class="code">${esc(r.code)}</td><td class="name"><a href="https://kabutan.jp/stock/chart?code=${esc(r.code)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.isNew?'<span class="tag t-new">新規</span>':''}</td><td class="sec">${esc(r.sector||'—')}</td>`+
+    return `<tr><td class="n">${r.rank}</td><td class="code">${esc(r.code)}</td><td class="name"><a href="https://kabutan.jp/stock/chart?code=${esc(r.code)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.isNew?'<span class="tag t-new">新規</span>':''}${r.unj?'<span class="tag t-unj" title="この時点で分かる業績データが手元に無く、EPS黒字・ROE10%以上を判定していない">業績未判定</span>':''}</td><td class="sec">${esc(r.sector||'—')}</td>`+
       `<td><span class="tag ${lc}">${lb}</span><span class="raw">${fmt(r.ra,2)}/${fmt(r.rm,2)}/${fmt(r.ro,2)}</span></td><td class="n">${r.streak}</td>`+
       `<td class="n">${fmt(r.close,r.close%1?1:0)}</td><td class="n ${cls(r.chg)}">${sgn(r.chg)}</td><td class="n">${fmt(r.tv,1)}</td><td class="n">${fmt(r.mcap)}</td>`+
       `<td class="n">${sgn(r.gap200,1)}</td><td class="n">${fmt(r.per,1)}</td><td class="n">${fmt(r.roe,1)}</td></tr>`;
