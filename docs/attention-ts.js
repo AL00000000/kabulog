@@ -41,6 +41,15 @@
     return Math.round(m * 100).toLocaleString('ja-JP') + '万';
   }
 
+  // 株価。前引けの行が出ているときは前日終値×(1+前引けの前日比)の概算
+  function price(s, live) {
+    let v = s.close;
+    if (live && v && live.p[s.code] != null) v = v * (1 + live.p[s.code] / 100);
+    if (v == null || isNaN(v)) return '—';
+    const dec = live || !Number.isInteger(v) ? (v < 1000 ? 1 : 0) : 0;
+    return v.toLocaleString('ja-JP', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
   function tint(v) {
     if (v == null) return '';
     const a = Math.min(1, Math.abs(v) / 6) * 0.55 + 0.06;
@@ -52,6 +61,101 @@
   let open = new Set();
   try { open = new Set(JSON.parse(localStorage.getItem(OPEN_KEY) || '[]')); } catch (e) { /* 保存できない環境 */ }
   let last = null;
+
+  // ---- 列の並べ替え ----
+  // 並びの正本は bottom-up.json の timeseries_order。ブラウザで並べ替えると、
+  // GitHubトークン(銘柄メモと共通の kabulog_gh_token)があれば bottom-up.json に直接コミットし、
+  // 無ければこの端末にだけ覚える。まとめ列は構成銘柄ごと1列として動かす。
+  const ORDER_KEY = 'attention-ts-order';
+  const REPO = 'AL00000000/kabulog', LIST_PATH = 'docs/data_personal/bottom-up.json';
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 保存できない環境 */ } },
+    del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* 保存できない環境 */ } } };
+  const token = () => ls.get('kabulog_gh_token') || '';
+  let listOrder = [];          // bottom-up.json の timeseries_order
+  let editing = false, editMsg = '';
+  const keyOf = (s, groups) => (groups || []).some((g) => g.theme === s.theme && s.theme) ? 'g:' + s.theme : s.code;
+
+  // 列のキー(銘柄コード or g:テーマ)の並び。端末の並び → bottom-up.json の並び → それ以外 の順
+  function keyOrder(d) {
+    const keys = [...new Set(d.stocks.map((s) => keyOf(s, d.groups)))];
+    const byCode = new Map(d.stocks.map((s) => [s.code, keyOf(s, d.groups)]));
+    const base = [...new Set(listOrder.map((c) => byCode.get(c)).filter(Boolean))];
+    let local = null;
+    try { local = JSON.parse(ls.get(ORDER_KEY) || 'null'); } catch (e) { /* 壊れていたら無視 */ }
+    return [...new Set([...(local || []), ...base, ...keys])].filter((k) => keys.includes(k));
+  }
+  function applyOrder(d) {
+    const rank = new Map(keyOrder(d).map((k, i) => [k, i]));
+    const pos = new Map(d.stocks.map((s, i) => [s, i]));
+    d.stocks = [...d.stocks].sort((a, b) => (rank.get(keyOf(a, d.groups)) - rank.get(keyOf(b, d.groups))) || pos.get(a) - pos.get(b));
+    return d;
+  }
+  function move(key, dir) {
+    const d = last[0], keys = keyOrder(d), i = keys.indexOf(key), j = i + dir;
+    if (i < 0 || j < 0 || j >= keys.length) return;
+    [keys[i], keys[j]] = [keys[j], keys[i]];
+    ls.set(ORDER_KEY, JSON.stringify(keys));
+    applyOrder(d);
+    render(...last);
+  }
+  // 端末の並びを銘柄コードの並びに直す(まとめ列は bottom-up.json での構成銘柄の順のまま)
+  function codesFor(d) {
+    const keys = keyOrder(d), out = [];
+    for (const k of keys) {
+      if (!k.startsWith('g:')) { out.push(k); continue; }
+      const m = d.stocks.filter((s) => keyOf(s, d.groups) === k).map((s) => s.code);
+      m.sort((a, b) => (listOrder.indexOf(a) + 1 || 1e9) - (listOrder.indexOf(b) + 1 || 1e9));
+      out.push(...m);
+    }
+    return [...out, ...listOrder.filter((c) => !out.includes(c))];   // 表に出ない銘柄(米国株など)は後ろに残す
+  }
+  const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+  const b64enc = (s) => { let bin = ''; for (const x of new TextEncoder().encode(s)) bin += String.fromCharCode(x); return btoa(bin); };
+  async function commitOrder(codes) {
+    const api = `https://api.github.com/repos/${REPO}/contents/${LIST_PATH}`;
+    const h = { Authorization: 'Bearer ' + token(), Accept: 'application/vnd.github+json' };
+    for (let t = 0; t < 3; t++) {
+      const r = await fetch(api + '?ref=main&t=' + Date.now(), { headers: h, cache: 'no-store' });
+      if (!r.ok) throw Error('GitHub API ' + r.status);
+      const j = await r.json(), data = JSON.parse(b64dec(j.content));
+      data.timeseries_order = codes;
+      const put = await fetch(api, { method: 'PUT', headers: h, body: JSON.stringify({
+        message: 'Reorder attention columns (browser)', branch: 'main', sha: j.sha,
+        content: b64enc(JSON.stringify(data, null, 2) + '\n') }) });
+      if (put.status === 409 || put.status === 422) continue;   // 他の更新と衝突 → 取り直す
+      if (!put.ok) throw Error('GitHub API ' + put.status);
+      return;
+    }
+    throw Error('衝突が続きました');
+  }
+  function setEditing(on) {
+    editing = on;
+    const b = root.querySelector('.ts-edit');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? '並べ替え中' : '並べ替え';
+    root.querySelector('.ts-editbar').hidden = !on;
+    root.querySelector('.ts-editmsg').textContent = editMsg || '銘柄名の上の ◀ ▶ で列を動かします。'
+      + (token() ? '「完了」でサイトの並び(bottom-up.json)に保存します。' : 'GitHub連携が未設定なので、並びはこの端末にだけ保存されます。');
+    if (last) render(...last);
+  }
+  root.querySelector('.ts-edit').addEventListener('click', () => { editMsg = ''; setEditing(!editing); });
+  root.querySelector('.ts-reset').addEventListener('click', () => { ls.del(ORDER_KEY); if (last) { applyOrder(last[0]); render(...last); } });
+  root.querySelector('.ts-done').addEventListener('click', async () => {
+    if (!token() || !ls.get(ORDER_KEY) || !last) { editMsg = ''; setEditing(false); return; }
+    const codes = codesFor(last[0]);
+    root.querySelector('.ts-editmsg').textContent = '保存中…';
+    try {
+      await commitOrder(codes);
+      listOrder = codes;   // サイトの反映(数分)を待つ間も、この並びで見せる
+      editMsg = ''; setEditing(false);
+      root.querySelector('.ts-status').textContent += '・並びを保存しました（サイトへの反映は数分後）';
+    } catch (e) {
+      editMsg = '保存できませんでした（' + e.message + '）。並びはこの端末には残っています。';
+      setEditing(true);
+    }
+  });
 
   const mean = (a) => { const v = a.filter((x) => x != null); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length * 100) / 100 : null; };
   const fmt = (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2);
@@ -120,19 +224,40 @@
     const cols = columns(d);
     const table = el('table', 'ts-table');
     const thead = table.createTHead();
-    const r1 = thead.insertRow(), head = thead.insertRow();
+    const r1 = thead.insertRow(), rp = thead.insertRow(), head = thead.insertRow();
     r1.className = 'tvrow';
+    rp.className = 'pxrow';
+    head.className = 'nmrow';
     const tv0 = el('th', 'ts-date tvl');
     tv0.append(el('span', '', '売買代金'), el('small', '', '20日平均'));
     r1.append(tv0);
+    const px0 = el('th', 'ts-date tvl', liveRow ? '株価(前引け概算)' : '株価');
+    px0.title = liveRow ? `前引け時点の前日比から計算（取得 ${live.as_of}）` : `${d.dates[d.dates.length - 1]} の終値`;
+    rp.append(px0);
     head.append(el('th', 'ts-date', '日付'));
+    // 列を動かすボタン(並べ替え中だけ)
+    const keys = editing ? keyOrder(d) : [];
+    const mover = (key) => {
+      const box = el('div', 'mv'), i = keys.indexOf(key);
+      for (const [dir, t, lab] of [[-1, '◀', '左へ'], [1, '▶', '右へ']]) {
+        const b = el('button', '', t);
+        b.type = 'button';
+        b.setAttribute('aria-label', lab);
+        b.disabled = i + dir < 0 || i + dir >= keys.length;
+        b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); move(key, dir); });
+        box.append(b);
+      }
+      return box;
+    };
     for (const c of cols) {
       if (c.kind === 'group') {
         const sum = c.m.reduce((x, s) => x + (s.tv || 0), 0);
         const t = el('th', 'tv grp', yen(sum));
         t.title = '構成銘柄の合計';
         r1.append(t);
+        rp.append(el('th', 'grp', '—'));
         const th = el('th', 'ts-name grp' + (c.isOpen ? ' open' : ''));
+        if (editing) th.append(mover('g:' + c.theme));
         const btn = el('button', 'gbtn');
         btn.type = 'button';
         btn.setAttribute('aria-expanded', String(c.isOpen));
@@ -148,7 +273,9 @@
       } else {
         const s = c.s;
         r1.append(el('th', 'tv' + (c.member ? ' mem' : ''), yen(s.tv)));
+        rp.append(el('th', c.member ? 'mem' : '', price(s, liveRow ? live : null)));
         const th = el('th', 'ts-name' + (c.member ? ' mem' : ''));
+        if (editing && !c.member) th.append(mover(s.code));
         // 銘柄名を押すと株探のチャートタブを別タブで開く
         const a = el('a', 'stk');
         a.href = `https://kabutan.jp/stock/chart?code=${encodeURIComponent(s.code)}`;
@@ -234,14 +361,23 @@
     get('./data_ath/events.json').catch(() => null),
   ]).then(([list, idx, ts, live, ath]) => {
     setAth(ath);
+    listOrder = (list.timeseries_order || []).map((c) => String(c).toUpperCase());
     const codes = new Set((list.items || []).map((x) => String(x.code || '').toUpperCase()));
     const fresh = ts && (!idx || ts.updated >= idx.updated) &&
       ts.stocks.every((s) => codes.has(s.code)) &&
       [...codes].every((c) => ts.stocks.some((s) => s.code === c) || (ts.skipped || []).some((s) => s.code === c));
     // まとめ列の設定は bottom-up.json を直接見る(attention_ts.json の作り直しを待たずに反映するため)
-    if (fresh) return render({ ...ts, groups: list.timeseries_groups || ts.groups || [] }, live);
+    const show = (d) => {
+      // サイトの並びが端末の並びに追いついたら、端末の並びは消す(以後はサイトの並びに従う)
+      try {
+        const local = JSON.parse(ls.get(ORDER_KEY) || 'null');
+        if (local) { const saved = local; ls.del(ORDER_KEY); if (JSON.stringify(keyOrder(d)) !== JSON.stringify(saved)) ls.set(ORDER_KEY, JSON.stringify(saved)); }
+      } catch (e) { /* 壊れていたら無視 */ }
+      render(applyOrder(d), live);
+    };
+    if (fresh) return show({ ...ts, groups: list.timeseries_groups || ts.groups || [] });
     root.querySelector('.ts-status').textContent = '株価ファイルから計算中…';
-    return get('./data_groups/prices.json').then((pr) => render(fromPrices(list, pr), live));
+    return get('./data_groups/prices.json').then((pr) => show(fromPrices(list, pr)));
   }).catch(() => {
     root.querySelector('.ts-status').textContent = '取得できませんでした。再読み込みしてください。';
   });
