@@ -63,14 +63,13 @@ h3{font-size:16px;margin:22px 0 8px}
 </div></header>
 
 <main class="band main"><div class="wrap">
-  <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span><span id="ord" class="ordnote"></span><button type="button" id="ordReset" class="ordbtn" hidden>「強い買い」先頭に戻す</button></div>
-  <p class="hnote" id="hnote" hidden><b id="hunj"></b>過去の再現：手元の日足（分割調整済み）とYahooの通期実績から、毎年の年初（大発会）と7/1（休日なら次の営業日）の終値時点を計算したもの。当時のTradingViewの画面ではない。<b>今も上場している銘柄だけ</b>で、上場廃止した銘柄は入らない。EPS・ROEは期末から3か月たった直近の通期実績（TradingViewは直近12か月）。<b>無料で取れる業績の過去データは2023年度分からしか無いため、2023年前半より前の時点は業績条件（EPS黒字・ROE10%以上）を判定できていない</b>（「業績未判定」の印。株価・出来高・時価総額の条件だけで載せている。2023年7月以降で業績条件を掛けると候補の約6割が落ちるので、それより前の時点は本来の数より多く出ている）。時価総額は2023年より前は今の株式数で概算。終値・出来高は後の株式分割で調整済み（例：ソニーの2013年の終値は当時の約1/5で表示）。テクニカル評価はTradingViewが過去の値を出さないため、公開されている計算規則で日足から計算し直した値（2026/12/4の実値33件と照合し、総合評価は31件で小数2桁まで一致、残り2件も0.05差）。PERは空欄。「連続」は再現した時点（半年ごと）で数える。</p>
+  <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span></div>
+  <p class="hnote" id="hnote" hidden><b id="hunj"></b>過去の再現：手元の日足（分割調整済み）とYahooの通期実績から、毎年の年初（大発会）と7/1（休日なら次の営業日）の終値時点を計算したもの。当時のTradingViewの画面ではない。<b>今も上場している銘柄だけ</b>で、上場廃止した銘柄は入らない。EPS・ROEは期末から3か月たった直近の通期実績（TradingViewは直近12か月）。<b>無料で取れる業績の過去データは2023年度分からしか無いため、2023年前半より前の時点は業績条件（EPS黒字・ROE10%以上）を判定できていない</b>（「業績未判定」の印。株価・出来高・時価総額の条件だけで載せている。2023年7月以降で業績条件を掛けると候補の約6割が落ちるので、それより前の時点は本来の数より多く出ている）。時価総額は2023年より前は今の株式数で概算。終値・出来高は後の株式分割で調整済み（例：ソニーの2013年の終値は当時の約1/5で表示）。PERは空欄。「連続」は再現した時点（半年ごと）で数える。</p>
   <div class="stats" id="stats"></div>
   <div class="chips" id="chips" role="group" aria-label="業種で絞り込み"></div>
   <div class="scroll"><table>
     <thead><tr>
       <th class="n" data-k="rank">#</th><th data-k="code">コード</th><th data-k="name">銘柄</th><th data-k="sector">業種</th>
-      <th data-k="ra">テクニカル評価<small>総合/MA/オシレーター</small></th>
       <th class="n" data-k="streak">連続<small id="stUnit">(日)</small></th>
       <th class="n" data-k="close">終値</th><th class="n" data-k="chg">前日比<small>(%)</small></th>
       <th class="n" data-k="tv">売買代金<small>(億円)</small></th><th class="n" data-k="mcap">時価総額<small>(億円)</small></th>
@@ -80,8 +79,7 @@ h3{font-size:16px;margin:22px 0 8px}
   </table></div>
   <h3 id="dropH">前回から外れた銘柄</h3>
   <div class="drop" id="drop"></div>
-  <p class="note">※平日16:20（日本時間）に TradingView のスクリーナーから自動取得（約20分遅延・非公式の取得口なので仕様変更で止まる可能性あり）。並びは既定でテクニカル「強い買い」を先頭に置き、その中と残りは出来高順（#の番号は出来高順の順位）。列の見出しを押すと並べ替え。<br>
-  ※テクニカル評価は TradingView の既成指標（移動平均15個とオシレーター11個の買い/売りの平均）。0.5超＝強い買い、0.1超＝買い。PO銘柄は移動平均側がほぼ満点になるため、強い買いと買いの差は実質オシレーター側（短期の勢いが続いているか鈍っているか）で決まる。将来の成績を示すものではない。<br>
+  <p class="note">※平日16:20（日本時間）に TradingView のスクリーナーから自動取得（約20分遅延・非公式の取得口なので仕様変更で止まる可能性あり）。並びは既定で出来高順（#の番号）。列の見出しを押すと並べ替え。<br>
   ※「連続」はこのページで記録している営業日の範囲で数える（記録開始は2026-12-04。それより前はさかのぼれない）。日中に並びが崩れて引けで戻した場合も連続扱い。<br>
   ※各線が上向きかは判定していない（チロ方式の条件どおり）。200日線まで揃った時点で上昇はかなり進んでいる点に注意。売買代金は終値×出来高の概算。</p>
 </div></main>
@@ -94,8 +92,7 @@ const fmt=(v,dg=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('ja-JP',{mi
 const sgn=(v,dg=2)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.abs(v),dg);
 const cls=v=>v>0?'up':v<0?'down':'';
 const md=d=>{const p=d.split('-');return (+p[1])+'/'+(+p[2])};
-const label=v=>v==null?['—','t-etc']:v>0.5?['強い買い','t-sbuy']:v>0.1?['買い','t-buy']:v>=-0.1?['中立','t-etc']:v>=-0.5?['売り','t-etc']:['強い売り','t-etc'];
-let D={days:{}},DAYS=[],H={days:{}},HDAYS=[],pick='すべて',sortK='strong',sortDir=1,ROWS=[],PREV=null;
+let D={days:{}},DAYS=[],H={days:{}},HDAYS=[],pick='すべて',sortK='rank',sortDir=1,ROWS=[],PREV=null;
 const isH=day=>day&&day.startsWith('h:');
 const src=day=>isH(day)?[H.days,HDAYS,day.slice(2)]:[D.days,DAYS,day];
 const fd=d=>{const p=d.split('-');return p[0]+'/'+(+p[1])+'/'+(+p[2])};
@@ -122,34 +119,29 @@ function render(){
   if(!names.includes(pick))pick='すべて';
   $('chips').innerHTML=names.map(n=>`<button type="button" data-s="${esc(n)}" aria-pressed="${n===pick}">${esc(n)} ${n==='すべて'?ROWS.length:secs[n]}</button>`).join('');
   let list=pick==='すべて'?ROWS:ROWS.filter(r=>(r.sector||'不明')===pick);
-  const tier=r=>r.ra>0.5?0:1;
-  list=[...list].sort((a,b)=>{if(sortK==='strong')return tier(a)-tier(b)||a.rank-b.rank;const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*sortDir;});
+  list=[...list].sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*sortDir;});
   const cur=new Set(ROWS.map(r=>r.code));
   const dropped=PREV?PREV.filter(r=>!cur.has(r.code)):[];
-  const nNew=ROWS.filter(r=>r.isNew).length,nS=ROWS.filter(r=>r.ra>0.5).length;
+  const nNew=ROWS.filter(r=>r.isNew).length;
   const prevDay=L[L.indexOf(day)-1];
   const pd=d=>hist?fd(d):md(d);
-  $('stats').innerHTML=[[ROWS.length+'銘柄','PO銘柄数'+(PREV?'（前回 '+PREV.length+'）':'')],[PREV?nNew+'銘柄':'—','新規入り'+(prevDay?'（'+pd(prevDay)+'比）':'')],[PREV?dropped.length+'銘柄':'—','脱落'],[nS+'銘柄','テクニカル「強い買い」'+(hist?'（計算し直した値）':'')]]
+  $('stats').innerHTML=[[ROWS.length+'銘柄','PO銘柄数'+(PREV?'（前回 '+PREV.length+'）':'')],[PREV?nNew+'銘柄':'—','新規入り'+(prevDay?'（'+pd(prevDay)+'比）':'')],[PREV?dropped.length+'銘柄':'—','脱落']]
     .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
   $('rows').innerHTML=list.map(r=>{
-    const [lb,lc]=label(r.ra);
     return `<tr><td class="n">${r.rank}</td><td class="code">${esc(r.code)}</td><td class="name"><a href="https://kabutan.jp/stock/chart?code=${esc(r.code)}" target="_blank" rel="noopener">${esc(r.name)}</a>${r.isNew?'<span class="tag t-new">新規</span>':''}${r.unj?'<span class="tag t-unj" title="この時点で分かる業績データが手元に無く、EPS黒字・ROE10%以上を判定していない">業績未判定</span>':''}</td><td class="sec">${esc(r.sector||'—')}</td>`+
-      `<td><span class="tag ${lc}">${lb}</span><span class="raw">${fmt(r.ra,2)}/${fmt(r.rm,2)}/${fmt(r.ro,2)}</span></td><td class="n">${r.streak}</td>`+
+      `<td class="n">${r.streak}</td>`+
       `<td class="n">${fmt(r.close,r.close%1?1:0)}</td><td class="n ${cls(r.chg)}">${sgn(r.chg)}</td><td class="n">${fmt(r.tv,1)}</td><td class="n">${fmt(r.mcap)}</td>`+
       `<td class="n">${sgn(r.gap200,1)}</td><td class="n">${fmt(r.per,1)}</td><td class="n">${fmt(r.roe,1)}</td></tr>`;
-  }).join('')||'<tr><td colspan="13" class="empty">該当なし</td></tr>';
+  }).join('')||'<tr><td colspan="12" class="empty">該当なし</td></tr>';
   $('dropH').textContent=prevDay?`前回（${pd(prevDay)}）から外れた銘柄`:'前回から外れた銘柄';
   $('drop').innerHTML=!PREV?(hist?'<span style="color:var(--mute)">これより前の再現は無し</span>':'<span style="color:var(--mute)">記録が2日分たまると表示します</span>'):dropped.length?dropped.map(r=>`<span>${esc(r.name)}<i>${esc(r.code)}</i></span>`).join(''):'<span style="color:var(--mute)">なし</span>';
   document.querySelectorAll('thead th').forEach(th=>th.removeAttribute('aria-sort'));
   const th=document.querySelector(`thead th[data-k="${sortK}"]`);if(th)th.setAttribute('aria-sort',sortDir>0?'ascending':'descending');
-  $('ord').textContent=sortK==='strong'?'並び：「強い買い」を先頭（その中は出来高順）':'並び：見出しクリック順';
-  $('ordReset').hidden=sortK==='strong';
 }
 
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.s;render();});
 document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;
   if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=['rank','code','name','sector'].includes(k)?1:-1;}render();});
-$('ordReset').addEventListener('click',()=>{sortK='strong';sortDir=1;render();});
 $('day').addEventListener('change',()=>{build($('day').value);render();});
 const fillDays=()=>{
   const cur=$('day').value;
@@ -166,7 +158,7 @@ fetch('./data_po/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   $('upd').textContent='最終取得 '+(d.updated_at||d.updated||'—');
   build(DAYS[DAYS.length-1]);render();
   fetch('./data_po/history.json',{cache:'no-cache'}).then(r=>r.json()).then(h=>{H=h;HDAYS=Object.keys(h.days||{}).filter(k=>h.days[k].length||1).sort();fillDays();}).catch(()=>{});
-}).catch(()=>{$('rows').innerHTML='<tr><td colspan="13" class="empty">データを読み込めませんでした</td></tr>';});
+}).catch(()=>{$('rows').innerHTML='<tr><td colspan="12" class="empty">データを読み込めませんでした</td></tr>';});
 }
 </script>
 </body></html>
