@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = ROOT / "docs" / "data_kensho_score"
 X = pd.read_pickle(HERE / "data" / "result.pkl")
-R, RULES = X["R"], X["rules"]
+R, RULES, EXTRAS = X["R"], X["rules"], X.get("extras", [])
 NAMES = pd.read_pickle(HERE / "data" / "panel.pkl")["names"]
 KEYS = [k for k, *_ in RULES]
 SIGN = {k: s for k, _, s, _ in RULES}
@@ -83,9 +83,9 @@ def topix_monthly(dates):
     return (v.shift(-1) / v - 1)
 
 
-def rule_rows(S, label):
+def rule_rows(S, label, rules=None):
     out = []
-    for k, name, sign, desc in RULES:
+    for k, name, sign, desc in (rules or RULES):
         row = {"key": k, "name": name, "sign": sign, "desc": desc,
                "hit": round(float(S.groupby("date")[k].mean().mean() * 100), 1)}
         for pn, a, b in (("all", "2016-01-01", "2099"), ("early", "2016-01-01", "2023-03-31"), ("late", LATE, "2099")):
@@ -103,6 +103,9 @@ def rule_rows(S, label):
         # 本人の向きと実測が合っているか(全期間の3か月と1年で判定)
         a3, a1 = row.get("all_3m", 0) * sign, row.get("all_1y", 0) * sign
         row["verdict"] = "合っている" if a3 > 0 and a1 > 0 else "逆" if a3 < 0 and a1 < 0 else "まちまち"
+        if sign == 0:
+            e3, e1, l3, l1 = (row.get(x, 0) for x in ("early_3m", "early_1y", "late_3m", "late_1y"))
+            row["verdict"] = "加点向き(前後半とも)" if min(e3, l3) > 0 and min(e1, l1) > 0 else "減点向き(前後半とも)" if max(e3, l3) < 0 and max(e1, l1) < 0 else "時期で変わる"
         out.append(row)
     return out
 
@@ -120,11 +123,15 @@ def main():
     pts_train, pts_full = to_points(w_train), to_points(w_full)
     U["score_tr"] = (U[keys_u].astype(float) * pts_train).sum(axis=1)   # 前半で決めた点数(後半の採点用)
     U["score_data"] = (U[keys_u].astype(float) * pts_full).sum(axis=1)  # 全期間で決めた点数(表示用)
+    keys_x = keys_u + [e[0] for e in EXTRAS]
+    w_xtrain = fit(between(U, *TRAIN), keys_x)
+    w_xlate = fit(between(U, LATE, "2099"), keys_x)
+    U["score_xtr"] = (U[keys_x].astype(float) * to_points(w_xtrain)).sum(axis=1)
     # 全期間版の学習には後半も入るので、後半の成績を語るのは score_tr を使う
 
     # ---- 点数の答え合わせ ----
     ev = {}
-    for col, lab in (("score_me", "本人ルール"), ("score_tr", "データ版(前半で学習)")):
+    for col, lab in (("score_me", "本人ルール"), ("score_tr", "データ版(前半で学習)"), ("score_xtr", "データ版+追加候補(前半で学習)")):
         e = {}
         for pn, a, b in (("all", "2016-01-01", "2099"), ("early", "2016-01-01", "2023-03-31"), ("late", LATE, "2099")):
             P = between(U, a, b)
@@ -142,15 +149,15 @@ def main():
     # ---- 上位30を毎月買い替え ----
     tpx = topix_monthly(sorted(U["date"].unique()))
     pf = {}
-    for col in ("score_me", "score_tr"):
+    for col in ("score_me", "score_tr", "score_xtr"):
         p = portfolio(U, col)
         p["topix"] = [tpx.get(pd.Timestamp(d), np.nan) for d in p["date"]]
         pf[col] = p
     pf_out = []
     for i in range(len(pf["score_me"])):
-        a, b = pf["score_me"].iloc[i], pf["score_tr"].iloc[i]
+        a, b, x = pf["score_me"].iloc[i], pf["score_tr"].iloc[i], pf["score_xtr"].iloc[i]
         pf_out.append({"date": a["date"], "me_top": round(a["top"] * 100, 2), "me_bot": round(a["bot"] * 100, 2),
-                       "data_top": round(b["top"] * 100, 2), "data_bot": round(b["bot"] * 100, 2),
+                       "data_top": round(b["top"] * 100, 2), "data_bot": round(b["bot"] * 100, 2), "x_top": round(x["top"] * 100, 2),
                        "all": round(a["all"] * 100, 2), "topix": None if np.isnan(a["topix"]) else round(a["topix"] * 100, 2)})
 
     # ---- 月ごとのランキング(上位30) ----
@@ -182,6 +189,8 @@ def main():
         "data_end": R["date"].max().strftime("%Y-%m-%d"),
         "n_dates": int(U["date"].nunique()), "n_u": round(float(U.groupby("date").size().mean())),
         "rules_u": rule_rows(U, "500億超"), "rules_all": rule_rows(R, "全銘柄"),
+        "extras_u": rule_rows(U, "500億超", [(k, n, 0, d) for k, n, d in EXTRAS]),
+        "xweights": [{"key": k, "train": round(float(w_xtrain[k]), 2), "late": round(float(w_xlate[k]), 2)} for k in keys_x],
         "weights": [{"key": k, "train": round(float(w_train[k]), 2), "late": round(float(w_late[k]), 2), "full": round(float(w_full[k]), 2),
                      "pts_train": float(pts_train[k]), "pts": float(pts_full[k]), "me": SIGN[k]} for k in keys_u],
         "eval": ev, "buckets": buckets, "bucket_labels": BL, "portfolio": pf_out, "rank": rank,
@@ -207,7 +216,9 @@ def main():
     print("pts", pts_full.to_dict())
     for col in ev:
         print(col, {pn: {h: ev[col][pn][h]["ic"] for h in HS} for pn in ("all", "early", "late")})
-    for col in ("score_me", "score_tr"):
+    print("xweights(train)", w_xtrain.round(2).to_dict())
+    print("xweights(late)", w_xlate.round(2).to_dict())
+    for col in ("score_me", "score_tr", "score_xtr"):
         p = pf[col]
         for c in ("top", "bot", "all", "topix"):
             s = p[c].dropna()

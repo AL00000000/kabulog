@@ -32,6 +32,16 @@ RULES = [
     ("laggard", "出遅れ株",                 -1, "全体(中央値)の6か月騰落率がプラスなのに、全体より20pt以上下"),
     ("crashstrong", "暴落の日に強かった",     +1, "直近6か月で全体の中央値が-2.5%以下だった日の、全体比の平均が+1pt以上"),
 ]
+# 本人ルール外。データで試すだけの候補(点数の合計には入れない)
+EXTRAS = [
+    ("near_high", "52週高値の1割以内",   "終値が52週高値の90%以上"),
+    ("mom12",    "1年モメンタム上位2割", "12か月前→1か月前の騰落率が全銘柄の上位20%"),
+    ("lowvol",   "値動きが小さい",       "60日の日次騰落率の標準偏差が全銘柄の下位30%"),
+    ("overheat", "25日線から+15%以上",   "終値が25日線より15%以上上"),
+    ("rev1m",    "1か月で大きく下げた",   "1か月騰落率が全銘柄の下位10%"),
+    ("mega",     "時価総額3000億円以上",  "時価総額(概算)が3000億円以上"),
+    ("tv_rise",  "売買代金が増えている",  "20日平均の売買代金が、半年前の20日平均の2倍以上"),
+]
 HORIZONS = {"1m": 21, "3m": 63, "6m": 126, "1y": 252}
 
 # ---- 月末の営業日(2016-01〜) ----
@@ -42,7 +52,8 @@ ends = [d for d in ends if d >= pd.Timestamp("2016-01-01")]
 ret1 = C.pct_change(fill_method=None)
 med1 = ret1.median(axis=1)
 crash_days = med1 <= -0.025
-sma = {n: C.rolling(n, min_periods=n).mean() for n in (10, 20, 50, 100, 200)}
+sma = {n: C.rolling(n, min_periods=n).mean() for n in (10, 20, 25, 50, 100, 200)}
+vol60 = ret1.rolling(60, min_periods=40).std()
 tv = (C * V).rolling(20, min_periods=15).mean() / 1e8
 v5 = V.rolling(5).mean()
 v60 = V.rolling(60, min_periods=40).mean()
@@ -82,13 +93,23 @@ for d in ends:
         f["crashstrong"] = ex >= 0.01
     else:
         f["crashstrong"] = False
+    f["near_high"] = c >= 0.9 * max252.iloc[i]
+    m12 = C.iloc[i - 21] / C.iloc[i - 252] - 1
+    f["mom12"] = m12 >= m12[ok].quantile(0.8)
+    vv = vol60.iloc[i]
+    f["lowvol"] = vv <= vv[ok].quantile(0.3)
+    f["overheat"] = c >= 1.15 * sma[25].iloc[i]
+    r1 = c / C.iloc[i - 21] - 1
+    f["rev1m"] = r1 <= r1[ok].quantile(0.1)
+    f["mega"] = f["mcap"] >= 3000
+    f["tv_rise"] = tv.iloc[i] >= 2 * tv.iloc[i - 126]
     for k, h in HORIZONS.items():
         if i + h < len(idx):
             f["f" + k] = C.iloc[i + h] / c - 1
         else:
             f["f" + k] = np.nan
     f = f[ok & f["mcap"].notna()].copy()
-    for k, _, _, _ in RULES:
+    for k in [r[0] for r in RULES] + [e[0] for e in EXTRAS]:
         f[k] = f[k].fillna(False).astype(bool)
     f["score"] = sum(f[k].astype(int) * s for k, _, s, _ in RULES)
     for k in HORIZONS:
@@ -100,5 +121,5 @@ for d in ends:
         print(d.date(), len(f), flush=True)
 
 R = pd.concat(rows, ignore_index=True)
-pd.to_pickle({"R": R, "rules": RULES, "horizons": HORIZONS}, HERE / "data" / "result.pkl")
+pd.to_pickle({"R": R, "rules": RULES, "extras": EXTRAS, "horizons": HORIZONS}, HERE / "data" / "result.pkl")
 print(R.shape)
