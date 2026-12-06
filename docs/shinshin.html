@@ -84,13 +84,20 @@ table{min-width:900px}
     </tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
+  <div id="spWrap" hidden>
+  <h3 id="spTitle"></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>コード</th><th>銘柄</th><th class="n">前回の上場来高値から<small>(か月)</small></th><th class="n">前回の上場来高値の日</th><th class="n">更新幅<small>(%)</small></th><th class="n">終値</th><th class="n">前日比<small>(%)</small></th><th class="n">20日平均売買代金<small>(億円)</small></th></tr></thead>
+    <tbody id="sp"></tbody>
+  </table></div>
+  </div>
   <h3>直近20営業日に出た新新高値</h3>
   <div class="scroll"><table>
     <thead><tr><th>日付</th><th>コード</th><th>銘柄</th><th class="n">前回の上場来高値から<small>(か月)</small></th><th class="n">前回の上場来高値の日</th><th class="n">更新幅<small>(%)</small></th></tr></thead>
     <tbody id="recent"></tbody>
   </table></div>
   <p class="note">※母集団は<b>20営業日平均売買代金30億円以上</b>（判定日より前の20営業日の 終値×出来高 の平均。Yahooの日足から計算）。上場来高値は高値（ザラ場）ベース・分割調整済み。<br>
-  ※平日<b>10:50ごろに場中の速報</b>（株探の1分足でその時点までの高値を見て判定）、<b>16:20ごろに確定版</b>（「新高値」タブの52週新高値の銘柄から判定）に置き換わる。速報の日は日付に「速報」と時刻が付く。株探の分足は配信に遅れがあることがある。<br>
+  ※平日<b>10:50ごろに場中の速報</b>（株探の1分足でその時点までの高値を見て判定）、<b>16:20ごろに確定版</b>（「新高値」タブの52週新高値の銘柄から判定）に置き換わる。速報の日は日付に「速報」と時刻が付く。11時の速報には、<b>前営業日の11時の速報より後（後場・引けまで）に新新高値になった銘柄</b>も前営業日の終値で判定して足す（11時にしたことで取りこぼさないため）。株探の分足は配信に遅れがあることがある。<br>
   ※「前回の上場来高値の日」は当日より前で最も高い高値をつけた日（同値に並んだだけの日は数えない）。6か月の境目は暦の6か月前の同じ日。<br>
   ※「上場来」は厳密にはYahooが持つ全期間（多くの銘柄は2000〜2001年から）。それより前の高値は判定に入らない。<br>
   ※日付に「（再現）」とある日は、新高値タブで後から日足で再現した日のデータから作ったもの。</p>
@@ -111,6 +118,11 @@ function render(){
   const day=$('day').value,v=D.days[day];
   $('livebar').hidden=!v.live;$('livebar').textContent=v.live?`場中の速報（${v.live}時点）。高値・現在値はその時点まで。16:20ごろ確定版に置き換わる`:'';
   $('closeTh').textContent=v.live?'現在値':'終値';
+  const sp=v.since_prev;$('spWrap').hidden=!(sp&&sp.day);
+  if(sp&&sp.day){
+    $('spTitle').textContent=`この日の11時の通知に足した分：前営業日 ${fd(sp.day)} の${sp.after?sp.after+'の速報より後':'全日（その日は11時の速報なし）'}に新新高値になった銘柄（${sp.rows.length}銘柄・終値で判定）`;
+    $('sp').innerHTML=sp.rows.map(r=>`<tr><td class="code">${esc(r.code)}</td><td class="name">${link(r.code,r.name)}</td><td class="n gap">${fmt(r.gap_months,1)}</td><td class="n">${fd(r.prev_ath_date)}</td><td class="n up">${sgn(r.break_pct)}</td><td class="n">${fmt(r.close,r.close%1?1:0)}</td><td class="n ${cls(r.chg)}">${sgn(r.chg)}</td><td class="n">${r.avg20==null?'—':fmt(r.avg20/100,1)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">なし</td></tr>';
+  }
   $('stats').innerHTML=[[v.rows.length+'銘柄','新新高値'],[v.ath+'銘柄','上場来高値（母集団内）'],[fd(v.cut),'これより前の上場来高値なら対象']]
     .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
   const list=[...v.rows].sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*sortDir;});

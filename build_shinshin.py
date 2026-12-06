@@ -190,6 +190,16 @@ def write_latest(day: str, v: dict, live: str | None = None):
         lines.append(f"・{r['code']} {r['name']}　前回の上場来高値 {md(r['prev_ath_date'])}（{r['gap_months']:.1f}か月ぶり）"
                      f"・更新幅 +{r['break_pct']:.2f}%・{'現在値' if live else '終値'} {fmt(r['close'], 1 if (r['close'] or 0) % 1 else 0)}円"
                      f"（前日比 {'+' if (r['chg'] or 0) >= 0 else ''}{fmt(r['chg'], 2)}%）・20日平均売買代金 {fmt((r.get('avg20') or 0) / 100, 1)}億円")
+    sp = v.get("since_prev")
+    if live and sp and sp.get("day"):
+        after = f"{sp['after']}の速報より後" if sp.get("after") else "全日（その日は11時の速報が出ていない）"
+        lines.append(f"■ 前営業日 {md(sp['day'])} の{after}に新新高値になった銘柄（{md(sp['day'])}の終値で判定）：{len(sp['rows'])}銘柄")
+        if not sp["rows"]:
+            lines.append("なし")
+        for r in sp["rows"]:
+            lines.append(f"・{r['code']} {r['name']}　前回の上場来高値 {md(r['prev_ath_date'])}（{r['gap_months']:.1f}か月ぶり）"
+                         f"・更新幅 +{r['break_pct']:.2f}%・終値 {fmt(r['close'], 1 if (r['close'] or 0) % 1 else 0)}円"
+                         f"（前日比 {'+' if (r['chg'] or 0) >= 0 else ''}{fmt(r['chg'], 2)}%）・20日平均売買代金 {fmt((r.get('avg20') or 0) / 100, 1)}億円")
     lines.append("定義：上場来高値を更新した銘柄のうち、ひとつ前の上場来高値が6か月以上前のもの（母集団は20営業日平均売買代金30億円以上）")
     if live:
         lines.append(f"※場中の速報（株探の1分足 {live} まで）。高値はここまでのザラ場高値。引け後16:20に確定版で置き換わる")
@@ -197,6 +207,7 @@ def write_latest(day: str, v: dict, live: str | None = None):
     text = "\n".join(lines) + "\n"
     (OUT.parent / "latest.txt").write_text(text, encoding="utf-8")
     (OUT.parent / "latest.json").write_text(json.dumps({"date": day, "live": live, "ath": v["ath"], "count": len(v["rows"]),
+                                                        "since_prev": v.get("since_prev") if live else None,
                                                         "rows": v["rows"], "text": text, "page": PAGE},
                                                        ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -255,8 +266,16 @@ def main() -> int:
     if not days:
         print("新高値の記録が無い", file=sys.stderr)
         return 1
-    # 確定版がまだ無い日の場中速報は残す(16:20より前に手で回したとき用)
     old = load(OUT) or {}
+    # 11時の速報で通知した銘柄と、そのとき足した「前営業日11時以降」の分は確定版に置き換えても残す
+    for k, v in (old.get("days") or {}).items():
+        if k in days:
+            snap = v.get("live_snap") or ({"time": v["live"], "codes": [r["code"] for r in v.get("rows", [])]} if v.get("live") else None)
+            if snap:
+                days[k]["live_snap"] = snap
+            if v.get("since_prev"):
+                days[k]["since_prev"] = v["since_prev"]
+    # 確定版がまだ無い日の場中速報は残す(16:20より前に手で回したとき用)
     for k, v in (old.get("days") or {}).items():
         if k > dates[-1] and v.get("live"):
             days[k] = v
@@ -298,6 +317,38 @@ def holidays():
         return set(d if isinstance(d, list) else (d.get("dates") or d.keys()))
     except Exception:  # noqa: BLE001
         return set()
+
+
+def since_prev(meta: dict, today: str, days: dict) -> dict:
+    """前営業日の11時の速報より後に新新高値になった銘柄(本人の指示・2026-12-07: 11時にしたことで見落とさないように)。
+    前営業日の日足(引けまで)で判定し直し、前営業日の速報で通知済みの銘柄を除く。前営業日に速報が無ければ全部入れる。
+    確定版(16:20)が動いていなくても出せるよう、新高値タブのデータには頼らずここで判定する"""
+    from collections import Counter
+    lasts = Counter()
+    for c in meta:
+        b = [x for x in bars_of(c) if x[0] < today]
+        if b:
+            lasts[b[-1][0]] += 1
+    if not lasts:
+        return {"day": None, "after": None, "rows": []}
+    pday = lasts.most_common(1)[0][0]
+    pcut = months_before(dt.date.fromisoformat(pday), MONTHS).isoformat()
+    pv = days.get(pday) or {}
+    snap = pv.get("live_snap") or ({"time": pv["live"], "codes": [r["code"] for r in pv.get("rows", [])]} if pv.get("live") else None)
+    done = set(snap["codes"]) if snap else set()
+    out = []
+    for c, (name, market) in meta.items():
+        avg = avg_value(c, pday)
+        if avg is None or avg < MIN_AVG or c in done:
+            continue
+        j = judge(c, pday)
+        if not j or j[1] > pcut:
+            continue
+        b = [x for x in bars_of(c) if x[0] <= pday]
+        close, pc = b[-1][2], (b[-2][2] if len(b) > 1 else None)
+        out.append(row_of(c, name, market, pday, j, close, round((close / pc - 1) * 100, 2) if pc else None, None, avg))
+    out.sort(key=lambda r: -(r["gap_months"] or 0))
+    return {"day": pday, "after": snap["time"] if snap else None, "rows": out}
 
 
 def live(test_day: str | None = None) -> int:
@@ -366,12 +417,14 @@ def live(test_day: str | None = None) -> int:
         return 1
     as_of = sorted(times)[len(times) // 2]     # 売買の少ない銘柄の古い足に引きずられないよう中央値
     rows.sort(key=lambda r: -(r["gap_months"] or 0))
-    v = {"rows": rows, "ath": n_ath, "cut": cut, "unknown": n_unk, "live": as_of}
+    old = load(OUT) or {}
+    days = old.get("days") or {}
+    v = {"rows": rows, "ath": n_ath, "cut": cut, "unknown": n_unk, "live": as_of,
+         "live_snap": {"time": as_of, "codes": [r["code"] for r in rows]},
+         "since_prev": since_prev(meta, today, days)}
     if test_day:
         print(json.dumps(v, ensure_ascii=False, indent=1))
         return 0
-    old = load(OUT) or {}
-    days = old.get("days") or {}
     days[today] = v
     save(days, today, old.get("reconstructed") or [], as_of)
     write_latest(today, v, as_of)
