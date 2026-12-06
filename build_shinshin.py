@@ -125,6 +125,30 @@ def judge(code: str, day: str):
     return top, first[0], today[1]
 
 
+PAGE = "https://al00000000.github.io/kabulog/shinshin.html"
+
+
+def write_latest(day: str, v: dict):
+    """muse など外部のAIが毎日読む用。最新日だけの latest.json と、そのまま通知に使える latest.txt"""
+    def fmt(x, dg=0):
+        return "—" if x is None else f"{x:,.{dg}f}"
+    md = lambda d: f"{int(d[:4])}/{int(d[5:7])}/{int(d[8:10])}"
+    lines = [f"【新新高値】{md(day)}（上場来高値 {v['ath']}銘柄のうち {len(v['rows'])}銘柄）"]
+    if not v["rows"]:
+        lines.append("該当なし（上場来高値の銘柄はすべて直近6か月以内にも上場来高値を更新していた）")
+    for r in v["rows"]:
+        lines.append(f"・{r['code']} {r['name']}　前回の上場来高値 {md(r['prev_ath_date'])}（{r['gap_months']:.1f}か月ぶり）"
+                     f"・更新幅 +{r['break_pct']:.2f}%・終値 {fmt(r['close'], 1 if (r['close'] or 0) % 1 else 0)}円"
+                     f"（前日比 {'+' if (r['chg'] or 0) >= 0 else ''}{fmt(r['chg'], 2)}%）・売買代金 {fmt((r['value'] or 0) / 100, 1)}億円")
+    lines.append("定義：上場来高値を更新した銘柄のうち、ひとつ前の上場来高値が6か月以上前のもの（母集団は売買代金10億円以上）")
+    lines.append(PAGE)
+    text = "\n".join(lines) + "\n"
+    (OUT.parent / "latest.txt").write_text(text, encoding="utf-8")
+    (OUT.parent / "latest.json").write_text(json.dumps({"date": day, "ath": v["ath"], "count": len(v["rows"]),
+                                                        "rows": v["rows"], "text": text, "page": PAGE},
+                                                       ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def main() -> int:
     dates = sorted(p.stem for p in NH.glob("*.json") if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.stem))
     src = {day: load(NH / f"{day}.json") for day in dates}
@@ -167,6 +191,7 @@ def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"updated": dates[-1], "months": MONTHS, "reconstructed": recon, "days": days},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_latest(dates[-1], days[dates[-1]])
     last = days[dates[-1]]
     print(f"{dates[-1]}: 上場来高値 {last['ath']} → 新新高値 {len(last['rows'])}(判定不能 {last['unknown']}・記録 {len(days)}日)")
     return 0
