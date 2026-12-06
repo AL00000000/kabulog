@@ -162,6 +162,8 @@
 .smemo-dot:hover{opacity:1;transform:scale(1.25)}
 .smemo-dot.has{background:#e5484d;opacity:1}
 td.smemo-host{overflow:visible!important}
+a.smemo-klink{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}
+a.smemo-klink:hover{opacity:.75}
 `;
   const nameLike = t => {
     t = (t || "").trim();
@@ -188,6 +190,45 @@ td.smemo-host{overflow:visible!important}
     return b;
   }
 
+  // 株探へのリンク。行(またはカード)の中にその銘柄の株探リンクが無ければ、名前を株探リンクにする
+  const KLINK = code => "https://kabutan.jp/stock/chart?code=" + encodeURIComponent(code);
+  function ensureLink(doc, el, code, target, textNode) {
+    const row = el.closest("tr, li, h3, h4, p, .top, .hd, .card") || target || el.parentElement;
+    if (!row) return;
+    for (const a of row.querySelectorAll('a[href*="kabutan.jp/stock"]')) if (a.href.indexOf(code) >= 0) return;
+    const mk = () => { const a = doc.createElement("a"); a.href = KLINK(code); a.target = "_blank"; a.rel = "noopener"; a.className = "smemo-klink"; a.title = "株探で開く(" + code + ")"; return a; };
+    if (textNode) {                                  // <li>4位 銘柄名 <span>コード</span> のような裸の文字
+      const t = textNode.nodeValue, m = t.match(/^(\s*(?:\d+位)?\s*)(.*?)(\s*)$/);
+      if (!m || !m[2]) return;
+      const a = mk(); a.textContent = m[2];
+      const frag = doc.createDocumentFragment();
+      if (m[1]) frag.appendChild(doc.createTextNode(m[1]));
+      frag.appendChild(a);
+      if (m[3]) frag.appendChild(doc.createTextNode(m[3]));
+      textNode.replaceWith(frag);
+      return;
+    }
+    if (!target || target.closest("a") || target.querySelector("a")) {
+      // 名前が別サイト(EDINET等)へのリンクなら壊さず、コードの方を株探リンクにする
+      if (!el.closest("a") && !el.querySelector("a")) {
+        const a = mk();
+        if (/^(TD|TH|LI)$/.test(el.tagName)) { while (el.firstChild) a.appendChild(el.firstChild); el.appendChild(a); }
+        else { el.replaceWith(a); a.appendChild(el); }
+      }
+      return;
+    }
+    if (/^(TD|TH|LI)$/.test(target.tagName)) {
+      const w = doc.createTreeWalker(target, 4);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (n.nodeValue.trim()) { const a = mk(); n.replaceWith(a); a.appendChild(n); return; }
+      }
+      return;
+    }
+    const a = mk();
+    while (target.firstChild) a.appendChild(target.firstChild);
+    target.appendChild(a);
+  }
+
   function decorate(doc) {
     const leaves = doc.querySelectorAll("td, th, span, a, b, strong, div, li");
     for (const el of leaves) {
@@ -197,6 +238,16 @@ td.smemo-host{overflow:visible!important}
       if (el.closest("thead, .smemo-skip, select, option, button, #smemo-modal")) continue;
       const cell = el.closest("td, th, li") || el;
       let target = null, mode = "append", name = "";
+      const pt = el.previousSibling;
+      if (pt && pt.nodeType === 3 && nameLike(pt.nodeValue.replace(/^\s*\d+位/, "")) && /^(LI|TD)$/.test(cell.tagName) && pt.parentNode === cell) {
+        // <li>4位 ＶＡＬＵＥＮＥＸ <span>4422</span> …</li>
+        name = pt.nodeValue.replace(/^\s*\d+位/, "").trim();
+        if (!el.nextElementSibling || !el.nextElementSibling.classList.contains("smemo-dot")) {
+          ensureLink(doc, el, code, null, pt);
+          el.after(makeDot(doc, code, name));
+        }
+        continue;
+      }
       if (ownText(cell) !== code && cell !== el) {
         // 名前とコードが同じセル(例: <a>キオクシア</a><br><span>285A</span>)
         const cand = [...cell.children].find(c => c !== el && !c.contains(el) && nameLike(ownText(c)));
@@ -204,13 +255,14 @@ td.smemo-host{overflow:visible!important}
         target = cand; mode = "after"; name = ownText(cand);
       } else {
         const nx = cell.nextElementSibling, pv = cell.previousElementSibling;
-        const pick = nameLike(ownText(nx)) ? nx : (nameLike(ownText(pv)) && pv && pv.tagName === cell.tagName ? pv : null);
+        const pick = nameLike(ownText(nx)) ? nx : ((nameLike(ownText(pv)) || (pv && nameLike(firstText(pv)))) && pv && (pv.tagName === cell.tagName || pv.tagName === "A") ? pv : null);
         if (!pick) continue;
         target = pick; name = firstText(pick);
         mode = /^(TD|TH|LI)$/.test(pick.tagName) ? "append" : "after";
       }
       const holder = mode === "append" ? target : target.parentElement;
       if (!holder) continue;
+      ensureLink(doc, el, code, target);
       const existing = mode === "append" ? target.querySelector(":scope > .smemo-dot")
         : (target.nextElementSibling && target.nextElementSibling.classList.contains("smemo-dot") ? target.nextElementSibling : null);
       if (existing) { if (existing.dataset.smemo !== code) existing.dataset.smemo = code; continue; }
