@@ -63,7 +63,7 @@ h3{font-size:16px;margin:22px 0 8px}
 
 <main class="band main"><div class="wrap">
   <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span><span id="ord" class="ordnote"></span><button type="button" id="ordReset" class="ordbtn" hidden>「強い買い」先頭に戻す</button></div>
-  <p class="hnote" id="hnote" hidden>過去の再現：手元の日足（分割調整済み）とIRBANKの通期実績から、毎年の年初（大発会）と7/1（休日なら次の営業日）の終値時点を計算したもの。当時のTradingViewの画面ではない。<b>今も上場している銘柄だけ</b>で、上場廃止した銘柄は入らない。EPS・ROEは期末から3か月たった直近の通期実績（TradingViewは直近12か月）。時価総額は2023年より前は今の株式数で概算。出来高は後の分割で調整済み。テクニカル評価とPERは空欄。「連続」は再現した時点（半年ごと）で数える。</p>
+  <p class="hnote" id="hnote" hidden>過去の再現：手元の日足（分割調整済み）とIRBANKの通期実績から、毎年の年初（大発会）と7/1（休日なら次の営業日）の終値時点を計算したもの。当時のTradingViewの画面ではない。<b>今も上場している銘柄だけ</b>で、上場廃止した銘柄は入らない。EPS・ROEは期末から3か月たった直近の通期実績（TradingViewは直近12か月）。時価総額は2023年より前は今の株式数で概算。出来高は後の分割で調整済み。テクニカル評価はTradingViewが過去の値を出さないため、公開されている計算規則で日足から計算し直した値（2026/12/4の実値33件と照合し、総合評価は31件で小数2桁まで一致、残り2件も0.05差）。PERは空欄。「連続」は再現した時点（半年ごと）で数える。</p>
   <div class="stats" id="stats"></div>
   <div class="chips" id="chips" role="group" aria-label="業種で絞り込み"></div>
   <div class="scroll"><table>
@@ -126,7 +126,7 @@ function render(){
   const nNew=ROWS.filter(r=>r.isNew).length,nS=ROWS.filter(r=>r.ra>0.5).length;
   const prevDay=L[L.indexOf(day)-1];
   const pd=d=>hist?fd(d):md(d);
-  $('stats').innerHTML=[[ROWS.length+'銘柄','PO銘柄数'+(PREV?'（前回 '+PREV.length+'）':'')],[PREV?nNew+'銘柄':'—','新規入り'+(prevDay?'（'+pd(prevDay)+'比）':'')],[PREV?dropped.length+'銘柄':'—','脱落'],hist?['—','テクニカル評価（再現では無し）']:[nS+'銘柄','テクニカル「強い買い」']]
+  $('stats').innerHTML=[[ROWS.length+'銘柄','PO銘柄数'+(PREV?'（前回 '+PREV.length+'）':'')],[PREV?nNew+'銘柄':'—','新規入り'+(prevDay?'（'+pd(prevDay)+'比）':'')],[PREV?dropped.length+'銘柄':'—','脱落'],[nS+'銘柄','テクニカル「強い買い」'+(hist?'（計算し直した値）':'')]]
     .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
   $('rows').innerHTML=list.map(r=>{
     const [lb,lc]=label(r.ra);

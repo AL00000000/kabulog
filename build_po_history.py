@@ -15,7 +15,8 @@
 - 株式数は2023年以降はYahooの期末値、それより前は今の株式数。増資・自社株買いの分だけ時価総額がずれる
 - 出来高は後の株式分割で調整済み。当時の画面の出来高とは分割の分だけ違う
 - TradingViewはEPS・ROEを直近12か月(TTM)で見るが、ここは直近の通期実績
-- テクニカル評価(強い買い等)はTradingViewの当時の値が無いので空欄
+- テクニカル評価(強い買い等)は TradingView が過去値を出さないので、tvrating.py で日足から計算し直す。
+  2026-12-04の実値33件との照合: 移動平均の評価は33件一致、オシレーターと総合は31件一致(残り2件はオシレーター1個分のずれ)
 出力: docs/data_po/history.json
 """
 from __future__ import annotations
@@ -27,6 +28,8 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+
+from tvrating import ratings
 
 import numpy as np
 import pandas as pd
@@ -200,7 +203,16 @@ def main() -> int:
         sec = {r["コード"]: r["33業種"] for r in csv.DictReader(fh)}
         fh.seek(0)
         names2 = {r["コード"]: r.get("銘柄名", "") for r in csv.DictReader(fh)}
-    out, missing = {}, set()
+    out, missing, RT = {}, set(), {}
+
+    def rating(code, day):
+        if code not in RT:
+            b = json.loads((BARS / f"{code}.json").read_text(encoding="utf8"))
+            df = pd.DataFrame([x for x in b if x[4]], columns=list("dohlcv")).set_index("d")
+            df["v"] = df["v"].fillna(0)
+            RT[code] = ratings(df, ichi_shift=0, trend="sma50")
+        t = RT[code]
+        return t.loc[day] if day in t.index else None
     for day, rows in snaps.items():
         keep = []
         for r in rows:
@@ -211,7 +223,9 @@ def main() -> int:
             fy = known_fy(tbl, day)
             if not fy or fy[1] is None or fy[2] is None or fy[1] <= 0 or fy[2] < 10:
                 continue
-            keep.append({**r, "name": names.get(r["code"]) or names2.get(r["code"]) or r["code"],
+            x = rating(r["code"], day)
+            tv = {} if x is None else {"ra": round(float(x["all"]), 2), "rm": round(float(x["ma"]), 2), "ro": round(float(x["osc"]), 2)}
+            keep.append({**r, **tv, "name": names.get(r["code"]) or names2.get(r["code"]) or r["code"],
                          "sector": sec.get(r["code"], ""), "roe": round(fy[2], 1), "fy": fy[0][:7]})
         keep.sort(key=lambda x: -x["vol"])
         out[day] = keep
