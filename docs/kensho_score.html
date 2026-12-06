@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>買いたい株の点数づけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D; --nikkei:#9A5340;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#12161A; --surface:#191E24; --surface-2:#20262D; --line:#2E353D; --line-soft:#252C33;
+  --ink:#E9E7E1; --ink-2:#A8AEB6; --ink-3:#79808A;
+  --brass:#DCA946; --teal:#64AE9A; --slate:#86A9C6; --nikkei:#D28B70;
+  --pos:#5FB489; --neg:#D97B6D; --band:#242019;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;font-size:15px;line-height:1.8;margin:0;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 96px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;line-height:1.4;margin:0}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header.top{border-bottom:1px solid var(--line);padding:48px 0 26px;margin-bottom:30px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:14px}
+h1{font-size:clamp(28px,5vw,40px)}
+.sub{color:var(--ink-2);font-size:14.5px;margin-top:14px;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:26px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12.5px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-size:28px;font-weight:600;color:var(--c,var(--ink));margin-top:8px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+section{margin-top:50px}
+h2{font-size:21px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);letter-spacing:.08em}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:8px 0}
+.note{color:var(--ink-3);font-size:12.5px;line-height:1.7}
+.box{background:var(--band);border-left:3px solid var(--brass);padding:12px 16px;margin:14px 0;font-size:14px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--surface-2);color:var(--ink-2);font-weight:700;font-size:12px;text-align:left;padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-top:1px solid var(--line-soft);vertical-align:top}
+td.r,th.r{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mute{color:var(--ink-3)}
+.tag{display:inline-block;font-size:11px;border-radius:3px;padding:0 6px;margin:1px 3px 1px 0;white-space:nowrap;border:1px solid var(--line);color:var(--ink-2)}
+.tag.p{border-color:var(--pos);color:var(--pos)}.tag.m{border-color:var(--neg);color:var(--neg)}
+.v-ok{color:var(--pos);font-weight:700}.v-ng{color:var(--neg);font-weight:700}.v-mix{color:var(--ink-3);font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}
+.ctrl select,.ctrl input{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink)}
+.seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);padding:4px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#111}
+.seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}
+svg text{fill:var(--ink-3);font-family:"IBM Plex Mono",monospace;font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink-2);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.av{color:var(--neg);font-size:11px;margin-left:4px}
+ul{padding-left:1.3em;margin:6px 0}li{margin:3px 0}
+</style>
+</head>
+<body><div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">KENSHO · SCORE MODEL</div>
+  <h1>買いたい株の点数づけ</h1>
+  <p class="sub">本人の加点・減点ルールを機械で判定できる形にして、2016年1月から毎月末の時点で点数をつけた。その後3か月・1年でどうなったかを見て答え合わせする。ポケモンの強さ評価と同じやり方で、ルールを足しながら当たりを良くしていく。</p>
+  <p class="note" id="meta"></p>
+</header>
+
+<div class="cards" id="cards"></div>
+
+<section>
+  <h2><span class="n">01</span>点数表と、ルールごとの答え合わせ</h2>
+  <p>各ルールに当てはまった株と、当てはまらなかった株の<b>その後の騰落率の中央値の差</b>（同じ月末どうしで比較し、月ごとの差を平均）。対象は<b>時価総額500億円超</b>（本人が500億円以下は避けると決めているため）。「勝率」は当てはまった株の方が上だった月の割合。</p>
+  <div class="ctrl"><span class="seg" id="uSeg"><button data-u="rules_u" aria-pressed="true">500億円超</button><button data-u="rules_all" aria-pressed="false">全銘柄（参考）</button></span></div>
+  <div class="scroll"><table id="ruleT"></table></div>
+  <p class="note">本人ルールの点＝本人の向き（加点+1／減点−1）。データ版の点＝実際の成績から重みを逆算して、最大3点・0.5点刻みに直したもの（全期間で学習）。「判定」は本人の向きと全期間の3か月・1年の結果が両方そろって合っているか。</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>点数は当たっていたか</h2>
+  <p>同じ月末の銘柄を点数順に並べ、その後の騰落率の順位と比べた順位相関（1なら完全に当たり、0なら無関係）。データ版は<b>2016〜2022年だけで重みを決め、2023年4月以降はそれを見ずに採点</b>した（後半は答えを知らない状態での成績）。</p>
+  <div class="scroll"><table id="icT"></table></div>
+  <h3>本人ルールの点数ごとの、その後の騰落率（全体の中央値との差・月平均）</h3>
+  <div class="scroll"><table id="bucketT"></table></div>
+  <h3>年ごとの順位相関（3か月後）</h3>
+  <div class="scroll"><table id="icYearT"></table></div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>毎月、点数の上位30銘柄に入れ替えていたら</h2>
+  <p>毎月末に点数の上位30銘柄（同点は売買代金の多い順）を等金額で買い、1か月後に入れ替える。手数料・配当は無視。比べる相手は500億円超の全銘柄の等金額とTOPIX（1306の値動き）。</p>
+  <div class="ctrl"><span class="seg" id="pfSeg"><button data-p="2016-01" aria-pressed="true">2016年から</button><button data-p="2023-04" aria-pressed="false">2023年4月から（データ版は答えを知らない期間）</button></span></div>
+  <div class="legend" id="pfLegend"></div>
+  <div id="pfChart"></div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>あの時のランキング（答え合わせ付き）</h2>
+  <p>月末ごとの点数上位30銘柄と、その後の実際の騰落率。「順位」はその月の500億円超の全銘柄の中で何％の位置だったか（100が最も上がった）。</p>
+  <div class="ctrl">
+    <label>月末 <select id="dSel"></select></label>
+    <span class="seg" id="vSeg"><button data-v="score_me" aria-pressed="true">本人ルール</button><button data-v="score_data" aria-pressed="false">データ版</button></span>
+    <span id="rankSum" class="note"></span>
+  </div>
+  <div class="scroll"><table id="rankT"></table></div>
+  <p class="note">「不誠実株」タブの avoid 銘柄には印を付けた（点数には入れていない）。データ版の点数は全期間で学習した重みなので、過去の月では答えを少し知っている状態の点数になる。</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>銘柄ごとの点数の推移</h2>
+  <div class="ctrl"><label>コードか銘柄名 <input id="q" size="16" placeholder="例 7203 / トヨタ"></label><button id="qBtn" class="seg" style="font:inherit;font-size:13px;padding:4px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:3px;cursor:pointer">表示</button><span id="qMsg" class="note"></span></div>
+  <div class="scroll"><table id="lkT"></table></div>
+</section>
+
+<section>
+  <h2><span class="n">06</span>点数にできそうなもの（まだ入れていないもの含む）</h2>
+  <p>本人のメモ（notes/投資、不誠実株リスト、過去の検証）から集めた加点・減点の材料。<b>過去にさかのぼれるのは株価・出来高だけで決まるもの</b>で、今回の点数に入れたのはそれだけ。</p>
+  <div class="scroll"><table id="candT"></table></div>
+</section>
+
+<section>
+  <h2><span class="n">07</span>わかったこと・注意点</h2>
+  <div id="find"></div>
+  <ul class="note">
+    <li><b>生き残りバイアス</b>：上場廃止した銘柄の株価が入っていない。下がって消えた銘柄が抜けているので、とくに小型株・急落株の成績は実際より良く見える。</li>
+    <li><b>時価総額は概算</b>：その日の終値（分割調整済み）×現在の発行済株式数。増資・自社株買いの分はずれる。</li>
+    <li><b>値嵩株</b>（株価が高いほど個人が少ない）は入れていない。分割調整済みの株価しか無く、当時の実際の株価が分からないため。</li>
+    <li>点数を決めるのに使ったのはその月末までの株価・出来高だけ（先読みなし）。データ版の重みは、全期間で学習したもの（表示用）と、前半だけで学習したもの（答え合わせ用）を分けている。</li>
+    <li>買い推奨ではない。順位相関はどの版でも0.1未満で、1銘柄ごとの当たり外れはほとんど運に左右される。</li>
+  </ul>
+</section>
+
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg=(v,d=1)=>v==null||isNaN(v)?'<span class="mute">—</span>':`<span class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${Number(v).toFixed(d)}</span>`;
+const pt=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'0';
+let S,RULE={};
+
+function cards(){
+  const pf=S.portfolio, cum=(k,from)=>{let x=1;for(const r of pf){if(r.date<from||r[k]==null)continue;x*=1+r[k]/100}return (x-1)*100};
+  const e=S.eval, late='2023-04';
+  const c=[
+    ['本人ルール：上位30を毎月入れ替え（2016〜）',cum('me_top','2016'),'同じ期間の500億円超全銘柄 '+cum('all','2016').toFixed(0)+'%・TOPIX '+cum('topix','2016').toFixed(0)+'%','var(--slate)'],
+    ['データ版：上位30（2023/4〜・答えを知らない期間）',cum('data_top',late),'同期間の全銘柄 '+cum('all',late).toFixed(0)+'%・TOPIX '+cum('topix',late).toFixed(0)+'%・下位30 '+cum('data_bot',late).toFixed(0)+'%','var(--teal)'],
+    ['本人ルールの順位相関（3か月後・全期間）',e.score_me.all['3m'].ic,'2016〜2022年 '+e.score_me.early['3m'].ic.toFixed(3)+' ／ 2023/4〜 '+e.score_me.late['3m'].ic.toFixed(3),'var(--brass)'],
+    ['データ版の順位相関（3か月後・2023/4〜）',e.score_tr.late['3m'].ic,'1年後 '+e.score_tr.late['1y'].ic.toFixed(3)+'（前半で決めた重みで採点）','var(--teal)'],
+  ];
+  $('cards').innerHTML=c.map(([l,v,f,col],i)=>`<div class="card" style="--c:${col}"><div class="lbl">${esc(l)}</div><div class="big">${i<2?(v>0?'+':'')+v.toFixed(0)+'%':v.toFixed(3)}</div><div class="foot">${esc(f)}</div></div>`).join('');
+}
+
+function ruleTable(which){
+  const rs=S[which], W={};S.weights.forEach(w=>W[w.key]=w);
+  const V={'合っている':'v-ok','逆':'v-ng','まちまち':'v-mix'};
+  $('ruleT').innerHTML='<thead><tr><th>ルール</th><th>判定のしかた</th><th class="r">本人の点</th><th class="r">データ版の点</th><th class="r">該当率</th><th class="r">3か月後<br>全期間</th><th class="r">1年後<br>全期間</th><th class="r">3か月後<br>〜2023/3</th><th class="r">3か月後<br>2023/4〜</th><th class="r">1年後<br>2023/4〜</th><th>判定</th></tr></thead><tbody>'+
+    rs.map(r=>{const w=W[r.key];return `<tr><td><b>${esc(r.name)}</b></td><td class="mute" style="min-width:16em">${esc(r.desc)}</td><td class="r">${pt(r.sign)}</td><td class="r">${w?pt(w.pts):'<span class="mute">対象外</span>'}</td><td class="r">${r.hit.toFixed(1)}%</td>`+
+      ['all_3m','all_1y','early_3m','late_3m','late_1y'].map(k=>`<td class="r">${r[k]==null?'—':sg(r[k],2)+'<br><span class="mute">'+r[k+'_win']+'%</span>'}</td>`).join('')+
+      (r.hit===0?'<td class="mute">対象外</td></tr>':`<td class="${V[r.verdict]}">${r.verdict}</td></tr>`)}).join('')+'</tbody>';
+}
+
+function icTable(){
+  const e=S.eval,H=['1m','3m','6m','1y'],L={'1m':'1か月後','3m':'3か月後','6m':'6か月後','1y':'1年後'};
+  $('icT').innerHTML='<thead><tr><th>点数</th><th>期間</th>'+H.map(h=>`<th class="r">${L[h]}</th>`).join('')+'</tr></thead><tbody>'+
+    ['score_me','score_tr'].flatMap(c=>[['all','全期間'],['early','2016〜2023/3'],['late','2023/4〜']].map(([p,pl])=>`<tr><td>${esc(e[c].label)}</td><td>${pl}</td>`+H.map(h=>`<td class="r">${sg(e[c][p][h].ic,3)}</td>`).join('')+'</tr>')).join('')+'</tbody>';
+  const B=S.buckets.score_me,BL=S.bucket_labels;
+  $('bucketT').innerHTML='<thead><tr><th>本人ルールの点数</th>'+BL.map(b=>`<th class="r">${b}</th>`).join('')+'</tr></thead><tbody>'+
+    '<tr><td class="mute">1か月あたりの銘柄数</td>'+BL.map((_,i)=>{const x=B['3m'].find(z=>z.b===i);return `<td class="r mute">${x?x.n.toFixed(0):'—'}</td>`}).join('')+'</tr>'+
+    H.map(h=>`<tr><td>${L[h]}</td>`+BL.map((_,i)=>{const x=B[h].find(z=>z.b===i);return `<td class="r">${x?sg(x.med,2):'—'}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+  const ys=Object.keys(e.score_me.ic_year);
+  $('icYearT').innerHTML='<thead><tr><th>点数</th>'+ys.map(y=>`<th class="r">${y}</th>`).join('')+'</tr></thead><tbody>'+
+    ['score_me','score_tr'].map(c=>`<tr><td>${esc(e[c].label)}</td>`+ys.map(y=>`<td class="r">${sg(e[c].ic_year[y],2)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+
+function pfChart(from){
+  const pf=S.portfolio.filter(r=>r.date>=from);
+  const lines=[['me_top','本人ルール 上位30','var(--slate)'],['data_top','データ版 上位30','var(--teal)'],['data_bot','データ版 下位30','var(--neg)'],['all','500億円超 全銘柄','var(--ink-3)'],['topix','TOPIX','var(--brass)']];
+  const ser=lines.map(([k])=>{let x=1;return [1,...pf.map(r=>(x*=1+(r[k]??0)/100))]});
+  const W=1000,H=320,pl=46,pr=10,pt=10,pb=24,n=pf.length;
+  const all=ser.flat().map(v=>Math.log(v)),lo=Math.min(...all),hi=Math.max(...all);
+  const X=i=>pl+(W-pl-pr)*i/n, Y=v=>pt+(H-pt-pb)*(1-(Math.log(v)-lo)/(hi-lo||1));
+  let g='';
+  const ticks=[0.5,0.75,1,1.5,2,3,4,6,8].filter(t=>Math.log(t)>=lo-0.05&&Math.log(t)<=hi+0.05);
+  ticks.forEach(t=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" ${t===1?'':'stroke-dasharray="2 4"'}/><text x="${pl-6}" y="${Y(t)+4}" text-anchor="end">${t===1?'±0':((t-1)*100>0?'+':'')+((t-1)*100).toFixed(0)+'%'}</text>`});
+  pf.forEach((r,i)=>{if(r.date.endsWith('-01')||i===0&&false)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${r.date.slice(0,4)}</text>`});
+  lines.forEach(([k,,col],j)=>{g+=`<polyline fill="none" stroke="${col}" stroke-width="${j<2?2.2:1.4}" points="${ser[j].map((v,i)=>X(i)+','+Y(v).toFixed(1)).join(' ')}"/>`});
+  $('pfChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="上位30銘柄を毎月入れ替えた場合の累計">${g}</svg>`;
+  $('pfLegend').innerHTML=lines.map(([k,l,col],j)=>`<span><i style="background:${col}"></i>${l} <b class="num">${((ser[j][ser[j].length-1]-1)*100).toFixed(0)}%</b></span>`).join('');
+}
+
+let ver='score_me';
+function rankTable(){
+  const d=$('dSel').value, R=S.rank[d], rows=R[ver], sm=R[ver+'_sum'];
+  const pc=v=>v==null?'<span class="mute">—</span>':`<span class="${v>=67?'pos':v<=33?'neg':''}">${v}</span>`;
+  $('rankSum').innerHTML=sm['3m']==null?'この月はまだ3か月たっていないので答えが出ていない（今の点数として見る）':'上位30の中央値−全体の中央値：3か月後 '+sg(sm['3m'],1)+'pt ／ 6か月後 '+sg(sm['6m'],1)+'pt ／ 1年後 '+sg(sm['1y'],1)+'pt';
+  $('rankT').innerHTML='<thead><tr><th class="r">#</th><th>コード</th><th>銘柄</th><th class="r">点数</th><th>当てはまったルール</th><th class="r">時価総額<br>(億円)</th><th class="r">売買代金<br>(億円/日)</th><th class="r">3か月後</th><th class="r">順位</th><th class="r">6か月後</th><th class="r">順位</th><th class="r">1年後</th><th class="r">順位</th></tr></thead><tbody>'+
+    rows.map((r,i)=>`<tr><td class="r">${i+1}</td><td class="num mute">${esc(r.c)}</td><td><b>${esc(r.n)}</b>${r.av?'<span class="av">不誠実株</span>':''}</td><td class="r">${pt(+r.s.toFixed(1))}</td><td>${r.f.map(k=>{const w=ver==='score_me'?RULE[k].sign:(S.weights.find(x=>x.key===k)||{}).pts;return `<span class="tag ${w>0?'p':w<0?'m':''}">${esc(RULE[k].name)}</span>`}).join('')}</td><td class="r">${r.mc.toLocaleString()}</td><td class="r">${r.tv.toFixed(1)}</td><td class="r">${sg(r['3m'])}%</td><td class="r">${pc(r.p3m)}</td><td class="r">${sg(r['6m'])}%</td><td class="r">${pc(r.p6m)}</td><td class="r">${sg(r['1y'])}%</td><td class="r">${pc(r.p1y)}</td></tr>`).join('')+'</tbody>';
+}
+
+let LK=null;
+async function lookup(){
+  const q=$('q').value.trim(); if(!q)return;
+  $('qMsg').textContent='読み込み中…';
+  if(!LK) LK=await fetch('./data_kensho_score/lookup.json').then(r=>r.json());
+  let code=LK.s[q.toUpperCase()]?q.toUpperCase():(Object.keys(LK.s).filter(c=>LK.s[c].n.includes(q)).sort((x,y)=>(LK.s[x].n.startsWith(q)?0:1)-(LK.s[y].n.startsWith(q)?0:1)||LK.s[x].n.length-LK.s[y].n.length)[0]);
+  const cands=Object.keys(LK.s).filter(c=>LK.s[c].n.includes(q));
+  if(!code){$('qMsg').textContent='見つかりません';$('lkT').innerHTML='';return}
+  const s=LK.s[code];$('qMsg').textContent=code+' '+s.n+(cands.length>1?'（ほかの候補: '+cands.filter(c=>c!==code).slice(0,6).map(c=>c+' '+LK.s[c].n).join('、')+'）':'');
+  const rows=LK.dates.map((d,i)=>[d,s.v[i]]).filter(x=>x[1]).reverse();
+  $('lkT').innerHTML='<thead><tr><th>月末</th><th class="r">本人ルール</th><th class="r">データ版</th><th class="r">時価総額(億円)</th><th class="r">3か月後</th><th class="r">1年後</th></tr></thead><tbody>'+
+    rows.map(([d,v])=>`<tr><td class="num">${d}</td><td class="r">${pt(v[0])}</td><td class="r">${v[1]==null?'<span class="mute">500億以下</span>':pt(v[1])}</td><td class="r">${v[4].toLocaleString()}</td><td class="r">${sg(v[2],0)}%</td><td class="r">${sg(v[3],0)}%</td></tr>`).join('')+'</tbody>';
+}
+
+const CAND=[
+ ['パーフェクトオーダー','加点','本人（今回の依頼）','株価','入れた'],
+ ['売買代金100億円以上（機関が買える大型）','加点','銘柄選定.md','株価・出来高','入れた'],
+ ['時価総額500億円以下は避ける','減点','銘柄選定.md（本人決定）','株価＋株式数','入れた（対象の絞り込み）'],
+ ['上がっている株を買う／下がっている株を買わない','加点／減点','トレード原則.md','株価','入れた'],
+ ['ジワ下げのときは買わない','減点','00_コア思想.md','株価','入れた'],
+ ['一気に下げたときにポジションを広げる','加点','00_コア思想.md','株価','入れた'],
+ ['理由が分からなくても異常にモメンタムが強い株','加点','勝ちパターンと時代別手法.md','株価','入れた'],
+ ['新高値ブレイク','加点','勝ちパターンと時代別手法.md','株価','入れた（過去の検証では不利）'],
+ ['出来高急増・信用買い残の比率が低い＝機関の流入','加点','機関投資家を見る.md','出来高＋信用残','出来高の半分だけ入れた'],
+ ['出遅れ株は市場の判決済み','減点','00_コア思想.md','株価','入れた'],
+ ['暴落時に相対的に強かった銘柄','加点','暴落観.md','株価','入れた'],
+ ['値嵩株ほど個人比率が低い','加点','機関投資家を見る.md','当時の実際の株価','入れていない（分割前の株価が無い）'],
+ ['信用買い残が多い・急増したら天井／空売り残が少ないと需給が弱い','減点','機関投資家を見る.md・銘柄選定.md','信用残（JPXは直近5週のみ）','入れていない。今後は毎週ためれば使える'],
+ ['個人が多い（NISAランキング・分割直後）','減点','00_コア思想.md','NISAランキング（記録は最近から）・分割日','分割直後なら株価から作れる（次の候補）'],
+ ['EPS増加×PER拡大','加点','勝ちパターンと時代別手法.md','過去の決算（EPS）','入れていない。IRBANK等から作れるが大仕事'],
+ ['EPS黒字・ROE10%以上（POランキングの条件）','加点','perfect-order-screener','過去の決算','今の点数にだけ使える'],
+ ['業態変化・事業整理','加点','勝ちパターンと時代別手法.md','開示（事業整理タブは2026年から）','入れていない'],
+ ['不誠実（大幅希薄化・上場直後の下方修正・優待の恣意的な変更・会計不正）','減点','不誠実株リスト','開示','印だけ付けた（点数には入れていない）'],
+ ['保守的すぎる業績予想→すぐ上方修正','加点','不誠実株リスト（フジクラ）','業績修正の履歴','入れていない'],
+ ['TOPIX採用確定','加点','雑記','採用リスト','入れていない'],
+ ['テーマ性・みんながいいと思っている株','加点／減点','勝ちパターンと時代別手法.md','人の判断','入れていない（測り方が決まっていない）'],
+];
+function candTable(){
+  $('candT').innerHTML='<thead><tr><th>材料</th><th>向き</th><th>出所</th><th>必要なデータ</th><th>今回</th></tr></thead><tbody>'+CAND.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="mute">${esc(r[2])}</td><td class="mute">${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')+'</tbody>';
+}
+
+function findings(){
+  const ru={};S.rules_u.forEach(r=>ru[r.key]=r);
+  const ok=S.rules_u.filter(r=>r.verdict==='合っている').map(r=>r.name), ng=S.rules_u.filter(r=>r.verdict==='逆').map(r=>r.name);
+  $('find').innerHTML=`<div class="box"><b>本人の向きと合っていた（500億円超・全期間）：</b>${esc(ok.join('、')||'なし')}<br><b>逆だった：</b>${esc(ng.join('、')||'なし')}<br>
+  <b>時期で効き方が変わる：</b>「上がっている株」「パーフェクトオーダー」「52週新高値」は2016〜2023年3月はほぼ効かないかマイナスで、2023年4月以降は3か月後で見るとプラスになった（1年後ではまだ小さいかマイナス）。大型株・順張りが効いた相場の影響と考えられる（推論）。データ版の重みでも「上がっている株」は前半 ${sg(S.weights.find(w=>w.key==='uptrend').train,2)}、後半 ${sg(S.weights.find(w=>w.key==='uptrend').late,2)} と向きが入れ替わっている。<br>
+  <b>一番安定して効いたのは「売買代金100億円以上」</b>（3か月後+${ru.big_tv.all_3m.toFixed(2)}pt・1年後+${ru.big_tv.all_1y.toFixed(2)}pt、前半も後半も同じ向き）。<b>「時価総額500億円以下は避ける」</b>は全銘柄で見ると、2023年4月以降は3か月後${S.rules_all.find(r=>r.key==='small').late_3m.toFixed(2)}pt・1年後${S.rules_all.find(r=>r.key==='small').late_1y.toFixed(2)}ptで減点が合っていたが、それより前はほぼ差が無い（3か月後${S.rules_all.find(r=>r.key==='small').early_3m.toFixed(2)}pt）。逆に「一気に下げた」「異常に強いモメンタム」は、その後1年で大きく負けている（上がりすぎ・下がりすぎの後は戻りが悪い）。</div>`;
+}
+
+fetch('./data_kensho_score/summary.json').then(r=>r.json()).then(d=>{
+  S=d;S.rules_u.forEach(r=>RULE[r.key]=r);S.rules_all.forEach(r=>{if(!RULE[r.key])RULE[r.key]=r});
+  $('meta').textContent=`データ：Yahoo日足（2015〜${d.data_end}）・月末${d.n_dates}回・500億円超は1回あたり約${d.n_u}銘柄 ／ 作成 ${d.generated}`;
+  cards();ruleTable('rules_u');icTable();pfChart('2016-01');candTable();findings();
+  const ds=Object.keys(d.rank).sort().reverse();
+  $('dSel').innerHTML=ds.map(x=>`<option>${x}</option>`).join('');
+  rankTable();
+});
+$('uSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('uSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ruleTable(b.dataset.u)};
+$('pfSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('pfSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));pfChart(b.dataset.p)};
+$('vSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('vSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ver=b.dataset.v;rankTable()};
+$('dSel').onchange=rankTable;
+$('qBtn').onclick=lookup;$('q').onkeydown=e=>{if(e.key==='Enter')lookup()};
+}
+</script>
+</body></html>

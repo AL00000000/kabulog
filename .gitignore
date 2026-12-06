@@ -44,3 +44,4 @@ cache_nisa_bars/
 
 # 銘柄メモの notes 同期の前回状態(ローカル状態)
 memo_sync_state.json
+kensho_score/data/*.pkl
