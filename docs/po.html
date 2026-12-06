@@ -30,6 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP
 table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13.5px}
 thead th{background:var(--head);color:#fff;font-weight:700;font-size:12.5px;text-align:left;padding:9px 8px;white-space:nowrap;cursor:pointer;user-select:none}
 thead th small{font-weight:400;opacity:.75;font-size:11px;margin-left:2px}
+#ord{margin-left:12px;font-size:12px;color:var(--mute)}.ordbtn{margin-left:8px;font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}.ordbtn[hidden]{display:none}
 thead th[aria-sort=ascending]::after{content:" ▲";font-size:10px}
 thead th[aria-sort=descending]::after{content:" ▼";font-size:10px}
 th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -60,7 +61,7 @@ h3{font-size:16px;margin:22px 0 8px}
 </div></header>
 
 <main class="band main"><div class="wrap">
-  <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span></div>
+  <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span><span id="ord" class="ordnote"></span><button type="button" id="ordReset" class="ordbtn" hidden>「強い買い」先頭に戻す</button></div>
   <div class="stats" id="stats"></div>
   <div class="chips" id="chips" role="group" aria-label="業種で絞り込み"></div>
   <div class="scroll"><table>
@@ -76,7 +77,7 @@ h3{font-size:16px;margin:22px 0 8px}
   </table></div>
   <h3 id="dropH">前回から外れた銘柄</h3>
   <div class="drop" id="drop"></div>
-  <p class="note">※平日16:20（日本時間）に TradingView のスクリーナーから自動取得（約20分遅延・非公式の取得口なので仕様変更で止まる可能性あり）。並びは出来高順。<br>
+  <p class="note">※平日16:20（日本時間）に TradingView のスクリーナーから自動取得（約20分遅延・非公式の取得口なので仕様変更で止まる可能性あり）。並びは既定でテクニカル「強い買い」を先頭に置き、その中と残りは出来高順（#の番号は出来高順の順位）。列の見出しを押すと並べ替え。<br>
   ※テクニカル評価は TradingView の既成指標（移動平均15個とオシレーター11個の買い/売りの平均）。0.5超＝強い買い、0.1超＝買い。PO銘柄は移動平均側がほぼ満点になるため、強い買いと買いの差は実質オシレーター側（短期の勢いが続いているか鈍っているか）で決まる。将来の成績を示すものではない。<br>
   ※「連続」はこのページで記録している営業日の範囲で数える（記録開始は2026-12-04。それより前はさかのぼれない）。日中に並びが崩れて引けで戻した場合も連続扱い。<br>
   ※各線が上向きかは判定していない（チロ方式の条件どおり）。200日線まで揃った時点で上昇はかなり進んでいる点に注意。売買代金は終値×出来高の概算。</p>
@@ -91,7 +92,7 @@ const sgn=(v,dg=2)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.ab
 const cls=v=>v>0?'up':v<0?'down':'';
 const md=d=>{const p=d.split('-');return (+p[1])+'/'+(+p[2])};
 const label=v=>v==null?['—','t-etc']:v>0.5?['強い買い','t-sbuy']:v>0.1?['買い','t-buy']:v>=-0.1?['中立','t-etc']:v>=-0.5?['売り','t-etc']:['強い売り','t-etc'];
-let D={days:{}},DAYS=[],pick='すべて',sortK='rank',sortDir=1,ROWS=[],PREV=null;
+let D={days:{}},DAYS=[],pick='すべて',sortK='strong',sortDir=1,ROWS=[],PREV=null;
 
 function build(day){
   const i=DAYS.indexOf(day);
@@ -110,7 +111,8 @@ function render(){
   if(!names.includes(pick))pick='すべて';
   $('chips').innerHTML=names.map(n=>`<button type="button" data-s="${esc(n)}" aria-pressed="${n===pick}">${esc(n)} ${n==='すべて'?ROWS.length:secs[n]}</button>`).join('');
   let list=pick==='すべて'?ROWS:ROWS.filter(r=>(r.sector||'不明')===pick);
-  list=[...list].sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*sortDir;});
+  const tier=r=>r.ra>0.5?0:1;
+  list=[...list].sort((a,b)=>{if(sortK==='strong')return tier(a)-tier(b)||a.rank-b.rank;const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*sortDir;});
   const cur=new Set(ROWS.map(r=>r.code));
   const dropped=PREV?PREV.filter(r=>!cur.has(r.code)):[];
   const nNew=ROWS.filter(r=>r.isNew).length,nS=ROWS.filter(r=>r.ra>0.5).length;
@@ -128,11 +130,14 @@ function render(){
   $('drop').innerHTML=!PREV?'<span style="color:var(--mute)">記録が2日分たまると表示します</span>':dropped.length?dropped.map(r=>`<span>${esc(r.name)}<i>${esc(r.code)}</i></span>`).join(''):'<span style="color:var(--mute)">なし</span>';
   document.querySelectorAll('thead th').forEach(th=>th.removeAttribute('aria-sort'));
   const th=document.querySelector(`thead th[data-k="${sortK}"]`);if(th)th.setAttribute('aria-sort',sortDir>0?'ascending':'descending');
+  $('ord').textContent=sortK==='strong'?'並び：「強い買い」を先頭（その中は出来高順）':'並び：見出しクリック順';
+  $('ordReset').hidden=sortK==='strong';
 }
 
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.s;render();});
 document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;
   if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=['rank','code','name','sector'].includes(k)?1:-1;}render();});
+$('ordReset').addEventListener('click',()=>{sortK='strong';sortDir=1;render();});
 $('day').addEventListener('change',()=>{build($('day').value);render();});
 
 fetch('./data_po/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
