@@ -54,16 +54,20 @@ h3{font-size:16px;margin:22px 0 8px}
 .drop span{white-space:nowrap}.drop i{font-style:normal;color:var(--mute);margin-left:4px;font-size:12px}
 .note{color:var(--mute);font-size:12.5px;margin:14px 0 0;line-height:1.75}
 .empty{padding:28px;text-align:center;color:var(--mute)}
+.patseg{display:inline-flex;margin-right:10px}
+.patseg button{font:inherit;font-size:13px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;padding:3px 10px;cursor:pointer}
+.patseg button:first-child{border-radius:4px 0 0 4px}.patseg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.patseg button[aria-pressed=true]{background:var(--sbuy);color:#fff;border-color:var(--sbuy)}
 </style>
 </head><body>
 
 <header class="top band"><div class="wrap">
   <h1>パーフェクトオーダー</h1>
-  <p>パーフェクトオーダー銘柄（日足）：終値 ＞ 10日線 ＞ 20日線 ＞ 50日線 ＞ 100日線 ＞ 200日線 ／ 時価総額300億円超・10日平均出来高50万株以上・EPS黒字・ROE10%以上</p>
+  <p>パーフェクトオーダー銘柄（日足）：<span id="patDesc">終値 ＞ 10日線 ＞ 20日線 ＞ 50日線 ＞ 100日線 ＞ 200日線</span> ／ 時価総額300億円超・10日平均出来高50万株以上・EPS黒字・ROE10%以上</p>
 </div></header>
 
 <main class="band main"><div class="wrap">
-  <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span></div>
+  <div class="ctrl"><span class="patseg" id="pat" role="group" aria-label="数え方"><button type="button" data-p="days" aria-pressed="true">10・20・50・100・200日線</button><button type="button" data-p="days5" aria-pressed="false">5・25・75日線</button></span><label for="day">日付</label><select id="day"></select><span id="upd"></span></div>
   <p class="hnote" id="hnote" hidden><b id="hunj"></b>過去の再現：手元の日足（分割調整済み）とYahooの通期実績から、毎年の年初（大発会）と7/1（休日なら次の営業日）の終値時点を計算したもの。当時のTradingViewの画面ではない。<b>今も上場している銘柄だけ</b>で、上場廃止した銘柄は入らない。EPS・ROEは期末から3か月たった直近の通期実績（TradingViewは直近12か月）。<b>無料で取れる業績の過去データは2023年度分からしか無いため、2023年前半より前の時点は業績条件（EPS黒字・ROE10%以上）を判定できていない</b>（「業績未判定」の印。株価・出来高・時価総額の条件だけで載せている。2023年7月以降で業績条件を掛けると候補の約6割が落ちるので、それより前の時点は本来の数より多く出ている）。時価総額は2023年より前は今の株式数で概算。終値・出来高は後の株式分割で調整済み（例：ソニーの2013年の終値は当時の約1/5で表示）。PERは空欄。「連続」は再現した時点（半年ごと）で数える。</p>
   <div class="stats" id="stats"></div>
   <div class="chips" id="chips" role="group" aria-label="業種で絞り込み"></div>
@@ -92,23 +96,24 @@ const fmt=(v,dg=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('ja-JP',{mi
 const sgn=(v,dg=2)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.abs(v),dg);
 const cls=v=>v>0?'up':v<0?'down':'';
 const md=d=>{const p=d.split('-');return (+p[1])+'/'+(+p[2])};
-let D={days:{}},DAYS=[],H={days:{}},HDAYS=[],pick='すべて',sortK='rank',sortDir=1,ROWS=[],PREV=null;
+let PAT='days',D={days:{}},DAYS=[],H={days:{}},HDAYS=[],pick='すべて',sortK='rank',sortDir=1,ROWS=[],PREV=null;
 const isH=day=>day&&day.startsWith('h:');
 let WK=null;
 // 連続週: その日に載っている銘柄は今週を1と数え、前の週末(金曜・休日なら週の最後の営業日)に続けて載っていた週を足す
 const wkStreak=(code,day)=>{const key=(typeof PAT!=='undefined'?PAT:'days'),w=WK&&WK[key];if(!w)return null;
   const ends=Object.keys(w).sort();let n=1,k=ends.length-1;while(k>=0&&ends[k]>=day)k--;
   for(;k>=0;k--){if(w[ends[k]].includes(code))n++;else break;}return n;};
-const src=day=>isH(day)?[H.days,HDAYS,day.slice(2)]:[D.days,DAYS,day];
+const src=day=>isH(day)?[H[PAT]||{},HDAYS,day.slice(2)]:[D[PAT]||{},DAYS,day];
+const PDESC={days:'終値 ＞ 10日線 ＞ 20日線 ＞ 50日線 ＞ 100日線 ＞ 200日線（チロ方式）',days5:'終値 ＞ 5日線 ＞ 25日線 ＞ 75日線（2026-12-06追加。毎日の記録は12/4から）'};
 const fd=d=>{const p=d.split('-');return p[0]+'/'+(+p[1])+'/'+(+p[2])};
 
 function build(sel){
   const [S,L,day]=src(sel);
   const i=L.indexOf(day);
-  PREV=i>0?S[L[i-1]]:null;
+  PREV=i>0?(S[L[i-1]]||null):null;
   const prevSet=PREV?new Set(PREV.map(r=>r.code)):null;
-  ROWS=S[day].map((r,j)=>{
-    let n=0;for(let k=i;k>=0;k--){if(S[L[k]].some(x=>x.code===r.code))n++;else break;}
+  ROWS=(S[day]||[]).map((r,j)=>{
+    let n=0;for(let k=i;k>=0;k--){if((S[L[k]]||[]).some(x=>x.code===r.code))n++;else break;}
     return {...r,rank:j+1,streak:isH(sel)?n:(wkStreak(r.code,day)??n),isNew:prevSet?!prevSet.has(r.code):false};
   });
 }
@@ -148,6 +153,8 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;
   if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=['rank','code','name','sector'].includes(k)?1:-1;}render();});
 $('day').addEventListener('change',()=>{build($('day').value);render();});
+$('pat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PAT=b.dataset.p;$('pat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('patDesc').textContent=PDESC[PAT];
+  const sel=$('day').value,[S,,day]=src(sel);if(!S[day]){$('day').value=DAYS[DAYS.length-1]}build($('day').value);render();});
 const fillDays=()=>{
   const cur=$('day').value;
   const lab=d=>{const p=d.split('-');return fd(d)+(p[1]==='01'?'（年初）':p[2]==='01'?'':'（7/1が休場）');};

@@ -5,7 +5,8 @@
   py build_po_history.py --fetch    足りないYahoo業績を取ってから同上(--reuse で株価側の候補を使い回す)
 
 条件(fetch_po.py と同じチロ方式をできる範囲で):
-  終値 > SMA10 > SMA20 > SMA50 > SMA100 > SMA200(日足・分割調整済み)
+  終値 > SMA10 > SMA20 > SMA50 > SMA100 > SMA200(日足・分割調整済み)  → "days"
+  終値 > SMA5 > SMA25 > SMA75(2026-12-06 本人の指示で追加)            → "days5"
   時価総額 > 300億円(終値 × 発行済株式数の概算)
   10日平均出来高 50万株以上(分割調整済みの株数)
   EPS > 0・ROE 10%以上(Yahooの通期 純利益>0・純利益/期末自己資本。期末から3か月たった決算だけを使う=当時わかっていた値)
@@ -46,6 +47,7 @@ OUT = BASE / "docs" / "data_po" / "history.json"
 CAND = BASE / "cache_period" / "po_history_candidates.json"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
 LAG_MONTHS = 3
+PATTERNS = {"days": [10, 20, 50, 100, 200], "days5": [5, 25, 75]}   # days5 は 2026-12-06 本人の指示で追加
 
 
 def load_panel():
@@ -97,17 +99,20 @@ def shares_at(code: str, day: str, now: dict) -> float | None:
 def build_candidates():
     C, V = load_panel()
     now = json.loads(SH_NOW.read_text(encoding="utf8"))
-    ma = {n: C.rolling(n, min_periods=n).mean() for n in (10, 20, 50, 100, 200)}
+    ma = {n: C.rolling(n, min_periods=n).mean() for n in (5, 10, 20, 25, 50, 75, 100, 200)}
     v10 = V.fillna(0).rolling(10, min_periods=10).mean()
     chg = C.pct_change(fill_method=None) * 100
-    snaps = {}
-    for d in snapshot_days(C.index):
+    allsnaps = {}
+    for key, chain in PATTERNS.items():
+      snaps = allsnaps[key] = {}
+      for d in snapshot_days(C.index):
         i = C.index.get_loc(d)
         if i < 200:
             continue
         c = C.loc[d]
-        ok = c.notna() & (c > ma[10].loc[d]) & (ma[10].loc[d] > ma[20].loc[d]) & (ma[20].loc[d] > ma[50].loc[d]) \
-            & (ma[50].loc[d] > ma[100].loc[d]) & (ma[100].loc[d] > ma[200].loc[d]) & (v10.loc[d] >= 500_000)
+        ok = c.notna() & (c > ma[chain[0]].loc[d]) & (v10.loc[d] >= 500_000)
+        for a, b in zip(chain, chain[1:]):
+            ok &= ma[a].loc[d] > ma[b].loc[d]
         ds = d.strftime("%Y-%m-%d")
         rows = []
         for code in c.index[ok.fillna(False).values]:
@@ -120,14 +125,14 @@ def build_candidates():
             rows.append({
                 "code": code, "close": round(float(c[code]), 1), "chg": None if pd.isna(chg.at[d, code]) else round(float(chg.at[d, code]), 2),
                 "vol": int(V.at[d, code] or 0), "tv": round(float(c[code]) * float(V.at[d, code] or 0) / 1e8, 1),
-                "mcap": round(mcap), "gap200": round((float(c[code]) / float(ma[200].at[d, code]) - 1) * 100, 1),
+                "mcap": round(mcap), "gap200": None if pd.isna(ma[200].at[d, code]) else round((float(c[code]) / float(ma[200].at[d, code]) - 1) * 100, 1),
                 "listed": int(C[code].iloc[:i + 1].notna().sum()),
             })
         snaps[ds] = rows
-        print(ds, len(rows), "(株価・出来高・時価総額の条件まで)")
+        print(key, ds, len(rows), "(株価・出来高・時価総額の条件まで)")
     CAND.parent.mkdir(exist_ok=True)
-    CAND.write_text(json.dumps(snaps, ensure_ascii=False), encoding="utf8")
-    return snaps
+    CAND.write_text(json.dumps(allsnaps, ensure_ascii=False), encoding="utf8")
+    return allsnaps
 
 
 def fetch_yahoo_fy(codes: list[str]):
@@ -185,15 +190,15 @@ def known_fy(tbl, day: str):
 
 
 def main() -> int:
-    snaps = json.loads(CAND.read_text(encoding="utf8")) if "--reuse" in sys.argv and CAND.exists() else build_candidates()
-    codes = sorted({r["code"] for rows in snaps.values() for r in rows})
+    allsnaps = json.loads(CAND.read_text(encoding="utf8")) if "--reuse" in sys.argv and CAND.exists() else build_candidates()
+    codes = sorted({r["code"] for snaps in allsnaps.values() for rows in snaps.values() for r in rows})
     if "--fetch" in sys.argv:
         fetch_yahoo_fy(codes)
     with SECTOR.open(encoding="utf-8-sig") as fh:
         rows_ = list(csv.DictReader(fh))
     sec = {r["コード"]: r["33業種"] for r in rows_}
     names = {r["コード"]: r.get("銘柄名", "") for r in rows_}
-    out, RT = {}, {}
+    res, RT = {}, {}
 
     def rating(code, day):
         if code not in RT:
@@ -204,7 +209,9 @@ def main() -> int:
         t = RT[code]
         return t.loc[day] if day in t.index else None
 
-    for day, rows in snaps.items():
+    for key, snaps in allsnaps.items():
+     out = res[key] = {}
+     for day, rows in snaps.items():
         keep, n_unj = [], 0
         for r in rows:
             fy = known_fy(fy_table(r["code"]), day)
@@ -220,9 +227,9 @@ def main() -> int:
             keep.append({**r, **tv, **biz, "name": names.get(r["code"]) or r["code"], "sector": sec.get(r["code"], "")})
         keep.sort(key=lambda x: -x["vol"])
         out[day] = keep
-        print(day, f"株価条件 {len(rows)} → 掲載 {len(keep)}(うち業績未判定 {n_unj})")
+        print(key, day, f"株価条件 {len(rows)} → 掲載 {len(keep)}(うち業績未判定 {n_unj})")
     meta = {"generated": pd.Timestamp.now(tz="Asia/Tokyo").strftime("%Y-%m-%d %H:%M")}
-    OUT.write_text(json.dumps({"meta": meta, "days": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    OUT.write_text(json.dumps({"meta": meta, **res}, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     print("書き出し", OUT)
     return 0
 

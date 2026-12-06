@@ -5,7 +5,8 @@
   py fetch_po.py --date 2026-12-04   記録日を指定(取得するのは常に今の値)
 
 条件はチロ(@orit_tiro1618)方式(本人から受け取った perfect-order-screener スキルと同じ):
-  終値 > SMA10 > SMA20 > SMA50 > SMA100 > SMA200(日足)
+  終値 > SMA10 > SMA20 > SMA50 > SMA100 > SMA200(日足)  → data["days"]
+  もう一つの数え方(2026-12-06 本人の指示で追加): 終値 > SMA5 > SMA25 > SMA75  → data["days5"]
   時価総額 > 300億円、10日平均出来高 50万株以上、EPS(希薄化・TTM) > 0、ROE 10%以上
 - 取得元: TradingView のスクリーナー用エンドポイント(非公式・ログイン不要・約20分遅延)。仕様変更で止まりうる
 - 業種は TradingView の英語表記ではなく sector33.csv(東証33業種)を引く
@@ -30,16 +31,18 @@ SECTOR = BASE / "sector33.csv"
 URL = "https://scanner.tradingview.com/japan/scan"
 JST = dt.timezone(dt.timedelta(hours=9))
 KEEP_DAYS = 260       # 約1年分の営業日
-MAS = ["SMA10", "SMA20", "SMA50", "SMA100", "SMA200"]
+PATTERNS = {"days": ["SMA10", "SMA20", "SMA50", "SMA100", "SMA200"],   # チロ方式
+            "days5": ["SMA5", "SMA25", "SMA75"]}                       # 5日・25日・75日線
 COLUMNS = [
     "name", "description", "close", "change", "volume", "market_cap_basic",
     "average_volume_10d_calc", "price_earnings_ttm", "earnings_per_share_diluted_ttm",
     "return_on_equity", "Recommend.All", "Recommend.MA", "Recommend.Other",
-] + MAS
+    "SMA5", "SMA10", "SMA20", "SMA25", "SMA50", "SMA75", "SMA100", "SMA200",
+]
 
 
-def query() -> dict:
-    chain = ["close"] + MAS
+def query(mas: list[str]) -> dict:
+    chain = ["close"] + mas
     f = [
         {"left": "exchange", "operation": "equal", "right": "TSE"},
         {"left": "type", "operation": "equal", "right": "stock"},
@@ -55,8 +58,8 @@ def query() -> dict:
             "sort": {"sortBy": "volume", "sortOrder": "desc"}, "range": [0, 500]}
 
 
-def fetch() -> list[dict]:
-    body = json.dumps(query()).encode()
+def fetch(mas: list[str]) -> list[dict]:
+    body = json.dumps(query(mas)).encode()
     for i in range(3):
         try:
             req = urllib.request.Request(URL, data=body, headers={
@@ -102,8 +105,31 @@ def main() -> int:
         day = last_bday(today, hol)
 
     sec = sectors()
+    got = {}
+    for key, mas in PATTERNS.items():
+        got[key] = rows_of(fetch(mas), sec)
+        if not got[key]:
+            print(f"{key}: 0件だった。取得元の異常の可能性があるので保存しない", file=sys.stderr)
+            return 1
+
+    data = {"days": {}}
+    if OUT.exists():
+        data = json.loads(OUT.read_text(encoding="utf-8"))
+    new = {"updated": day.isoformat(), "updated_at": now.strftime("%Y-%m-%d %H:%M")}
+    for key, rows in got.items():
+        days = data.get(key, {})
+        days[day.isoformat()] = rows
+        keep = sorted(days)[-KEEP_DAYS:]
+        new[key] = {k: days[k] for k in keep}
+        print(f"{key} {day}: {len(rows)}件を記録(記録日数 {len(keep)})")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(new, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return 0
+
+
+def rows_of(items, sec):
     rows = []
-    for item in fetch():
+    for item in items:
         d = dict(zip(COLUMNS, item["d"]))
         code = item["s"].split(":")[-1]
         rows.append({
@@ -115,25 +141,7 @@ def main() -> int:
             "ra": r2(d["Recommend.All"]), "rm": r2(d["Recommend.MA"]), "ro": r2(d["Recommend.Other"]),
             "gap200": r2((d["close"] / d["SMA200"] - 1) * 100, 1) if d.get("SMA200") else None,
         })
-    if not rows:
-        print("0件だった。取得元の異常の可能性があるので保存しない", file=sys.stderr)
-        return 1
-
-    data = {"days": {}}
-    if OUT.exists():
-        data = json.loads(OUT.read_text(encoding="utf-8"))
-    days = data.get("days", {})
-    days[day.isoformat()] = rows
-    keep = sorted(days)[-KEEP_DAYS:]
-    data = {
-        "updated": day.isoformat(),
-        "updated_at": now.strftime("%Y-%m-%d %H:%M"),
-        "days": {k: days[k] for k in keep},
-    }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"{day}: {len(rows)}件を記録(記録日数 {len(keep)})")
-    return 0
+    return rows
 
 
 if __name__ == "__main__":
