@@ -184,17 +184,18 @@
     for (const s of d.stocks) if (gmap.has(s.theme)) { if (!members.has(s.theme)) members.set(s.theme, []); members.get(s.theme).push(s); }
     // sort:"tv" のまとめ列は、開いたときの構成銘柄を20日平均売買代金の多い順に並べる(毎日の数字で並び替わる)
     for (const [t, m] of members) if (gsort.get(t) === 'tv') m.sort((a, b) => (b.tv ?? -1) - (a.tv ?? -1));
-    const cols = [], done = new Set();
+    // まとめ列は全部右端に寄せる(本人の指示 2026-12-07)。まとめ列どうしの順は並べ替えの順のまま
+    const cols = [], gcols = [], done = new Set();
     for (const s of d.stocks) {
       const m = members.get(s.theme);
       if (!m || m.length < 2) { cols.push({ kind: 'stock', s }); continue; }
       if (done.has(s.theme)) continue;
       done.add(s.theme);
       const isOpen = open.has(s.theme);
-      cols.push({ kind: 'group', theme: s.theme, label: gmap.get(s.theme), m, isOpen });
-      if (isOpen) for (const x of m) cols.push({ kind: 'stock', s: x, member: true });
+      gcols.push({ kind: 'group', theme: s.theme, label: gmap.get(s.theme), m, isOpen });
+      if (isOpen) for (const x of m) gcols.push({ kind: 'stock', s: x, member: true });
     }
-    return cols;
+    return cols.concat(gcols);
   }
 
   function cell(v) {
