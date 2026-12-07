@@ -90,7 +90,15 @@
     b.title = (h ? 'メモあり' : 'メモを書く') + '(' + code + ')';
     return b;
   }
-  const keyOf = (s, groups) => (groups || []).some((g) => g.theme === s.theme && s.theme) ? 'g:' + s.theme : s.code;
+  // まとめ列の所属。bottom-up.json の timeseries_groups に codes があればそれで決める(テーマ名と別に束ねたいとき。例:「小型」)、
+  // 無ければ銘柄の theme がまとめ列の theme と同じものを束ねる
+  const groupOf = (s, groups) => {
+    const gs = groups || [];
+    const byCode = gs.find((g) => Array.isArray(g.codes) && g.codes.map((c) => String(c).toUpperCase()).includes(s.code));
+    if (byCode) return byCode.theme;
+    return s.theme && gs.some((g) => !Array.isArray(g.codes) && g.theme === s.theme) ? s.theme : null;
+  };
+  const keyOf = (s, groups) => { const g = groupOf(s, groups); return g ? 'g:' + g : s.code; };
 
   // 列のキー(銘柄コード or g:テーマ)の並び。端末の並び → bottom-up.json の並び → それ以外 の順
   function keyOrder(d) {
@@ -181,18 +189,18 @@
     const gmap = new Map((d.groups || []).map((g) => [g.theme, g.label || g.theme]));
     const gsort = new Map((d.groups || []).map((g) => [g.theme, g.sort || '']));
     const members = new Map();
-    for (const s of d.stocks) if (gmap.has(s.theme)) { if (!members.has(s.theme)) members.set(s.theme, []); members.get(s.theme).push(s); }
+    for (const s of d.stocks) { const g = groupOf(s, d.groups); if (g) { if (!members.has(g)) members.set(g, []); members.get(g).push(s); } }
     // sort:"tv" のまとめ列は、開いたときの構成銘柄を20日平均売買代金の多い順に並べる(毎日の数字で並び替わる)
     for (const [t, m] of members) if (gsort.get(t) === 'tv') m.sort((a, b) => (b.tv ?? -1) - (a.tv ?? -1));
     // まとめ列は全部右端に寄せる(本人の指示 2026-12-07)。まとめ列どうしの順は並べ替えの順のまま
     const cols = [], gcols = [], done = new Set();
     for (const s of d.stocks) {
-      const m = members.get(s.theme);
+      const gk = groupOf(s, d.groups), m = gk ? members.get(gk) : null;
       if (!m || m.length < 2) { cols.push({ kind: 'stock', s }); continue; }
-      if (done.has(s.theme)) continue;
-      done.add(s.theme);
-      const isOpen = open.has(s.theme);
-      gcols.push({ kind: 'group', theme: s.theme, label: gmap.get(s.theme), m, isOpen });
+      if (done.has(gk)) continue;
+      done.add(gk);
+      const isOpen = open.has(gk);
+      gcols.push({ kind: 'group', theme: gk, label: gmap.get(gk), m, isOpen });
       if (isOpen) for (const x of m) gcols.push({ kind: 'stock', s: x, member: true });
     }
     return cols.concat(gcols);
