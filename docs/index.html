@@ -5270,7 +5270,7 @@ switchTab(location.hash === "#fusei" ? "fusei" : location.hash === "#period" ? "
    kind: index=data/index.json の dates[] / field=単一フィールド / probe=日付総当たり */
 /* freq はタブ見出しの3分類と対応。NEWバッジは weekly のみに出す。
    daily=更新されて当たり前なので出さない / ended=もう更新されないので出す意味がない。
-   badge:true のタブは freq によらず更新のたびに出す。
+   badge:true のタブは freq によらず更新のたびに出す。badge:false は週次でも出さない(本人の指示で外したタブ)。
    最終更新日のツールチップは3分類とも付ける。 */
 const FEEDS = {
   itayose: { kind: "field", url: "./data_itayose/data.json", field: "updated", freq: "daily" },   // NEWは本人の指示で出さない(2026-12-07)
@@ -5294,7 +5294,7 @@ const FEEDS = {
   event: { kind: "field", url: "./data_event/data.json", field: "updated", freq: "daily" },
   // prices.json は1MB近いので、最終更新日だけを書いた軽い index.json を見る
   period:   { kind: "field", url: "./data_period/index.json", field: "updated", freq: "daily" },
-  wk:       { kind: "field", url: "./data_weekly/index.json", field: "updated", freq: "weekly" },
+  wk:       { kind: "field", url: "./data_weekly/index.json", field: "updated", freq: "weekly", badge: false },   // NEWは本人の指示で出さない(2026-12-07)
   fx:       { kind: "field", url: "/fx-commodity-5min/data/manifest.json", field: "updated", freq: "daily" },
   stoplow:  { kind: "field", url: "./data_stoplow/data.json", field: "updated", freq: "daily" },
   streaks:  { kind: "field", url: "./data_streaks/data.json", field: "updated", freq: "daily" },
@@ -5404,7 +5404,7 @@ async function markUpdates() {
       : `最終更新: ${ymd}（${when}）`;
     btn.dataset.latest = ymd;
 
-    if (cfg.freq !== "weekly" && !cfg.badge) return; // バッジは週次更新のタブと badge 指定のタブのみ
+    if (cfg.badge === false || (cfg.freq !== "weekly" && !cfg.badge)) return; // バッジは週次更新のタブと badge 指定のタブのみ(badge:false は週次でも出さない)
     if ((readSeen()[tab] || "") >= ymd) return;      // 前回開いた時点から進んでいなければ出さない
 
     const b = document.createElement("span");
