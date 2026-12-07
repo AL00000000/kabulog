@@ -498,7 +498,6 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tabgroup-toggle" id="kenshoToggle" type="button" aria-expanded="false" aria-controls="kenshoTabs"></button>
         <div class="tabgroup-sub" id="kenshoTabs" hidden>
         <button class="tab" data-tab="kenshopo" title="2026-12-06掲載・年初と7/1のPO銘柄を次の半年で答え合わせ">パーフェクトオーダー銘柄の次の半年</button>
-        <button class="tab" data-tab="kenshopyramid" title="2026-12-07掲載・新新高値を1/3ずつ買い上がり、含み益の分だけ信用、25日線で売る">新新高値を買い上がり、25日線で売る</button>
         <button class="tab" data-tab="kenshoscore" title="2026-12-06掲載・本人ルールの点数を2016年から毎月末で答え合わせ">買いたい株の点数づけ</button>
         <button class="tab" data-tab="kensho">高配当上位50の25年</button>
         <button class="tab" data-tab="kenshopbr">PBR要請とグロース株</button>
@@ -522,6 +521,18 @@ body.land #view-period td.name { max-width: 110px; }
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">推定（AIのフェルミ推定・実測なし）</span>
           <button class="tab" data-tab="kenshofermi" title="2026-11-30掲載・自動更新なし">取引参加者は株主の何割か</button>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="tabgroup">
+      <span class="tabgroup-label">バックテスト</span>
+      <div class="tabgroup-items">
+        <button class="tabgroup-toggle" id="btToggle" type="button" aria-expanded="false" aria-controls="btTabs"></button>
+        <div class="tabgroup-sub" id="btTabs" hidden>
+        <div class="tabgroup-cat">
+          <span class="tabgroup-cat-label">失敗例</span>
+          <button class="tab" data-tab="kenshopyramid" title="2026-12-07掲載・新新高値を1/3ずつ買い上がり、含み益の分だけ信用、25日線で売る">新新高値を買い上がり、25日線で売る</button>
         </div>
         </div>
       </div>
@@ -5354,7 +5365,7 @@ function switchTab(name) {
   kenshoToggleSync();
 }
 /* 仮説検証・毎日更新の後半・更新終了は普段は畳んでおく。畳んだ中のタブを開いているときはボタンを強調して、見失わないようにする */
-const TAB_TOGGLES = [["dailyToggle", "dailyTabs"], ["endedToggle", "endedTabs"], ["kenshoToggle", "kenshoTabs"]];
+const TAB_TOGGLES = [["dailyToggle", "dailyTabs"], ["endedToggle", "endedTabs"], ["kenshoToggle", "kenshoTabs"], ["btToggle", "btTabs"]];
 function kenshoToggleSync() {
   for (const [bid, xid] of TAB_TOGGLES) {
     const btn = document.getElementById(bid), box = document.getElementById(xid);
