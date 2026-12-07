@@ -282,10 +282,35 @@
     th.title = (th.title ? th.title + ' / ' : '') + `${best.s.name}：${best.dt} に上場来高値を更新（前回の高値は ${best.e.prev}${best.e.long ? '・半年以上ぶり' : ''}）`;
   }
 
+  // まとめ列の中の銘柄が上場来高値を更新したら、そのまとめ列を開くまで「NEW」を付けて目立たせる(本人の指示 2026-12-07)。
+  // 見たかどうかは端末ごとに覚える(開いた時点で表に出ている更新を全部既読にする)
+  const SEEN_KEY = 'attention-ts-grp-seen';
+  function markGroupNew(th, c, days, liveObj) {
+    const ids = [], who = [];
+    for (const dt of days) for (const s of c.m) {
+      const e = athOf(s.code, dt, liveObj && dt === liveObj.date ? liveObj : null);
+      if (e) { ids.push(s.code + ':' + dt); who.push(`${s.name}（${dt}${e.long ? '・半年以上ぶり' : ''}）`); }
+    }
+    let seen = {};
+    try { seen = JSON.parse(ls.get(SEEN_KEY) || '{}') || {}; } catch (e) { /* 壊れていたら作り直す */ }
+    if (c.isOpen) {
+      if (ids.length) { seen[c.theme] = ids; ls.set(SEEN_KEY, JSON.stringify(seen)); }
+      return;
+    }
+    const old = new Set(seen[c.theme] || []);
+    const fresh = ids.map((id, i) => [id, who[i]]).filter(([id]) => !old.has(id));
+    if (!fresh.length) return;
+    th.classList.add('grp-new');
+    const b = el('span', 'grpnew', `NEW 新高値${fresh.length > 1 ? ' ' + fresh.length : ''}`);
+    th.prepend(b);
+    th.title = (th.title ? th.title + ' / ' : '') + '開くまで表示：上場来高値を更新 ' + fresh.map((x) => x[1]).join('、');
+  }
+
   function render(d, live) {
     last = [d, live];
     const liveRow = live && live.date > d.dates[d.dates.length - 1];
     const topDate = liveRow ? live.date : d.dates[d.dates.length - 1];
+    const allDays = [...(liveRow ? [live.date] : []), ...d.dates];
     const recentDays = [...(liveRow ? [live.date] : []), ...d.dates.slice().reverse()].slice(0, RECENT);   // 新しい順
     const topHits = (list) => list.map((s) => ({ name: s.name, e: athOf(s.code, topDate, liveRow ? live : null) })).filter((h) => h.e);
     root.querySelector('.ts-status').textContent =
@@ -347,6 +372,7 @@
         th.append(btn);
         markName(th, topHits(c.m));
         markRecent(th, c.m, recentDays, liveRow ? live : null);
+        markGroupNew(th, c, allDays, liveRow ? live : null);
         head.append(th);
       } else {
         const s = c.s;
