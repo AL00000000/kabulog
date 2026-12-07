@@ -51,3 +51,6 @@ cache_irbank_fy/
 kensho_po/data/
 cache_bars_long/
 work_pu/
+
+# DTCC公開約定データから抜き出したCDSの約定(build_cds.py)。再取得可能なので追跡しない
+cache_dtcc/

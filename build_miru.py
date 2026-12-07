@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""「見るべき指数」タブのデータ(信用の代わりの指標・金・原油の日足 1年分)を作る。
+"""「見るべき指数」タブのデータ(金・原油の日足 1年分)を作り、最後に build_cds.py(AI関連企業のCDS)を呼ぶ。
 
 出力: docs/data_miru/data.json
       {"updated": 最新の日付, "fetched": 取得時刻, "series": {key: {"name", "unit", "group", "d": [日付], "c": [終値]}}}
 
-AI関連企業のCDS(個別銘柄)は無料で日次に取れる所が無い。iTraxx Japan は JPX が当日1点だけ載せているが、
-JPX の利用条件で蓄積・再配信が禁止されている(2026-12-07確認)。なので信用の欄は米国の社債ETFの値動きで代用する。
-毎朝 07:45 にタスクスケジューラ(\\StockAutomation\\miru-index)が動かす。単独でも `py build_miru.py` で作り直せる。
+CDS は DTCC の公開約定データから build_cds.py が作る(docs/data_miru/cds.json)。
+iTraxx Japan は JPX の利用条件で蓄積・再配信が禁止されているので載せない(2026-12-07確認)。
+毎朝 09:30 にタスクスケジューラ(\\StockAutomation\\miru-index)が動かす。単独でも `py build_miru.py` で作り直せる。
 """
 import datetime
 import json
@@ -21,8 +21,6 @@ UA = {"User-Agent": "Mozilla/5.0"}
 
 SERIES = [
     # key, Yahooの記号, 表示名, 単位, 欄
-    ("hyg", "HYG", "米ハイイールド社債ETF（HYG）", "ドル", "credit"),
-    ("lqd", "LQD", "米投資適格社債ETF（LQD）", "ドル", "credit"),
     ("gold", "GC=F", "金先物（NY・期近）", "ドル/トロイオンス", "gold"),
     ("wti", "CL=F", "WTI原油先物（期近）", "ドル/バレル", "oil"),
     ("brent", "BZ=F", "北海ブレント原油先物（期近）", "ドル/バレル", "oil"),
@@ -81,6 +79,11 @@ def main():
            "fetched": datetime.datetime.now().isoformat(timespec="seconds"), "series": series}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"data_miru/data.json: {len(series)}本", flush=True)
+    try:
+        import build_cds
+        build_cds.main()
+    except Exception as e:  # noqa: BLE001
+        print(f"cds.json の作成に失敗: {e}", flush=True)
 
 
 if __name__ == "__main__":

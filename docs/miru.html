@@ -22,6 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP
 #upd{font-size:13px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px}
 .card{border:1px solid var(--rule);border-radius:8px;padding:12px 14px 10px}
+.card.wide{grid-column:1/-1}
 .card h2{margin:0 0 2px;font-size:17px;font-weight:900}
 .card .sub{margin:0 0 8px;font-size:12px;color:var(--mute)}
 .vals{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 6px;font-size:13px}
@@ -30,95 +31,97 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP
 .up{color:var(--up)}.dn{color:var(--down)}
 svg{display:block;width:100%;height:auto;overflow:visible}
 svg text{fill:var(--mute);font-size:11px;font-family:inherit}
+svg text.lab{font-size:11.5px;font-weight:500}
 .note{font-size:12.5px;color:var(--mute);line-height:1.7;margin:18px 0 0}
 .note b{color:var(--ink)}
-.warn{margin:0 0 14px;padding:9px 12px;border-left:3px solid #d9a400;background:rgba(217,164,0,.08);font-size:13px;line-height:1.65}
 </style></head>
 <body>
 <header class="top band"><div class="wrap">
 <h1>見るべき指数</h1>
-<p>信用（AI関連の借金の不安）・金・原油の日々の動き。毎朝 7:45 更新（前日の米国終値まで）</p>
+<p>AI関連企業のCDS（5年）・金・原油の日々の動き。毎朝 9:30 更新（前日の米国の取引まで）</p>
 </div></header>
 <main class="main band"><div class="wrap">
 <div class="ctrl">
   <div class="chips" role="group" aria-label="期間">
-    <button type="button" data-r="63" aria-pressed="true">直近3か月</button>
-    <button type="button" data-r="126" aria-pressed="false">6か月</button>
-    <button type="button" data-r="999" aria-pressed="false">1年</button>
+    <button type="button" data-r="92" aria-pressed="true">直近3か月</button>
+    <button type="button" data-r="183" aria-pressed="false">6か月</button>
+    <button type="button" data-r="366" aria-pressed="false">1年</button>
   </div>
   <span id="upd">読み込み中…</span>
 </div>
-<p class="warn"><b>AI関連企業の個別CDS（CoreWeave・Oracle・NVIDIAなど）は載せられていません。</b>
-無料で毎日取れる所が無く（S&amp;P Global・ICE・Bloombergなどの有料データのみ）、JPXが載せている iTraxx Japan も利用条件で「蓄積・再配信の禁止」とされているためです。
-代わりに、米国の社債ETF（ハイイールド=HYG、投資適格=LQD）の値動きを「信用」の欄に出しています。CDSが広がる（不安が増す）局面では、社債の価格は下がりやすい関係です。</p>
 <div class="grid" id="grid"></div>
 <p class="note">
-<b>信用</b>：期間の初日を100とした指数。HYGはハイイールド債（格付けの低い会社の社債）、LQDは投資適格債の値動き。<b>下がる＝信用不安が強まる方向</b>（ただしLQDは米国の金利が上がっても下がる。HYGの方が信用不安を素直に映す）。分配金は含まない価格。<br>
-<b>金</b>：ニューヨークの金先物（期近）の終値、ドル/トロイオンス。<br>
-<b>原油</b>：WTI（米国）と北海ブレント（欧州）の原油先物（期近）の終値、ドル/バレル。<br>
-データは Yahoo Finance の日足。日付は各市場の現地の取引日。期近の先物は限月の乗り換えで値が飛ぶことがあります。
+<b>CDS（5年）</b>：その会社が倒産したときに損失を肩代わりしてもらう保険料（年率・bp＝0.01%）。<b>上がる＝市場がその会社の倒産を心配している</b>。最新値で150bp以上（ハイイールド債の水準）と未満（投資適格債の水準）に分けて表示。<br>
+取得元は DTCC の公開約定データ（米国の規制で公開されるスワップの約定の速報。米国の当事者が絡む約定だけ）。1日の値はその日に約定した5年物の中央値で、<b>約定の無い日は点が無く、前後を線でつないでいます</b>。約定の多くはスプレッドではなく「標準クーポン100bp/500bp＋前払い金」の形で載るので、ISDA標準に近い計算（回収率40%）でスプレッドに直しています。2026-12-04の値は報道・画像の数字と数bp以内で一致（CoreWeaveのみ約25bp高め）。北米ハイイールド/投資適格は指数CDS（CDX HY / CDX IG）。iTraxx Japan は JPX の利用条件で蓄積・再配信が禁止されているため載せていません。データは2025年12月から。<br>
+<b>金</b>：ニューヨークの金先物（期近）の終値、ドル/トロイオンス。<b>原油</b>：WTI（米国）と北海ブレント（欧州）の原油先物（期近）の終値、ドル/バレル。Yahoo Finance の日足。期近の先物は限月の乗り換えで値が飛ぶことがあります。
 </p>
 </div></main>
 <script>
 (function () {
   'use strict';
-  const COLORS = ['#d23a4b', '#2f7fd1', '#d9a400', '#1d8a5a', '#8a55c9'];
-  const CARDS = [
-    { group: 'credit', title: '信用（AI関連CDSの代わり）', sub: '米国の社債ETF・期間初日=100（下がる＝信用不安）', rebase: true, keys: ['hyg', 'lqd'] },
-    { group: 'gold', title: '金', sub: 'NY金先物・ドル/トロイオンス', rebase: false, keys: ['gold'] },
-    { group: 'oil', title: '原油', sub: 'WTI・ブレント先物・ドル/バレル', rebase: false, keys: ['wti', 'brent'] },
-  ];
-  let data = null, range = 63;
+  const PAL = ['#c0283b', '#c76fc4', '#2a9a3c', '#7a5bd0', '#e08a1e', '#5d6873', '#8c564b', '#17a2b8', '#d47fa6', '#9aa41a', '#d9a400', '#1f5fbf', '#3d8f8f', '#a05a2c', '#6b7f99', '#e05050', '#2e7d32'];
+  let mkt = null, cds = null, days = 92;
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const NS = 'http://www.w3.org/2000/svg';
   const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   const pct = (a, b) => (b / a - 1) * 100;
   const sgn = (v, d = 2) => (v > 0 ? '+' : '') + v.toFixed(d) + '%';
-  const num = (v) => v.toLocaleString('ja-JP', { maximumFractionDigits: v >= 1000 ? 1 : 2, minimumFractionDigits: v >= 1000 ? 1 : 2 });
+  const num = (v, d) => v.toLocaleString('ja-JP', { maximumFractionDigits: d, minimumFractionDigits: d });
+  const cutoff = () => { const t = new Date(); t.setDate(t.getDate() - days); return t.toISOString().slice(0, 10); };
 
-  function chart(lines, rebase) {
-    const W = 560, H = 250, L = 46, R = 8, T = 8, B = 26;
+  // lines: [{d, v, color, label, dec, dots}]
+  function chart(lines, opt) {
+    const W = 760, H = opt.h || 260, L = 46, R = opt.labels ? 150 : 10, T = 8, B = 26;
     const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
     const all = lines.flatMap((l) => l.v);
     let lo = Math.min(...all), hi = Math.max(...all);
     const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
-    const days = [...new Set(lines.flatMap((l) => l.d))].sort();
-    const xi = new Map(days.map((d, i) => [d, i]));
-    const X = (d) => L + (W - L - R) * (days.length > 1 ? xi.get(d) / (days.length - 1) : 0.5);
+    const t0 = new Date(lines.flatMap((l) => l.d).sort()[0] + 'T00:00:00').getTime();
+    const t1 = new Date(lines.flatMap((l) => l.d).sort().pop() + 'T00:00:00').getTime();
+    const X = (d) => L + (W - L - R) * (t1 > t0 ? (new Date(d + 'T00:00:00').getTime() - t0) / (t1 - t0) : 0.5);
     const Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
-    // 目盛り
     const step = (() => { const raw = (hi - lo) / 5, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); })();
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
       svg.append(sv('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: 'var(--grid)' }));
       const t = sv('text', { x: L - 5, y: Y(v) + 4, 'text-anchor': 'end' }); t.textContent = Number(v.toFixed(4)).toLocaleString('ja-JP'); svg.append(t);
     }
-    if (rebase) svg.append(sv('line', { x1: L, x2: W - R, y1: Y(100), y2: Y(100), stroke: 'var(--mute)', 'stroke-dasharray': '3 3', 'stroke-width': 0.8 }));
     // 月の区切り
-    let lastM = '';
-    days.forEach((d) => {
-      const m = d.slice(0, 7);
-      if (m !== lastM) {
-        if (lastM) { const t = sv('text', { x: X(d), y: H - 8, 'text-anchor': 'middle' }); t.textContent = `${+d.slice(5, 7)}月`; svg.append(t); svg.append(sv('line', { x1: X(d), x2: X(d), y1: T, y2: H - B, stroke: 'var(--grid)' })); }
-        lastM = m;
+    const d0 = new Date(t0), d1 = new Date(t1);
+    for (let m = new Date(d0.getFullYear(), d0.getMonth() + 1, 1); m <= d1; m.setMonth(m.getMonth() + 1)) {
+      const ds = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}-01`;
+      svg.append(sv('line', { x1: X(ds), x2: X(ds), y1: T, y2: H - B, stroke: 'var(--grid)' }));
+      const t = sv('text', { x: X(ds), y: H - 8, 'text-anchor': 'middle' }); t.textContent = `${m.getMonth() + 1}月`; svg.append(t);
+    }
+    for (const l of lines) {
+      svg.append(sv('path', { d: l.d.map((d, j) => `${j ? 'L' : 'M'}${X(d).toFixed(1)},${Y(l.v[j]).toFixed(1)}`).join(''), fill: 'none', stroke: l.color, 'stroke-width': 1.7, 'stroke-linejoin': 'round' }));
+      if (l.dots) l.d.forEach((d, j) => svg.append(sv('circle', { cx: X(d), cy: Y(l.v[j]), r: 1.6, fill: l.color })));
+      else svg.append(sv('circle', { cx: X(l.d[l.d.length - 1]), cy: Y(l.v[l.v.length - 1]), r: 2.8, fill: l.color }));
+    }
+    // 右端のラベル(重ならないように上下にずらす)
+    if (opt.labels) {
+      const labs = lines.map((l) => ({ l, y: Y(l.v[l.v.length - 1]), y0: Y(l.v[l.v.length - 1]), x0: X(l.d[l.d.length - 1]) })).sort((a, b) => a.y - b.y);
+      const gap = 13;
+      for (let i = 1; i < labs.length; i++) if (labs[i].y < labs[i - 1].y + gap) labs[i].y = labs[i - 1].y + gap;
+      for (let i = labs.length - 2; i >= 0; i--) if (labs[i].y > labs[i + 1].y - gap) labs[i].y = labs[i + 1].y - gap;
+      const lx = W - R + 14;
+      for (const a of labs) {
+        svg.append(sv('line', { x1: a.x0 + 3, y1: a.y0, x2: lx - 2, y2: a.y, stroke: a.l.color, 'stroke-width': 0.7 }));
+        const t = sv('text', { x: lx, y: a.y + 4, class: 'lab', style: `fill:${a.l.color}` });
+        t.textContent = `${a.l.label} ${num(a.l.v[a.l.v.length - 1], a.l.dec)}`;
+        svg.append(t);
       }
-    });
-    lines.forEach((l, i) => {
-      const dpath = l.d.map((d, j) => `${j ? 'L' : 'M'}${X(d).toFixed(1)},${Y(l.v[j]).toFixed(1)}`).join('');
-      svg.append(sv('path', { d: dpath, fill: 'none', stroke: l.color, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
-      const ld = l.d[l.d.length - 1];
-      svg.append(sv('circle', { cx: X(ld), cy: Y(l.v[l.v.length - 1]), r: 2.8, fill: l.color }));
-    });
+    }
     // なぞると日付と値
     const hair = sv('line', { y1: T, y2: H - B, stroke: 'var(--mute)', 'stroke-width': 0.7, visibility: 'hidden' });
     const tip = sv('text', { y: T + 10, visibility: 'hidden', style: 'fill:var(--ink);font-size:11.5px' });
     svg.append(hair, tip);
     svg.addEventListener('pointermove', (e) => {
       const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
-      const i = Math.max(0, Math.min(days.length - 1, Math.round((x - L) / (W - L - R) * (days.length - 1))));
-      const d = days[i];
+      const tt = t0 + (t1 - t0) * Math.max(0, Math.min(1, (x - L) / (W - L - R)));
+      const d = new Date(tt + 43200000).toISOString().slice(0, 10);
       hair.setAttribute('x1', X(d)); hair.setAttribute('x2', X(d)); hair.setAttribute('visibility', 'visible');
-      const parts = lines.map((l) => { const j = l.d.indexOf(d); return j < 0 ? null : `${l.short} ${num(l.v[j])}`; }).filter(Boolean);
-      tip.textContent = `${d.slice(5).replace('-', '/')}　${parts.join('　')}`;
+      const parts = lines.map((l) => { let j = -1; l.d.forEach((x2, k) => { if (x2 <= d) j = k; }); return j < 0 ? null : `${l.label} ${num(l.v[j], l.dec)}`; }).filter(Boolean);
+      tip.textContent = `${d.slice(5).replace('-', '/')}　${parts.slice(0, 6).join('　')}${parts.length > 6 ? ' …' : ''}`;
       tip.setAttribute('x', X(d) > W / 2 ? X(d) - 6 : X(d) + 6);
       tip.setAttribute('text-anchor', X(d) > W / 2 ? 'end' : 'start');
       tip.setAttribute('visibility', 'visible');
@@ -127,48 +130,73 @@ svg text{fill:var(--mute);font-size:11px;font-family:inherit}
     return svg;
   }
 
-  function render() {
-    const grid = document.getElementById('grid');
-    grid.replaceChildren();
+  function cdsCards(grid) {
+    const cut = cutoff();
+    const ls = cds.names.map((x, i) => {
+      const k = x.d.findIndex((d) => d >= cut);
+      return k < 0 ? null : { d: x.d.slice(k), v: x.v.slice(k), color: PAL[i % PAL.length], label: x.name.replace(/\(CDX (HY|IG)\)/, ''), dec: 1, dots: true, idx: x.key.startsWith('cdx') };
+    }).filter((l) => l && l.d.length >= 2);
+    for (const [title, sub, f] of [
+      ['AI関連企業のCDS（5年）：ハイイールド債の水準', '最新値が150bp以上', (l) => l.v[l.v.length - 1] >= 150],
+      ['AI関連企業のCDS（5年）：投資適格債の水準', '最新値が150bp未満', (l) => l.v[l.v.length - 1] < 150],
+    ]) {
+      const lines = ls.filter(f);
+      if (!lines.length) continue;
+      const card = el('section', 'card wide');
+      card.append(el('h2', '', title), el('p', 'sub', `${sub}・単位bp・点は約定のあった日（DTCC公開約定データから計算）・最新 ${cds.updated}`));
+      card.append(chart(lines, { labels: true, h: 300 }));
+      grid.append(card);
+    }
+  }
+
+  function mktCards(grid) {
+    const cut = cutoff();
     let ci = 0;
-    for (const c of CARDS) {
+    for (const c of [
+      { title: '金', sub: 'NY金先物・ドル/トロイオンス', keys: ['gold'] },
+      { title: '原油', sub: 'WTI・ブレント先物・ドル/バレル', keys: ['wti', 'brent'] },
+    ]) {
       const card = el('section', 'card');
       card.append(el('h2', '', c.title), el('p', 'sub', c.sub));
-      const vals = el('div', 'vals');
-      const lines = [];
+      const vals = el('div', 'vals'), lines = [];
       for (const k of c.keys) {
-        const s = data.series[k];
+        const s = mkt.series[k];
         if (!s) continue;
-        const n = Math.min(range, s.d.length);
-        const d = s.d.slice(-n), raw = s.c.slice(-n);
-        const v = c.rebase ? raw.map((x) => x / raw[0] * 100) : raw;
-        const color = COLORS[ci++ % COLORS.length];
-        const short = s.name.replace(/（.*?）/g, '').replace('先物', '').replace('米', '');
-        lines.push({ d, v, color, short: s.sym });
-        const last = s.c[s.c.length - 1], prev = s.c[s.c.length - 2];
-        const box = el('span');
-        const sw = el('span', 'sw'); sw.style.background = color;
-        const dd = pct(prev, last), dr = pct(raw[0], last);
-        box.append(sw, `${s.name} `, el('b', '', num(last)), ' ');
-        box.append(el('span', dd > 0 ? 'up' : dd < 0 ? 'dn' : '', `前日比 ${sgn(dd)}`), '・');
-        box.append(el('span', dr > 0 ? 'up' : dr < 0 ? 'dn' : '', `期間 ${sgn(dr, 1)}`));
+        const i0 = Math.max(0, s.d.findIndex((d) => d >= cut));
+        const d = s.d.slice(i0), v = s.c.slice(i0);
+        const color = ['#d9a400', '#1d8a5a', '#2f7fd1'][ci++ % 3];
+        lines.push({ d, v, color, label: s.sym, dec: v[v.length - 1] >= 1000 ? 1 : 2 });
+        const last = s.c[s.c.length - 1], prev = s.c[s.c.length - 2], dd = pct(prev, last), dr = pct(v[0], last);
+        const box = el('span'), sw = el('span', 'sw'); sw.style.background = color;
+        box.append(sw, `${s.name} `, el('b', '', num(last, last >= 1000 ? 1 : 2)), ' ');
+        box.append(el('span', dd > 0 ? 'up' : dd < 0 ? 'dn' : '', `前日比 ${sgn(dd)}`), '・', el('span', dr > 0 ? 'up' : dr < 0 ? 'dn' : '', `期間 ${sgn(dr, 1)}`));
         box.title = `${s.sym}・最新 ${s.d[s.d.length - 1]}・${s.unit}`;
         vals.append(box);
       }
       card.append(vals);
-      if (lines.length) card.append(chart(lines, c.rebase));
+      if (lines.length) card.append(chart(lines, { h: 250 }));
       grid.append(card);
     }
-    document.getElementById('upd').textContent = `最新 ${data.updated}（取得 ${data.fetched.replace('T', ' ').slice(0, 16)}）`;
+  }
+
+  function render() {
+    const grid = document.getElementById('grid');
+    grid.replaceChildren();
+    if (cds) cdsCards(grid);
+    if (mkt) mktCards(grid);
+    const u = [];
+    if (cds) u.push(`CDS 最新 ${cds.updated}`);
+    if (mkt) u.push(`金・原油 最新 ${mkt.updated}`);
+    document.getElementById('upd').textContent = u.join('　') || '取得できませんでした。再読み込みしてください。';
   }
 
   document.querySelectorAll('.chips button').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.chips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    range = +b.dataset.r;
-    if (data) render();
+    days = +b.dataset.r;
+    render();
   }));
-  fetch('./data_miru/data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => { data = j; render(); })
-    .catch(() => { document.getElementById('upd').textContent = '取得できませんでした。再読み込みしてください。'; });
+  const get = (p) => fetch(p + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+  Promise.all([get('./data_miru/cds.json'), get('./data_miru/data.json')]).then(([a, b]) => { cds = a; mkt = b; render(); });
 })();
 </script>
 </body></html>
