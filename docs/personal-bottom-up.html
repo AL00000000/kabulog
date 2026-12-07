@@ -12,7 +12,7 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 .toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:20px 0}input{background:#152235;border:1px solid #3c5068;border-radius:8px;color:inherit;padding:10px 14px;font:inherit;width:min(100%,420px)}
 .empty,article{border:1px solid #2c3c50;background:#111d2c;border-radius:12px;padding:24px;margin-bottom:16px}.empty{text-align:center;padding:40px 24px}.empty h2{font-size:19px}
 .guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}.guide section{background:#111d2c;border:1px solid #2c3c50;border-radius:10px;padding:18px}.guide h2{font-size:15px;color:#68d8d5;margin:0 0 8px}.guide p{font-size:14px}h2{margin:0 0 12px}h3{font-size:14px;color:#68d8d5;margin-bottom:4px}.note{white-space:pre-wrap;overflow-wrap:anywhere;color:#d2deeb}a{color:#68d8d5}small{color:#95a9bf}#message{color:#ffca89}
-@media(max-width:640px){body{padding:18px 14px}.guide{grid-template-columns:1fr}.empty{padding:28px 18px}}
+@media(max-width:640px),(orientation:landscape) and (max-height:500px){body{padding:18px 14px}.guide{grid-template-columns:1fr}.empty{padding:28px 18px}}
 .views{display:flex;gap:6px;margin:0 0 18px}.views button{font:inherit;font-size:15px;min-height:42px;padding:6px 16px;border-radius:999px;border:1px solid #3c5068;background:transparent;color:#a9bbce;cursor:pointer}.views button[aria-selected=true]{background:#68d8d5;border-color:#68d8d5;color:#08131c;font-weight:700}.views button:focus-visible{outline:2px solid #68d8d5;outline-offset:2px}
 #ts .ts-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}#ts h2{font-size:18px;margin:0}.ts-status{color:#95a9bf;font-size:13px}
 .ts-wrap{overflow:auto;max-height:min(78vh,760px);border:1px solid #2c3c50;border-radius:10px;background:#0f1926;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -23,10 +23,10 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 .ts-date{position:sticky;left:0;z-index:1;background:#16233a;text-align:left!important;color:#cfdbe8;font-weight:600;font-family:system-ui,"Yu Gothic",sans-serif;border-right:1px solid #3c5068}.ts-date small{margin-left:4px;color:#7f93aa;font-weight:400}
 .ts-table thead th.ts-date{z-index:3}.ts-table td.up{color:#ffd9d9}.ts-table td.dn{color:#d9e9ff}
 .ts-note{font-size:12px;color:#95a9bf;margin:8px 2px 0}
-@media(max-width:640px){.ts-table th,.ts-table td{padding:6px 5px}.ts-name{min-width:58px}.ts-wrap{max-height:74vh}header{padding-bottom:12px;margin-bottom:14px}header p{font-size:14px;line-height:1.6}header small{font-size:11px}.views{margin-bottom:12px}}
+@media(max-width:640px),(orientation:landscape) and (max-height:500px){.ts-table th,.ts-table td{padding:6px 5px}.ts-name{min-width:58px}.ts-wrap{max-height:74vh}header{padding-bottom:12px;margin-bottom:14px}header p{font-size:14px;line-height:1.6}header small{font-size:11px}.views{margin-bottom:12px}}
 /* 株ログのタブに埋め込まれたとき:見出しは親ページにあるので省き、表を枠いっぱいに使う */
 .embedded header{display:none}.embedded body{padding:14px 16px}.embedded .ts-wrap{max-height:calc(100vh - 110px)}
-@media(max-width:640px){
+@media(max-width:640px),(orientation:landscape) and (max-height:500px){
 .embedded body{padding:8px 6px}.views{gap:4px;margin-bottom:8px}.views button{font-size:13px;min-height:34px;padding:3px 12px}
 #ts .ts-head{margin-bottom:6px;gap:2px 8px}#ts h2{font-size:15px}.ts-status{font-size:11px}
 .ts-table{font-size:12px}.ts-table th,.ts-table td{padding:5px 4px}
@@ -46,6 +46,12 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 @keyframes athBlinkName{0%,100%{background:#16233a}50%{background:#5a4510}}
 .ts-table td.blink{animation:athBlink 1s ease-in-out infinite}.ts-table thead th.ath-name.blink{animation:athBlinkName 1s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.ts-table td.blink,.ts-table thead th.ath-name.blink{animation:none}.ts-table thead th.ath-name.blink{background:#5a4510}}
+/* スマホ横画面:切り替えボタンと見出しを1行に詰め、表を縦いっぱいにする(本人の指示 2026-12-07) */
+@media(orientation:landscape) and (max-height:500px){
+.embedded body{padding:4px 6px}.views{float:left;margin:0 10px 4px 0}.views button{min-height:28px;padding:1px 10px;font-size:12px}
+#ts .ts-head{margin-bottom:4px}.ts-wrap{clear:both}.embedded .ts-wrap,.ts-wrap{max-height:calc(100vh - 44px)}
+.ts-table thead tr.tvrow th{height:22px}.ts-table thead tr.pxrow th{top:22px;height:18px}.ts-table thead tr.nmrow th{top:40px}
+}
 </style>
 <main>
 <header><div class="eyebrow">個人的メモ / 手動更新</div><h1>注目銘柄</h1><p>個別企業の事業・変化・価格から、気になっている銘柄を整理する。</p><small>株ログに掲載するメモは公開されます。余白のローカルTODOとは別の保存先です。</small></header>
@@ -56,7 +62,7 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 <p class="ts-note">前日比% = 当日終値 ÷ 前営業日終値 − 1（分割補正済み・配当なし）。上が新しい日付。平日11時半すぎからは、一番上に当日の前引け時点の行（前日終値比）が出ます。銘柄名の上の金額は直近20営業日の売買代金の1日平均（終値×出来高で概算）、その下は株価（直近の終値。前引けの行が出ている間は、前引け時点の前日比から計算した概算値）。右上の「並べ替え」で列の順番を変えられます。LLMO関連は7銘柄を1列にまとめた単純平均で、押すと個別の列が開きます（売買代金は合計）。赤=上昇・青=下落、色の濃さは±6%で最大。横にスクロールすると他の銘柄が見えます。銘柄名を押すと株探のチャートが別タブで開きます。<b style="color:#ffd34d">金色の枠</b>は上場来高値を更新した日（その日の高値が、それより前の全期間の高値を超えた日）。前回の高値から半年以上たっての更新は太い枠で、いちばん上の行（最新日）では点滅し、銘柄名にも印が付きます。Yahoo Financeの日足は2000年前後からしか無いので、それより前の高値は判定に入りません。</p>
 <p class="ts-note ts-skipped"></p></section>
 <div id="memo" data-view="memo" hidden>
-<p>Discord通知（日本時間）：水曜12時に週次、日本株は水曜始値どうし・米国株は火曜始値どうしを比較。毎日17時10分に日次、日本株は当日・米国株は前日の米国現地日の終値前日比。全件に新価格がない日は通知を省略します。</p>
+
 <div class="toolbar"><input id="search" type="search" aria-label="銘柄・メモを検索" placeholder="銘柄名・コード・メモで検索"><span id="count" role="status">読込中…</span></div>
 <p id="message" role="alert" hidden></p><div id="items"></div>
 <div class="guide">
@@ -64,6 +70,7 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 <section><h2>確認できた事実・出典</h2><p>決算・開示・企業情報など、確認日と情報源を添えて記録します。</p></section>
 <section><h2>仮説・次に確認すること</h2><p>AIの整理や予想は仮説として分け、未確認の点を残します。</p></section>
 </div>
+<p class="ts-note">Discord通知（日本時間）：水曜12時に週次、日本株は水曜始値どうし・米国株は火曜始値どうしを比較。毎日17時10分に日次、日本株は当日・米国株は前日の米国現地日の終値前日比。全件に新価格がない日は通知を省略します。</p>
 </div>
 </main>
 <script src="./stockmemo.js"></script>

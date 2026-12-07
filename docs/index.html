@@ -357,9 +357,44 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
 #nsFind table { width: auto; }
 #view-nisa tbody a { color: inherit; text-decoration: none; }
 #view-nisa tbody a:hover { color: var(--accent); text-decoration: underline; }
+
+/* ---- 注釈は表の下(スマホで邪魔にならないように・本人の指示 2026-12-07) ---- */
+.hintRow.hintBelow { padding: 12px 4px 4px; }
+@media (max-width: 720px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .cards .card { padding: 9px 10px; }
+}
+/* ---- 横画面モード(注目銘柄・期間騰落率)。スマホを横にすると自動で入り、縦に戻すと抜ける ---- */
+.landBtn { display: none; font: inherit; font-size: .8rem; color: var(--accent); background: var(--panel2);
+  border: 1px solid var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+@media (pointer: coarse), (max-width: 900px) { .landBtn { display: inline-block; } }
+.embed-note .landBtn { float: right; margin: 0 0 6px 8px; }
+.subnav .landBtn { margin-left: auto; }
+#landExit { position: fixed; right: 18px; bottom: 18px; z-index: 50; font: inherit; font-size: .7rem; opacity: .85;
+  color: var(--text); background: #16223fe6; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; }
+body.land .wrap { padding: 0 4px; max-width: none; }
+body.land header.site, body.land nav.tabs, body.land .embed-note, body.land footer,
+body.land #view-period .cards, body.land #view-period .hintRow, body.land #view-period .banner, body.land .landBtn { display: none !important; }
+body.land #view-bottomup .embed { height: 100svh; min-height: 0; border-radius: 0; border: 0; }
+body.land #view-period { display: flex; flex-direction: column; height: 100svh; }
+body.land #view-period[hidden] { display: none; }
+body.land #view-period .subnav { padding: 2px 2px 4px; flex: none; }
+body.land #view-period .subnav-note { display: none; }
+body.land #view-period .toolbar { flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 8px; padding: 6px 8px; margin-bottom: 4px; border-radius: 8px; }
+body.land #view-period .toolbar > * { flex: none; }
+body.land #view-period .toolbar input#pdQ { width: 150px; }
+body.land #view-period .toolbar select, body.land #view-period .toolbar input { padding: 4px 6px; font-size: .8rem; }
+body.land #view-period .toolbar .colsToggle { width: auto; }
+body.land #view-period > div[data-sub]:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+body.land #view-period .tablecard { flex: 1; min-height: 0; max-height: none; border-radius: 8px; }
+body.land #view-period table { font-size: .74rem; }
+body.land #view-period thead th { padding: 6px 5px; font-size: .68rem; }
+body.land #view-period tbody td { padding: 4px 5px; }
+body.land #view-period td.name { max-width: 110px; }
 </style>
 </head>
 <body>
+<button type="button" id="landExit" hidden title="横画面モードを終える">✕ 戻る</button>
 <div class="wrap">
   <header class="site">
     <h1>株ログ<span class="dot">.</span></h1>
@@ -824,6 +859,7 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
       <button class="subtab active" data-sub="all">全銘柄</button>
       <button class="subtab" data-sub="grp">グループ別</button>
       <span class="subnav-note">期間の設定は共通です</span>
+      <button type="button" class="landBtn" data-land="period">⤢ 横画面で見る</button>
     </div>
 
     <div class="toolbar">
@@ -872,25 +908,31 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
     <!-- ============ 全銘柄 ============ -->
     <div data-sub="all">
       <div class="cards" id="pdCards"></div>
-      <div class="hintRow">
-        <div class="hint">売買代金ランキング(上位500位)に<b>一度でも登場した銘柄</b>を母集団に、<b>開始日の終値を100として</b>終了日の終値までの騰落率を並べたものです。<b>銘柄名が金色で「上場来」の印が付いた銘柄は、終了日に上場来高値を更新</b>したもの（その日の高値が、それより前の全期間の高値を超えた。Yahoo Financeの日足が2000年前後からしか無いので、それより前の高値は判定に入りません）。前回の高値から半年以上たっての更新は「上場来・半年超」と濃い印になり、終了日が最新日なら点滅します。株価はYahoo Financeの終値で、<b>株式分割・併合だけを遡って調整</b>してあります(配当は調整していません。指数と同じ価格ベースにそろえるため)。<br>
-        「対TOPIX」= 同じ期間の<b>TOPIX(指数そのもの)</b>の騰落率を引いた超過リターン。<b>株価も指数も配当を含まない価格ベース</b>なので、3月末・9月末の権利落ちは両方が同じように下がって相殺されます。地合いぶんを除いてどれだけ強かったかを見るための列です。「期間高値」は開始日〜終了日の終値ベースの最高値、「高値比」は終値がそこからどれだけ下がったか(0%なら期間の最高値で引けている)、「最大上昇率」は開始日から期間高値までの上昇率です。<b>高値比が大きくマイナスの銘柄は、期間中に急騰したあと大きく戻している</b>ことを意味します。<br>
-        「平均売買代金」は直近20営業日の平均(終値×出来高)。小型株のノイズを外すため<b>既定で30億円以上に絞っています</b>(「すべて」で全銘柄、「100億円以上」でさらに絞り込み。同じボタンをもう一度押すと30億円に戻ります)。「代金順位」は最新営業日の売買代金ランキング順位で、空欄は現在500位圏外の銘柄です。<br>
-        「1週間騰落率」〜「1年騰落率」は<b>終了日の終値</b>を、その1週間・1か月・3か月・6か月・1年前(休場日ならその前の営業日)の終値と比べたものです。開始日には関係しません。その時点で上場していない銘柄は「-」です。<br>
-        <b>開始日より前に上場していない銘柄・その日の株価が取れない銘柄は除外されます。</b>列見出しクリックで並び替えできます(既定は騰落率の降順)。「表示する列」で列ごとに表示/非表示を切り替えられ、設定はこのブラウザに保存されて次回も反映されます。</div>
-      </div>
       <div class="tablecard">
         <table id="pdTbl">
           <thead><tr id="pdHeadRow"></tr></thead>
           <tbody id="pdBody"><tr><td class="loading" colspan="13">読み込み中…</td></tr></tbody>
         </table>
       </div>
+      <div class="hintRow hintBelow">
+        <div class="hint">売買代金ランキング(上位500位)に<b>一度でも登場した銘柄</b>を母集団に、<b>開始日の終値を100として</b>終了日の終値までの騰落率を並べたものです。<b>銘柄名が金色で「上場来」の印が付いた銘柄は、終了日に上場来高値を更新</b>したもの（その日の高値が、それより前の全期間の高値を超えた。Yahoo Financeの日足が2000年前後からしか無いので、それより前の高値は判定に入りません）。前回の高値から半年以上たっての更新は「上場来・半年超」と濃い印になり、終了日が最新日なら点滅します。株価はYahoo Financeの終値で、<b>株式分割・併合だけを遡って調整</b>してあります(配当は調整していません。指数と同じ価格ベースにそろえるため)。<br>
+        「対TOPIX」= 同じ期間の<b>TOPIX(指数そのもの)</b>の騰落率を引いた超過リターン。<b>株価も指数も配当を含まない価格ベース</b>なので、3月末・9月末の権利落ちは両方が同じように下がって相殺されます。地合いぶんを除いてどれだけ強かったかを見るための列です。「期間高値」は開始日〜終了日の終値ベースの最高値、「高値比」は終値がそこからどれだけ下がったか(0%なら期間の最高値で引けている)、「最大上昇率」は開始日から期間高値までの上昇率です。<b>高値比が大きくマイナスの銘柄は、期間中に急騰したあと大きく戻している</b>ことを意味します。<br>
+        「平均売買代金」は直近20営業日の平均(終値×出来高)。小型株のノイズを外すため<b>既定で30億円以上に絞っています</b>(「すべて」で全銘柄、「100億円以上」でさらに絞り込み。同じボタンをもう一度押すと30億円に戻ります)。「代金順位」は最新営業日の売買代金ランキング順位で、空欄は現在500位圏外の銘柄です。<br>
+        「1週間騰落率」〜「1年騰落率」は<b>終了日の終値</b>を、その1週間・1か月・3か月・6か月・1年前(休場日ならその前の営業日)の終値と比べたものです。開始日には関係しません。その時点で上場していない銘柄は「-」です。<br>
+        <b>開始日より前に上場していない銘柄・その日の株価が取れない銘柄は除外されます。</b>列見出しクリックで並び替えできます(既定は騰落率の降順)。「表示する列」で列ごとに表示/非表示を切り替えられ、設定はこのブラウザに保存されて次回も反映されます。</div>
+      </div>
     </div>
 
     <!-- ============ グループ別 ============ -->
     <div data-sub="grp" hidden>
       <div class="cards" id="pgCards"></div>
-      <div class="hintRow">
+      <div class="tablecard">
+        <table id="pgTbl">
+          <thead><tr id="pgHeadRow"></tr></thead>
+          <tbody id="pgBody"><tr><td class="loading" colspan="9">「グループ別」を開くと読み込みます</td></tr></tbody>
+        </table>
+      </div>
+      <div class="hintRow hintBelow">
         <div class="hint"><b>テーマ・業種などでまとめた銘柄群ごとの騰落率</b>です。期間は上のプルダウンで自由に変えられます。「6.23-」「9/1-」として別タブにしていたものは、<b>期間プルダウンの「起点の日を決める」プリセット</b>になりました。同じグループの数字を期間だけ変えて見比べられます。<br>
         カードの「平均」は等ウェイト(全銘柄を同じ金額ずつ買った場合)、「主要20」は平均売買代金の上位20銘柄だけの平均です。<b>平均と中央値が近いほど全面高</b>、主要20だけが高い場合は大型株が牽引していることを意味します。カードをクリックするとそのグループだけに絞り込めます。<br>
         <b>SaaSの定義について</b> … 株探の「SaaS」テーマはNTT・KDDI・NEC・富士通やSIerまで含む広い括りだったため、<b>売上の過半がSaaS(サブスクリプション型のクラウドソフト)と見られる銘柄</b>に絞り直しました(189銘柄 → 63銘柄)。<b>これは決算のセグメント売上を1社ずつ検証したものではなく、事業内容から見た選別です。</b>受託開発・SI・パッケージ販売が主のもの(テラスカイ・フレクト・オービック・ミロク情報など)、マッチングや手数料ビジネス(クラウドワークス・BASE・ビジョナルなど)は外しています。入れ直したい銘柄があれば <code>groups_623.csv</code> を直せば反映されます。<br><b>そのほかの母集団の作り方</b> … コンサル・エンタメは株探のテーマ別銘柄一覧(エンタメはゲーム/アニメ/音楽/映画/コンテンツ/キャラクター/アミューズメント/テーマパーク/玩具/劇場の10テーマの和集合)、地銀はJPXの「銀行業」からメガ3・りそな・三井住友トラスト・ゆうちょ・セブン銀・楽天銀・SBI新生・あおぞらを除いたもの、建設はJPXの「建設業」全社、非TOPIXは「TOPIX入替」タブと同じリスト、2026IPOは株探の「2026年のIPO」テーマ、女性消費関連はMTG・サンリオ・Aiロボティクス・フルッタフルッタに化粧品・美容の専業銘柄とファッション/ブランドリユースを加えたもの、サイバーセキュリティは売上の大半がサイバーセキュリティと見られる専業・主力と認証/不正対策の銘柄(NEC・富士通・NRIなど部門を持つ大手ITは除外。事業内容から見た選別)です。<br>
@@ -901,12 +943,6 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
         <b>株価</b>と<b>時価総額</b>は期間に関係なく最新の値です(終了日を変えても動きません)。<br>
         <b>開始日より後に上場した銘柄</b>は起点が揃わないため、行を<span class="lateNote">黄色</span>にして<b>カードの集計値からは除外</b>しています(カードに「+n銘柄は起点が違う」と表示)。<b>時価総額</b>の絞り込みは表だけでなくカードの集計値にも反映されるので、「大型だけ」「小型だけ」で平均がどう変わるかを見比べられます。<b>平均売買代金</b>の絞り込みは<b>表だけ</b>に効き、カードの集計値は下限に関係なくグループの全銘柄で計算します。1銘柄が複数グループに入ることがあります(「すべて」では1行にまとめ、所属グループを並べて表示します)。<br>
         TOPIX除外銘柄の<b>売日数つきの一覧</b>(8/31起点)は <a href="./d0901.html" target="_blank" rel="noopener">こちら ↗</a> にあります。</div>
-      </div>
-      <div class="tablecard">
-        <table id="pgTbl">
-          <thead><tr id="pgHeadRow"></tr></thead>
-          <tbody id="pgBody"><tr><td class="loading" colspan="9">「グループ別」を開くと読み込みます</td></tr></tbody>
-        </table>
       </div>
     </div>
 
@@ -1315,7 +1351,7 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
   </div>
 
   <div id="view-bottomup">
-    <div class="embed-note">個人的メモ — 個別企業から注目銘柄を整理する手動更新のリスト。本人のメモと事実・仮説を区別して記録。<a href="./personal-bottom-up.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <div class="embed-note"><button type="button" class="landBtn" data-land="bottomup">⤢ 横画面で見る</button>個人的メモ — 個別企業から注目銘柄を整理する手動更新のリスト。本人のメモと事実・仮説を区別して記録。<a href="./personal-bottom-up.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="注目銘柄" data-src="./personal-bottom-up.html" loading="lazy"></iframe>
   </div>
 
@@ -5420,6 +5456,53 @@ async function markUpdates() {
   if (active) clearBadge(active.dataset.tab);
 }
 markUpdates();
+
+/* ===== 横画面モード(本人の指示 2026-12-07: スマホ縦だと注目銘柄・期間騰落率が見づらい) =====
+   ボタンで入る(全画面にして横向きに固定を試す。iPhoneは固定できないので端末を横にしてもらう)。
+   スマホを横にしたときも、この2タブなら自動で入る。縦に戻すと抜ける。見出し・タブ・注釈を隠して表を画面いっぱいにする */
+(function () {
+  const LAND_TABS = new Set(["bottomup", "period"]);
+  const phoneLand = matchMedia("(orientation: landscape) and (max-height: 500px)");
+  const exitBtn = document.getElementById("landExit");
+  const cur = () => (document.querySelector(".tab.active") || {}).dataset?.tab;
+  let manual = false;
+  function enter(byButton) {
+    if (!LAND_TABS.has(cur())) return;
+    document.body.classList.add("land"); exitBtn.hidden = false;
+    document.getElementById(VIEW_ID[cur()]).scrollIntoView();
+    scrollTo(0, 0);
+    if (byButton) {
+      manual = true;
+      const el = document.documentElement;
+      const fs = el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : null;
+      Promise.resolve(fs).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape"))
+        .catch(() => {}).finally(() => {
+          if (!phoneLand.matches && matchMedia("(pointer: coarse)").matches) toast("スマホを横向きにしてください（画面の回転ロックは外す）");
+        });
+    }
+  }
+  function exit() {
+    document.body.classList.remove("land"); exitBtn.hidden = true; manual = false;
+    try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+  function toast(msg) {
+    const t = document.createElement("div");
+    t.textContent = msg;
+    t.style.cssText = "position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:60;background:#16223f;color:#e6edf7;border:1px solid #3b4a6b;border-radius:10px;padding:12px 16px;font-size:.9rem;max-width:86vw;text-align:center";
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+  document.querySelectorAll(".landBtn").forEach(b => b.addEventListener("click", () => enter(true)));
+  exitBtn.addEventListener("click", exit);
+  phoneLand.addEventListener("change", () => {
+    if (phoneLand.matches) enter(false);
+    else if (!document.fullscreenElement) exit();
+  });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && manual && !phoneLand.matches) exit(); });
+  const orig = switchTab;
+  switchTab = function (name) { const r = orig.apply(this, arguments); if (!LAND_TABS.has(name)) { if (document.body.classList.contains("land")) exit(); } else if (phoneLand.matches) enter(false); return r; };
+  if (phoneLand.matches) setTimeout(() => enter(false), 0);
+})();
 </script>
 <!-- 日付プルダウンに取得失敗日を赤く差し込む（売買代金ランキング / 15:24→引け分析） -->
 <script src="./fetchstatus.js" data-select="dateSel" defer></script>
