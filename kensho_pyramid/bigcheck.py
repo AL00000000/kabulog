@@ -13,12 +13,14 @@ import portfolio as P
 ROOT = P.ROOT
 TARGETS = [("2413", "2020"), ("9101", "2021"), ("9104", "2021"), ("9107", "2021"), ("7011", "2022"), ("5803", "2023"), ("285A", "2025")]
 VERS = {"ma25": ("ma25", "v2", False), "pct10": ("pct10", "v3", True), "ma50": ("ma50", "v3", True),
-        "v4pct10": ("pct10", "v4", False), "v4ma50": ("ma50", "v4", False)}
+        "v4pct10": ("pct10", "v4", False), "v4ma50": ("ma50", "v4", False),
+        "v4pct10g3": ("pct10", "v4", False)}
 
 
 def main():
     C, ma25, tpx, nk = P.load()
     P.simulate.Cf = C.ffill()
+    P.simulate.streak = P.below_streak(C, ma25)
     P.simulate.ath = json.loads((ROOT / "cache_period" / "pyr_ath_v2.json").read_text())
     s2 = json.loads((ROOT / "cache_period" / "pyr_signals_v2.json").read_text())
     s4 = json.loads((ROOT / "cache_period" / "pyr_signals_v4.json").read_text())
@@ -32,6 +34,7 @@ def main():
                 "p_from": round(float(x[a]), 2), "p_to": round(float(x[b]), 2), "vers": {}}
         lo = (a - pd.Timedelta(days=365)).strftime("%Y-%m-%d")
         for vk, (ex, kind, re_) in VERS.items():
+            P.simulate.grace = 3 if vk.endswith("g3") else 0
             if kind == "v4":
                 tr = [{"code": code, "day": d} for d, cs in sorted(s4.items()) if code in cs and lo <= d <= b.strftime("%Y-%m-%d")]
             else:

@@ -93,7 +93,13 @@ def simulate(C, ma25, tr, mode="A", margin=True, single=False, log=False, exit_r
             return False
         if exit_rule == "ma25" or p.buys >= 3:
             m = ma25.at[d, p.code]
-            return not np.isnan(m) and q < m
+            if np.isnan(m) or q >= m:
+                return False
+            g = getattr(simulate, "grace", 0)
+            if g and p.buys >= 3:
+                # 25日線を割った日から g 日以内(その銘柄の営業日)に終値で戻したら売らない = g+1 日続けて下にいたら売る
+                return simulate.streak.at[d, p.code] >= g + 1
+            return True
         if p.buys == 2:
             return q < p.avg()
         if exit_rule == "pct10":
@@ -235,6 +241,17 @@ def simulate(C, ma25, tr, mode="A", margin=True, single=False, log=False, exit_r
                        "pnl": round(p.realized + (p.sh * q - p.cost) + (p.msh * q - p.mcost), 2), "max_m": round(p.max_m, 1),
                        "events": p.events if log else None})
     return rec, closed, series
+
+
+def below_streak(C, ma25):
+    """銘柄ごとに、値のある日だけで数えた「終値が25日線より下の連続日数」"""
+    out = {}
+    for c in C.columns:
+        x = C[c].dropna()
+        b = (x < ma25[c].reindex(x.index)).astype(int)
+        grp = (b == 0).cumsum()
+        out[c] = b.groupby(grp).cumsum().reindex(C.index)
+    return pd.DataFrame(out).fillna(0)
 
 
 def bench_ret(s, a, b):

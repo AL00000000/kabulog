@@ -67,7 +67,7 @@ ul{padding-left:1.3em;margin:6px 0}li{margin:3px 0}
   <h1>新新高値を買い上がり、25日線で売る運用</h1>
   <p class="sub">新新高値の銘柄を<b>枠の1/3ずつ、上がったら買い上がり</b>、買い切った後は<b>含み益の分だけ信用で足す</b>。2005年1月から2026年11月まで、最初の資産1,000万円で動かしたらどうなったか。売りのルールが違う3つの版を比べる（どれも2026-12-07に本人と確定したルール）。</p>
   <p class="note" id="meta"></p>
-  <div class="ctrl">表示する版 <span class="seg" id="vSeg"><button data-v="pct10" aria-pressed="true">第3版：1/3は買値−10%で損切り</button><button data-v="ma50" aria-pressed="false">第3版：1/3は50日線で損切り</button><button data-v="ma25" aria-pressed="false">第2版：全部25日線</button><button data-v="v4pct10" aria-pressed="false">第4版：上場来高値＋PO・1/3は買値−10%</button><button data-v="v4ma50" aria-pressed="false">第4版：上場来高値＋PO・1/3は50日線</button></span></div>
+  <div class="ctrl">表示する版 <span class="seg" id="vSeg"><button data-v="pct10" aria-pressed="true">第3版：1/3は買値−10%で損切り</button><button data-v="ma50" aria-pressed="false">第3版：1/3は50日線で損切り</button><button data-v="ma25" aria-pressed="false">第2版：全部25日線</button><button data-v="v4pct10" aria-pressed="false">第4版：上場来高値＋PO・1/3は買値−10%</button><button data-v="v4ma50" aria-pressed="false">第4版：上場来高値＋PO・1/3は50日線</button><button data-v="v4pct10g3" aria-pressed="false">第4版＋3日猶予（25日線を割っても3日以内に戻せば売らない）</button></span></div>
 </header>
 
 <section>
@@ -190,7 +190,7 @@ const LAB={Am:'A：弱い銘柄を売って買う・信用あり',Ac:'A：弱い
 const COL={Am:'var(--brass)',Ac:'#C9A35A',Bm:'var(--teal)',Bc:'#7FBFAE',nk:'var(--nikkei)',tpx:'var(--slate)'};
 const DASH={Ac:'5 4',Bc:'5 4'};
 let D,V='pct10';
-const VL={ma25:'第2版：全部25日線',pct10:'第3版：1/3は買値−10%',ma50:'第3版：1/3は50日線',v4pct10:'第4版：上場来高値＋PO・1/3は買値−10%',v4ma50:'第4版：上場来高値＋PO・1/3は50日線'};
+const VL={ma25:'第2版：全部25日線',pct10:'第3版：1/3は買値−10%',ma50:'第3版：1/3は50日線',v4pct10:'第4版：上場来高値＋PO・1/3は買値−10%',v4ma50:'第4版：上場来高値＋PO・1/3は50日線',v4pct10g3:'第4版＋3日猶予'};
 function line(svg,series,{W=1000,H=380,L=60,R=20,T=14,B=26,log=true,x0,x1,ymin,ymax,ylab=v=>v}){
   const tx=d=>L+(new Date(d)-x0)/(x1-x0)*(W-L-R);
   const f=log?Math.log:v=>v;
@@ -241,7 +241,7 @@ function render(){
 }
 function renderBig(){
   if(!BIG) return;
-  const vs=['ma25','pct10','ma50','v4pct10','v4ma50'];
+  const vs=['ma25','pct10','ma50','v4pct10','v4ma50','v4pct10g3'];
   $('bigT').innerHTML='<thead><tr><th>銘柄</th><th>期間</th><th class="r">株価</th>'+vs.map(v=>`<th class="r" style="white-space:normal;min-width:90px">${VL[v]}</th>`).join('')+'</tr></thead><tbody>'+
     BIG.map(it=>`<tr><td>${esc(D.names[it.code]||it.code)}<span class="mute">(${it.code})</span></td><td class="num" style="white-space:nowrap">${it.from}<br>→ ${it.to}</td><td class="r">${sg(it.stock,0)}</td>`+
       vs.map(v=>{const x=it.vers[v];if(!x||x.none)return '<td class="r mute">シグナル無し<br>（0%）</td>';const m=x.m;
@@ -256,7 +256,7 @@ function renderCmp(s0,s1){
   const nk=D.bench.nk, tp=D.bench.tpx, nkR=nk.at(-1)[1]/nk[0][1]-1, t0=tp[0][0], tpR=tp.at(-1)[1]/tp[0][1]-1;
   const eqAt=(key,d)=>{const r=D.runs[key].rec.find(x=>x[0]>=d);return r?r[1]:null};
   $('cmpT').innerHTML=`<thead><tr><th>版</th><th>運用</th><th class="r">最終の資産</th><th class="r">${s0}→${s1}</th><th class="r">${t0}→${s1}<br>（TOPIX ${sg(tpR*100,0)}）</th><th class="r">最大下落</th><th class="r">建玉の平均<br>（純資産比）</th><th class="r">最大<br>銘柄数</th><th class="r">取引数</th><th class="r">1回目で<br>終わり</th><th class="r">2回目<br>まで</th><th class="r">3回目<br>まで</th><th class="r">うち<br>買い直し</th></tr></thead><tbody>`+
-    ['v4pct10','v4ma50','pct10','ma50','ma25'].filter(v=>D.runs[v+'_Am']).flatMap(v=>['Am','Ac','Bm','Bc'].map((k,i)=>{const r=D.runs[v+'_'+k], n=r.n_trades;
+    ['v4pct10g3','v4pct10','v4ma50','pct10','ma50','ma25'].filter(v=>D.runs[v+'_Am']).flatMap(v=>['Am','Ac','Bm','Bc'].map((k,i)=>{const r=D.runs[v+'_'+k], n=r.n_trades;
       return `<tr${v===V?' style="background:var(--band)"':''}>${i?'':`<td rowspan="4"><b>${VL[v]}</b></td>`}<td>${LAB[k]}</td><td class="r">${man(r.final)}</td><td class="r">${sg((r.final/1000-1)*100,0)}</td><td class="r">${sg((r.final/eqAt(v+'_'+k,t0)-1)*100,0)}</td><td class="r">${sg(r.mdd,0)}</td><td class="r">${r.expo.toFixed(2)}倍</td><td class="r">${r.max_pos}</td><td class="r">${n}</td>`+
       [1,2,3].map(j=>`<td class="r">${(r.stage[j]/n*100).toFixed(0)}%</td>`).join('')+`<td class="r">${r.n_re??'—'}</td></tr>`})).join('')+'</tbody>';
   $('cmpNote').innerHTML=`同じ期間に日経平均を持ち続けると ${sg(nkR*100,0)}（${s0}→${s1}）、TOPIXは ${sg(tpR*100,0)}（${t0}→${s1}）。「1回目で終わり／2回目まで／3回目まで」は、取引がどこまで買い進んでから売られたか（取引数に対する割合）。色の付いた行が下で表示中の版。`;

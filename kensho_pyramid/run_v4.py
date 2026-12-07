@@ -6,6 +6,7 @@
 import json
 import numpy as np
 import pandas as pd
+import sys
 import portfolio as P
 
 ROOT = P.ROOT
@@ -28,12 +29,18 @@ def main():
             tr.append({"code": c, "day": d})
     print("候補の日", len(tr), "値の飛びで除いた銘柄", sorted(drop), flush=True)
     out = json.loads((P.OUT / "portfolio.json").read_text(encoding="utf8"))
-    EX4 = {"v4pct10": ("pct10", "第4版：上場来高値＋PO（5・25・75日線）で入る・1/3は買値−10%"),
-           "v4ma50": ("ma50", "第4版：上場来高値＋PO（5・25・75日線）で入る・1/3は50日線")}
+    EX4 = {"v4pct10": ("pct10", "第4版：上場来高値＋PO（5・25・75日線）で入る・1/3は買値−10%", 0),
+           "v4ma50": ("ma50", "第4版：上場来高値＋PO（5・25・75日線）で入る・1/3は50日線", 0),
+           "v4pct10g3": ("pct10", "第4版＋3日猶予：買い切った後は、25日線を割っても3日以内に終値で戻せば売らない", 3)}
+    only = sys.argv[1:]
+    if only:
+        EX4 = {k: v for k, v in EX4.items() if k in only}
+    P.simulate.streak = P.below_streak(C, ma25)
     import csv
     with (ROOT / "sector33.csv").open(encoding="utf-8-sig") as fh:
         nm = {r["コード"]: r.get("銘柄名", "") for r in csv.DictReader(fh)}
-    for vk, (ex, label) in EX4.items():
+    for vk, (ex, label, g) in EX4.items():
+        P.simulate.grace = g
         out["exits"][vk] = label
         for mode in ("A", "B"):
             for mg in (True, False):
