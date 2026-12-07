@@ -1,0 +1,89 @@
+# -*- coding: utf-8 -*-
+"""「見るべき指数」タブのデータ(信用の代わりの指標・金・原油の日足 1年分)を作る。
+
+出力: docs/data_miru/data.json
+      {"updated": 最新の日付, "fetched": 取得時刻, "series": {key: {"name", "unit", "group", "d": [日付], "c": [終値]}}}
+
+AI関連企業のCDS(個別銘柄)は無料で日次に取れる所が無い。iTraxx Japan は JPX が当日1点だけ載せているが、
+JPX の利用条件で蓄積・再配信が禁止されている(2026-12-07確認)。なので信用の欄は米国の社債ETFの値動きで代用する。
+毎朝 07:45 にタスクスケジューラ(\\StockAutomation\\miru-index)が動かす。単独でも `py build_miru.py` で作り直せる。
+"""
+import datetime
+import json
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+BASE = Path(__file__).parent
+OUT = BASE / "docs" / "data_miru" / "data.json"
+UA = {"User-Agent": "Mozilla/5.0"}
+
+SERIES = [
+    # key, Yahooの記号, 表示名, 単位, 欄
+    ("hyg", "HYG", "米ハイイールド社債ETF（HYG）", "ドル", "credit"),
+    ("lqd", "LQD", "米投資適格社債ETF（LQD）", "ドル", "credit"),
+    ("gold", "GC=F", "金先物（NY・期近）", "ドル/トロイオンス", "gold"),
+    ("wti", "CL=F", "WTI原油先物（期近）", "ドル/バレル", "oil"),
+    ("brent", "BZ=F", "北海ブレント原油先物（期近）", "ドル/バレル", "oil"),
+]
+
+
+def chart(sym):
+    last = None
+    for host in ("query1", "query2"):
+        try:
+            url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range=1y&interval=1d"
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+                res = json.load(r)["chart"]["result"][0]
+            tz = datetime.timezone(datetime.timedelta(seconds=res["meta"].get("gmtoffset", 0)))
+            closes = res["indicators"]["quote"][0]["close"]
+            d, c = [], []
+            for t, cl in zip(res["timestamp"], closes):
+                if cl is None:
+                    continue
+                day = datetime.datetime.fromtimestamp(t, tz).date().isoformat()
+                if d and d[-1] == day:          # 同じ日が2本来ることがある(場中の足)。後の方を使う
+                    c[-1] = round(cl, 3)
+                    continue
+                d.append(day)
+                c.append(round(cl, 3))
+            return {"d": d, "c": c}
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1)
+    raise last
+
+
+def main():
+    old = {}
+    if OUT.exists():
+        try:
+            old = json.loads(OUT.read_text(encoding="utf-8")).get("series", {})
+        except Exception:  # noqa: BLE001
+            old = {}
+    series = {}
+    for key, sym, name, unit, group in SERIES:
+        try:
+            s = chart(sym)
+        except Exception as e:  # noqa: BLE001
+            print(f"  {sym}: 取得失敗 {e}", flush=True)
+            if key not in old:
+                continue
+            s = {"d": old[key]["d"], "c": old[key]["c"]}     # 取れなかった日は前回の分を残す
+        series[key] = {"name": name, "unit": unit, "group": group, "sym": sym, **s}
+        print(f"  {sym}: {len(s['d'])}日 最新 {s['d'][-1]} {s['c'][-1]}", flush=True)
+        time.sleep(0.3)
+    if not series:
+        raise SystemExit("1本も取れなかった")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    out = {"updated": max(s["d"][-1] for s in series.values()),
+           "fetched": datetime.datetime.now().isoformat(timespec="seconds"), "series": series}
+    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"data_miru/data.json: {len(series)}本", flush=True)
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    main()

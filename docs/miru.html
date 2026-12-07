@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>見るべき指数</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--head:light-dark(#1d3a5c,#16304d);--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--grid:light-dark(#eef1f4,#1c2632)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{background:var(--band);color:#fff;padding-top:24px;padding-bottom:18px}
+.top h1{margin:0;font-weight:900;font-size:clamp(26px,4.5vw,40px);line-height:1.1}
+.top p{margin:8px 0 0;color:#c9d6e4;font-size:13.5px}
+.wrap{max-width:1240px;margin:0 auto}
+.main{padding-block:16px 40px}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 14px}
+.chips{display:flex;gap:6px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;min-height:32px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:#fff}
+#upd{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:12px 14px 10px}
+.card h2{margin:0 0 2px;font-size:17px;font-weight:900}
+.card .sub{margin:0 0 8px;font-size:12px;color:var(--mute)}
+.vals{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 6px;font-size:13px}
+.vals b{font-size:18px;font-variant-numeric:tabular-nums}
+.vals .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:baseline}
+.up{color:var(--up)}.dn{color:var(--down)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--mute);font-size:11px;font-family:inherit}
+.note{font-size:12.5px;color:var(--mute);line-height:1.7;margin:18px 0 0}
+.note b{color:var(--ink)}
+.warn{margin:0 0 14px;padding:9px 12px;border-left:3px solid #d9a400;background:rgba(217,164,0,.08);font-size:13px;line-height:1.65}
+</style></head>
+<body>
+<header class="top band"><div class="wrap">
+<h1>見るべき指数</h1>
+<p>信用（AI関連の借金の不安）・金・原油の日々の動き。毎朝 7:45 更新（前日の米国終値まで）</p>
+</div></header>
+<main class="main band"><div class="wrap">
+<div class="ctrl">
+  <div class="chips" role="group" aria-label="期間">
+    <button type="button" data-r="63" aria-pressed="true">直近3か月</button>
+    <button type="button" data-r="126" aria-pressed="false">6か月</button>
+    <button type="button" data-r="999" aria-pressed="false">1年</button>
+  </div>
+  <span id="upd">読み込み中…</span>
+</div>
+<p class="warn"><b>AI関連企業の個別CDS（CoreWeave・Oracle・NVIDIAなど）は載せられていません。</b>
+無料で毎日取れる所が無く（S&amp;P Global・ICE・Bloombergなどの有料データのみ）、JPXが載せている iTraxx Japan も利用条件で「蓄積・再配信の禁止」とされているためです。
+代わりに、米国の社債ETF（ハイイールド=HYG、投資適格=LQD）の値動きを「信用」の欄に出しています。CDSが広がる（不安が増す）局面では、社債の価格は下がりやすい関係です。</p>
+<div class="grid" id="grid"></div>
+<p class="note">
+<b>信用</b>：期間の初日を100とした指数。HYGはハイイールド債（格付けの低い会社の社債）、LQDは投資適格債の値動き。<b>下がる＝信用不安が強まる方向</b>（ただしLQDは米国の金利が上がっても下がる。HYGの方が信用不安を素直に映す）。分配金は含まない価格。<br>
+<b>金</b>：ニューヨークの金先物（期近）の終値、ドル/トロイオンス。<br>
+<b>原油</b>：WTI（米国）と北海ブレント（欧州）の原油先物（期近）の終値、ドル/バレル。<br>
+データは Yahoo Finance の日足。日付は各市場の現地の取引日。期近の先物は限月の乗り換えで値が飛ぶことがあります。
+</p>
+</div></main>
+<script>
+(function () {
+  'use strict';
+  const COLORS = ['#d23a4b', '#2f7fd1', '#d9a400', '#1d8a5a', '#8a55c9'];
+  const CARDS = [
+    { group: 'credit', title: '信用（AI関連CDSの代わり）', sub: '米国の社債ETF・期間初日=100（下がる＝信用不安）', rebase: true, keys: ['hyg', 'lqd'] },
+    { group: 'gold', title: '金', sub: 'NY金先物・ドル/トロイオンス', rebase: false, keys: ['gold'] },
+    { group: 'oil', title: '原油', sub: 'WTI・ブレント先物・ドル/バレル', rebase: false, keys: ['wti', 'brent'] },
+  ];
+  let data = null, range = 63;
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const pct = (a, b) => (b / a - 1) * 100;
+  const sgn = (v, d = 2) => (v > 0 ? '+' : '') + v.toFixed(d) + '%';
+  const num = (v) => v.toLocaleString('ja-JP', { maximumFractionDigits: v >= 1000 ? 1 : 2, minimumFractionDigits: v >= 1000 ? 1 : 2 });
+
+  function chart(lines, rebase) {
+    const W = 560, H = 250, L = 46, R = 8, T = 8, B = 26;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+    const all = lines.flatMap((l) => l.v);
+    let lo = Math.min(...all), hi = Math.max(...all);
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const days = [...new Set(lines.flatMap((l) => l.d))].sort();
+    const xi = new Map(days.map((d, i) => [d, i]));
+    const X = (d) => L + (W - L - R) * (days.length > 1 ? xi.get(d) / (days.length - 1) : 0.5);
+    const Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    // 目盛り
+    const step = (() => { const raw = (hi - lo) / 5, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); })();
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+      svg.append(sv('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: 'var(--grid)' }));
+      const t = sv('text', { x: L - 5, y: Y(v) + 4, 'text-anchor': 'end' }); t.textContent = Number(v.toFixed(4)).toLocaleString('ja-JP'); svg.append(t);
+    }
+    if (rebase) svg.append(sv('line', { x1: L, x2: W - R, y1: Y(100), y2: Y(100), stroke: 'var(--mute)', 'stroke-dasharray': '3 3', 'stroke-width': 0.8 }));
+    // 月の区切り
+    let lastM = '';
+    days.forEach((d) => {
+      const m = d.slice(0, 7);
+      if (m !== lastM) {
+        if (lastM) { const t = sv('text', { x: X(d), y: H - 8, 'text-anchor': 'middle' }); t.textContent = `${+d.slice(5, 7)}月`; svg.append(t); svg.append(sv('line', { x1: X(d), x2: X(d), y1: T, y2: H - B, stroke: 'var(--grid)' })); }
+        lastM = m;
+      }
+    });
+    lines.forEach((l, i) => {
+      const dpath = l.d.map((d, j) => `${j ? 'L' : 'M'}${X(d).toFixed(1)},${Y(l.v[j]).toFixed(1)}`).join('');
+      svg.append(sv('path', { d: dpath, fill: 'none', stroke: l.color, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+      const ld = l.d[l.d.length - 1];
+      svg.append(sv('circle', { cx: X(ld), cy: Y(l.v[l.v.length - 1]), r: 2.8, fill: l.color }));
+    });
+    // なぞると日付と値
+    const hair = sv('line', { y1: T, y2: H - B, stroke: 'var(--mute)', 'stroke-width': 0.7, visibility: 'hidden' });
+    const tip = sv('text', { y: T + 10, visibility: 'hidden', style: 'fill:var(--ink);font-size:11.5px' });
+    svg.append(hair, tip);
+    svg.addEventListener('pointermove', (e) => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
+      const i = Math.max(0, Math.min(days.length - 1, Math.round((x - L) / (W - L - R) * (days.length - 1))));
+      const d = days[i];
+      hair.setAttribute('x1', X(d)); hair.setAttribute('x2', X(d)); hair.setAttribute('visibility', 'visible');
+      const parts = lines.map((l) => { const j = l.d.indexOf(d); return j < 0 ? null : `${l.short} ${num(l.v[j])}`; }).filter(Boolean);
+      tip.textContent = `${d.slice(5).replace('-', '/')}　${parts.join('　')}`;
+      tip.setAttribute('x', X(d) > W / 2 ? X(d) - 6 : X(d) + 6);
+      tip.setAttribute('text-anchor', X(d) > W / 2 ? 'end' : 'start');
+      tip.setAttribute('visibility', 'visible');
+    });
+    svg.addEventListener('pointerleave', () => { hair.setAttribute('visibility', 'hidden'); tip.setAttribute('visibility', 'hidden'); });
+    return svg;
+  }
+
+  function render() {
+    const grid = document.getElementById('grid');
+    grid.replaceChildren();
+    let ci = 0;
+    for (const c of CARDS) {
+      const card = el('section', 'card');
+      card.append(el('h2', '', c.title), el('p', 'sub', c.sub));
+      const vals = el('div', 'vals');
+      const lines = [];
+      for (const k of c.keys) {
+        const s = data.series[k];
+        if (!s) continue;
+        const n = Math.min(range, s.d.length);
+        const d = s.d.slice(-n), raw = s.c.slice(-n);
+        const v = c.rebase ? raw.map((x) => x / raw[0] * 100) : raw;
+        const color = COLORS[ci++ % COLORS.length];
+        const short = s.name.replace(/（.*?）/g, '').replace('先物', '').replace('米', '');
+        lines.push({ d, v, color, short: s.sym });
+        const last = s.c[s.c.length - 1], prev = s.c[s.c.length - 2];
+        const box = el('span');
+        const sw = el('span', 'sw'); sw.style.background = color;
+        const dd = pct(prev, last), dr = pct(raw[0], last);
+        box.append(sw, `${s.name} `, el('b', '', num(last)), ' ');
+        box.append(el('span', dd > 0 ? 'up' : dd < 0 ? 'dn' : '', `前日比 ${sgn(dd)}`), '・');
+        box.append(el('span', dr > 0 ? 'up' : dr < 0 ? 'dn' : '', `期間 ${sgn(dr, 1)}`));
+        box.title = `${s.sym}・最新 ${s.d[s.d.length - 1]}・${s.unit}`;
+        vals.append(box);
+      }
+      card.append(vals);
+      if (lines.length) card.append(chart(lines, c.rebase));
+      grid.append(card);
+    }
+    document.getElementById('upd').textContent = `最新 ${data.updated}（取得 ${data.fetched.replace('T', ' ').slice(0, 16)}）`;
+  }
+
+  document.querySelectorAll('.chips button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.chips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    range = +b.dataset.r;
+    if (data) render();
+  }));
+  fetch('./data_miru/data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => { data = j; render(); })
+    .catch(() => { document.getElementById('upd').textContent = '取得できませんでした。再読み込みしてください。'; });
+})();
+</script>
+</body></html>

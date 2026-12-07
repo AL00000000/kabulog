@@ -419,6 +419,7 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab" data-tab="activist">アクティビスト動向</button>
         <button class="tab" data-tab="po" title="パーフェクトオーダー銘柄・毎営業日16:20更新">パーフェクトオーダー</button>
         <button class="tab" data-tab="shinshin" title="半年以上ぶりに上場来高値を更新した銘柄(20日平均売買代金30億円以上)・平日10:50速報/16:20確定">新新高値</button>
+        <button class="tab" data-tab="miru" title="信用(AI関連CDSの代わりに社債ETF)・金・原油の日足・毎朝7:45更新">見るべき指数</button>
         <button class="tabgroup-toggle" id="dailyToggle" type="button" aria-expanded="false" aria-controls="dailyTabs"></button>
         <div class="tabgroup-sub" id="dailyTabs" hidden>
           <div class="tabgroup-cat">
@@ -1324,6 +1325,10 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-po" hidden>
     <div class="embed-note">パーフェクトオーダー銘柄(TradingView・毎営業日更新) — <a href="./po.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="パーフェクトオーダー銘柄" data-src="./po.html" loading="lazy"></iframe>
+  </div>
+  <div id="view-miru" hidden>
+    <div class="embed-note">見るべき指数：信用・金・原油の日々の動き(毎朝更新) — <a href="./miru.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="見るべき指数" data-src="./miru.html" loading="lazy"></iframe>
   </div>
   <div id="view-shinshin" hidden>
     <div class="embed-note">新新高値：半年以上ぶりに上場来高値を更新した銘柄(毎営業日更新) — <a href="./shinshin.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
@@ -5331,7 +5336,7 @@ const VIEW_ID = {
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
   kenshotob: "view-kenshotob", kenshoscore: "view-kenshoscore", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
-  bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", shinshin: "view-shinshin",
+  bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", shinshin: "view-shinshin", miru: "view-miru",
 };
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -5410,6 +5415,7 @@ const FEEDS = {
   activist: { kind: "field", url: "./data_activist/data.json", field: "updated", freq: "daily" },
   po: { kind: "field", url: "./data_po/data.json", field: "updated", freq: "daily" },
   shinshin: { kind: "field", url: "./data_shinshin/data.json", field: "updated", freq: "daily" },
+  miru: { kind: "field", url: "./data_miru/data.json", field: "updated", freq: "daily" },
   turnover: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
   baibai: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
   selran: { kind: "field", url: "./data_selran/data.json", field: "updated", freq: "daily" },
