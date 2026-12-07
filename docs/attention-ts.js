@@ -257,10 +257,28 @@
     nextB.setAttribute('aria-label', page + 1 < pages ? '次の10銘柄' : '1ページ目に戻る');
   }
 
+  // 上場来高値を更新してから5営業日(更新日を含む)は銘柄名を光らせる(本人の指示 2026-12-07・Bの案)。
+  // 一番新しい日の更新は markName が金色にするので、ここはそれより前の4営業日分
+  const RECENT = 5;
+  function markRecent(th, list, days, liveObj) {
+    if (th.classList.contains('ath-name')) return;
+    let best = null;
+    days.forEach((dt, k) => {
+      if (k === 0 || best) return;     // k=0 は一番新しい日(markName の担当)
+      for (const s of list) { const e = athOf(s.code, dt, liveObj && dt === liveObj.date ? liveObj : null); if (e) { best = { k, dt, s, e }; break; } }
+    });
+    if (!best) return;
+    th.classList.add('ath-recent');
+    const b = el('span', 'athb recent', `上場来高値 ${best.k}営業日前`);
+    th.append(b);
+    th.title = (th.title ? th.title + ' / ' : '') + `${best.s.name}：${best.dt} に上場来高値を更新（前回の高値は ${best.e.prev}${best.e.long ? '・半年以上ぶり' : ''}）`;
+  }
+
   function render(d, live) {
     last = [d, live];
     const liveRow = live && live.date > d.dates[d.dates.length - 1];
     const topDate = liveRow ? live.date : d.dates[d.dates.length - 1];
+    const recentDays = [...(liveRow ? [live.date] : []), ...d.dates.slice().reverse()].slice(0, RECENT);   // 新しい順
     const topHits = (list) => list.map((s) => ({ name: s.name, e: athOf(s.code, topDate, liveRow ? live : null) })).filter((h) => h.e);
     root.querySelector('.ts-status').textContent =
       `${d.dates[0].slice(5).replace('-', '/')}〜${d.dates[d.dates.length - 1].slice(5).replace('-', '/')}・${d.stocks.length}銘柄`;
@@ -320,6 +338,7 @@
         });
         th.append(btn);
         markName(th, topHits(c.m));
+        markRecent(th, c.m, recentDays, liveRow ? live : null);
         head.append(th);
       } else {
         const s = c.s;
@@ -340,6 +359,7 @@
         th.append(a);
         th.title = `${s.code} ${s.name}（株探のチャートを開く）`;
         markName(th, topHits([s]));
+        markRecent(th, [s], recentDays, liveRow ? live : null);
         head.append(th);
       }
     }
