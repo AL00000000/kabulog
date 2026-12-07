@@ -196,7 +196,9 @@
     const cols = [], gcols = [], done = new Set();
     for (const s of d.stocks) {
       const gk = groupOf(s, d.groups), m = gk ? members.get(gk) : null;
-      if (!m || m.length < 2) { cols.push({ kind: 'stock', s }); continue; }
+      // 銘柄を codes で指定したまとめ列(遠材料など)は、表に出る銘柄が1つでもまとめ列にする(本人の指示 2026-12-07)
+      const fixed = gk && (d.groups || []).some((g) => g.theme === gk && Array.isArray(g.codes));
+      if (!m || (m.length < 2 && !fixed)) { cols.push({ kind: 'stock', s }); continue; }
       if (done.has(gk)) continue;
       done.add(gk);
       const isOpen = open.has(gk);
@@ -363,7 +365,7 @@
         const btn = el('button', 'gbtn');
         btn.type = 'button';
         btn.setAttribute('aria-expanded', String(c.isOpen));
-        btn.append(el('span', 'nm nw', c.label), el('span', 'cd', `${c.m.length}銘柄平均 ${c.isOpen ? '▾' : '▸'}`));
+        btn.append(el('span', 'nm nw', c.label), el('span', 'cd', `${c.m.length === 1 ? '1銘柄' : c.m.length + '銘柄平均'} ${c.isOpen ? '▾' : '▸'}`));
         btn.addEventListener('click', () => {
           if (open.has(c.theme)) open.delete(c.theme); else open.add(c.theme);
           try { localStorage.setItem(OPEN_KEY, JSON.stringify([...open])); } catch (e) { /* 保存できない環境 */ }
