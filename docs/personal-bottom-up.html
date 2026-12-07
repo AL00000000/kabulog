@@ -52,6 +52,11 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 #ts .ts-head{margin-bottom:4px}.ts-wrap{clear:both}.embedded .ts-wrap,.ts-wrap{max-height:calc(100vh - 44px)}
 .ts-table thead tr.tvrow th{height:22px}.ts-table thead tr.pxrow th{top:22px;height:18px}.ts-table thead tr.nmrow th{top:40px}
 }
+.ts-pager{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.ts-pager[hidden]{display:none}
+.ts-pager button{font:inherit;font-size:13px;min-height:32px;padding:3px 12px;border-radius:999px;border:1px solid #68d8d5;background:#152235;color:#68d8d5;cursor:pointer;white-space:nowrap}
+.ts-pager button.pg-next{background:#68d8d5;color:#08131c;font-weight:700}.ts-pager .pg-info{font-size:12px;color:#95a9bf;font-variant-numeric:tabular-nums}
+.ts-pager+.ts-edit{margin-left:0}
+@media(max-width:640px),(orientation:landscape) and (max-height:500px){.ts-pager button{font-size:12px;min-height:28px;padding:2px 10px}.ts-pager .pg-info{font-size:11px}}
 </style>
 <main>
 <header><div class="eyebrow">個人的メモ / 手動更新</div><h1>注目銘柄</h1><p>個別企業の事業・変化・価格から、気になっている銘柄を整理する。</p><small>株ログに掲載するメモは公開されます。余白のローカルTODOとは別の保存先です。</small></header>

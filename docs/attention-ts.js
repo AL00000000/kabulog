@@ -230,6 +230,32 @@
     th.append(b);
   }
 
+  // ---- 10銘柄ずつのページ ----
+  const PER = 10;
+  let page = 0, pages = 1;   // 開くたびに1ページ目から
+  const pager = el('div', 'ts-pager');
+  const prevB = el('button', 'pg-prev', '◀'), nextB = el('button', 'pg-next', ''), info = el('span', 'pg-info', '');
+  prevB.type = nextB.type = 'button';
+  prevB.setAttribute('aria-label', '前の10銘柄');
+  pager.append(prevB, info, nextB);
+  root.querySelector('.ts-head').insertBefore(pager, root.querySelector('.ts-edit'));
+  function go(n) {
+    if (!last || pages < 2) return;
+    page = (n + pages) % pages;          // 最後のページの次は1ページ目に戻る(ボタン1個で回せるように)
+    render(...last);
+    root.querySelector('.ts-wrap').scrollLeft = 0;
+  }
+  prevB.addEventListener('click', () => go(page - 1));
+  nextB.addEventListener('click', () => go(page + 1));
+  function syncPager() {
+    pager.hidden = pages < 2;
+    if (pages < 2) return;
+    info.textContent = `${page + 1} / ${pages}ページ`;
+    info.title = '1ページ10列（まとめ列は1列と数える）';
+    nextB.textContent = page + 1 < pages ? '次の10銘柄 ▶' : '最初へ ▶';
+    nextB.setAttribute('aria-label', page + 1 < pages ? '次の10銘柄' : '1ページ目に戻る');
+  }
+
   function render(d, live) {
     last = [d, live];
     const liveRow = live && live.date > d.dates[d.dates.length - 1];
@@ -237,7 +263,15 @@
     const topHits = (list) => list.map((s) => ({ name: s.name, e: athOf(s.code, topDate, liveRow ? live : null) })).filter((h) => h.e);
     root.querySelector('.ts-status').textContent =
       `${d.dates[0].slice(5).replace('-', '/')}〜${d.dates[d.dates.length - 1].slice(5).replace('-', '/')}・${d.stocks.length}銘柄`;
-    const cols = columns(d);
+    const allCols = columns(d);
+    // 10銘柄ずつのページに分ける(本人の指示 2026-12-07)。まとめ列は1つと数え、開いた構成銘柄はまとめ列と同じページに出す。
+    // 並べ替え中はページをまたいで動かせるよう全部出す
+    let top = -1;
+    const pageOf = allCols.map((c) => { if (!c.member) top++; return Math.floor(Math.max(top, 0) / PER); });
+    pages = editing ? 1 : Math.max(1, (pageOf[pageOf.length - 1] ?? 0) + 1);
+    if (page >= pages) page = pages - 1;
+    const cols = editing ? allCols : allCols.filter((c, i) => pageOf[i] === page);
+    syncPager();
     const table = el('table', 'ts-table');
     const thead = table.createTHead();
     const r1 = thead.insertRow(), rp = thead.insertRow(), head = thead.insertRow();
