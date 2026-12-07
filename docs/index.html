@@ -5273,7 +5273,7 @@ switchTab(location.hash === "#fusei" ? "fusei" : location.hash === "#period" ? "
    badge:true のタブは freq によらず更新のたびに出す。
    最終更新日のツールチップは3分類とも付ける。 */
 const FEEDS = {
-  itayose: { kind: "field", url: "./data_itayose/data.json", field: "updated", freq: "daily", badge: true },
+  itayose: { kind: "field", url: "./data_itayose/data.json", field: "updated", freq: "daily" },   // NEWは本人の指示で出さない(2026-12-07)
   congestion: { kind: "field", url: "./data_congestion/data.json", field: "updated", freq: "daily" },
   ranking:  { kind: "index", url: "./data/index.json", freq: "daily" },
   intraday: { kind: "index", url: "./data_intraday/index.json", freq: "daily" },
