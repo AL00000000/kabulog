@@ -245,12 +245,14 @@ def main() -> int:
         if d.get("reconstructed"):
             recon.append(day)
         cut = months_before(dt.date.fromisoformat(day), MONTHS).isoformat()
-        rows, n_ath, n_unk = [], 0, 0
+        rows, n_ath, n_unk, athc = [], 0, 0, []
         for s in d.get("stocks", []):
             avg = avg_value(s["code"], day)
+            j = judge(s["code"], day)
+            if j:                    # 履歴の銘柄がこの日も上場来高値かを画面で光らせる用(母集団の足切り前)
+                athc.append(s["code"])
             if avg is None or avg < MIN_AVG:
                 continue
-            j = judge(s["code"], day)
             if j is None:
                 n_unk += 1
                 continue
@@ -262,7 +264,7 @@ def main() -> int:
             rows.append(row_of(s["code"], s.get("name"), s.get("market"), day, j,
                                s.get("close"), s.get("change_pct"), s.get("value"), avg))
         rows.sort(key=lambda r: -(r["gap_months"] or 0))
-        days[day] = {"rows": rows, "ath": n_ath, "cut": cut, "unknown": n_unk}
+        days[day] = {"rows": rows, "ath": n_ath, "cut": cut, "unknown": n_unk, "ath_codes": sorted(athc)}
     if not days:
         print("新高値の記録が無い", file=sys.stderr)
         return 1
@@ -373,11 +375,17 @@ def live(test_day: str | None = None) -> int:
         for s in (load(f) or {}).get("stocks", []):
             if s.get("market") in MARKETS:
                 meta[s["code"]] = (s.get("name"), s.get("market"))
+    old = load(OUT) or {}
+    hist = {r["code"]: (r.get("name"), r.get("market")) for k in sorted(old.get("days") or {})[-AVG_N:] if k < today
+            for r in old["days"][k].get("rows", [])}
+    for c, nm in hist.items():
+        meta.setdefault(c, nm)
     fetch_long({c: prev for c in meta})
     uni = {c: a for c in meta if (a := avg_value(c, today)) is not None and a >= MIN_AVG}
     print(f"候補 {len(meta)} → 20日平均30億円以上 {len(uni)}", flush=True)
     cut = months_before(now.date(), MONTHS).isoformat()
-    got, lock, todo = {}, threading.Lock(), list(uni)
+    # 直近20営業日の新新高値の銘柄は、足切りに掛かっていても今日上場来高値かを見る(画面で光らせる用)
+    got, lock, todo = {}, threading.Lock(), list(set(uni) | set(hist))
 
     def work():
         while True:
@@ -393,6 +401,11 @@ def live(test_day: str | None = None) -> int:
     ts = [threading.Thread(target=work) for _ in range(3)]
     [t.start() for t in ts]
     [t.join() for t in ts]
+    athc = []
+    for c in hist:
+        k, before = got.get(c), [b for b in bars_of(c) if b[0] < today]
+        if k and before and k[0] > max(b[1] for b in before):
+            athc.append(c)
     rows, n_ath, n_unk, times = [], 0, 0, []
     for c, avg in uni.items():
         k = got.get(c)
@@ -406,6 +419,7 @@ def live(test_day: str | None = None) -> int:
         if hi <= top:
             continue
         n_ath += 1
+        athc.append(c)
         when = next(b for b in before if b[1] == top)[0]
         if when > cut:
             continue
@@ -417,9 +431,8 @@ def live(test_day: str | None = None) -> int:
         return 1
     as_of = sorted(times)[len(times) // 2]     # 売買の少ない銘柄の古い足に引きずられないよう中央値
     rows.sort(key=lambda r: -(r["gap_months"] or 0))
-    old = load(OUT) or {}
     days = old.get("days") or {}
-    v = {"rows": rows, "ath": n_ath, "cut": cut, "unknown": n_unk, "live": as_of,
+    v = {"rows": rows, "ath": n_ath, "cut": cut, "unknown": n_unk, "live": as_of, "ath_codes": sorted(set(athc)),
          "live_snap": {"time": as_of, "codes": [r["code"] for r in rows]},
          "since_prev": since_prev(meta, today, days)}
     if test_day:
