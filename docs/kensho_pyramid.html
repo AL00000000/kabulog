@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25日線を割るまで買い増したら</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D; --nikkei:#9A5340;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#12161A; --surface:#191E24; --surface-2:#20262D; --line:#2E353D; --line-soft:#252C33;
+  --ink:#E9E7E1; --ink-2:#A8AEB6; --ink-3:#79808A;
+  --brass:#DCA946; --teal:#64AE9A; --slate:#86A9C6; --nikkei:#D28B70;
+  --pos:#5FB489; --neg:#D97B6D; --band:#242019;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;font-size:15px;line-height:1.8;margin:0;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 96px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;line-height:1.4;margin:0}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header.top{border-bottom:1px solid var(--line);padding:48px 0 26px;margin-bottom:30px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:14px}
+h1{font-size:clamp(28px,5vw,40px)}
+.sub{color:var(--ink-2);font-size:14.5px;margin-top:14px;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:26px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12.5px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-size:28px;font-weight:600;color:var(--c,var(--ink));margin-top:8px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+section{margin-top:50px}
+h2{font-size:21px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);letter-spacing:.08em}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:8px 0}
+.note{color:var(--ink-3);font-size:12.5px;line-height:1.7}
+.box{background:var(--band);border-left:3px solid var(--brass);padding:12px 16px;margin:14px 0;font-size:14px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--surface-2);color:var(--ink-2);font-weight:700;font-size:12px;text-align:left;padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-top:1px solid var(--line-soft);vertical-align:top}
+td.r,th.r{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mute{color:var(--ink-3)}
+.tag{display:inline-block;font-size:11px;border-radius:3px;padding:0 6px;margin:1px 3px 1px 0;white-space:nowrap;border:1px solid var(--line);color:var(--ink-2)}
+.tag.i{border-color:var(--brass);color:var(--brass)}.tag.p{border-color:var(--pos);color:var(--pos)}.tag.m{border-color:var(--neg);color:var(--neg)}
+.v-ok{color:var(--pos);font-weight:700}.v-ng{color:var(--neg);font-weight:700}.v-mix{color:var(--ink-3);font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}
+.ctrl select,.ctrl input{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink)}
+.seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);padding:4px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#111}
+.seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}
+svg text{fill:var(--ink-3);font-family:"IBM Plex Mono",monospace;font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink-2);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.av{color:var(--neg);font-size:11px;margin-left:4px}
+ul{padding-left:1.3em;margin:6px 0}li{margin:3px 0}
+</style>
+<body><div class="wrap">
+<header class="top">
+  <div class="eyebrow">KENSHO · PYRAMIDING</div>
+  <h1>25日線を割るまで買い増したら</h1>
+  <p class="sub"><b>新新高値×パーフェクトオーダー</b>の日に買い始め、<b>終値が25日線を割るまで、決めたペースで買い増し続ける</b>。全額を一度に買う場合と比べて、大きく上がった銘柄の上昇をどれだけ取れるか、負けた銘柄の損をどれだけ減らせるかを10通りの買い方で比べた。</p>
+  <p class="note" id="meta"></p>
+  <div class="ctrl"><span class="seg" id="sSeg"><button data-s="short" aria-pressed="true">業績条件あり・2023年7月〜（131件）</button><button data-s="long" aria-pressed="false">株価条件だけ・2005年〜（1,166件）</button></span></div>
+</header>
+
+<section>
+  <h2><span class="n">00</span>まとめ</h2>
+  <div class="box">
+  <p><span class="tag p">実測</span><b>「上振れた大きい銘柄の半分を取る」は、現物だけでも足りる。</b>上位の取引（2023年〜は一括の上位5件、2005年〜は上位5%の58件）について、一括で買ったときの利益のうち何割を取れたか。<b>20日かけて買い切る</b>：2023年〜で81%、2005年〜で72%。<b>10日で買い切る</b>：92%、85%。</p>
+  <p><span class="tag p">実測</span><b>信用で3倍まで買い増すと、上位の利益は一括のおおむね1〜2.6倍になる。</b>大きく上がる銘柄は25日線を割らずに長く続くので、買い増しの分が自然と上がる銘柄に集まる。ただ、それ以外の銘柄の損も同じように膨らむ。</p>
+  <p><span class="tag p">実測</span><b>建玉1あたりの効率がどちらの期間でも一番良かったのは「含み益のときだけ5日ごとに買い増す」</b>。物差しは「同じ日に同じ金額でTOPIXを買った場合を引いた超過損益」を平均建玉で割ったもの。2023年〜は256万円（一括は143万円）、2005年〜は713万円（一括は629万円）。</p>
+  <p><span class="tag p">実測</span>「毎日0.2ずつ・信用3倍」は合計の損益は一番大きいが、建玉1あたりでは一括より悪い。2005年〜では、信用の維持率が30%を割った取引が75件あった（追証が出る水準）。</p>
+  <p><span class="tag m">実測</span><b>2005年〜では、上位5%を除いた残り1,108件は、どの買い方でもマイナスでTOPIXに負ける。</b>一括では−1,375万円で、同じ買い方でTOPIXを買えば+360万円。この手法の利益は、まれに出る大化け銘柄だけから来ている。</p>
+  <p><span class="tag i">推論</span>どの期間でも同じ向きなのは「含み益が出ている銘柄にだけ足す」ことだけ。速さ（5日〜20日）の良し悪しは期間で入れ替わる。2023年〜はゆっくり買うほど良く、2005年〜は一括が良い。</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>ルール</h2>
+  <ul>
+    <li><b>入る銘柄</b>：新新高値タブと同じ。上場来高値を更新し、ひとつ前の上場来高値が6か月以上前。そのうえで、売買代金10億円以上、パーフェクトオーダー（終値＞10日線＞20＞50＞100＞200日線）、10日平均出来高50万株以上、時価総額300億円超。
+      <ul><li>「業績条件あり」はさらに 純利益黒字・ROE10%以上（Yahooの通期実績。3か月前までに締まった期）。2023年7月〜2026年11月の131件で、前回の「25日線割れ売り」の検証と同じ銘柄。</li>
+      <li>「株価条件だけ」は業績を見ずに2005年から（業績の過去データが2023年度からしか無いため）。</li></ul></li>
+    <li><b>資金</b>：1件ごとに自己資金100万円を割り当て、ほかの件とは独立に計算した。同じ時期に重なった件数は最大で、2023年〜が13件、2005年〜が45件。必要な自己資金はその件数×100万円。</li>
+    <li><b>買い</b>：シグナルの日の終値から始め、下の表の予定どおり、その日の終値で買う。</li>
+    <li><b>売り</b>：シグナルの翌日以降、<b>終値が25日線を下回った日の終値で全部売る</b>。売る日はどの買い方でも同じ。2026-11-30まで割れなかったものは、その日の時価で評価した。</li>
+    <li><b>信用</b>：買った合計が自己資金を超えた分は借金とみなし、年2.8%の金利を営業日で割って毎日引いた。上限は自己資金の3倍。</li>
+    <li><b>比べる物差し</b>：同じ日に同じ金額でTOPIX連動ETF（1305。2008年より前は日経平均）を買い、同じ日に売った損益。「超過」はこの差。</li>
+    <li>25日線は値のついた日だけで25本の平均を取った。保有中に1日で45%以上動いた取引は、日足の値の飛び（株式分割の未調整）とみなして除いた（2005年〜の8766 2005-09-20の1件）。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">02</span>買い方ごとの比較</h2>
+  <p class="note">金額は1件100万円としたときの合計（万円）。「上位の取り分」＝一括で買ったときに利益が大きかった上位の取引で、一括の利益の何%を取れたか（100%超は一括より多い）。</p>
+  <div class="scroll"><table id="patT"></table></div>
+  <p class="note" id="patNote"></p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>上振れた取引の内訳</h2>
+  <p class="note">一括で買ったときに利益が大きかった順。数字は1件100万円の損益（万円）。</p>
+  <div class="scroll"><table id="topT"></table></div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>年ごとの超過損益（同じ買い方のTOPIX比・万円）</h2>
+  <div class="scroll"><table id="yrT"></table></div>
+  <p class="note">シグナルの日の年で分けた。</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>取引の一覧</h2>
+  <div class="ctrl">買い方 <select id="pSel"></select> <label><input type="checkbox" id="onlyBig"> 損益が±20万円を超えたものだけ</label></div>
+  <div class="scroll" style="max-height:600px"><table id="trT"></table></div>
+</section>
+
+<section>
+  <h2><span class="n">06</span>注意点</h2>
+  <ul class="note">
+    <li><b>生き残りバイアス</b>：日足は今も上場している銘柄だけで、上場廃止した銘柄は入っていない。とくに2005年〜の「株価条件だけ」では、上場廃止で大きく負けた取引が抜けている可能性が高い。</li>
+    <li>1件ごとに独立に計算しているので、同時に多くの件が重なったときの資金の取り合いは見ていない。信用の建玉の上限（口座全体の維持率）も1件ごとにしか見ていない。</li>
+    <li>買いも売りも終値で約定したことにした。実際には25日線を割ったかどうかは引けまで分からないので、売りは翌日の寄りになることがある。手数料・税・貸株料は無視。信用の金利は年2.8%で一律にした。</li>
+    <li>2023年〜の131件は少なく、上位5件はすべて2025年のシグナル。2005年〜の上位にも2005年の取引が多い（年別の表を参照）。</li>
+  </ul>
+</section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg=(v,d=1,u='')=>v==null||isNaN(v)?'<span class="mute">—</span>':`<span class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${Number(v).toFixed(d)}${u}</span>`;
+let D,S='short';
+const best=(arr,k)=>Math.max(...arr.map(p=>p[k]));
+function render(){
+  const o=D.sets[S], P=o.pats, nm=c=>D.names[c]||c;
+  const be=best(P,'eff');
+  $('patT').innerHTML='<thead><tr><th>買い方</th><th class="r">平均<br>建玉</th><th class="r">合計損益</th><th class="r">同じ買い方で<br>TOPIX</th><th class="r">超過</th><th class="r">建玉1あたり<br>超過</th><th class="r">上位'+o.top_k+'件の<br>取り分</th><th class="r">それ以外<br>の合計</th><th class="r">(同TOPIX)</th><th class="r">中央値</th><th class="r">勝率</th><th class="r">最悪</th><th class="r">金利</th><th class="r">維持率<br>30%割れ</th></tr></thead><tbody>'+
+    P.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="mute" style="font-size:12px">${esc(p.desc)}</span></td><td class="r">${p.avg_cost.toFixed(2)}倍</td>
+    <td class="r">${sg(p.sum,0)}</td><td class="r">${sg(p.sum_b,0)}</td><td class="r">${sg(p.excess,0)}</td>
+    <td class="r" style="${p.eff===be?'font-weight:700;background:var(--band)':''}">${sg(p.eff,0)}</td>
+    <td class="r">${sg(p.top,0)}<br><span class="mute">${p.top_share.toFixed(0)}%</span></td>
+    <td class="r">${sg(p.rest,0)}</td><td class="r mute">${sg(p.rest_b,0)}</td>
+    <td class="r">${sg(p.med,1,'%')}</td><td class="r">${p.win.toFixed(0)}%</td><td class="r">${sg(p.worst,0)}</td><td class="r mute">${p.interest?p.interest.toFixed(0):'—'}</td><td class="r">${p.cap>1?p.mr_below30:'—'}</td></tr>`).join('')+'</tbody>';
+  $('patNote').innerHTML=`${esc(o.label)}：${o.period[0]}〜${o.period[1]}のシグナル ${o.n.toLocaleString()}件。同時に持っていた件数は最大${P[0].max_open}件。「上位」は一括で利益が大きかった${o.top_k}件${S==='long'?'（上位5%）':''}。「中央値」「勝率」「最悪」は1件の損益を自己資金100万円に対する%で見たもの。「建玉1あたり超過」は超過を平均建玉で割った値で、太字が最大。`;
+  const keys=['lump','even10','even20','gain5x3','w5x3','d1x3'], PK=Object.fromEntries(P.map(p=>[p.key,p]));
+  const tmap=k=>Object.fromEntries(PK[k].trades.map(t=>[t[0]+t[1],t]));
+  const M=Object.fromEntries(keys.map(k=>[k,tmap(k)]));
+  const top=[...PK.lump.trades].sort((a,b)=>b[5]-a[5]).slice(0,Math.min(o.top_k,20));
+  $('topT').innerHTML='<thead><tr><th>銘柄</th><th>買い始め → 売り</th><th class="r">保有<br>日数</th>'+keys.map(k=>`<th class="r">${esc(PK[k].name)}</th>`).join('')+'</tr></thead><tbody>'+
+    top.map(t=>`<tr><td>${esc(nm(t[0]))}<span class="mute">(${t[0]})</span></td><td class="num" style="white-space:nowrap">${t[1]} → ${t[2]}${t[7]?'<span class="mute">（保有中）</span>':''}</td><td class="r">${t[3]}</td>`+
+      keys.map(k=>{const x=M[k][t[0]+t[1]];return `<td class="r">${sg(x[5],1)}<br><span class="mute">建玉${x[4].toFixed(2)}</span></td>`}).join('')+'</tr>').join('')+'</tbody>';
+  const ys=Object.keys(PK.lump.years);
+  $('yrT').innerHTML='<thead><tr><th>年</th><th class="r">件数</th>'+P.map(p=>`<th class="r" style="white-space:normal;min-width:70px">${esc(p.name)}</th>`).join('')+'</tr></thead><tbody>'+
+    ys.map(y=>`<tr><td class="num">${y}</td><td class="r">${PK.lump.years[y].n}</td>`+P.map(p=>{const v=p.years[y];return `<td class="r">${sg(v.sum-v.sum_b,0)}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+  const sel=$('pSel'); if(!sel.options.length) sel.innerHTML=P.map(p=>`<option value="${p.key}">${esc(p.name)}</option>`).join('');
+  const p=PK[sel.value||'lump'], big=$('onlyBig').checked;
+  const tr=[...p.trades].filter(t=>!big||Math.abs(t[5])>20).sort((a,b)=>b[1]<a[1]?-1:1);
+  $('trT').innerHTML='<thead><tr><th>銘柄</th><th>買い始め</th><th>売り</th><th class="r">保有日数</th><th class="r">最終建玉</th><th class="r">損益</th><th class="r">同じ買い方<br>でTOPIX</th><th class="r">超過</th></tr></thead><tbody>'+
+    tr.map(t=>`<tr><td>${esc(nm(t[0]))}<span class="mute">(${t[0]})</span></td><td class="num">${t[1]}</td><td class="num">${t[2]}${t[7]?'<span class="mute">（保有中）</span>':''}</td><td class="r">${t[3]}</td><td class="r">${t[4].toFixed(2)}</td><td class="r">${sg(t[5],1)}</td><td class="r">${sg(t[6],1)}</td><td class="r">${sg(t[5]-t[6],1)}</td></tr>`).join('')+'</tbody>';
+}
+fetch('./data_kensho_pyramid/summary.json').then(r=>r.json()).then(d=>{D=d;$('meta').textContent='日足：Yahoo（分割調整済み・'+d.data_end+'まで）／ 物差し：TOPIX連動ETF 1305（2008年〜）・日経平均（それより前）／ 計算日 '+d.generated;render();});
+$('sSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('sSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S=b.dataset.s;render()};
+$('pSel').onchange=render;$('onlyBig').onchange=render;
+}
+</script>
+</body></html>
