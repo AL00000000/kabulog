@@ -26,6 +26,8 @@ BASE = Path(__file__).resolve().parent
 WORK = BASE / "work_pu"
 STATE = WORK / "seen.json"
 CAND = WORK / "candidates.json"
+BACKLOG = WORK / "backlog.json"   # 5位以下で見送った候補（翌日以降に上位4に入れば伝える）
+BACKLOG_DAYS = 5                  # 持ち越す日数（Claudeの仮置き）
 WATCH = BASE / "docs" / "data_watch" / "watchlist.json"
 TV = "https://scanner.tradingview.com/japan/scan"
 MIN_CAP = 500e8
@@ -159,6 +161,28 @@ def build():
               f"PER{x['per']} 1M{x['perf_1m']}% 3M{x['perf_3m']}% 1Y{x['perf_1y']}% 高値比{x['from_52w_high']}%{w}")
         for y in xs:
             print(f"   {y['date'][5:]} {y['time']} {y['title']}  {y['url']}")
+    show_backlog(mkt)
+
+
+def show_backlog(mkt):
+    """前日までに5位以下で見送った候補（持ち越し）。古いものは捨て、今の数字に更新して出す。
+    work_pu/backlog.json は Claude が毎回書き直す（公開しない）。形式：
+    [{"code","name","first_date":"YYYY-MM-DD","score":5,"materials":["..."],"kind","facts","why",
+      "disclosures":[...]}]"""
+    try:
+        bl = json.loads(BACKLOG.read_text(encoding="utf-8"))
+    except Exception:
+        bl = []
+    cutoff = (dt.date.today() - dt.timedelta(days=BACKLOG_DAYS)).isoformat()
+    keep = [b for b in bl if b.get("first_date", "") >= cutoff]
+    if len(keep) != len(bl):
+        BACKLOG.write_text(json.dumps(keep, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"\n=== 持ち越し候補 {len(keep)}件（{BACKLOG_DAYS}日より古いもの {len(bl) - len(keep)}件は破棄）===")
+    for b in sorted(keep, key=lambda b: -(b.get("score") or 0)):
+        m = mkt.get(str(b.get("code")), {})
+        print(f"{b.get('code')} {b.get('name')} 前回{b.get('score')}点（{b.get('first_date')}） "
+              f"材料: {' / '.join(b.get('materials', []))}  | 今: 時価{m.get('mcap_oku')}億 "
+              f"売買代金10日{m.get('turnover10_oku')}億 1D{m.get('chg_1d')}% 高値比{m.get('from_52w_high')}%")
 
 
 def show_text(url):

@@ -3479,7 +3479,11 @@ function puRender() {
     : "データがありません";
   document.getElementById("puStat").innerHTML = "表示 <b>" + picks.length + "</b>";
   document.getElementById("puBody").innerHTML = picks.length ? picks.map(p =>
-    "<tr><td><span class=\"rec\">" + puEsc(p.kind) + "</span></td>"
+    "<tr><td><span class=\"rec\">" + puEsc(p.kind) + "</span>"
+    + (p.score != null ? "<br><small>" + puEsc(p.score) + "点</small>" : "")
+    + (p.carried_from ? "<br><small>持ち越し(" + puEsc(p.carried_from) + "の候補)</small>" : "")
+    + (p.materials && p.materials.length ? "<br><small>" + p.materials.map(puEsc).join("<br>") + "</small>" : "")
+    + "</td>"
     + '<td><a href="https://kabutan.jp/stock/?code=' + encodeURIComponent(p.code) + '" target="_blank" rel="noopener">'
     + puEsc(p.code) + " " + puEsc(p.name) + "</a><br><small>時価" + puEsc(p.mcap_oku) + "億 / PER" + puEsc(p.per ?? "-")
     + (p.watch ? "<br>監視: " + puEsc(p.watch) : "") + "</small></td>"
