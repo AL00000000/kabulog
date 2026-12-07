@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>25日線を割るまで買い増したら</title>
+<title>新新高値を買い上がり、25日線で売る運用</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
 :root{
@@ -48,7 +48,7 @@ td{padding:6px 8px;border-top:1px solid var(--line-soft);vertical-align:top}
 td.r,th.r{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.mute{color:var(--ink-3)}
 .tag{display:inline-block;font-size:11px;border-radius:3px;padding:0 6px;margin:1px 3px 1px 0;white-space:nowrap;border:1px solid var(--line);color:var(--ink-2)}
-.tag.i{border-color:var(--brass);color:var(--brass)}.tag.p{border-color:var(--pos);color:var(--pos)}.tag.m{border-color:var(--neg);color:var(--neg)}
+.tag.p{border-color:var(--pos);color:var(--pos)}.tag.m{border-color:var(--neg);color:var(--neg)}
 .v-ok{color:var(--pos);font-weight:700}.v-ng{color:var(--neg);font-weight:700}.v-mix{color:var(--ink-3);font-weight:700}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}
 .ctrl select,.ctrl input{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink)}
@@ -64,125 +64,193 @@ ul{padding-left:1.3em;margin:6px 0}li{margin:3px 0}
 <body><div class="wrap">
 <header class="top">
   <div class="eyebrow">KENSHO · PYRAMIDING</div>
-  <h1>25日線を割るまで買い増したら</h1>
-  <p class="sub"><b>新新高値×パーフェクトオーダー</b>の日に買い始め、<b>終値が25日線を割るまで、決めたペースで買い増し続ける</b>。全額を一度に買う場合と比べて、大きく上がった銘柄の上昇をどれだけ取れるか、負けた銘柄の損をどれだけ減らせるかを10通りの買い方で比べた。</p>
+  <h1>新新高値を買い上がり、25日線で売る運用</h1>
+  <p class="sub">新新高値の銘柄を<b>枠の1/3ずつ、上がったら買い上がり</b>、買い切った後は<b>含み益の分だけ信用で足す</b>。終値が<b>25日線を割ったら全部売る</b>。2005年1月から2026年11月まで、最初の資産1,000万円で動かしたらどうなったか。ルールは2026-12-07に本人と確定したもの。</p>
   <p class="note" id="meta"></p>
-  <div class="ctrl"><span class="seg" id="sSeg"><button data-s="short" aria-pressed="true">業績条件あり・2023年7月〜（131件）</button><button data-s="long" aria-pressed="false">株価条件だけ・2005年〜（1,166件）</button></span></div>
 </header>
 
 <section>
   <h2><span class="n">00</span>まとめ</h2>
-  <div class="box">
-  <p><span class="tag p">実測</span><b>「上振れた大きい銘柄の半分を取る」は、現物だけでも足りる。</b>ここでの「取り分」は、一括で買ったときの利益に対して、その買い方で何%の利益を取れたかの割合。
-  例：三井金属（5706）は2025-08-25に買い始め、2025-12-01に25日線割れで売るまで65営業日。一括で100万円を買うと+68.8万円（+68.8%）。10日かけて買い切ると+60.6万円で、一括の88%を取れた。</p>
-  <p>上位の取引をまとめた取り分は次のとおり。上位は、2023年〜が一括の利益が大きかった5件、2005年〜が上位5%の58件。</p>
+  <div class="box" id="summary">
+  <p><span class="tag m">実測</span><b>どの運用も、日経平均を持ち続けるより大きく負けた。</b>2005-01-11→2026-11-30（約21.9年）で、1,000万円は次のとおり。</p>
   <ul>
-    <li>10日で買い切り：2023年〜は92%（一括+275万円に対し+253万円）、2005年〜は85%（一括+2,919万円に対し+2,468万円）</li>
-    <li>20日で買い切り：2023年〜は81%（+223万円）、2005年〜は72%（+2,113万円）</li>
+    <li>A（弱い銘柄を売って買う）：信用あり 1,786万円（+79%）、信用なし 1,863万円（+86%）</li>
+    <li>B（現金が無ければ買わない）：信用あり 1,935万円（+94%）、信用なし 1,973万円（+97%）</li>
+    <li>同じ日に日経平均を買って持ち続けると 5,205万円（+421%）</li>
   </ul>
-  <p class="note">期間：2023年〜は、シグナルが2023-08-15〜2026-11-10、売りは最後が2026-11-30（約3年3か月、131件。条件を探した期間は2023-07〜2026-11）。2005年〜は、シグナルが2005-01-07〜2026-11-13（約22年、1,166件）。金額はどれも1件100万円で計算した合計。</p>
-  <p><span class="tag p">実測</span><b>信用で3倍まで買い増すと、上位の利益は一括のおおむね1〜2.6倍になる。</b>大きく上がる銘柄は25日線を割らずに長く続くので、買い増しの分が自然と上がる銘柄に集まる。ただ、それ以外の銘柄の損も同じように膨らむ。</p>
-  <p><span class="tag p">実測</span><b>建玉1あたりの効率がどちらの期間でも一番良かったのは「含み益のときだけ5日ごとに買い増す」</b>。物差しは「同じ日に同じ金額でTOPIXを買った場合を引いた超過損益」を平均建玉で割ったもの。2023年〜は256万円（一括は143万円）、2005年〜は713万円（一括は629万円）。</p>
-  <p><span class="tag p">実測</span>「毎日0.2ずつ・信用3倍」は合計の損益は一番大きいが、建玉1あたりでは一括より悪い。2005年〜では、信用の維持率が30%を割った取引が75件あった（追証が出る水準）。</p>
-  <p><span class="tag m">実測</span><b>2005年〜では、上位5%を除いた残り1,108件は、どの買い方でもマイナスでTOPIXに負ける。</b>一括では−1,375万円で、同じ買い方でTOPIXを買えば+360万円。この手法の利益は、まれに出る大化け銘柄だけから来ている。</p>
-  <p><span class="tag i">推論</span>どの期間でも同じ向きなのは「含み益が出ている銘柄にだけ足す」ことだけ。速さ（5日〜20日）の良し悪しは期間で入れ替わる。2023年〜はゆっくり買うほど良く、2005年〜は一括が良い。</p>
+  <p>TOPIXが取れる2008-01-04→2026-11-30（約18.9年）でも、運用は+136〜+168%、TOPIXは+187%で、4通りとも負けた。最大下落はどれも−52〜−54%。</p>
+  <p><span class="tag p">実測</span><b>同時に持った銘柄は、最大でA 31銘柄・B 20〜23銘柄</b>（どれも2026年2月）。</p>
+  <p><span class="tag p">実測</span><b>1銘柄ずつ単独で運用すると、平均+0.3%・中央値−1.0%・勝率29%</b>（753件、1件の期間は買い始め→25日線割れ）。同じ期間のTOPIXは平均+0.5%・中央値0.0%。信用ありとなしの差はほとんど無い（信用なしは平均+0.4%）。</p>
+  <p><span class="tag p">実測</span><b>2回目まで買えたのは3割、3回目まで買えたのは1割だけ。</b>753件のうち528件（70%）は、1回目（枠の1/3）だけで25日線を割って終わった。3回とも買えて信用まで進んだのは73件（10%）。口座全体でも、建玉は平均で純資産の0.55倍しか無い。</p>
+  <p><span class="tag i">推論</span>負けの主な原因は、銘柄選びより「お金の多くが使われていない」こと。最初は1/3しか買わず、+10%・+20%まで上がらないと残りを買わないので、多くの取引で枠の2/3が現金のまま終わる。損は小さく抑えられるが、上がる銘柄に入る額も小さい。信用は3回買い切った後からなので、ほとんど使われない。</p>
+  <p><span class="tag i">推論</span>大きく上がった例（さくらインターネット +213%、ソフトバンクグループ +68% など、§05）では、ルールどおり買い上がって信用も枠いっぱいまで使えている。狙いどおりの動きはするが、そういう取引は少ない。</p>
   </div>
 </section>
 
 <section>
-  <h2><span class="n">01</span>ルール</h2>
+  <h2><span class="n">01</span>ルール（本人確認済み）</h2>
   <ul>
-    <li><b>入る銘柄</b>：新新高値タブと同じ。上場来高値を更新し、ひとつ前の上場来高値が6か月以上前。そのうえで、売買代金10億円以上、パーフェクトオーダー（終値＞10日線＞20＞50＞100＞200日線）、10日平均出来高50万株以上、時価総額300億円超。
-      <ul><li>「業績条件あり」はさらに 純利益黒字・ROE10%以上（Yahooの通期実績。3か月前までに締まった期）。2023年7月〜2026年11月の131件で、前回の「25日線割れ売り」の検証と同じ銘柄。</li>
-      <li>「株価条件だけ」は業績を見ずに2005年から（業績の過去データが2023年度からしか無いため）。</li></ul></li>
-    <li><b>資金</b>：1件ごとに自己資金100万円を割り当て、ほかの件とは独立に計算した。同じ時期に重なった件数は最大で、2023年〜が13件、2005年〜が45件。必要な自己資金はその件数×100万円。</li>
-    <li><b>買い</b>：シグナルの日の終値から始め、下の表の予定どおり、その日の終値で買う。</li>
-    <li><b>売り</b>：シグナルの翌日以降、<b>終値が25日線を下回った日の終値で全部売る</b>。売る日はどの買い方でも同じ。2026-11-30まで割れなかったものは、その日の時価で評価した。</li>
-    <li><b>信用</b>：買った合計が自己資金を超えた分は借金とみなし、年2.8%の金利を営業日で割って毎日引いた。上限は自己資金の3倍。</li>
-    <li><b>比べる物差し</b>：同じ日に同じ金額でTOPIX連動ETF（1305。2008年より前は日経平均）を買い、同じ日に売った損益。「超過」はこの差。</li>
-    <li>25日線は値のついた日だけで25本の平均を取った。保有中に1日で45%以上動いた取引は、日足の値の飛び（株式分割の未調整）とみなして除いた（2005年〜の8766 2005-09-20の1件）。</li>
+    <li><b>入る銘柄</b>：新新高値＝上場来高値（日中の高値）を更新し、前回の上場来高値が6か月以上前の銘柄。条件は、判定日より前の20営業日の平均売買代金が30億円以上、時価総額500億円以上の2つだけ（パーフェクトオーダー・出来高・業績の条件は付けない）。持っている銘柄に、また新新高値が出ても何もしない。</li>
+    <li><b>資金</b>：最初の資産は1,000万円で、全銘柄で1つの口座。株は1円単位で買える前提。売買はすべてその日の終値。</li>
+    <li><b>枠</b>：新しい銘柄の枠 ＝ その日の純資産 ÷（持っている銘柄数＋1）。純資産 ＝ 現金 ＋ 現物の評価額 ＋ 信用の評価損益。</li>
+    <li><b>現物の買い方</b>：
+      <ul>
+        <li>1回目：シグナルの日に、枠の1/3を買う。</li>
+        <li>2回目：終値が平均取得単価の+10%以上になった日に、枠の1/3を買う。</li>
+        <li>3回目：終値が、その時の平均取得単価の+20%以上になった日に、残りの1/3を買う。</li>
+        <li>終値が平均取得単価を下回っている日は、絶対に買わない。</li>
+      </ul></li>
+    <li><b>信用</b>：現物を3回とも買い切った後から使う。信用で持つ額を、毎日の終値で、その銘柄の現物の含み益の額に合わせる。含み益が増えたら信用で買い足し、減ったら返し、ゼロならゼロ。1銘柄の上限は枠と同じ額。口座全体で、建玉の合計が純資産の2倍を超えないようにする。金利は年2.8%。</li>
+    <li><b>売り</b>：終値が25日線を割ったら、その日の終値で現物も信用も全部売る（含み益があっても売る）。</li>
+    <li><b>お金が足りないとき</b>：
+      <ul>
+        <li>パターンA：含み損の銘柄のうち、平均取得単価からの騰落率が一番低い1銘柄を半分売り、あとは買える分だけ買う。含み益の銘柄は売らない。新しい銘柄の1回目も、2回目・3回目も同じ。</li>
+        <li>パターンB：現金で買える分だけ買う。</li>
+      </ul></li>
+    <li><b>単独運用（比較用）</b>：シグナル1件ごとに、1,000万円を全部その銘柄の枠にして、ほかの銘柄は買わない。同じ買い方・信用・売りのルールで計算し、全件の平均と中央値を出す。</li>
   </ul>
+  <p class="note"><span class="tag i">Claudeが補った細部</span>
+    同じ日の処理は、売り（25日線割れ）→ 持っている銘柄の2回目・3回目 → 新しい銘柄（1件ずつ順に）→ 信用の調整、の順。
+    2回目・3回目で現金が足りず一部しか買えなかった場合も、その回は済んだことにする。
+    25日線は値のついた日だけで25本の平均。保有中に1日で45%以上動いた取引は、日足の値の飛び（株式分割の未調整）とみなして除いた（8766 2005-09-20の1件）。</p>
 </section>
 
 <section>
-  <h2><span class="n">02</span>買い方ごとの比較</h2>
-  <p class="note">金額は1件100万円としたときの合計（万円）。「上位の取り分」＝一括で買ったときに利益が大きかった上位の取引で、一括の利益の何%を取れたか（100%超は一括より多い）。</p>
-  <div class="box" id="patEx"></div>
-  <div class="scroll"><table id="patT"></table></div>
-  <p class="note" id="patNote"></p>
+  <h2><span class="n">02</span>口座全体の資産の推移</h2>
+  <div class="legend" id="eqLeg"></div>
+  <div class="scroll" style="padding:8px"><svg id="eqChart" viewBox="0 0 1000 380" style="width:100%;height:auto"></svg></div>
+  <p class="note">縦軸は対数目盛り。日経平均とTOPIXは、同じ日に1,000万円分を買って持ち続けた場合に換算した（配当なし）。TOPIX（1305）は2008年1月4日からなので、その日の運用の資産に合わせて線を始めている。</p>
+  <div class="scroll"><table id="runT"></table></div>
 </section>
 
 <section>
-  <h2><span class="n">03</span>上振れた取引の内訳</h2>
-  <p class="note">一括で買ったときに利益が大きかった順。数字は、その取引に100万円を割り当てたときの、買い始め→売りの間の損益（万円）。一括の列はそのまま「その期間の騰落率（%）」と同じ。下の小さい字は、一括の損益の何%を取れたかと、最終的に買った額（自己資金の何倍か）。</p>
-  <div class="scroll"><table id="topT"></table></div>
+  <h2><span class="n">03</span>同時に持っていた銘柄数</h2>
+  <div class="scroll" style="padding:8px"><svg id="nChart" viewBox="0 0 1000 220" style="width:100%;height:auto"></svg></div>
+  <p class="note" id="nNote"></p>
 </section>
 
 <section>
-  <h2><span class="n">04</span>年ごとの超過損益（同じ買い方のTOPIX比・万円）</h2>
-  <div class="scroll"><table id="yrT"></table></div>
-  <p class="note">シグナルの日の年で分けた。</p>
+  <h2><span class="n">04</span>1銘柄ずつ単独で運用したら（平均と中央値）</h2>
+  <div class="scroll"><table id="sgT"></table></div>
+  <p class="note">1件ごとに、シグナルの日から25日線割れで売るまでの、1,000万円に対する騰落率。TOPIX・日経平均は、同じ日に買って同じ日に売った騰落率（TOPIXは2008年以降の件だけ）。2026-11-30時点で売っていない件は、その日の時価で評価した。</p>
+  <div class="ctrl">並べ方 <select id="sgSort"><option value="entry">買い始めの日が新しい順</option><option value="ret">騰落率が高い順</option><option value="retl">騰落率が低い順</option></select>
+    <label><input type="checkbox" id="sgMargin" checked> 信用あり</label></div>
+  <div class="scroll" style="max-height:520px"><table id="sgList"></table></div>
 </section>
 
 <section>
-  <h2><span class="n">05</span>取引の一覧</h2>
-  <div class="ctrl">買い方 <select id="pSel"></select> <label><input type="checkbox" id="onlyBig"> 損益が±20万円を超えたものだけ</label></div>
-  <div class="scroll" style="max-height:600px"><table id="trT"></table></div>
+  <h2><span class="n">05</span>大きな1サイクルの例（単独運用・信用あり）</h2>
+  <p class="note">単独運用で利益が大きかった取引を、年が重ならないように5つ選んだ。上段：株価（終値）・25日線・現物の平均取得単価と、買い（①②③）・全部売り（✕）の印。下段：その日の建玉（現物の評価額と信用の額、万円）。</p>
+  <div id="examples"></div>
 </section>
 
 <section>
   <h2><span class="n">06</span>注意点</h2>
   <ul class="note">
-    <li><b>生き残りバイアス</b>：日足は今も上場している銘柄だけで、上場廃止した銘柄は入っていない。とくに2005年〜の「株価条件だけ」では、上場廃止で大きく負けた取引が抜けている可能性が高い。</li>
-    <li>1件ごとに独立に計算しているので、同時に多くの件が重なったときの資金の取り合いは見ていない。信用の建玉の上限（口座全体の維持率）も1件ごとにしか見ていない。</li>
-    <li>買いも売りも終値で約定したことにした。実際には25日線を割ったかどうかは引けまで分からないので、売りは翌日の寄りになることがある。手数料・税・貸株料は無視。信用の金利は年2.8%で一律にした。</li>
-    <li>2023年〜の131件は少なく、上位5件はすべて2025年のシグナル。2005年〜の上位にも2005年の取引が多い（年別の表を参照）。</li>
+    <li><b>生き残りバイアス</b>：日足は今も上場している銘柄だけで、上場廃止した銘柄は入っていない。実際より良く出ている可能性が高い。</li>
+    <li><b>「上場来」は2000年以降</b>：日足が2000年からなので、それより前から上場している銘柄は、2000年以降の最高値を上場来高値とみなしている。2005〜2007年ごろは、本当の上場来高値ではない「新新高値」が混ざる。</li>
+    <li>時価総額は「株価×その時点の株式数」の概算。2022年以前の株式数は、2023年ごろの値で代わりにしている銘柄が多い。</li>
+    <li>買いも売りも、その日の終値で約定したことにした。実際には25日線割れや+10%到達は引けまで分からない。手数料・税・貸株料は無視。信用の金利は年2.8%で一律。</li>
+    <li>信用の余力（委託保証金）は、口座全体で建玉が純資産の2倍以内、という形でだけ見ている。追証の判定はしていない。</li>
   </ul>
+  <p class="note">前回の版（新新高値×パーフェクトオーダーで、1件ずつ一定のペースで買い増す10通り）は <a href="./kensho_pyramid_v1.html">こちら</a>。</p>
 </section>
 </div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sg=(v,d=1,u='')=>v==null||isNaN(v)?'<span class="mute">—</span>':`<span class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${Number(v).toFixed(d)}${u}</span>`;
-let D,S='short';
-const best=(arr,k)=>Math.max(...arr.map(p=>p[k]));
-function render(){
-  const o=D.sets[S], P=o.pats, nm=c=>D.names[c]||c;
-  const be=best(P,'eff');
-  $('patT').innerHTML='<thead><tr><th>買い方</th><th class="r">平均<br>建玉</th><th class="r">合計損益</th><th class="r">同じ買い方で<br>TOPIX</th><th class="r">超過</th><th class="r">建玉1あたり<br>超過</th><th class="r">上位'+o.top_k+'件の損益<br>（一括比の取り分）</th><th class="r">それ以外<br>の合計</th><th class="r">(同TOPIX)</th><th class="r">中央値</th><th class="r">勝率</th><th class="r">最悪</th><th class="r">金利</th><th class="r">維持率<br>30%割れ</th></tr></thead><tbody>'+
-    P.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="mute" style="font-size:12px">${esc(p.desc)}</span></td><td class="r">${p.avg_cost.toFixed(2)}倍</td>
-    <td class="r">${sg(p.sum,0)}</td><td class="r">${sg(p.sum_b,0)}</td><td class="r">${sg(p.excess,0)}</td>
-    <td class="r" style="${p.eff===be?'font-weight:700;background:var(--band)':''}">${sg(p.eff,0)}</td>
-    <td class="r">${sg(p.top,0)}<br><span class="mute">一括の${p.top_share.toFixed(0)}%</span></td>
-    <td class="r">${sg(p.rest,0)}</td><td class="r mute">${sg(p.rest_b,0)}</td>
-    <td class="r">${sg(p.med,1,'%')}</td><td class="r">${p.win.toFixed(0)}%</td><td class="r">${sg(p.worst,0)}</td><td class="r mute">${p.interest?p.interest.toFixed(0):'—'}</td><td class="r">${p.cap>1?p.mr_below30:'—'}</td></tr>`).join('')+'</tbody>';
-  $('patNote').innerHTML=`${esc(o.label)}：${o.period[0]}〜${o.period[1]}のシグナル ${o.n.toLocaleString()}件。同時に持っていた件数は最大${P[0].max_open}件。「上位」は一括で利益が大きかった${o.top_k}件${S==='long'?'（上位5%）':''}。「中央値」「勝率」「最悪」は1件の損益を自己資金100万円に対する%で見たもの。「建玉1あたり超過」は超過を平均建玉で割った値で、太字が最大。`;
-  const keys=['lump','even10','even20','gain5x3','w5x3','d1x3'], PK=Object.fromEntries(P.map(p=>[p.key,p]));
-  {const t0=[...PK.lump.trades].sort((a,b)=>b[5]-a[5])[0], e10=PK.even10.trades.find(t=>t[0]===t0[0]&&t[1]===t0[1]);
-   const yrs=((new Date(o.period[1])-new Date(o.period[0]))/3.15576e10).toFixed(1);
-   $('patEx').innerHTML=`<b>表の読み方</b>（${esc(o.label)}：シグナル ${o.period[0]}〜${o.period[1]}・約${yrs}年・${o.n.toLocaleString()}件、1件100万円）<br>
-   ・「合計損益」＝${o.n.toLocaleString()}件それぞれに100万円を割り当てたときの損益の合計（万円）。一括の ${sg(PK.lump.sum,0)}万円 は、約${yrs}年の間に ${o.n.toLocaleString()}回、100万円ずつ勝負した結果の合計で、1件あたり平均 ${sg(PK.lump.mean,2,'%')}。<br>
-   ・「上位の損益（一括比の取り分）」の例：いちばん上振れた ${esc(nm(t0[0]))}（${t0[0]}）は ${t0[1]}→${t0[2]}（${t0[3]}営業日）。一括なら ${sg(t0[5],1)}万円（${sg(t0[5],1,'%')}）、10日で買い切ると ${sg(e10[5],1)}万円 で、一括の${(e10[5]/t0[5]*100).toFixed(0)}%。
-   上位${o.top_k}件をまとめると、一括 ${sg(PK.lump.top,0)}万円 に対して10日で買い切り ${sg(PK.even10.top,0)}万円 で、${PK.even10.top_share.toFixed(0)}%。`;}
-  const tmap=k=>Object.fromEntries(PK[k].trades.map(t=>[t[0]+t[1],t]));
-  const M=Object.fromEntries(keys.map(k=>[k,tmap(k)]));
-  const top=[...PK.lump.trades].sort((a,b)=>b[5]-a[5]).slice(0,Math.min(o.top_k,20));
-  $('topT').innerHTML='<thead><tr><th>銘柄</th><th>買い始め → 売り</th><th class="r">保有<br>日数</th>'+keys.map(k=>`<th class="r">${esc(PK[k].name)}</th>`).join('')+'</tr></thead><tbody>'+
-    top.map(t=>`<tr><td>${esc(nm(t[0]))}<span class="mute">(${t[0]})</span></td><td class="num" style="white-space:nowrap">${t[1]} → ${t[2]}${t[7]?'<span class="mute">（保有中）</span>':''}</td><td class="r">${t[3]}</td>`+
-      keys.map(k=>{const x=M[k][t[0]+t[1]];return `<td class="r">${sg(x[5],1)}<br><span class="mute">${k==='lump'?'':'一括の'+(t[5]?(x[5]/t[5]*100).toFixed(0):'—')+'%・'}建玉${x[4].toFixed(2)}</span></td>`}).join('')+'</tr>').join('')+'</tbody>';
-  const ys=Object.keys(PK.lump.years);
-  $('yrT').innerHTML='<thead><tr><th>年</th><th class="r">件数</th>'+P.map(p=>`<th class="r" style="white-space:normal;min-width:70px">${esc(p.name)}</th>`).join('')+'</tr></thead><tbody>'+
-    ys.map(y=>`<tr><td class="num">${y}</td><td class="r">${PK.lump.years[y].n}</td>`+P.map(p=>{const v=p.years[y];return `<td class="r">${sg(v.sum-v.sum_b,0)}</td>`}).join('')+'</tr>').join('')+'</tbody>';
-  const sel=$('pSel'); if(!sel.options.length) sel.innerHTML=P.map(p=>`<option value="${p.key}">${esc(p.name)}</option>`).join('');
-  const p=PK[sel.value||'lump'], big=$('onlyBig').checked;
-  const tr=[...p.trades].filter(t=>!big||Math.abs(t[5])>20).sort((a,b)=>b[1]<a[1]?-1:1);
-  $('trT').innerHTML='<thead><tr><th>銘柄</th><th>買い始め</th><th>売り</th><th class="r">保有日数</th><th class="r">最終建玉</th><th class="r">損益</th><th class="r">同じ買い方<br>でTOPIX</th><th class="r">超過</th></tr></thead><tbody>'+
-    tr.map(t=>`<tr><td>${esc(nm(t[0]))}<span class="mute">(${t[0]})</span></td><td class="num">${t[1]}</td><td class="num">${t[2]}${t[7]?'<span class="mute">（保有中）</span>':''}</td><td class="r">${t[3]}</td><td class="r">${t[4].toFixed(2)}</td><td class="r">${sg(t[5],1)}</td><td class="r">${sg(t[6],1)}</td><td class="r">${sg(t[5]-t[6],1)}</td></tr>`).join('')+'</tbody>';
+const sg=(v,d=1,u='%')=>v==null||isNaN(v)?'<span class="mute">—</span>':`<span class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${Number(v).toFixed(d)}${u}</span>`;
+const man=v=>Math.round(v).toLocaleString()+'万円';
+const yrs=(a,b)=>(new Date(b)-new Date(a))/3.15576e10;
+const LAB={Am:'A：弱い銘柄を売って買う・信用あり',Ac:'A：弱い銘柄を売って買う・信用なし',Bm:'B：現金が無ければ買わない・信用あり',Bc:'B：現金が無ければ買わない・信用なし'};
+const COL={Am:'var(--brass)',Ac:'#C9A35A',Bm:'var(--teal)',Bc:'#7FBFAE',nk:'var(--nikkei)',tpx:'var(--slate)'};
+const DASH={Ac:'5 4',Bc:'5 4'};
+let D;
+function line(svg,series,{W=1000,H=380,L=60,R=20,T=14,B=26,log=true,x0,x1,ymin,ymax,ylab=v=>v}){
+  const tx=d=>L+(new Date(d)-x0)/(x1-x0)*(W-L-R);
+  const f=log?Math.log:v=>v;
+  const ty=v=>T+(1-(f(v)-f(ymin))/(f(ymax)-f(ymin)))*(H-T-B);
+  let s='';
+  const ticks=log?[100,200,300,500,1000,2000,3000,5000,10000,20000].filter(v=>v>=ymin&&v<=ymax):Array.from({length:6},(_,i)=>ymin+(ymax-ymin)*i/5);
+  ticks.forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${ty(v)}" y2="${ty(v)}" stroke="var(--line-soft)"/><text x="${L-6}" y="${ty(v)+4}" text-anchor="end">${ylab(v)}</text>`});
+  for(let y=new Date(x0).getFullYear()+1;y<=new Date(x1).getFullYear();y++){const x=tx(y+'-01-01');if(y%2===0||x1-x0<4e10)s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--line-soft)"/><text x="${x}" y="${H-8}" text-anchor="middle">${y}</text>`}
+  series.forEach(o=>{const p=o.pts.filter(q=>q[1]!=null&&q[1]>0||!log&&q[1]!=null).map((q,i)=>`${i?'L':'M'}${tx(q[0]).toFixed(1)},${ty(q[1]).toFixed(1)}`).join('');
+    s+=`<path d="${p}" fill="none" stroke="${o.c}" stroke-width="${o.w||1.6}" ${o.dash?`stroke-dasharray="${o.dash}"`:''}/>`});
+  svg.innerHTML=s; return {tx,ty};
 }
-fetch('./data_kensho_pyramid/summary.json').then(r=>r.json()).then(d=>{D=d;$('meta').textContent='日足：Yahoo（分割調整済み・'+d.data_end+'まで）／ 物差し：TOPIX連動ETF 1305（2008年〜）・日経平均（それより前）／ 計算日 '+d.generated;render();});
-$('sSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('sSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S=b.dataset.s;render()};
-$('pSel').onchange=render;$('onlyBig').onchange=render;
+function render(){
+  const R=D.runs, s0=R.Am.rec[0][0], s1=R.Am.rec.at(-1)[0];
+  const nk=D.bench.nk, tp=D.bench.tpx;
+  const nkS=nk.map(([d,v])=>[d,v/nk[0][1]*1000]);
+  const eqAt=(k,d)=>{const r=R[k].rec.find(x=>x[0]>=d);return r?r[1]:null};
+  const tpS=tp.map(([d,v])=>[d,v/tp[0][1]*eqAt('Am',tp[0][0])]);
+  const all=[...Object.keys(LAB).flatMap(k=>R[k].rec.map(r=>r[1])),...nkS.map(x=>x[1])];
+  line($('eqChart'),[...Object.keys(LAB).map(k=>({pts:R[k].rec.map(r=>[r[0],r[1]]),c:COL[k],dash:DASH[k]})),{pts:nkS,c:COL.nk,w:1.2},{pts:tpS,c:COL.tpx,w:1.2}],
+    {x0:new Date(s0),x1:new Date(s1),ymin:Math.min(...all)*0.9,ymax:Math.max(...all)*1.1,ylab:v=>v.toLocaleString()});
+  $('eqLeg').innerHTML=Object.keys(LAB).map(k=>`<span><i style="background:${COL[k]}"></i>${LAB[k]}</span>`).join('')+`<span><i style="background:${COL.nk}"></i>日経平均</span><span><i style="background:${COL.tpx}"></i>TOPIX（2008年〜）</span>`;
+  const y=yrs(s0,s1), nkR=nk.at(-1)[1]/nk[0][1]-1;
+  const t0=tp[0][0], tpR=tp.at(-1)[1]/tp[0][1]-1, nk08=nk.at(-1)[1]/nk.find(x=>x[0]>=t0)[1]-1, y8=yrs(t0,s1);
+  const ann=(r,yy)=>(Math.pow(1+r,1/yy)-1)*100;
+  $('runT').innerHTML=`<thead><tr><th>運用</th><th class="r">最終の資産</th><th class="r">${s0}→${s1}<br>（約${y.toFixed(1)}年）</th><th class="r">年率</th><th class="r">日経平均<br>との差</th><th class="r">${t0}→${s1}<br>（約${y8.toFixed(1)}年）</th><th class="r">TOPIX<br>との差</th><th class="r">最大下落</th><th class="r">同時に持った<br>最大の銘柄数</th></tr></thead><tbody>`+
+    Object.keys(LAB).map(k=>{const r=R[k].final/1000-1, e8=eqAt(k,t0), r8=R[k].final/e8-1;
+      return `<tr><td><b>${LAB[k]}</b></td><td class="r">${man(R[k].final)}</td><td class="r">${sg(r*100,1)}</td><td class="r">${sg(ann(r,y),2)}</td><td class="r">${sg((r-nkR)*100,1,'pt')}</td><td class="r">${sg(r8*100,1)}</td><td class="r">${sg((r8-tpR)*100,1,'pt')}</td><td class="r">${sg(R[k].mdd,1)}</td><td class="r">${R[k].max_pos}<br><span class="mute">${R[k].max_pos_day}</span></td></tr>`}).join('')+
+    `<tr><td class="mute">日経平均（同じ日に買って持ち続け）</td><td class="r mute">${man(1000*(1+nkR))}</td><td class="r">${sg(nkR*100,1)}</td><td class="r">${sg(ann(nkR,y),2)}</td><td></td><td class="r">${sg(nk08*100,1)}</td><td></td><td></td><td></td></tr>
+     <tr><td class="mute">TOPIX（1305・2008年〜）</td><td></td><td class="r mute">—</td><td></td><td></td><td class="r">${sg(tpR*100,1)}</td><td></td><td></td><td></td></tr></tbody>`;
+  // 銘柄数
+  const nmax=Math.max(...['Am','Bm','Bc'].map(k=>R[k].max_pos));
+  line($('nChart'),['Am','Bm','Bc'].map(k=>({pts:R[k].rec.map(r=>[r[0],r[2]]),c:COL[k],w:1.1,dash:DASH[k]})),{H:220,log:false,x0:new Date(s0),x1:new Date(s1),ymin:0,ymax:Math.ceil(nmax/5)*5,ylab:v=>Math.round(v)});
+  $('nNote').innerHTML=['Am','Ac','Bm','Bc'].map(k=>`${LAB[k]}：最大 <b>${R[k].max_pos}銘柄</b>（${R[k].max_pos_day}）`).join('<br>')+'<br>線は A信用あり（黄）・B信用あり（緑）・B信用なし（緑の破線）。';
+  // 単独
+  const S=D.single, st=a=>{const v=a.slice().sort((x,y)=>x-y);return {n:v.length,mean:v.reduce((x,y)=>x+y,0)/v.length,med:v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2,win:v.filter(x=>x>0).length/v.length*100}};
+  const rowS=(lab,rs)=>{const a=st(rs.map(r=>r.ret)), t=rs.filter(r=>r.tpx!=null), b=st(t.map(r=>r.tpx)), bt=st(t.map(r=>r.ret)), n=st(rs.map(r=>r.nk)), ex=st(t.map(r=>r.ret-r.tpx));
+    return `<tr><td><b>${lab}</b></td><td class="r">${a.n}</td><td class="r">${sg(a.mean,2)}</td><td class="r">${sg(a.med,2)}</td><td class="r">${a.win.toFixed(0)}%</td><td class="r">${sg(n.mean,2)}</td><td class="r">${sg(n.med,2)}</td><td class="r">${t.length}</td><td class="r">${sg(bt.mean,2)}</td><td class="r">${sg(bt.med,2)}</td><td class="r">${sg(b.mean,2)}</td><td class="r">${sg(b.med,2)}</td><td class="r">${sg(ex.med,2,'pt')}</td></tr>`};
+  const per=`${S.m.map(r=>r.entry).sort()[0]}〜${S.m.map(r=>r.entry).sort().at(-1)}`;
+  $('sgT').innerHTML=`<thead><tr><th>単独運用（シグナル ${per}）</th><th class="r">件数</th><th class="r">平均</th><th class="r">中央値</th><th class="r">勝率</th><th class="r">日経<br>平均</th><th class="r">日経<br>中央値</th><th class="r">うち2008年〜</th><th class="r">2008年〜<br>平均</th><th class="r">2008年〜<br>中央値</th><th class="r">TOPIX<br>平均</th><th class="r">TOPIX<br>中央値</th><th class="r">対TOPIXの差<br>中央値</th></tr></thead><tbody>`+rowS('信用あり',S.m)+rowS('信用なし',S.c)+'</tbody>';
+  renderList();
+  // 例
+  $('examples').innerHTML=D.examples.map((e,i)=>`<h3>${i+1}. ${esc(D.names[e.code]||e.code)}（${e.code}） ${e.entry} → ${e.exit}（${e.days}営業日）</h3>
+    <p class="note">1,000万円 → ${man(1000*(1+e.ret/100))}（${sg(e.ret,1)}）。同じ期間のTOPIX ${sg(e.tpx,1)}・日経平均 ${sg(e.nk,1)}。現物の買い ${e.buys}回、信用の最大 枠の${e.max_m.toFixed(0)}%。</p>
+    <div class="scroll" style="padding:6px"><svg id="ex${i}" viewBox="0 0 1000 420" style="width:100%;height:auto"></svg></div>`).join('');
+  D.examples.forEach((e,i)=>exChart($('ex'+i),e));
+}
+function exChart(svg,e){
+  const W=1000,L=60,R=20,T=12,H1=250,G=30,H2=110,B=20;
+  const ch=e.chart, xs=ch.map(c=>c[0]), n=xs.length, tx=d=>L+xs.indexOf(d)/(n-1)*(W-L-R);
+  const ser=Object.fromEntries(e.series.map(s=>[s[0],s]));
+  const vals=ch.flatMap(c=>[c[1],c[2]]).concat(e.series.map(s=>s[1])).filter(v=>v!=null);
+  const lo=Math.min(...vals)*0.97, hi=Math.max(...vals)*1.03, ty=v=>T+(1-(v-lo)/(hi-lo))*H1;
+  const ex=Math.max(...e.series.map(s=>s[2]+s[3]),1), y2=v=>T+H1+G+(1-v/ex)*H2;
+  let s='';
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${ty(v)}" y2="${ty(v)}" stroke="var(--line-soft)"/><text x="${L-6}" y="${ty(v)+4}" text-anchor="end">${Math.round(v).toLocaleString()}</text>`}
+  [0,ex/2,ex].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--line-soft)"/><text x="${L-6}" y="${y2(v)+4}" text-anchor="end">${Math.round(v)}</text>`);
+  const months=[...new Set(xs.map(d=>d.slice(0,7)))];
+  months.forEach(m=>{const d=xs.find(x=>x.startsWith(m));s+=`<text x="${tx(d)}" y="${T+H1+G+H2+B-4}" text-anchor="middle">${m.slice(2).replace('-','/')}</text>`});
+  const path=(f,c,w,da)=>{let p='',on=false;ch.forEach(r=>{const v=f(r);if(v==null){on=false;return}p+=`${on?'L':'M'}${tx(r[0]).toFixed(1)},${ty(v).toFixed(1)}`;on=true});return `<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''}/>`};
+  // 保有期間の帯
+  s=`<rect x="${tx(e.entry)}" y="${T}" width="${tx(e.exit)-tx(e.entry)}" height="${H1}" fill="var(--band)"/>`+s;
+  s+=path(r=>r[2],'var(--slate)',1.3,'4 3')+path(r=>ser[r[0]]?ser[r[0]][1]:null,'var(--teal)',1.3,'2 3')+path(r=>r[1],'var(--ink)',1.6);
+  // 建玉(積み上げ)
+  let a='',b='';
+  e.series.forEach((r,k)=>{a+=`${k?'L':'M'}${tx(r[0]).toFixed(1)},${y2(r[2]).toFixed(1)}`;b+=`${k?'L':'M'}${tx(r[0]).toFixed(1)},${y2(r[2]+r[3]).toFixed(1)}`});
+  const fx=tx(e.series[0][0]), lx=tx(e.series.at(-1)[0]);
+  s+=`<path d="${b}L${lx},${y2(0)}L${fx},${y2(0)}Z" fill="var(--brass)" opacity=".45"/><path d="${a}L${lx},${y2(0)}L${fx},${y2(0)}Z" fill="var(--slate)" opacity=".6"/>`;
+  const MK={buy1:'①',buy2:'②',buy3:'③',half:'½',exit:'✕'};
+  const px=Object.fromEntries(ch.map(c=>[c[0],c[1]]));
+  (e.events||[]).forEach(([d,w])=>{if(!MK[w]||px[d]==null)return;const up=w!=='exit';s+=`<text x="${tx(d)}" y="${ty(px[d])+(up?18:-8)}" text-anchor="middle" style="font-size:14px;fill:${up?'var(--pos)':'var(--neg)'};font-weight:700">${MK[w]}</text>`});
+  s+=`<text x="${L+4}" y="${T+12}" style="fill:var(--ink-2)">─ 終値　┄ 25日線（青）　┈ 現物の平均取得単価（緑）</text><text x="${L+4}" y="${T+H1+G-6}" style="fill:var(--ink-2)">建玉（万円）：■現物の評価額（青）　■信用の額（黄）</text>`;
+  svg.innerHTML=s;
+}
+function renderList(){
+  const k=$('sgMargin').checked?'m':'c', o=$('sgSort').value;
+  const rs=[...D.single[k]].sort((a,b)=>o==='ret'?b.ret-a.ret:o==='retl'?a.ret-b.ret:(b.entry<a.entry?-1:1));
+  $('sgList').innerHTML='<thead><tr><th>銘柄</th><th>買い始め</th><th>売り</th><th class="r">営業日</th><th class="r">現物の<br>買い回数</th><th class="r">信用の最大<br>（枠比）</th><th class="r">騰落率</th><th class="r">TOPIX</th><th class="r">日経平均</th></tr></thead><tbody>'+
+    rs.map(r=>`<tr><td>${esc(D.names[r.code]||r.code)}<span class="mute">(${r.code})</span></td><td class="num">${r.entry}</td><td class="num">${r.exit}${r.open?'<span class="mute">（保有中）</span>':''}</td><td class="r">${r.days}</td><td class="r">${r.buys}</td><td class="r">${r.max_m?r.max_m.toFixed(0)+'%':'—'}</td><td class="r">${sg(r.ret,1)}</td><td class="r">${sg(r.tpx,1)}</td><td class="r">${sg(r.nk,1)}</td></tr>`).join('')+'</tbody>';
+}
+fetch('./data_kensho_pyramid/portfolio.json').then(r=>r.json()).then(d=>{D=d;
+  $('meta').textContent=`日足：Yahoo（分割調整済み・${d.data_end}まで）／ シグナル ${d.n_signals}件（取引 ${d.n_trades}件）／ 日経平均 ^N225・TOPIX 1305（2008年〜）／ 計算日 ${d.generated}`;
+  render();});
+$('sgSort').onchange=renderList;$('sgMargin').onchange=renderList;
 }
 </script>
 </body></html>
