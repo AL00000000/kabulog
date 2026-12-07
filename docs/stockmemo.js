@@ -277,23 +277,45 @@ a.smemo-klink:hover{opacity:.75}
     }
   }
 
-  // ロックアップ期限が近い銘柄の ● の右に「!」(本人の指示 2026-12-07)。期限の31日前〜期限日。期限まで7日以内は赤
-  const LOCK_AHEAD = 31;
+  // ファンドが売れるようになる頃の銘柄の ● の右に「!」(本人の指示 2026-12-07)。押すと理由を出す
+  //  1. ファンドのロックアップ期限の31日前〜期限の7日後(期限まで7日以内・期限後は赤)
+  //  2. ファンドの「公開価格の◯倍で解除」の条件価格に、終値が90%以上まで近づいたとき(未達)／届いた日から14日間(赤)
+  const LOCK_AHEAD = 31, LOCK_AFTER = 7, NEAR = 0.9, MET_DAYS = 14;
   function lockInfo(code) {
     const v = lockups[code];
     if (!v) return null;
     const t0 = new Date(today() + "T00:00:00");
     const days = e => Math.round((new Date(e + "T00:00:00") - t0) / 864e5);
-    const hits = v.terms.filter(t => t.end && days(t.end) >= 0 && days(t.end) <= LOCK_AHEAD);
-    if (!hits.length) return null;
-    const near = Math.min(...hits.map(t => days(t.end)));
-    const lines = [`ロックアップ期限が近い：${v.name}（${code}・${v.listed}上場${v.offer ? "・公開価格" + v.offer.toLocaleString() + "円" : ""}）`];
-    for (const t of v.terms) {
-      const d = t.end ? days(t.end) : null;
-      lines.push(`${d != null && d >= 0 && d <= LOCK_AHEAD ? "▶ " : "　"}${t.holder} ${t.pct}：${t.text}${t.end ? "（期限の目安 " + t.end + (d >= 0 ? "・あと" + d + "日" : "・経過") + "）" : ""}${t.release && v.offer ? "／" + Math.round(v.offer * t.release).toLocaleString() + "円以上で期限前に解除" : ""}`);
+    const yen = x => Math.round(x).toLocaleString() + "円";
+    const funds = v.terms.filter(t => t.fund);
+    const reasons = [];
+    let urgent = false;
+    // 期限で売れるようになる
+    const byEnd = {};
+    for (const t of funds) if (t.end) { const d = days(t.end); if (d >= -LOCK_AFTER && d <= LOCK_AHEAD) (byEnd[t.end] = byEnd[t.end] || []).push(t); }
+    for (const [end, ts] of Object.entries(byEnd)) {
+      const d = days(end);
+      if (d <= 7) urgent = true;
+      reasons.push(`【期限】${ts.map(t => t.holder + "（" + t.pct + "・" + t.text + "）").join("、")}のロックアップが ${end} ごろに切れる` +
+        (d > 0 ? `（あと${d}日）。期限の翌日から売れる。` : d === 0 ? "（今日）。明日から売れる。" : `（${-d}日前に切れた）。今は売れる状態。`) +
+        ts.filter(t => t.met).map(t => `※${t.holder}は ${t.met} に株価条件（${yen(t.release_price)}）に届き、その時点で売れる状態になっている。`).join(""));
     }
-    lines.push("期限は上場日＋期間の目安（正式な日は目論見書）。出典 ipokiso.com");
-    return { near, title: lines.join("\n") };
+    // 株価の条件で売れるようになる
+    const px = v.px;
+    for (const t of funds) {
+      if (!t.release_price || !px) continue;
+      if (t.end && days(t.end) < 0) continue;                 // 期限が過ぎたら条件は関係ない
+      if (t.met) {
+        const d = -days(t.met);
+        if (d <= MET_DAYS) { urgent = true; reasons.push(`【株価条件・到達】${t.holder}（${t.pct}）は公開価格の${t.release}倍（${yen(t.release_price)}）以上で売れる条件。${t.met} の終値で届いたので、その時点から売れる状態（${d}日前）。`); }
+      } else if (px.close >= t.release_price * NEAR) {
+        reasons.push(`【株価条件・接近】${t.holder}（${t.pct}）は公開価格の${t.release}倍（${yen(t.release_price)}）以上で売れる条件。終値 ${yen(px.close)}（${px.date}）で、あと${((t.release_price / px.close - 1) * 100).toFixed(1)}%。`);
+      }
+    }
+    if (!reasons.length) return null;
+    const lines = [`${v.name}（${code}・${v.listed}上場${v.offer ? "・公開価格" + yen(v.offer) : ""}）：ファンドが売れるようになる頃`, ...reasons, "",
+      "期限は上場日＋期間の目安（正式な日は目論見書）。株価条件は終値で判定（実際の条件は終値か場中かなど銘柄による）。ファンドかどうかは株主名で判定。出典 ipokiso.com"];
+    return { urgent, title: lines.join("\n") };
   }
   function markLocks(doc) {
     for (const b of doc.querySelectorAll(".smemo-dot")) {
@@ -301,9 +323,9 @@ a.smemo-klink:hover{opacity:.75}
       let x = b.nextElementSibling && b.nextElementSibling.classList.contains("smemo-lock") ? b.nextElementSibling : null;
       if (!info) { if (x) x.remove(); continue; }
       if (!x) { x = doc.createElement("span"); x.className = "smemo-lock"; x.textContent = "!"; b.after(x); }
-      x.classList.toggle("now", info.near <= 7);
+      x.classList.toggle("now", info.urgent);
       x.title = info.title;
-      x.setAttribute("aria-label", "ロックアップ期限まであと" + info.near + "日");
+      x.setAttribute("aria-label", "ファンドが売れるようになる頃（押すと理由）");
     }
   }
 

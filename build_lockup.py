@@ -1,7 +1,9 @@
 """IPO銘柄のロックアップ期限を集める(本人の指示 2026-12-07)。
 ipokiso.com の銘柄ページの「株主構成、ロックアップなど」の表から、株主ごとの期間(180日間・約7か月間など)と
 解除条件(1.5倍など)を読み、上場日から期限の目安を計算して docs/data_lockup/lockup.json に書く。
-株ログの全タブで、期限の31日前〜期限日の銘柄に「!」を付ける(表示は docs/stockmemo.js)。
+株ログの全タブで、ファンドが売れるようになる頃の銘柄に「!」を付ける(表示は docs/stockmemo.js・本人の指示 2026-12-07)。
+  - ファンドのロックアップ期限の31日前〜期限の7日後
+  - ファンドの「公開価格の◯倍で解除」条件に株価(終値)が90%以上まで近づいたとき・届いた日から14日間
 
 注意:
   - 期限は「上場日 + 日数」の目安。正式な起算日・最終日は目論見書の記載(「上場日から起算して180日目の日まで」等)による
@@ -24,6 +26,46 @@ SITE = "https://www.ipokiso.com"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"}
 KEEP_DAYS = 400          # 上場からこの日数を過ぎた銘柄は捨てる(ロックアップはほぼ1年以内。3年などの長期は対象外になる)
 REFRESH_DAYS = 21
+FULL = "--all" in sys.argv     # 全銘柄のページを取り直す(読み方を直したとき用)
+
+
+# ファンド(VC・PE・投資事業組合など)かどうかは株主名で判定する。資産管理会社などが少し紛れうる
+FUND = re.compile(r"投資事業有限責任組合|投資組合|ファンド|Fund|FUND|L\.?P\.?|LLC|LPS|リミテッド|パートナーシップ|キャピタル|Capital|CAPITAL|"
+                  r"ベンチャー|Venture|VENTURE|ジャフコ|JAFCO|インキュベ|Incubat|Investment|インベストメント|GP|号|投資育成|INCJ|政策投資|支援機構|産業革新")
+YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{}.T?period1={}&period2={}&interval=1d"
+
+
+def closes(code: str, since: dt.date):
+    """上場日からの日足終値 [(日付, 終値)]。取れなければ []"""
+    p1 = int(dt.datetime(since.year, since.month, since.day).timestamp()) - 86400
+    try:
+        req = urllib.request.Request(YAHOO.format(code, p1, int(time.time())), headers=UA)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            j = json.load(r)
+        res = j["chart"]["result"][0]
+        jst = dt.timezone(dt.timedelta(hours=9))
+        return [(dt.datetime.fromtimestamp(t, jst).date().isoformat(), c)
+                for t, c in zip(res.get("timestamp") or [], res["indicators"]["quote"][0]["close"]) if c]
+    except Exception as e:
+        print("株価が取れない", code, e, file=sys.stderr)
+        return []
+
+
+def add_prices(stocks: dict, today: dt.date):
+    """ファンドに「公開価格の◯倍で解除」の条件がある銘柄だけ、直近終値と、条件に初めて届いた日(終値)を付ける"""
+    for code, v in stocks.items():
+        fr = [t for t in v["terms"] if t.get("fund") and t.get("release") and v.get("offer")]
+        if not fr:
+            v.pop("px", None)
+            continue
+        cl = [x for x in closes(code, dt.date.fromisoformat(v["listed"])) if x[0] >= v["listed"]]
+        time.sleep(0.4)
+        if not cl:
+            continue
+        v["px"] = {"date": cl[-1][0], "close": round(cl[-1][1], 1)}
+        for t in fr:
+            t["release_price"] = round(v["offer"] * t["release"], 1)
+            t["met"] = next((d for d, c in cl if c >= t["release_price"]), None)
 
 
 def get(url: str) -> str:
@@ -63,11 +105,9 @@ def parse(url: str, html: str) -> dict | None:
         return None
     listed = dt.date(int(lm.group(1)), int(lm.group(2)), int(lm.group(3)))
     offer = None
-    k = html.find("公募価格")
-    if k >= 0:
-        om = re.search(r"([\d,]+)円", text(html[k:k + 800]))
-        if om:
-            offer = int(om.group(1).replace(",", ""))
+    om = re.search(r"公募価格\s*([\d,]+)円", text(html))     # 「公募価格 未発表」のときは拾わない
+    if om:
+        offer = int(om.group(1).replace(",", ""))
     terms = []
     t = re.search(r'<table class="kobetudate05">(.*?)</table>', html, re.S)
     if t:
@@ -88,7 +128,7 @@ def parse(url: str, html: str) -> dict | None:
                 end = add_months(listed, 12 * int(ym.group(1)))
             # 「継続保有」「継続所有」は期限の書き方が銘柄ごとに違うので期限なし(表示だけする)
             rel = re.search(r"([\d.]+)倍", lk)
-            terms.append({"holder": cells[0], "pct": cells[1], "text": lk,
+            terms.append({"holder": cells[0], "pct": cells[1], "text": lk, "fund": bool(FUND.search(cells[0])),
                           "end": end.isoformat() if end else None, "release": float(rel.group(1)) if rel else None})
     return {"code": code, "name": name, "listed": listed.isoformat(), "offer": offer, "url": url, "terms": terms}
 
@@ -122,7 +162,7 @@ def main() -> int:
     for p in links:
         url = SITE + p
         v = by_url.get(url)
-        if v and (today - dt.date.fromisoformat(v["listed"])).days > REFRESH_DAYS:
+        if v and not FULL and (today - dt.date.fromisoformat(v["listed"])).days > REFRESH_DAYS:
             stocks[v["code"]] = v
             continue
         try:
@@ -135,12 +175,19 @@ def main() -> int:
             stocks[v["code"]] = v
     stocks = {c: v for c, v in stocks.items() if (today - dt.date.fromisoformat(v["listed"])).days <= KEEP_DAYS
               and v["listed"] <= today.isoformat() and v["terms"]}
+    for v in stocks.values():          # 古いキャッシュにも fund を付け直す(判定の正規表現を変えたとき用)
+        for t in v["terms"]:
+            t["fund"] = bool(FUND.search(t["holder"]))
+    add_prices(stocks, today)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"updated": today.isoformat(), "source": SITE + "/company/",
                                "note": "期限は上場日+期間の目安。正式な日は目論見書による。releaseは公開価格の何倍で解除か",
                                "stocks": dict(sorted(stocks.items()))}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     soon = [(t["end"], c, v["name"], t["holder"]) for c, v in stocks.items() for t in v["terms"]
-            if t["end"] and 0 <= (dt.date.fromisoformat(t["end"]) - today).days <= 31]
+            if t.get("fund") and t["end"] and -7 <= (dt.date.fromisoformat(t["end"]) - today).days <= 31]
+    soon += [("条件" + str(t.get("met") or "未達"), c, v["name"], f'{t["holder"]} {t["release_price"]}円 現在{v["px"]["close"]}')
+             for c, v in stocks.items() if v.get("px") for t in v["terms"] if t.get("release_price")
+             and (v["px"]["close"] >= t["release_price"] * 0.9)]
     print(f"一覧 {len(links)}件・取得 {n_get}件 → 記録 {len(stocks)}銘柄・31日以内に期限 {len({s[1] for s in soon})}銘柄")
     for s in sorted(soon):
         print(" ", *s)

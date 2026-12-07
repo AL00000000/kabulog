@@ -14,6 +14,7 @@
      "holder": "鶴 厚志（社長）",
      "pct": "67％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-16",
      "release": null
     },
@@ -21,6 +22,7 @@
      "holder": "鶴 結介",
      "pct": "33％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-16",
      "release": null
     }
@@ -30,13 +32,14 @@
    "code": "420A",
    "name": "ファイントゥデイホールディングス",
    "listed": "2025-11-05",
-   "offer": 1352,
+   "offer": null,
    "url": "https://www.ipokiso.com/company/2025/finetoday.html",
    "terms": [
     {
      "holder": "Oriental Beauty Holding （HK） Limited",
      "pct": "99.25％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -44,6 +47,7 @@
      "holder": "小森 哲郎（社長）",
      "pct": "0.08％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -51,6 +55,7 @@
      "holder": "須原 伸太郎",
      "pct": "0.05％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -58,6 +63,7 @@
      "holder": "高橋 友樹",
      "pct": "0.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -65,6 +71,7 @@
      "holder": "子会社従業員",
      "pct": "0.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -72,6 +79,7 @@
      "holder": "子会社従業員",
      "pct": "0.03％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -79,6 +87,7 @@
      "holder": "子会社従業員",
      "pct": "0.02％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -86,6 +95,7 @@
      "holder": "岡上 啓太",
      "pct": "0.02％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -93,6 +103,7 @@
      "holder": "瀬戸 温夫",
      "pct": "0.02％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -100,6 +111,7 @@
      "holder": "両角 浩人",
      "pct": "0.02％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     }
@@ -116,6 +128,7 @@
      "holder": "AOI（株）",
      "pct": "33.3％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-03",
      "release": null
     },
@@ -123,6 +136,7 @@
      "holder": "樋口 敦士",
      "pct": "15.88％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-03",
      "release": null
     },
@@ -130,6 +144,7 @@
      "holder": "北村 和順",
      "pct": "2.97％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-03",
      "release": null
     }
@@ -146,6 +161,7 @@
      "holder": "大和新（社長）",
      "pct": "36.89％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -153,6 +169,7 @@
      "holder": "（株）エラン",
      "pct": "30.48％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -160,6 +177,7 @@
      "holder": "MNインターファッション（株）",
      "pct": "8.5％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -167,6 +185,7 @@
      "holder": "大豆生田伸夫",
      "pct": "7.6％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -174,6 +193,7 @@
      "holder": "狩野高志",
      "pct": "5.23％",
      "text": "90日間 3倍",
+     "fund": false,
      "end": "2026-02-03",
      "release": 3.0
     },
@@ -181,6 +201,7 @@
      "holder": "福島信広",
      "pct": "4.13％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -188,6 +209,7 @@
      "holder": "（株）an butter",
      "pct": "1.98％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-04",
      "release": null
     },
@@ -195,6 +217,7 @@
      "holder": "相馬知明",
      "pct": "1.88％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -202,6 +225,7 @@
      "holder": "従業員",
      "pct": "0.2％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -209,6 +233,7 @@
      "holder": "従業員",
      "pct": "0.2％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -225,6 +250,7 @@
      "holder": "（株）グーニーズ",
      "pct": "48.57％",
      "text": "360日間",
+     "fund": false,
      "end": "2026-11-16",
      "release": null
     },
@@ -232,6 +258,7 @@
      "holder": "前田 知紘（社長）",
      "pct": "10.48％",
      "text": "360日間",
+     "fund": false,
      "end": "2026-11-16",
      "release": null
     },
@@ -239,6 +266,7 @@
      "holder": "佐々木 耕平",
      "pct": "6.67％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-20",
      "release": null
     },
@@ -246,6 +274,7 @@
      "holder": "加藤 博己",
      "pct": "6.67％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-20",
      "release": null
     },
@@ -253,6 +282,7 @@
      "holder": "小松 亮太",
      "pct": "6.67％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-20",
      "release": null
     },
@@ -260,6 +290,7 @@
      "holder": "河野 智晃",
      "pct": "4.76％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-20",
      "release": null
     },
@@ -267,6 +298,7 @@
      "holder": "コタエル信託（株）",
      "pct": "4.76％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-20",
      "release": null
     },
@@ -274,6 +306,7 @@
      "holder": "（株）ファン",
      "pct": "3.81％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-20",
      "release": null
     },
@@ -281,6 +314,7 @@
      "holder": "（株）リーフ",
      "pct": "3.81％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-20",
      "release": null
     },
@@ -288,6 +322,7 @@
      "holder": "（株）ノーヴェ",
      "pct": "3.8％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-20",
      "release": null
     }
@@ -304,6 +339,7 @@
      "holder": "（株）NIGOLD",
      "pct": "43.42％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-26",
      "release": null
     },
@@ -311,6 +347,7 @@
      "holder": "Pharrell Williams",
      "pct": "25.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-26",
      "release": null
     },
@@ -318,6 +355,7 @@
      "holder": "長尾 智明",
      "pct": "19.49％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-26",
      "release": null
     },
@@ -325,6 +363,7 @@
      "holder": "松沼 礼（社長）",
      "pct": "2.92％",
      "text": "360日間",
+     "fund": false,
      "end": "2026-11-22",
      "release": null
     },
@@ -332,6 +371,7 @@
      "holder": "柳澤 純一",
      "pct": "2.92％",
      "text": "360日間",
+     "fund": false,
      "end": "2026-11-22",
      "release": null
     },
@@ -339,6 +379,7 @@
      "holder": "鳩山 玲人",
      "pct": "2.92％",
      "text": "360日間",
+     "fund": false,
      "end": "2026-11-22",
      "release": null
     },
@@ -346,6 +387,7 @@
      "holder": "Brian Donnelly",
      "pct": "0.89％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-26",
      "release": null
     },
@@ -353,6 +395,7 @@
      "holder": "田中 慧",
      "pct": "0.89％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-26",
      "release": null
     },
@@ -360,6 +403,7 @@
      "holder": "従業員",
      "pct": "0.07％",
      "text": "継続所有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -367,6 +411,7 @@
      "holder": "従業員",
      "pct": "0.07％",
      "text": "継続所有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -383,6 +428,7 @@
      "holder": "名富 達也（社長）",
      "pct": "50.83％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-30",
      "release": null
     },
@@ -390,6 +436,7 @@
      "holder": "（株）名富",
      "pct": "42.75％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-30",
      "release": null
     },
@@ -397,6 +444,7 @@
      "holder": "露木 将也",
      "pct": "1.05％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-30",
      "release": null
     },
@@ -404,6 +452,7 @@
      "holder": "宇都宮 久之",
      "pct": "1％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-30",
      "release": null
     },
@@ -411,6 +460,7 @@
      "holder": "従業員",
      "pct": "0.5％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -418,6 +468,7 @@
      "holder": "毒島 大輔",
      "pct": "0.48％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-30",
      "release": null
     },
@@ -425,6 +476,7 @@
      "holder": "片山 雄輔",
      "pct": "0.48％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-05-30",
      "release": null
     },
@@ -432,6 +484,7 @@
      "holder": "従業員",
      "pct": "0.42％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -439,6 +492,7 @@
      "holder": "従業員",
      "pct": "0.38％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -446,6 +500,7 @@
      "holder": "従業員",
      "pct": "0.33％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -462,6 +517,7 @@
      "holder": "（株）ＪＣＣ",
      "pct": "17.42％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-03",
      "release": null
     },
@@ -469,6 +525,7 @@
      "holder": "平石 智紀",
      "pct": "6.06％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-03",
      "release": null
     },
@@ -476,6 +533,7 @@
      "holder": "松井 宏記",
      "pct": "4.14％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-03",
      "release": null
     },
@@ -483,13 +541,17 @@
      "holder": "i-Lab５号投資事業有限責任組合",
      "pct": "3.06％",
      "text": "180日間 2倍",
+     "fund": true,
      "end": "2026-06-03",
-     "release": 2.0
+     "release": 2.0,
+     "release_price": 1240.0,
+     "met": "2025-12-17"
     },
     {
      "holder": "藤井 優紀",
      "pct": "2.32％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-03",
      "release": null
     },
@@ -497,6 +559,7 @@
      "holder": "（株）岡三証券グループ",
      "pct": "2.27％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-03",
      "release": null
     },
@@ -504,13 +567,15 @@
      "holder": "三菱ＵＦＪ信託銀行（株）",
      "pct": "2.27％",
      "text": "3年間",
-     "end": null,
+     "fund": false,
+     "end": "2028-12-05",
      "release": null
     },
     {
      "holder": "松岡 司",
      "pct": "1.8％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-03",
      "release": null
     },
@@ -518,6 +583,7 @@
      "holder": "柴原 祐喜（社長）",
      "pct": "1.75％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -525,10 +591,15 @@
      "holder": "大浦 学",
      "pct": "1.75％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 162.0
+   }
   },
   "469A": {
    "code": "469A",
@@ -541,6 +612,7 @@
      "holder": "鹿島 紘樹（社長）",
      "pct": "58.44％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-10",
      "release": null
     },
@@ -548,20 +620,27 @@
      "holder": "サファイア第一号投資事業有限責任組合 無限責任組合員 サファイアキャピタル（株）",
      "pct": "26.19％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-06-10",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 3300.0,
+     "met": "2026-01-05"
     },
     {
      "holder": "Social Entrepreneur３投資事業有限責任組合 無限責任組合員 PE＆HR（株）",
      "pct": "7.4％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-06-10",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 3300.0,
+     "met": "2026-01-05"
     },
     {
      "holder": "大下 雅之",
      "pct": "1.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-10",
      "release": null
     },
@@ -569,6 +648,7 @@
      "holder": "従業員",
      "pct": "1.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-10",
      "release": null
     },
@@ -576,6 +656,7 @@
      "holder": "矢野 佑樹",
      "pct": "0.99％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-10",
      "release": null
     },
@@ -583,6 +664,7 @@
      "holder": "武田 定男",
      "pct": "0.69％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-10",
      "release": null
     },
@@ -590,6 +672,7 @@
      "holder": "従業員",
      "pct": "0.69％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-10",
      "release": null
     },
@@ -597,10 +680,15 @@
      "holder": "森山 瑛司",
      "pct": "0.3％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-10",
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 913.0
+   }
   },
   "471A": {
    "code": "471A",
@@ -613,6 +701,7 @@
      "holder": "BVアセット（株）",
      "pct": "41.59％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-14",
      "release": null
     },
@@ -620,6 +709,7 @@
      "holder": "BCPE Say Cayman, L.P.",
      "pct": "36.97％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-14",
      "release": null
     },
@@ -627,6 +717,7 @@
      "holder": "BCPE Say Cayman2, L.P.",
      "pct": "10.17％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-14",
      "release": null
     },
@@ -634,6 +725,7 @@
      "holder": "大谷 彰宏",
      "pct": "3.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-14",
      "release": null
     }
@@ -650,6 +742,7 @@
      "holder": "赤川 隼一（社長）",
      "pct": "19.82％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-16",
      "release": null
     },
@@ -657,6 +750,7 @@
      "holder": "グロービス５号ファンド投資事業有限責任組合",
      "pct": "18.63％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-16",
      "release": null
     },
@@ -664,6 +758,7 @@
      "holder": "ANRI３号投資事業有限責任組合",
      "pct": "11.04％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-16",
      "release": null
     },
@@ -671,6 +766,7 @@
      "holder": "テクノロジーベンチャーズ４号投資事業有限責任組合(注)３",
      "pct": "9.47％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-16",
      "release": null
     },
@@ -678,6 +774,7 @@
      "holder": "Globis Fund V,L.P.",
      "pct": "7.95％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-16",
      "release": null
     },
@@ -685,6 +782,7 @@
      "holder": "YJ３号投資事業組合",
      "pct": "7.31％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-16",
      "release": null
     },
@@ -692,6 +790,7 @@
      "holder": "ジャフコSV５共有投資事業有限責任組合",
      "pct": "4.14％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-16",
      "release": null
     },
@@ -699,6 +798,7 @@
      "holder": "グローバル・ブレイン７号投資事業有限責任組合",
      "pct": "3.41％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-16",
      "release": null
     },
@@ -706,6 +806,7 @@
      "holder": "グローバル・ブレイン６号投資事業有限責任組合",
      "pct": "2.92％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-16",
      "release": null
     }
@@ -722,6 +823,7 @@
      "holder": "（株）Y-Blood",
      "pct": "42.95％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -729,6 +831,7 @@
      "holder": "横嶋 大輔（社長）",
      "pct": "38.66％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -736,6 +839,7 @@
      "holder": "横嶋 洋子",
      "pct": "4.49％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -743,6 +847,7 @@
      "holder": "増山 太郎",
      "pct": "1.79％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -750,6 +855,7 @@
      "holder": "Malcolm F. MacLean IV",
      "pct": "1.79％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -757,6 +863,7 @@
      "holder": "ギミック従業員持株会",
      "pct": "1.19％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -764,6 +871,7 @@
      "holder": "（株）エイチ・アイ・エス",
      "pct": "1.19％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -771,6 +879,7 @@
      "holder": "牧 綾子",
      "pct": "1.19％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -778,6 +887,7 @@
      "holder": "松永 恵倫",
      "pct": "1.19％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -785,6 +895,7 @@
      "holder": "松永 寛暁",
      "pct": "1％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     }
@@ -801,6 +912,7 @@
      "holder": "Hongo holdings（株）",
      "pct": "56.18％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -808,6 +920,7 @@
      "holder": "伊藤忠商事（株）",
      "pct": "24.07％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -815,13 +928,17 @@
      "holder": "ニッセイ・キャピタル９号投資事業有限責任組合",
      "pct": "2.16％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-19",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2775.0,
+     "met": "2025-12-19"
     },
     {
      "holder": "黒仁田健（社長）",
      "pct": "2.05％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -829,13 +946,17 @@
      "holder": "ニッセイ・キャピタル10号投資事業有限責任組合",
      "pct": "1.87％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-19",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2775.0,
+     "met": "2025-12-19"
     },
     {
      "holder": "安東容杜",
      "pct": "1.41％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -843,6 +964,7 @@
      "holder": "菊池典明",
      "pct": "1.28％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -850,6 +972,7 @@
      "holder": "大下宏樹",
      "pct": "1.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -857,6 +980,7 @@
      "holder": "徳永和喜",
      "pct": "1.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -864,10 +988,15 @@
      "holder": "従業員",
      "pct": "1.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 2257.0
+   }
   },
   "477A": {
    "code": "477A",
@@ -880,6 +1009,7 @@
      "holder": "（株）ストーン",
      "pct": "40.6％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -887,6 +1017,7 @@
      "holder": "（株）ウエスト",
      "pct": "15.3％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -894,6 +1025,7 @@
      "holder": "西村賢治（社長）",
      "pct": "10％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -901,6 +1033,7 @@
      "holder": "長谷川新里",
      "pct": "10％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -908,6 +1041,7 @@
      "holder": "白木孝一",
      "pct": "10％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -915,6 +1049,7 @@
      "holder": "井上剛",
      "pct": "2.8％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -922,6 +1057,7 @@
      "holder": "ディーエムソリューションズ（株）",
      "pct": "1.8％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -929,6 +1065,7 @@
      "holder": "みずほリース（株）",
      "pct": "1.1％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -936,6 +1073,7 @@
      "holder": "（株）ＷＯＷＯＷコミュニケーションズ",
      "pct": "1.1％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     },
@@ -943,6 +1081,7 @@
      "holder": "石川敬啓",
      "pct": "1.1％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-20",
      "release": null
     }
@@ -959,6 +1098,7 @@
      "holder": "大西 洋（社長）",
      "pct": "26.4％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-22",
      "release": null
     },
@@ -966,13 +1106,17 @@
      "holder": "ANRI4号投資事業有限責任組合",
      "pct": "14.1％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1530.0,
+     "met": null
     },
     {
      "holder": "黒瀬 康太",
      "pct": "11.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-22",
      "release": null
     },
@@ -980,6 +1124,7 @@
      "holder": "弓場 一輝",
      "pct": "8.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-22",
      "release": null
     },
@@ -987,6 +1132,7 @@
      "holder": "フツパー従業員持株会",
      "pct": "3.5％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-22",
      "release": null
     },
@@ -994,38 +1140,57 @@
      "holder": "広島大学・広島県内大学発ベンチャー支援投資事業有限責任組合",
      "pct": "2.8％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1530.0,
+     "met": null
     },
     {
      "holder": "GA3号投資組合",
      "pct": "2.3％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1530.0,
+     "met": null
     },
     {
      "holder": "三菱UFJキャピタル8号投資事業有限責任組合",
      "pct": "2.1％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1530.0,
+     "met": null
     },
     {
      "holder": "関西イノベーションネットワーク投資事業有限責任組合",
      "pct": "2％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1530.0,
+     "met": null
     },
     {
      "holder": "創発の莟1号投資事業有限責任組合",
      "pct": "2％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1530.0,
+     "met": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 640.0
+   }
   },
   "479A": {
    "code": "479A",
@@ -1038,6 +1203,7 @@
      "holder": "（株）エールユー",
      "pct": "25.54％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2026-03-24",
      "release": 1.5
     },
@@ -1045,13 +1211,17 @@
      "holder": "JICベンチャー・グロース・ファンド１号投資事業有限責任組合",
      "pct": "11.5％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2625.0,
+     "met": null
     },
     {
      "holder": "栗山 規夫",
      "pct": "10.37％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2026-03-24",
      "release": 1.5
     },
@@ -1059,6 +1229,7 @@
      "holder": "柴田 大介（社長）",
      "pct": "8.54％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2026-03-24",
      "release": 1.5
     },
@@ -1066,20 +1237,27 @@
      "holder": "ＭＩＣイノベーション５号投資事業有限責任組合",
      "pct": "5.11％",
      "text": "360日間 1.5倍",
+     "fund": true,
      "end": "2026-12-19",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2625.0,
+     "met": null
     },
     {
      "holder": "ニッセイ・キャピタル９号投資事業有限責任組合",
      "pct": "5％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2625.0,
+     "met": null
     },
     {
      "holder": "（株）リブセンス",
      "pct": "5％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2026-03-24",
      "release": 1.5
     },
@@ -1087,24 +1265,37 @@
      "holder": "Spiral Capital Japan Fund ２号投資事業有限責任組合",
      "pct": "4.47％",
      "text": "360日間 1.5倍",
+     "fund": true,
      "end": "2026-12-19",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2625.0,
+     "met": null
     },
     {
      "holder": "SBI４＆５投資事業有限責任組合",
      "pct": "2.55％",
      "text": "360日間 1.5倍",
+     "fund": true,
      "end": "2026-12-19",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2625.0,
+     "met": null
     },
     {
      "holder": "日本郵政キャピタル（株）",
      "pct": "2.55％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-03-24",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2625.0,
+     "met": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 1018.0
+   }
   },
   "480A": {
    "code": "480A",
@@ -1117,6 +1308,7 @@
      "holder": "関 厳（社長）",
      "pct": "63.97％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-23",
      "release": null
     },
@@ -1124,6 +1316,7 @@
      "holder": "権田 和士",
      "pct": "15.15％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-23",
      "release": null
     },
@@ -1131,6 +1324,7 @@
      "holder": "加藤 有",
      "pct": "5.05％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-23",
      "release": null
     }
@@ -1147,6 +1341,7 @@
      "holder": "（株）ネッツ",
      "pct": "52.19％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1154,6 +1349,7 @@
      "holder": "宮本 一成（社長）",
      "pct": "38.31％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1161,6 +1357,7 @@
      "holder": "佐々木 光宏",
      "pct": "0.73％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1168,6 +1365,7 @@
      "holder": "関 吉昭",
      "pct": "0.73％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1175,6 +1373,7 @@
      "holder": "平沼 雄介",
      "pct": "0.73％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1182,6 +1381,7 @@
      "holder": "従業員",
      "pct": "0.73％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1189,6 +1389,7 @@
      "holder": "従業員",
      "pct": "0.73％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1196,6 +1397,7 @@
      "holder": "岸上 佐知子",
      "pct": "0.73％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1203,6 +1405,7 @@
      "holder": "増田 徹",
      "pct": "0.49％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     },
@@ -1210,6 +1413,7 @@
      "holder": "従業員",
      "pct": "0.49％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-21",
      "release": null
     }
@@ -1226,6 +1430,7 @@
      "holder": "（株）FAROUT",
      "pct": "12.95％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -1233,6 +1438,7 @@
      "holder": "アキュメン（株）",
      "pct": "12.91％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -1240,6 +1446,7 @@
      "holder": "伊藤 正裕（社長）",
      "pct": "8.85％",
      "text": "継続所有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1247,6 +1454,7 @@
      "holder": "今治造船（株）",
      "pct": "5.69％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -1254,6 +1462,7 @@
      "holder": "日本瓦斯（株）",
      "pct": "2.97％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -1261,6 +1470,7 @@
      "holder": "日本郵船（株）",
      "pct": "2.39％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -1268,6 +1478,7 @@
      "holder": "伊藤忠商事（株）",
      "pct": "2.34％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -1275,6 +1486,7 @@
      "holder": "FRONTIVE X LIMITED",
      "pct": "2.29％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-17",
      "release": null
     },
@@ -1282,6 +1494,7 @@
      "holder": "（株）三菱UFJ銀行",
      "pct": "2.23％",
      "text": "継続所有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1289,6 +1502,7 @@
      "holder": "Spiral Capital Japan Fund2号投資事業有限責任組合",
      "pct": "2.01％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-06-17",
      "release": null
     }
@@ -1305,6 +1519,7 @@
      "holder": "（株）MTS",
      "pct": "57.97％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1312,6 +1527,7 @@
      "holder": "本田 武市（社長）",
      "pct": "28.99％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1319,6 +1535,7 @@
      "holder": "柴田 維",
      "pct": "7.25％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1326,6 +1543,7 @@
      "holder": "小山 倫良",
      "pct": "1.74％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1333,6 +1551,7 @@
      "holder": "鳥海 裕喜",
      "pct": "1.3％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1340,6 +1559,7 @@
      "holder": "従業員",
      "pct": "0.35％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1347,6 +1567,7 @@
      "holder": "長谷川 隆一",
      "pct": "0.29％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1354,6 +1575,7 @@
      "holder": "従業員",
      "pct": "0.26％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1361,6 +1583,7 @@
      "holder": "従業員",
      "pct": "0.25％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     },
@@ -1368,6 +1591,7 @@
      "holder": "従業員",
      "pct": "0.17％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-12",
      "release": null
     }
@@ -1384,6 +1608,7 @@
      "holder": "Peppermint Grove Limited",
      "pct": "9.45％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-23",
      "release": null
     },
@@ -1391,6 +1616,7 @@
      "holder": "Insanna Stiftung",
      "pct": "9.45％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-23",
      "release": null
     },
@@ -1398,6 +1624,7 @@
      "holder": "シーズ・インベストメント有限責任事業組合",
      "pct": "6.45％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-08-23",
      "release": null
     },
@@ -1405,6 +1632,7 @@
      "holder": "ノビック・コーリン（社長）",
      "pct": "6.36％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-23",
      "release": null
     },
@@ -1412,6 +1640,7 @@
      "holder": "シーガー・ジェイソン（社長）",
      "pct": "6.36％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-23",
      "release": null
     },
@@ -1419,6 +1648,7 @@
      "holder": "The Prudential Assurance Company Limited",
      "pct": "6.16％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1426,6 +1656,7 @@
      "holder": "マークシュタイナー・ライナー",
      "pct": "6.08％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-23",
      "release": null
     },
@@ -1433,6 +1664,7 @@
      "holder": "坂野 敦",
      "pct": "4.31％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-23",
      "release": null
     },
@@ -1440,6 +1672,7 @@
      "holder": "Glymur Biotech Ventures LP",
      "pct": "3.51％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-08-23",
      "release": null
     },
@@ -1447,6 +1680,7 @@
      "holder": "アルフレッサ（株）",
      "pct": "3.08％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -1463,6 +1697,7 @@
      "holder": "（株）ブリッジインベストメント",
      "pct": "49.28％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-08-26",
      "release": null
     },
@@ -1470,6 +1705,7 @@
      "holder": "奥山 貴広（社長）",
      "pct": "36.37％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-26",
      "release": null
     },
@@ -1477,6 +1713,7 @@
      "holder": "西内 信",
      "pct": "3.13％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-26",
      "release": null
     },
@@ -1484,6 +1721,7 @@
      "holder": "浅野 大樹人",
      "pct": "1.56％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-26",
      "release": null
     },
@@ -1491,6 +1729,7 @@
      "holder": "永井 正樹",
      "pct": "1.05％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-26",
      "release": null
     },
@@ -1498,6 +1737,7 @@
      "holder": "ギークリー従業員持株会",
      "pct": "0.63％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-08-26",
      "release": null
     },
@@ -1505,6 +1745,7 @@
      "holder": "中嶋 孝太",
      "pct": "0.16％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1512,6 +1753,7 @@
      "holder": "従業員",
      "pct": "0.13％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1519,6 +1761,7 @@
      "holder": "従業員",
      "pct": "0.13％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -1535,6 +1778,7 @@
      "holder": "ブルースカイソーラーキャピタル（株）",
      "pct": "100％",
      "text": "継続保有",
+     "fund": true,
      "end": null,
      "release": null
     }
@@ -1551,6 +1795,7 @@
      "holder": "秋山 勝（社長）",
      "pct": "34.74％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-21",
      "release": null
     },
@@ -1558,13 +1803,17 @@
      "holder": "One Capital１号投資事業有限責任組合",
      "pct": "7.82％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-09-21",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1305.0,
+     "met": null
     },
     {
      "holder": "瀧日 伴則",
      "pct": "6.92％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-21",
      "release": null
     },
@@ -1572,6 +1821,7 @@
      "holder": "塚田 耕司",
      "pct": "6.92％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-21",
      "release": null
     },
@@ -1579,6 +1829,7 @@
      "holder": "（株）ＳＭＫ",
      "pct": "6.92％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-21",
      "release": null
     },
@@ -1586,6 +1837,7 @@
      "holder": "トランス・コスモス（株）",
      "pct": "6.49％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2026-09-21",
      "release": 1.5
     },
@@ -1593,13 +1845,17 @@
      "holder": "i-nest１号投資事業有限責任組合",
      "pct": "4.89％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-09-21",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1305.0,
+     "met": null
     },
     {
      "holder": "（株）セプテーニ",
      "pct": "4.24％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2026-09-21",
      "release": 1.5
     },
@@ -1607,43 +1863,60 @@
      "holder": "One Capital DX１号投資事業有限責任組合",
      "pct": "3.36％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-09-21",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1305.0,
+     "met": null
     },
     {
      "holder": "HAKUHODO DY FUTURE DESIGN FUND投資事業有限責任組合",
      "pct": "1.35％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-09-21",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1305.0,
+     "met": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 240.0
+   }
   },
   "520A": {
    "code": "520A",
    "name": "ジェイファーマ",
    "listed": "2026-03-25",
-   "offer": 6,
+   "offer": 880,
    "url": "https://www.ipokiso.com/company/2026/j-pharma.html",
    "terms": [
     {
      "holder": "JICベンチャー・グロース・ファンド1号投資事業有限責任組合",
      "pct": "12.82％",
      "text": "6か月間 1.5倍",
+     "fund": true,
      "end": "2026-09-25",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1320.0,
+     "met": null
     },
     {
      "holder": "Eight Roads Ventures Japan II L.P.",
      "pct": "12.3％",
      "text": "6か月間 1.5倍",
+     "fund": true,
      "end": "2026-09-25",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1320.0,
+     "met": null
     },
     {
      "holder": "Newton Biocapital I Pricaf privée SA",
      "pct": "7.77％",
      "text": "6か月間 1.5倍",
+     "fund": false,
      "end": "2026-09-25",
      "release": 1.5
     },
@@ -1651,6 +1924,7 @@
      "holder": "大原薬品工業（株）",
      "pct": "5.55％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-21",
      "release": null
     },
@@ -1658,6 +1932,7 @@
      "holder": "スペラファーマ（株）",
      "pct": "3.96％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-21",
      "release": null
     },
@@ -1665,6 +1940,7 @@
      "holder": "UntroD野村クロスオーバーインパクトファンド投資事業有限責任組合",
      "pct": "3.8％",
      "text": "継続保有",
+     "fund": true,
      "end": null,
      "release": null
     },
@@ -1672,31 +1948,45 @@
      "holder": "MSIVCグローバルアカデミックシーズ投資事業有限責任組合",
      "pct": "3.34％",
      "text": "6か月間 1.5倍",
+     "fund": true,
      "end": "2026-09-25",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1320.0,
+     "met": null
     },
     {
      "holder": "F-Prime Capital Partners Life Sciences Fund VI LP",
      "pct": "3.07％",
      "text": "6か月間 1.5倍",
+     "fund": true,
      "end": "2026-09-25",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1320.0,
+     "met": null
     },
     {
      "holder": "OUVC1号投資事業有限責任組合",
      "pct": "2.93％",
      "text": "6か月間 1.5倍",
+     "fund": true,
      "end": "2026-09-25",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1320.0,
+     "met": null
     },
     {
      "holder": "藤本裕",
      "pct": "2.79％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-21",
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 405.0
+   }
   },
   "523A": {
    "code": "523A",
@@ -1709,6 +1999,7 @@
      "holder": "野見山 勇大（社長）",
      "pct": "69.89％",
      "text": "360日間",
+     "fund": false,
      "end": "2027-03-22",
      "release": null
     },
@@ -1716,6 +2007,7 @@
      "holder": "石田 克史",
      "pct": "8.34％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1723,6 +2015,7 @@
      "holder": "（株）フューチャーラボ",
      "pct": "7.78％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1730,6 +2023,7 @@
      "holder": "DBC1号投資事業有限責任組合",
      "pct": "2.93％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-09-23",
      "release": null
     },
@@ -1737,6 +2031,7 @@
      "holder": "井川 径成",
      "pct": "2.52％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-23",
      "release": null
     },
@@ -1744,6 +2039,7 @@
      "holder": "森 祐介",
      "pct": "0.82％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-23",
      "release": null
     },
@@ -1751,6 +2047,7 @@
      "holder": "あいぎんベンチャーファンド2号投資事業有限責任組合",
      "pct": "0.7％",
      "text": "継続保有",
+     "fund": true,
      "end": null,
      "release": null
     },
@@ -1758,6 +2055,7 @@
      "holder": "橋本 久司",
      "pct": "0.46％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-23",
      "release": null
     },
@@ -1765,6 +2063,7 @@
      "holder": "橋本 享子",
      "pct": "0.46％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-23",
      "release": null
     }
@@ -1774,13 +2073,14 @@
    "code": "529A",
    "name": "レクメド",
    "listed": "2026-04-02",
-   "offer": 1030,
+   "offer": null,
    "url": "https://www.ipokiso.com/company/2026/reqmed.html",
    "terms": [
     {
      "holder": "松本 正（社長）",
      "pct": "11.87％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-29",
      "release": null
     },
@@ -1788,6 +2088,7 @@
      "holder": "サイバニクス・エクセレンス・ジャパン１号投資事業有限責任組合",
      "pct": "10.02％",
      "text": "90日間",
+     "fund": true,
      "end": "2026-07-01",
      "release": null
     },
@@ -1795,6 +2096,7 @@
      "holder": "王子ホールディングス（株）",
      "pct": "8.38％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-29",
      "release": null
     },
@@ -1802,6 +2104,7 @@
      "holder": "帝國製薬（株）",
      "pct": "8.38％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-29",
      "release": null
     },
@@ -1809,6 +2112,7 @@
      "holder": "（株）サノ",
      "pct": "5.57％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-29",
      "release": null
     },
@@ -1816,6 +2120,7 @@
      "holder": "オリックス（株）",
      "pct": "4.76％",
      "text": "90日間",
+     "fund": false,
      "end": "2026-07-01",
      "release": null
     },
@@ -1823,6 +2128,7 @@
      "holder": "新生響きブリッジ投資事業有限責任組合",
      "pct": "3.89％",
      "text": "90日間",
+     "fund": true,
      "end": "2026-07-01",
      "release": null
     },
@@ -1830,6 +2136,7 @@
      "holder": "TNPスレッズオブライト投資事業有限責任組合",
      "pct": "3.58％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-09-29",
      "release": null
     },
@@ -1837,6 +2144,7 @@
      "holder": "（株）EXIT Solutions",
      "pct": "3.55％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-29",
      "release": null
     },
@@ -1844,6 +2152,7 @@
      "holder": "Yokohama Next投資事業有限責任組合",
      "pct": "3.35％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-09-29",
      "release": null
     }
@@ -1860,6 +2169,7 @@
      "holder": "（株）ベクトル",
      "pct": "88.02％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-29",
      "release": null
     },
@@ -1867,6 +2177,7 @@
      "holder": "大塚 博史（社長）",
      "pct": "6.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-29",
      "release": null
     },
@@ -1874,6 +2185,7 @@
      "holder": "HYUNDAI BIOSCIENCE CO., LTD.",
      "pct": "4.21％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-09-29",
      "release": null
     },
@@ -1881,6 +2193,7 @@
      "holder": "関 智洋",
      "pct": "0.18％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1888,6 +2201,7 @@
      "holder": "新馬場 隼",
      "pct": "0.18％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1895,6 +2209,7 @@
      "holder": "従業員",
      "pct": "0.15％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1902,6 +2217,7 @@
      "holder": "従業員",
      "pct": "0.12％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1909,6 +2225,7 @@
      "holder": "従業員",
      "pct": "0.12％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1916,6 +2233,7 @@
      "holder": "従業員",
      "pct": "0.07％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -1923,6 +2241,7 @@
      "holder": "従業員",
      "pct": "0.07％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -1939,6 +2258,7 @@
      "holder": "アセット310合同会社",
      "pct": "20.96％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     },
@@ -1946,6 +2266,7 @@
      "holder": "東京中小企業投資育成（株）",
      "pct": "20.69％",
      "text": "360日間",
+     "fund": true,
      "end": "2027-04-01",
      "release": null
     },
@@ -1953,6 +2274,7 @@
      "holder": "大場康次（社長）",
      "pct": "6.68％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     },
@@ -1960,6 +2282,7 @@
      "holder": "ウイングアーク1st（株）",
      "pct": "6.62％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     },
@@ -1967,6 +2290,7 @@
      "holder": "後藤清孝",
      "pct": "6.21％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     },
@@ -1974,6 +2298,7 @@
      "holder": "高橋光司",
      "pct": "6.1％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     },
@@ -1981,6 +2306,7 @@
      "holder": "白銀亨",
      "pct": "4.55％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     },
@@ -1988,6 +2314,7 @@
      "holder": "荻野弘昭",
      "pct": "2.21％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     },
@@ -1995,6 +2322,7 @@
      "holder": "新船幸広",
      "pct": "2.21％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     },
@@ -2002,6 +2330,7 @@
      "holder": "藤林隆司",
      "pct": "2.17％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-03",
      "release": null
     }
@@ -2018,6 +2347,7 @@
      "holder": "J-GIA１号投資事業有限責任組合",
      "pct": "80.98％",
      "text": "90日間",
+     "fund": true,
      "end": "2026-07-06",
      "release": null
     },
@@ -2025,6 +2355,7 @@
      "holder": "（株）トリプルトレジャーズ",
      "pct": "7.18％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     },
@@ -2032,6 +2363,7 @@
      "holder": "三井不動産（株）",
      "pct": "3％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     },
@@ -2039,6 +2371,7 @@
      "holder": "松本 哲裕（社長）",
      "pct": "2.39％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     },
@@ -2046,6 +2379,7 @@
      "holder": "東洋テック（株）",
      "pct": "1％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     },
@@ -2053,6 +2387,7 @@
      "holder": "カルチュア・コンビニエンス・クラブ（株）",
      "pct": "1％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     },
@@ -2060,6 +2395,7 @@
      "holder": "田中 満",
      "pct": "0.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     },
@@ -2067,6 +2403,7 @@
      "holder": "中田 哲志",
      "pct": "0.5％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     },
@@ -2074,6 +2411,7 @@
      "holder": "根本 輝夫",
      "pct": "0.5％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     },
@@ -2081,6 +2419,7 @@
      "holder": "大山 哲也",
      "pct": "0.5％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-04",
      "release": null
     }
@@ -2097,6 +2436,7 @@
      "holder": "ソフトテックス従業員持株会",
      "pct": "9.22％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     },
@@ -2104,6 +2444,7 @@
      "holder": "石黒 佳彦（社長）",
      "pct": "8.99％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     },
@@ -2111,6 +2452,7 @@
      "holder": "太田 晃二",
      "pct": "8.8％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     },
@@ -2118,6 +2460,7 @@
      "holder": "近藤 久美子",
      "pct": "7.44％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     },
@@ -2125,6 +2468,7 @@
      "holder": "名古屋中小企業投資育成（株）",
      "pct": "7.44％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-10-06",
      "release": null
     },
@@ -2132,6 +2476,7 @@
      "holder": "（株）ミロク情報サービス",
      "pct": "6.58％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     },
@@ -2139,6 +2484,7 @@
      "holder": "キムラユニティー（株）",
      "pct": "6.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     },
@@ -2146,6 +2492,7 @@
      "holder": "山本 哲士",
      "pct": "4.96％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     },
@@ -2153,6 +2500,7 @@
      "holder": "中島 拓穂",
      "pct": "4.9％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     },
@@ -2160,6 +2508,7 @@
      "holder": "髙野 実",
      "pct": "3.78％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-06",
      "release": null
     }
@@ -2176,6 +2525,7 @@
      "holder": "河田憲二（社長）",
      "pct": "77.13％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     },
@@ -2183,6 +2533,7 @@
      "holder": "内木場隼",
      "pct": "18.2％",
      "text": "90日間",
+     "fund": false,
      "end": "2026-03-15",
      "release": null
     },
@@ -2190,6 +2541,7 @@
      "holder": "井口亮",
      "pct": "1.06％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     },
@@ -2197,6 +2549,7 @@
      "holder": "上総尚吾",
      "pct": "1.01％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     },
@@ -2204,6 +2557,7 @@
      "holder": "行田耕介",
      "pct": "0.98％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     },
@@ -2211,6 +2565,7 @@
      "holder": "仲川周",
      "pct": "0.48％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     },
@@ -2218,6 +2573,7 @@
      "holder": "大友裕樹",
      "pct": "0.11％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     },
@@ -2225,6 +2581,7 @@
      "holder": "小野瀬晃祐",
      "pct": "0.11％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     },
@@ -2232,6 +2589,7 @@
      "holder": "原正行",
      "pct": "0.11％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     },
@@ -2239,6 +2597,7 @@
      "holder": "原裕太郎",
      "pct": "0.11％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-13",
      "release": null
     }
@@ -2255,6 +2614,7 @@
      "holder": "（株）日本M&Aセンターホールディングス",
      "pct": "27.16％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-18",
      "release": null
     },
@@ -2262,6 +2622,7 @@
      "holder": "神瀬 悠一（社長）",
      "pct": "21.34％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-18",
      "release": null
     },
@@ -2269,6 +2630,7 @@
      "holder": "宮竹 秀太郎",
      "pct": "14.55％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-18",
      "release": null
     },
@@ -2276,6 +2638,7 @@
      "holder": "XTech２号投資事業有限責任組合",
      "pct": "7.08％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-10-18",
      "release": null
     },
@@ -2283,6 +2646,7 @@
      "holder": "アニマルスピリッツ１号投資事業有限責任組合",
      "pct": "6.84％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-10-18",
      "release": null
     },
@@ -2290,6 +2654,7 @@
      "holder": "DIMENSION２号投資事業有限責任組合",
      "pct": "6.11％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-10-18",
      "release": null
     },
@@ -2297,6 +2662,7 @@
      "holder": "鈴木 安夫",
      "pct": "4.17％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-18",
      "release": null
     },
@@ -2304,6 +2670,7 @@
      "holder": "バトンズ社員持株会",
      "pct": "1.69％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-18",
      "release": null
     },
@@ -2311,6 +2678,7 @@
      "holder": "海山 龍明",
      "pct": "1.42％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-18",
      "release": null
     },
@@ -2318,6 +2686,7 @@
      "holder": "渡部 恒郎",
      "pct": "0.58％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-18",
      "release": null
     }
@@ -2334,6 +2703,7 @@
      "holder": "（株）前澤ファンド",
      "pct": "44.59％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-10-20",
      "release": null
     },
@@ -2341,6 +2711,7 @@
      "holder": "佐藤 淳（社長）",
      "pct": "36.16％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-20",
      "release": null
     },
@@ -2348,6 +2719,7 @@
      "holder": "近藤 誠人",
      "pct": "3.44％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-20",
      "release": null
     },
@@ -2355,6 +2727,7 @@
      "holder": "（株）シンクロ",
      "pct": "2.11％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-20",
      "release": null
     },
@@ -2362,6 +2735,7 @@
      "holder": "岩見 真人",
      "pct": "1.14％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-20",
      "release": null
     },
@@ -2369,6 +2743,7 @@
      "holder": "濵道 佐和子",
      "pct": "1.07％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2376,6 +2751,7 @@
      "holder": "従業員",
      "pct": "0.64％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2383,6 +2759,7 @@
      "holder": "従業員",
      "pct": "0.62％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -2399,6 +2776,7 @@
      "holder": "舘林 真一（社長）",
      "pct": "21.74％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-19",
      "release": null
     },
@@ -2406,6 +2784,7 @@
      "holder": "（株）エスコン",
      "pct": "16.33％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-19",
      "release": null
     },
@@ -2413,13 +2792,17 @@
      "holder": "インキュベイトファンド３号投資事業有限責任組合",
      "pct": "16.29％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-10-19",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 4665.0,
+     "met": "2026-05-26"
     },
     {
      "holder": "（株）GM",
      "pct": "11.43％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-19",
      "release": null
     },
@@ -2427,13 +2810,17 @@
      "holder": "ジャフコSV4共有投資事業有限責任組合",
      "pct": "4.86％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-10-19",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 4665.0,
+     "met": "2026-05-26"
     },
     {
      "holder": "従業員",
      "pct": "1.6％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2441,6 +2828,7 @@
      "holder": "丸野 卓也",
      "pct": "1.41％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-19",
      "release": null
     },
@@ -2448,10 +2836,17 @@
      "holder": "FFGベンチャー投資事業有限責任組合第１号",
      "pct": "1.02％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-10-19",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 4665.0,
+     "met": "2026-05-26"
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 6200.0
+   }
   },
   "559A": {
    "code": "559A",
@@ -2464,13 +2859,17 @@
      "holder": "J-GIA2号投資事業有限責任組合",
      "pct": "45.68％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2026-10-21",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 900.0,
+     "met": "2026-04-24"
     },
     {
      "holder": "グッドフィールド・ビーチサイド（株）",
      "pct": "31.29％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-21",
      "release": null
     },
@@ -2478,6 +2877,7 @@
      "holder": "吉田佳代(戸籍上の氏名：濱渕 佳代)（社長）",
      "pct": "12.29％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-21",
      "release": null
     },
@@ -2485,6 +2885,7 @@
      "holder": "JGⅡ(CAYMAN),L.P.",
      "pct": "5.32％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2026-10-21",
      "release": 1.5
     },
@@ -2492,6 +2893,7 @@
      "holder": "梅乃宿酒造持株会",
      "pct": "2.69％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-21",
      "release": null
     },
@@ -2499,6 +2901,7 @@
      "holder": "松浪雄二",
      "pct": "1.33％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-21",
      "release": null
     },
@@ -2506,6 +2909,7 @@
      "holder": "二宮充",
      "pct": "0.37％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-21",
      "release": null
     },
@@ -2513,6 +2917,7 @@
      "holder": "高橋利光",
      "pct": "0.33％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-21",
      "release": null
     },
@@ -2520,6 +2925,7 @@
      "holder": "桝永剛",
      "pct": "0.33％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-21",
      "release": null
     },
@@ -2527,10 +2933,15 @@
      "holder": "古澤幸彦",
      "pct": "0.18％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-10-21",
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 1000.0
+   }
   },
   "581A": {
    "code": "581A",
@@ -2543,6 +2954,7 @@
      "holder": "日本交通ホールディングス（株）",
      "pct": "23.2％",
      "text": "360日間",
+     "fund": false,
      "end": "2027-06-11",
      "release": null
     },
@@ -2550,6 +2962,7 @@
      "holder": "（株）ディー・エヌ・エー",
      "pct": "23.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-13",
      "release": null
     },
@@ -2557,6 +2970,7 @@
      "holder": "（株）NTTドコモ",
      "pct": "16.5％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-13",
      "release": null
     },
@@ -2564,6 +2978,7 @@
      "holder": "トヨタ自動車（株）",
      "pct": "5.8％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-13",
      "release": null
     },
@@ -2571,6 +2986,7 @@
      "holder": "グローバルグロースホールディングスツー(同)",
      "pct": "5.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-13",
      "release": null
     },
@@ -2578,6 +2994,7 @@
      "holder": "あいおいニッセイ同和損害保険（株）",
      "pct": "5.6％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-13",
      "release": null
     },
@@ -2585,6 +3002,7 @@
      "holder": "中島 宏（社長）",
      "pct": "2.6％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-13",
      "release": null
     },
@@ -2592,6 +3010,7 @@
      "holder": "川鍋 一朗",
      "pct": "2.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-13",
      "release": null
     }
@@ -2608,6 +3027,7 @@
      "holder": "小西 祐一",
      "pct": "74.5％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-20",
      "release": null
     },
@@ -2615,6 +3035,7 @@
      "holder": "小西 享",
      "pct": "7.78％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-20",
      "release": null
     },
@@ -2622,6 +3043,7 @@
      "holder": "オサムニア・モハメッド（社長）",
      "pct": "5.85％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-20",
      "release": null
     },
@@ -2629,6 +3051,7 @@
      "holder": "QR２号ファンド投資事業有限責任組合",
      "pct": "3.01％",
      "text": "180日間",
+     "fund": true,
      "end": "2026-12-20",
      "release": null
     },
@@ -2636,6 +3059,7 @@
      "holder": "ベイレリャン・アンソニー",
      "pct": "1.4％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-20",
      "release": null
     },
@@ -2643,6 +3067,7 @@
      "holder": "従業員",
      "pct": "0.98％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2650,6 +3075,7 @@
      "holder": "従業員",
      "pct": "0.98％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2657,6 +3083,7 @@
      "holder": "従業員",
      "pct": "0.95％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2664,6 +3091,7 @@
      "holder": "（株）福岡銀行",
      "pct": "0.76％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-20",
      "release": null
     },
@@ -2671,6 +3099,7 @@
      "holder": "従業員",
      "pct": "0.48％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -2687,6 +3116,7 @@
      "holder": "（株）みなみの島",
      "pct": "54.91％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-27",
      "release": null
     },
@@ -2694,6 +3124,7 @@
      "holder": "南 友介（社長）",
      "pct": "36.61％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-12-27",
      "release": null
     },
@@ -2701,6 +3132,7 @@
      "holder": "山崎 拓也",
      "pct": "2.01％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2708,6 +3140,7 @@
      "holder": "田島 幸樹",
      "pct": "2.01％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2715,6 +3148,7 @@
      "holder": "従業員",
      "pct": "0.19％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2722,6 +3156,7 @@
      "holder": "従業員",
      "pct": "0.18％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2729,6 +3164,7 @@
      "holder": "従業員",
      "pct": "0.18％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2736,6 +3172,7 @@
      "holder": "従業員",
      "pct": "0.17％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2743,6 +3180,7 @@
      "holder": "従業員",
      "pct": "0.17％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -2750,6 +3188,7 @@
      "holder": "従業員",
      "pct": "0.17％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -2766,6 +3205,7 @@
      "holder": "SOMPOホールディングス（株）",
      "pct": "21.3％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-18",
      "release": null
     },
@@ -2773,6 +3213,7 @@
      "holder": "加藤 真平（社長）",
      "pct": "11％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-18",
      "release": null
     },
@@ -2780,6 +3221,7 @@
      "holder": "ジャフコSV5共有投資事業有限責任組合",
      "pct": "6.9％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-01-18",
      "release": null
     },
@@ -2787,6 +3229,7 @@
      "holder": "ヤマハ発動機（株）",
      "pct": "6.6％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-18",
      "release": null
     },
@@ -2794,6 +3237,7 @@
      "holder": "出川 章理",
      "pct": "6.3％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-18",
      "release": null
     },
@@ -2801,6 +3245,7 @@
      "holder": "いすゞ自動車（株）",
      "pct": "5.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-18",
      "release": null
     },
@@ -2808,6 +3253,7 @@
      "holder": "KDDI（株）",
      "pct": "4％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-18",
      "release": null
     },
@@ -2815,6 +3261,7 @@
      "holder": "アイサンテクノロジー（株）",
      "pct": "3％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-18",
      "release": null
     },
@@ -2822,6 +3269,7 @@
      "holder": "UTEC 4号投資事業有限責任組合",
      "pct": "3％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-01-18",
      "release": null
     },
@@ -2829,6 +3277,7 @@
      "holder": "二宮 芳樹",
      "pct": "2.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-18",
      "release": null
     }
@@ -2845,6 +3294,7 @@
      "holder": "マネーストレージ（株）",
      "pct": "35.08％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2852,6 +3302,7 @@
      "holder": "大江 繭子（社長）",
      "pct": "29.27％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2859,6 +3310,7 @@
      "holder": "西田 厚生",
      "pct": "7.54％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2866,6 +3318,7 @@
      "holder": "赤松 哲典",
      "pct": "6.89％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2873,6 +3326,7 @@
      "holder": "西田 幸子",
      "pct": "3.77％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2880,6 +3334,7 @@
      "holder": "古市 直子",
      "pct": "3.77％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2887,6 +3342,7 @@
      "holder": "西田 大翔",
      "pct": "3.07％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2894,6 +3350,7 @@
      "holder": "西田 美朝",
      "pct": "3.07％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2901,6 +3358,7 @@
      "holder": "森下 俊光",
      "pct": "2.63％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     },
@@ -2908,6 +3366,7 @@
      "holder": "従業員",
      "pct": "1.1％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-11",
      "release": null
     }
@@ -2924,6 +3383,7 @@
      "holder": "伊藤忠商事（株）",
      "pct": "21.75％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -2931,6 +3391,7 @@
      "holder": "THE FUND投資事業有限責任組合",
      "pct": "13.08％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-01-25",
      "release": null
     },
@@ -2938,6 +3399,7 @@
      "holder": "ES＆Gパートナーズ投資事業有限責任組合",
      "pct": "7.95％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-01-25",
      "release": null
     },
@@ -2945,6 +3407,7 @@
      "holder": "芙蓉総合リース（株）",
      "pct": "4.11％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -2952,6 +3415,7 @@
      "holder": "ＪＡ三井リース（株）",
      "pct": "3.71％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -2959,6 +3423,7 @@
      "holder": "本多 聰介",
      "pct": "3.59％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -2966,6 +3431,7 @@
      "holder": "コタエル信託（株）",
      "pct": "3.14％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -2973,6 +3439,7 @@
      "holder": "東急不動産（株）",
      "pct": "2.95％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     }
@@ -2989,6 +3456,7 @@
      "holder": "エイブル興産（株）",
      "pct": "63.14％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -2996,6 +3464,7 @@
      "holder": "佐藤 順英（社長）",
      "pct": "22.66％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -3003,6 +3472,7 @@
      "holder": "ビーエイブル従業員持株会",
      "pct": "3.14％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -3010,6 +3480,7 @@
      "holder": "（株）大東銀行",
      "pct": "2.01％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-25",
      "release": null
     },
@@ -3017,6 +3488,7 @@
      "holder": "（株）ＩＨＩ",
      "pct": "0.91％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3024,6 +3496,7 @@
      "holder": "鈴内 浩二",
      "pct": "0.31％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3031,6 +3504,7 @@
      "holder": "渡辺 靖",
      "pct": "0.31％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3038,6 +3512,7 @@
      "holder": "根本 義和",
      "pct": "0.3％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3045,6 +3520,7 @@
      "holder": "従業員",
      "pct": "0.3％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3052,6 +3528,7 @@
      "holder": "緒方 浩之",
      "pct": "0.28％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -3068,6 +3545,7 @@
      "holder": "吉田 大成（社長）",
      "pct": "21.49％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-31",
      "release": null
     },
@@ -3075,6 +3553,7 @@
      "holder": "KDDI（株）",
      "pct": "13.09％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-31",
      "release": null
     },
@@ -3082,6 +3561,7 @@
      "holder": "伊藤忠食品（株）",
      "pct": "10.91％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-31",
      "release": null
     },
@@ -3089,6 +3569,7 @@
      "holder": "加藤産業（株）",
      "pct": "10.91％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-31",
      "release": null
     },
@@ -3096,34 +3577,47 @@
      "holder": "WiL Fund II, L.P.",
      "pct": "7.13％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-11-02",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 345.0,
+     "met": null
     },
     {
      "holder": "DCM Ventures China Fund (DCM VIII), L.P.",
      "pct": "6.78％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-11-02",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 345.0,
+     "met": null
     },
     {
      "holder": "グロービス5号ファンド投資事業有限責任組合",
      "pct": "4.15％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-11-02",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 345.0,
+     "met": null
     },
     {
      "holder": "DBJキャピタル投資事業有限責任組合",
      "pct": "2.69％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-11-02",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 345.0,
+     "met": null
     },
     {
      "holder": "菅原 千遥",
      "pct": "1.77％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-01-31",
      "release": null
     },
@@ -3131,10 +3625,17 @@
      "holder": "Globis Fund Ⅴ, L.P.",
      "pct": "1.77％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-11-02",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 345.0,
+     "met": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 139.0
+   }
   },
   "618A": {
    "code": "618A",
@@ -3147,6 +3648,7 @@
      "holder": "渡邉 瞬（社長）",
      "pct": "21.85％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-10",
      "release": null
     },
@@ -3154,13 +3656,17 @@
      "holder": "JICベンチャー・グロース・ファンド1号投資事業有限責任組合",
      "pct": "9.97％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-10",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2400.0,
+     "met": null
     },
     {
      "holder": "IF Growth Opportunity Fund I, L.P.",
      "pct": "8.52％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-03-10",
      "release": null
     },
@@ -3168,27 +3674,37 @@
      "holder": "ニッセイ・キャピタル7号投資事業有限責任組合",
      "pct": "8.33％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-10",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2400.0,
+     "met": null
     },
     {
      "holder": "ニッセイ・キャピタル11号投資事業有限責任組合",
      "pct": "7.07％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-10",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2400.0,
+     "met": null
     },
     {
      "holder": "ニッセイ・キャピタル9号投資事業有限責任組合",
      "pct": "6.14％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-10",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2400.0,
+     "met": null
     },
     {
      "holder": "インキュベイトファンド2号投資事業有限責任組合",
      "pct": "5.24％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-03-10",
      "release": null
     },
@@ -3196,6 +3712,7 @@
      "holder": "キユーピー（株）",
      "pct": "3.88％",
      "text": "360日間",
+     "fund": false,
      "end": "2027-09-06",
      "release": null
     },
@@ -3203,17 +3720,25 @@
      "holder": "あおぞらHYBRID3号投資事業有限責任組合",
      "pct": "2.9％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-10",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2400.0,
+     "met": null
     },
     {
      "holder": "鈴与（株）",
      "pct": "2.51％",
      "text": "360日間",
+     "fund": false,
      "end": "2027-09-06",
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 1623.0
+   }
   },
   "619A": {
    "code": "619A",
@@ -3226,6 +3751,7 @@
      "holder": "インテグラル４号投資事業有限責任組合",
      "pct": "43.93％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-03-15",
      "release": null
     },
@@ -3233,6 +3759,7 @@
      "holder": "Initiative Delta IV L.P.",
      "pct": "19.16％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3240,6 +3767,7 @@
      "holder": "Innovation Alpha IV L.P.",
      "pct": "16.77％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3247,6 +3775,7 @@
      "holder": "インテグラル（株）",
      "pct": "7.17％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3254,6 +3783,7 @@
      "holder": "大川 和昌（社長）",
      "pct": "5.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3261,6 +3791,7 @@
      "holder": "山本 隆夫",
      "pct": "0.56％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3268,6 +3799,7 @@
      "holder": "浦隅 明弘",
      "pct": "0.54％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3275,6 +3807,7 @@
      "holder": "草道 勇",
      "pct": "0.42％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3282,6 +3815,7 @@
      "holder": "遠藤 一彦",
      "pct": "0.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3289,6 +3823,7 @@
      "holder": "野替 信也",
      "pct": "0.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     }
@@ -3305,6 +3840,7 @@
      "holder": "（株）ウエストテイルズ",
      "pct": "27.21％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3312,6 +3848,7 @@
      "holder": "西尾周一郎（社長）",
      "pct": "6.73％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3319,6 +3856,7 @@
      "holder": "Kepple Liquidity ２号投資事業有限責任組合",
      "pct": "5.79％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-03-15",
      "release": null
     },
@@ -3326,6 +3864,7 @@
      "holder": "山口真央",
      "pct": "5.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3333,13 +3872,17 @@
      "holder": "NVCC８号投資事業有限責任組合",
      "pct": "5.27％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-15",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1590.0,
+     "met": "2026-09-16"
     },
     {
      "holder": "スペースシャワーSKIYAKIホールディングス（株）",
      "pct": "3.36％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-15",
      "release": null
     },
@@ -3347,24 +3890,37 @@
      "holder": "ApolloCapital１号投資事業有限責任組合",
      "pct": "3.14％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-15",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1590.0,
+     "met": "2026-09-16"
     },
     {
      "holder": "High-ValueC１st投資事業有限責任組合",
      "pct": "2.8％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-15",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1590.0,
+     "met": "2026-09-16"
     },
     {
      "holder": "FFGベンチャー投資事業有限責任組合",
      "pct": "2.8％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2026-12-15",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1590.0,
+     "met": "2026-09-16"
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 894.0
+   }
   },
   "622A": {
    "code": "622A",
@@ -3377,6 +3933,7 @@
      "holder": "P＆C（株）",
      "pct": "43.52％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3384,6 +3941,7 @@
      "holder": "ヤマモトアセット（株）",
      "pct": "4.54％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3391,6 +3949,7 @@
      "holder": "ナミックス（株）",
      "pct": "3.64％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3398,6 +3957,7 @@
      "holder": "CRN PTE.LTD.",
      "pct": "2.73％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3405,6 +3965,7 @@
      "holder": "栂坂 昌業（社長）",
      "pct": "2.49％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3412,6 +3973,7 @@
      "holder": "（株）遠藤製作所",
      "pct": "1.82％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3419,6 +3981,7 @@
      "holder": "ウェルネット（株）",
      "pct": "1.82％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3426,17 +3989,25 @@
      "holder": "地方創生新潟2号投資事業有限責任組合",
      "pct": "1.82％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2027-03-17",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 975.0,
+     "met": null
     },
     {
      "holder": "（株）BSNメディアホールディングス",
      "pct": "1.82％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 363.0
+   }
   },
   "623A": {
    "code": "623A",
@@ -3449,6 +4020,7 @@
      "holder": "梶尾 祐司（社長）",
      "pct": "91.46％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3456,6 +4028,7 @@
      "holder": "澤田 統吉",
      "pct": "0.78％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3463,6 +4036,7 @@
      "holder": "馬場 裕史",
      "pct": "0.78％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3470,6 +4044,7 @@
      "holder": "従業員",
      "pct": "0.66％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3477,6 +4052,7 @@
      "holder": "従業員",
      "pct": "0.46％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3484,6 +4060,7 @@
      "holder": "従業員",
      "pct": "0.32％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3491,6 +4068,7 @@
      "holder": "佐々木 義孝",
      "pct": "0.3％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3498,6 +4076,7 @@
      "holder": "加藤 賢二",
      "pct": "0.3％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3505,6 +4084,7 @@
      "holder": "従業員",
      "pct": "0.2％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3512,6 +4092,7 @@
      "holder": "鈴木 康弘",
      "pct": "0.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     }
@@ -3528,6 +4109,7 @@
      "holder": "稲垣 靖（社長）",
      "pct": "43.22％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3535,6 +4117,7 @@
      "holder": "（株）稲垣",
      "pct": "43.22％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3542,6 +4125,7 @@
      "holder": "髙山 隆幸",
      "pct": "2.36％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3549,6 +4133,7 @@
      "holder": "（株）日本Ｍ＆Ａセンター",
      "pct": "1.57％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3556,6 +4141,7 @@
      "holder": "中川 与治",
      "pct": "1.57％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3563,6 +4149,7 @@
      "holder": "岡本 和也",
      "pct": "1.18％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3570,6 +4157,7 @@
      "holder": "佐藤 祐樹",
      "pct": "0.63％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3577,6 +4165,7 @@
      "holder": "米野井 剛",
      "pct": "0.39％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3584,6 +4173,7 @@
      "holder": "三嶋 悦子",
      "pct": "0.28％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     }
@@ -3600,6 +4190,7 @@
      "holder": "長谷川 智一（社長）",
      "pct": "54.35％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-16",
      "release": null
     },
@@ -3607,6 +4198,7 @@
      "holder": "田谷野 貴正",
      "pct": "18.12％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-16",
      "release": null
     },
@@ -3614,6 +4206,7 @@
      "holder": "（株）L.V.R",
      "pct": "10.87％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-16",
      "release": null
     },
@@ -3621,6 +4214,7 @@
      "holder": "and factory（株）",
      "pct": "5.27％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-16",
      "release": null
     },
@@ -3628,6 +4222,7 @@
      "holder": "（株）Amazia",
      "pct": "1.36％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-16",
      "release": null
     },
@@ -3635,6 +4230,7 @@
      "holder": "従業員",
      "pct": "0.83％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3642,6 +4238,7 @@
      "holder": "従業員",
      "pct": "0.83％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3649,6 +4246,7 @@
      "holder": "従業員",
      "pct": "0.83％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3656,6 +4254,7 @@
      "holder": "従業員",
      "pct": "0.83％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3663,6 +4262,7 @@
      "holder": "従業員",
      "pct": "0.81％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -3679,6 +4279,7 @@
      "holder": "SOMPOホールディングス（株）",
      "pct": "29.12％",
      "text": "360日間",
+     "fund": false,
      "end": "2027-09-13",
      "release": null
     },
@@ -3686,6 +4287,7 @@
      "holder": "金谷 元気（社長）",
      "pct": "16.91％",
      "text": "360日間",
+     "fund": false,
      "end": "2027-09-13",
      "release": null
     },
@@ -3693,6 +4295,7 @@
      "holder": "（株）ディー・エヌ・エー",
      "pct": "14.47％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3700,6 +4303,7 @@
      "holder": "住友商事（株）",
      "pct": "4.87％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3707,13 +4311,17 @@
      "holder": "グロービス５号ファンド投資事業有限責任組合",
      "pct": "4.27％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2027-03-17",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 855.0,
+     "met": "2026-09-18"
     },
     {
      "holder": "従業員",
      "pct": "2.64％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3721,6 +4329,7 @@
      "holder": "（株）トリドールホールディングス",
      "pct": "2.45％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3728,6 +4337,7 @@
      "holder": "日本駐車場開発（株）",
      "pct": "2.33％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-17",
      "release": null
     },
@@ -3735,6 +4345,7 @@
      "holder": "小林 寛之",
      "pct": "2.19％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3742,10 +4353,17 @@
      "holder": "Globis Fund V,L.P.",
      "pct": "1.82％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2027-03-17",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 855.0,
+     "met": "2026-09-18"
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 946.0
+   }
   },
   "634A": {
    "code": "634A",
@@ -3758,6 +4376,7 @@
      "holder": "（株）nanos",
      "pct": "26.94％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-24",
      "release": null
     },
@@ -3765,6 +4384,7 @@
      "holder": "毛塚 牧人（社長）",
      "pct": "23.77％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-24",
      "release": null
     },
@@ -3772,6 +4392,7 @@
      "holder": "田澤 悟郎",
      "pct": "23.87％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-24",
      "release": null
     },
@@ -3779,6 +4400,7 @@
      "holder": "吉居 大希",
      "pct": "7.92％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -3786,6 +4408,7 @@
      "holder": "MEDIPAL Innovation投資事業有限責任組合",
      "pct": "3.96％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-03-24",
      "release": null
     },
@@ -3793,6 +4416,7 @@
      "holder": "FFGストラテジー投資事業有限責任組合第１号",
      "pct": "3.96％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-03-24",
      "release": null
     },
@@ -3800,6 +4424,7 @@
      "holder": "メディカル・データ・ビジョン（株）",
      "pct": "1.98％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-24",
      "release": null
     },
@@ -3807,6 +4432,7 @@
      "holder": "三角 健二郎",
      "pct": "1.84％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-24",
      "release": null
     },
@@ -3814,6 +4440,7 @@
      "holder": "二階 義元",
      "pct": "1.45％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-24",
      "release": null
     },
@@ -3821,6 +4448,7 @@
      "holder": "伊藤 愛",
      "pct": "1.45％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-03-24",
      "release": null
     }
@@ -3837,6 +4465,7 @@
      "holder": "TAK（株）",
      "pct": "44.94％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     },
@@ -3844,6 +4473,7 @@
      "holder": "有馬 弘進（社長）",
      "pct": "11.82％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     },
@@ -3851,6 +4481,7 @@
      "holder": "渋谷 充宏",
      "pct": "2.36％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     },
@@ -3858,6 +4489,7 @@
      "holder": "池田 恭子",
      "pct": "1.77％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     },
@@ -3865,6 +4497,7 @@
      "holder": "野村 絵里奈",
      "pct": "1.34％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     },
@@ -3872,6 +4505,7 @@
      "holder": "東 哲",
      "pct": "0.75％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     },
@@ -3879,6 +4513,7 @@
      "holder": "阿部 雅美",
      "pct": "0.37％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     },
@@ -3886,6 +4521,7 @@
      "holder": "嶌﨑 香織",
      "pct": "0.37％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     },
@@ -3893,6 +4529,7 @@
      "holder": "石倉 麻里奈",
      "pct": "0.37％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-13",
      "release": null
     }
@@ -3909,6 +4546,7 @@
      "holder": "伊藤 嘉盛 （社長）",
      "pct": "37.96％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-28",
      "release": null
     },
@@ -3916,6 +4554,7 @@
      "holder": "Funi（株）",
      "pct": "34.55％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-28",
      "release": null
     },
@@ -3923,20 +4562,27 @@
      "holder": "ブーストキャピタル１号投資事業有限責任組合",
      "pct": "3.06％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2027-04-28",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 6060.0,
+     "met": null
     },
     {
      "holder": "（株）ＳＭＢＣ信託銀行(特定運用金外信託 未来創生３号ファンド)",
      "pct": "3.05％",
      "text": "180日間 1.5倍",
+     "fund": true,
      "end": "2027-04-28",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 6060.0,
+     "met": null
     },
     {
      "holder": "三鬼 紘太郎",
      "pct": "1.54％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2027-04-28",
      "release": 1.5
     },
@@ -3944,6 +4590,7 @@
      "holder": "（株）レアゾン・ホールディングス",
      "pct": "1.38％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2027-04-28",
      "release": 1.5
     },
@@ -3951,6 +4598,7 @@
      "holder": "山﨑 聡史",
      "pct": "1.18％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-28",
      "release": null
     },
@@ -3958,10 +4606,15 @@
      "holder": "髙﨑 将充",
      "pct": "1.02％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-28",
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 3755.0
+   }
   },
   "653A": {
    "code": "653A",
@@ -3974,20 +4627,27 @@
      "holder": "名古屋大学・東海地区大学広域ベンチャー２号投資事業組合",
      "pct": "15.96％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-01-31",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1245.0,
+     "met": null
     },
     {
      "holder": "九州広域復興支援投資事業有限責任組合",
      "pct": "13.03％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-01-31",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1245.0,
+     "met": null
     },
     {
      "holder": "新庄 勝浩（社長）",
      "pct": "12.43％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-01",
      "release": null
     },
@@ -3995,6 +4655,7 @@
      "holder": "黒澤 仁",
      "pct": "12.12％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-01",
      "release": null
     },
@@ -4002,13 +4663,17 @@
      "holder": "アクシル・ライフサイエンス＆ヘルスケアファンド２号投資事業有限責任組合",
      "pct": "8.14％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-01-31",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1245.0,
+     "met": null
     },
     {
      "holder": "小泉 信一",
      "pct": "6.64％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-01",
      "release": null
     },
@@ -4016,6 +4681,7 @@
      "holder": "（株）アニヴェルセルHOLDINGS",
      "pct": "6.51％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2027-01-31",
      "release": 1.5
     },
@@ -4023,6 +4689,7 @@
      "holder": "森下 和広",
      "pct": "6.25％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-01",
      "release": null
     },
@@ -4030,6 +4697,7 @@
      "holder": "柴崎 友一朗",
      "pct": "4.4％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-01",
      "release": null
     },
@@ -4037,10 +4705,17 @@
      "holder": "みやぎん宮崎大学夢応援投資事業有限責任組合",
      "pct": "3.26％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-01-31",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1245.0,
+     "met": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 495.0
+   }
   },
   "655A": {
    "code": "655A",
@@ -4053,6 +4728,7 @@
      "holder": "小村 富士夫",
      "pct": "42.2％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     },
@@ -4060,6 +4736,7 @@
      "holder": "（株）ＳＲＩ",
      "pct": "7.22％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     },
@@ -4067,6 +4744,7 @@
      "holder": "古後 淳",
      "pct": "6.79％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     },
@@ -4074,6 +4752,7 @@
      "holder": "野口 学夫（社長）",
      "pct": "6.58％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     },
@@ -4081,6 +4760,7 @@
      "holder": "舟橋 裕道",
      "pct": "4.25％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     },
@@ -4088,6 +4768,7 @@
      "holder": "髙田 知孝",
      "pct": "4.03％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     },
@@ -4095,6 +4776,7 @@
      "holder": "江田 健二",
      "pct": "3.4％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     },
@@ -4102,6 +4784,7 @@
      "holder": "柿尾 正之",
      "pct": "2.76％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     },
@@ -4109,6 +4792,7 @@
      "holder": "井本 浩樹",
      "pct": "1.7％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-04",
      "release": null
     }
@@ -4125,6 +4809,7 @@
      "holder": "イ・チャンス（社長）",
      "pct": "36.61％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-03",
      "release": null
     },
@@ -4132,6 +4817,7 @@
      "holder": "Atinum Growth Fund 2020",
      "pct": "11.09％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-03",
      "release": null
     },
@@ -4139,6 +4825,7 @@
      "holder": "KDDI Open Innovation Fund3号",
      "pct": "5.17％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-03",
      "release": null
     },
@@ -4146,6 +4833,7 @@
      "holder": "Intervest Deep-Tech Fund",
      "pct": "4.89％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-03",
      "release": null
     },
@@ -4153,6 +4841,7 @@
      "holder": "佐藤 康雄",
      "pct": "4.79％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-03",
      "release": null
     },
@@ -4160,6 +4849,7 @@
      "holder": "Sparklabs Ventures Ignition Fund, LP",
      "pct": "3.76％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-03",
      "release": null
     },
@@ -4167,6 +4857,7 @@
      "holder": "Murex Wave No.3 Fund",
      "pct": "3.13％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-03",
      "release": null
     },
@@ -4174,6 +4865,7 @@
      "holder": "SK TELECOM INNOVATION FUND, L.P.",
      "pct": "3.08％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-03",
      "release": null
     },
@@ -4181,6 +4873,7 @@
      "holder": "Smart Korea Naver-Stonebridge Rising Fund",
      "pct": "2.77％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-03",
      "release": null
     },
@@ -4188,6 +4881,7 @@
      "holder": "KDDI Open Innovation Fund2号※1",
      "pct": "2.3％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-03",
      "release": null
     }
@@ -4204,6 +4898,7 @@
      "holder": "メンザス・スピリドン（社長）",
      "pct": "40.3％",
      "text": "360日間",
+     "fund": false,
      "end": "2027-11-15",
      "release": null
     },
@@ -4211,6 +4906,7 @@
      "holder": "濱田 智彦",
      "pct": "8.64％",
      "text": "約7か月間",
+     "fund": false,
      "end": "2027-06-20",
      "release": null
     },
@@ -4218,6 +4914,7 @@
      "holder": "杉浦 英和",
      "pct": "8.64％",
      "text": "約7か月間",
+     "fund": false,
      "end": "2027-06-20",
      "release": null
     },
@@ -4225,6 +4922,7 @@
      "holder": "（株）クレディセゾン",
      "pct": "4.92％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2027-05-19",
      "release": 1.5
     },
@@ -4232,6 +4930,7 @@
      "holder": "秋山 典文",
      "pct": "4.8％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-19",
      "release": null
     },
@@ -4239,6 +4938,7 @@
      "holder": "みずほ証券（株）",
      "pct": "3％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2027-05-19",
      "release": 1.5
     },
@@ -4246,6 +4946,7 @@
      "holder": "（株）エムティーアイ",
      "pct": "2.46％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2027-05-19",
      "release": 1.5
     },
@@ -4253,6 +4954,7 @@
      "holder": "（株）Finatextホールディングス",
      "pct": "2.46％",
      "text": "180日間 1.5倍",
+     "fund": false,
      "end": "2027-05-19",
      "release": 1.5
     }
@@ -4269,6 +4971,7 @@
      "holder": "平井 瑛（社長）",
      "pct": "17.17％",
      "text": "512日間 1.5倍",
+     "fund": false,
      "end": "2028-04-01",
      "release": 1.5
     },
@@ -4276,6 +4979,7 @@
      "holder": "HRI（株）",
      "pct": "11.24％",
      "text": "512日間 1.5倍",
+     "fund": false,
      "end": "2028-04-01",
      "release": 1.5
     },
@@ -4283,34 +4987,47 @@
      "holder": "（株）日本政策投資銀行",
      "pct": "4.82％",
      "text": "512日間 1.5倍",
+     "fund": true,
      "end": "2028-04-01",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1650.0,
+     "met": null
     },
     {
      "holder": "Vertex Growth Fund II Pte. Ltd.",
      "pct": "4.82％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-04",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1650.0,
+     "met": null
     },
     {
      "holder": "Globis Fund VI, L.P.",
      "pct": "3.82％",
      "text": "512日間 1.5倍",
+     "fund": true,
      "end": "2028-04-01",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1650.0,
+     "met": null
     },
     {
      "holder": "グロービス6号ファンド投資事業有限責任組合",
      "pct": "3.77％",
      "text": "512日間 1.5倍",
+     "fund": true,
      "end": "2028-04-01",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1650.0,
+     "met": null
     },
     {
      "holder": "束原 悠吾",
      "pct": "2.95％",
      "text": "512日間 1.5倍",
+     "fund": false,
      "end": "2028-04-01",
      "release": 1.5
     },
@@ -4318,6 +5035,7 @@
      "holder": "岩成 達哉",
      "pct": "2.95％",
      "text": "512日間 1.5倍",
+     "fund": false,
      "end": "2028-04-01",
      "release": 1.5
     },
@@ -4325,10 +5043,15 @@
      "holder": "上田 來",
      "pct": "2.95％",
      "text": "512日間 1.5倍",
+     "fund": false,
      "end": "2028-04-01",
      "release": 1.5
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 611.0
+   }
   },
   "660A": {
    "code": "660A",
@@ -4341,6 +5064,7 @@
      "holder": "橋本（大宮） 真里子（社長）",
      "pct": "14.35％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-09",
      "release": null
     },
@@ -4348,6 +5072,7 @@
      "holder": "RJバリューPlus1号投資事業有限責任組合",
      "pct": "11.69％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-09",
      "release": null
     },
@@ -4355,27 +5080,37 @@
      "holder": "BIG2号投資事業有限責任組合",
      "pct": "11.66％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-08",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1275.0,
+     "met": null
     },
     {
      "holder": "Salesforce Ventures LLC",
      "pct": "10.01％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-08",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1275.0,
+     "met": null
     },
     {
      "holder": "グローバル・ブレイン7号投資事業有限責任組合",
      "pct": "4.94％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-08",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1275.0,
+     "met": null
     },
     {
      "holder": "従業員",
      "pct": "3.31％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4383,13 +5118,17 @@
      "holder": "TVC2号投資事業有限責任組合",
      "pct": "2.91％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-08",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 1275.0,
+     "met": null
     },
     {
      "holder": "大宮 彩央",
      "pct": "2.21％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-09",
      "release": null
     },
@@ -4397,10 +5136,15 @@
      "holder": "従業員",
      "pct": "2.17％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 663.0
+   }
   },
   "664A": {
    "code": "664A",
@@ -4413,6 +5157,7 @@
      "holder": "黒﨑 賢一（社長）",
      "pct": "12.79％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-24",
      "release": null
     },
@@ -4420,6 +5165,7 @@
      "holder": "（株）96",
      "pct": "12.79％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-24",
      "release": null
     },
@@ -4427,20 +5173,27 @@
      "holder": "ニッセイ・キャピタル6号投資事業有限責任組合",
      "pct": "9.48％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-23",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2430.0,
+     "met": null
     },
     {
      "holder": "ジャフコSV6投資事業有限責任組合",
      "pct": "8.74％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-23",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2430.0,
+     "met": null
     },
     {
      "holder": "TGVest Asia Partners II (Taiwan), L.P.",
      "pct": "7.28％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2027-02-23",
      "release": 1.5
     },
@@ -4448,13 +5201,17 @@
      "holder": "ニッセイ・キャピタル9号投資事業有限責任組合",
      "pct": "7.15％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-23",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2430.0,
+     "met": null
     },
     {
      "holder": "（株）リロクラブ",
      "pct": "6.08％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2027-02-23",
      "release": 1.5
     },
@@ -4462,36 +5219,50 @@
      "holder": "JICベンチャー・グロース・ファンド1号投資事業有限責任組合",
      "pct": "6.02％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-23",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2430.0,
+     "met": null
     },
     {
      "holder": "IF Growth Opportunity Fund I, L.P.",
      "pct": "3.84％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-23",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2430.0,
+     "met": null
     },
     {
      "holder": "ニッセイ・キャピタル5号投資事業有限責任組合",
      "pct": "3.75％",
      "text": "90日間 1.5倍",
+     "fund": true,
      "end": "2027-02-23",
-     "release": 1.5
+     "release": 1.5,
+     "release_price": 2430.0,
+     "met": null
     }
-   ]
+   ],
+   "px": {
+    "date": "2026-12-07",
+    "close": 1000.0
+   }
   },
   "666A": {
    "code": "666A",
    "name": "KDX Kolet投資法人",
    "listed": "2026-11-25",
-   "offer": 95000,
+   "offer": null,
    "url": "https://www.ipokiso.com/company/2026/kdx-kolet_reit.html",
    "terms": [
     {
      "holder": "ケネディクス（株）",
      "pct": "100％",
      "text": "360日間",
+     "fund": false,
      "end": "2027-11-20",
      "release": null
     }
@@ -4508,6 +5279,7 @@
      "holder": "MCP５投資事業有限責任組合",
      "pct": "67.09％",
      "text": "180日間",
+     "fund": true,
      "end": "2027-05-29",
      "release": null
     },
@@ -4515,6 +5287,7 @@
      "holder": "（株）テノックス",
      "pct": "29.35％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-29",
      "release": null
     },
@@ -4522,6 +5295,7 @@
      "holder": "（株）東京カンテイ",
      "pct": "1.4％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4529,6 +5303,7 @@
      "holder": "勅使河原 隆巳（社長）",
      "pct": "0.98％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-29",
      "release": null
     },
@@ -4536,6 +5311,7 @@
      "holder": "北野 敦之",
      "pct": "0.42％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-29",
      "release": null
     },
@@ -4543,6 +5319,7 @@
      "holder": "田生 裕典",
      "pct": "0.28％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-29",
      "release": null
     },
@@ -4550,6 +5327,7 @@
      "holder": "従業員",
      "pct": "0.07％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-29",
      "release": null
     },
@@ -4557,6 +5335,7 @@
      "holder": "従業員",
      "pct": "0.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-29",
      "release": null
     },
@@ -4564,6 +5343,7 @@
      "holder": "執行役員",
      "pct": "0.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-29",
      "release": null
     },
@@ -4571,6 +5351,7 @@
      "holder": "今井 紀章",
      "pct": "0.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-05-29",
      "release": null
     }
@@ -4587,6 +5368,7 @@
      "holder": "荒川 有理",
      "pct": "18.67％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4594,6 +5376,7 @@
      "holder": "橋場 涼（社長）",
      "pct": "11.04％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4601,6 +5384,7 @@
      "holder": "MOONLIGHT（株）",
      "pct": "8.07％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4608,6 +5392,7 @@
      "holder": "SUNRISE（株）",
      "pct": "8.07％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4615,6 +5400,7 @@
      "holder": "（株）SH",
      "pct": "7.25％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4622,6 +5408,7 @@
      "holder": "（株）RH",
      "pct": "7.25％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4629,6 +5416,7 @@
      "holder": "桜井 博一",
      "pct": "5.75％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4636,6 +5424,7 @@
      "holder": "中川 徹哉",
      "pct": "4.05％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4643,6 +5432,7 @@
      "holder": "白木 大二朗",
      "pct": "3.55％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     },
@@ -4650,6 +5440,7 @@
      "holder": "小笠原 彰紀",
      "pct": "3.07％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-06-01",
      "release": null
     }
@@ -4666,6 +5457,7 @@
      "holder": "SBI地銀ホールディングス（株）",
      "pct": "60.75％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-15",
      "release": null
     },
@@ -4673,6 +5465,7 @@
      "holder": "SBIホールディングス（株）",
      "pct": "38.19％",
      "text": "180日間",
+     "fund": false,
      "end": "2026-06-15",
      "release": null
     },
@@ -4680,6 +5473,7 @@
      "holder": "川島 克哉（社長）",
      "pct": "0.02％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4687,6 +5481,7 @@
      "holder": "畑尾 勝巳",
      "pct": "0.01％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4694,6 +5489,7 @@
      "holder": "寺澤 英輔",
      "pct": "0.01％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4701,6 +5497,7 @@
      "holder": "執行役員",
      "pct": "0.00％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4708,6 +5505,7 @@
      "holder": "平沢 晃",
      "pct": "0.00％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4715,6 +5513,7 @@
      "holder": "鍵田 裕之",
      "pct": "0.00％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4722,6 +5521,7 @@
      "holder": "薦田 貴久",
      "pct": "0.00％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     },
@@ -4729,6 +5529,7 @@
      "holder": "牧角 司",
      "pct": "0.00％",
      "text": "継続保有",
+     "fund": false,
      "end": null,
      "release": null
     }
@@ -4745,6 +5546,7 @@
      "holder": "（株）旺司ライフワーク",
      "pct": "93.33％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-11",
      "release": null
     },
@@ -4752,6 +5554,7 @@
      "holder": "（株）PROUD WORKS",
      "pct": "4.45％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-11",
      "release": null
     },
@@ -4759,6 +5562,7 @@
      "holder": "桂新堂（株）",
      "pct": "1.11％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2027-01-11",
      "release": 1.5
     },
@@ -4766,6 +5570,7 @@
      "holder": "ZenPro NEXT VISION（株）",
      "pct": "0.89％",
      "text": "90日間 1.5倍",
+     "fund": false,
      "end": "2027-01-11",
      "release": 1.5
     },
@@ -4773,6 +5578,7 @@
      "holder": "アクアプレコン（株）",
      "pct": "0.11％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-11",
      "release": null
     },
@@ -4780,6 +5586,7 @@
      "holder": "甲斐ふく",
      "pct": "0.11％",
      "text": "180日間",
+     "fund": false,
      "end": "2027-04-11",
      "release": null
     }
