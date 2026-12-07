@@ -39,3 +39,15 @@ for d in win:
 print(len(sig), sig[:2], sig[-2:])
 import collections; print(collections.Counter(s["day"][:4] for s in sig))
 json.dump(sig, open(ROOT / "cache_period" / "pyr_signals_v2.json", "w"))
+
+# 買い直し用: 上場来高値を更新した日(6か月の条件なし)で、売買代金30億円以上・時価総額500億円以上
+ath = {}
+m_all = newmax & (tv20 >= 30e8)
+for d in win:
+    row = m_all.loc[d]
+    ds = d.strftime("%Y-%m-%d")
+    for c in row.index[row.fillna(False).values]:
+        if C.at[d, c] * (shares_at(c, ds) or 0) / 1e8 >= 500:
+            ath.setdefault(ds, []).append(c)
+print("上場来高値の日(条件付き)", sum(len(v) for v in ath.values()))
+json.dump(ath, open(ROOT / "cache_period" / "pyr_ath_v2.json", "w"))

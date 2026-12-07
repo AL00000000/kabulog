@@ -9,7 +9,11 @@
   終値が平均取得単価を下回る日は絶対に買わない
 - 信用: 現物を3回買い切った後から。信用の額 = その銘柄の現物の含み益の額(上限は枠と同額)。毎日終値で合わせる
   口座全体で 建玉合計 ≦ 純資産×2。金利 年2.8%
-- 売り: 終値が25日線(値のある日だけで25本)を割ったら現物も信用も全部売る
+- 売り(EXIT=ma25, 第2版): 終値が25日線(値のある日だけで25本)を割ったら現物も信用も全部売る
+- 売り(第3版 2026-12-07 本人確認): 1回目だけ持っているとき=終値が1回目の買値−10%以下(pct10) または 50日線割れ(ma50)の2通りを別々に計算 /
+  2回目まで買ったとき=終値が平均取得単価を割ったら / 3回目まで買い切った後=25日線割れ。どれも終値で判定・終値で売る
+- 買い直し(第3版): 3回買い切って25日線で全部売った銘柄は、上場来高値を更新した日(売買代金30億円以上・時価総額500億円以上)に
+  もう一度1/3から買う。何度でも繰り返すが、買い直した取引が3回に届かず損切りで終わったら、次の新新高値まで休む
 - お金が足りないとき: A=含み損の銘柄のうち平均取得単価からの騰落率が一番低い1銘柄を半分売り、あとは買える分だけ(含み益の銘柄は売らない)
                       B=現金で買える分だけ
 - 単独運用: シグナル1件ごとに1,000万円を全部その銘柄の枠にして、他は買わない
@@ -35,6 +39,8 @@ INIT = 1000.0          # 万円
 def load():
     C, H, V = pickle.load(open(ROOT / "cache_period" / "ss_panel.pkl", "rb"))
     ma25 = pd.DataFrame({c: C[c].dropna().rolling(25, min_periods=25).mean() for c in C.columns}).reindex(C.index)
+    ma50 = pd.DataFrame({c: C[c].dropna().rolling(50, min_periods=50).mean() for c in C.columns}).reindex(C.index)
+    load.ma50 = ma50
     s = lambda f: pd.Series({pd.Timestamp(d): v for d, v in json.loads((ROOT / "kensho_po" / "data" / f).read_text())}).sort_index()
     tpx, nk = s("1305.json"), s("n225_long.json")
     med = tpx.rolling(5, center=True, min_periods=1).median()
@@ -43,31 +49,16 @@ def load():
 
 
 def trades(C, ma25, sigs):
-    """シグナルごとに売る日(終値<25日線の最初の日)を決め、保有中の再シグナルと値の飛びを除く"""
-    out, last_exit, drop = [], {}, []
+    """シグナルを日付順に並べる。値の飛び(1日で45%以上の動き)がシグナルから500営業日以内にある銘柄は除く"""
+    chg = C.pct_change(fill_method=None).abs() >= 0.45
+    out, drop = [], []
     idx = C.index
     for s in sorted(sigs, key=lambda x: (x["day"], x["code"])):
-        c, d = s["code"], pd.Timestamp(s["day"])
-        if c in last_exit and d <= last_exit[c]:
+        i0 = idx.get_loc(pd.Timestamp(s["day"]))
+        if chg[s["code"]].iloc[i0 + 1:i0 + 501].any():
+            drop.append(f'{s["code"]} {s["day"]}')
             continue
-        col, m = C[c], ma25[c]
-        i0 = idx.get_loc(d)
-        ex, prev, glitch = None, col.iloc[i0], False
-        for t in range(i0 + 1, len(idx)):
-            p = col.iloc[t]
-            if np.isnan(p):
-                continue
-            if abs(p / prev - 1) >= 0.45:
-                glitch = True
-            prev = p
-            if p < m.iloc[t]:
-                ex = idx[t]
-                break
-        last_exit[c] = ex if ex is not None else idx[-1] + pd.Timedelta(days=1)
-        if glitch:
-            drop.append(f'{c} {s["day"]}')
-            continue
-        out.append({**s, "exit": ex})
+        out.append(dict(s))
     return out, drop
 
 
@@ -76,6 +67,8 @@ class Pos:
         s.code, s.slot, s.entry = code, slot, day
         s.sh = s.cost = s.msh = s.mcost = 0.0
         s.buys = 0
+        s.first = None
+        s.re = False
         s.realized = 0.0           # 半分売りなどで確定した損益
         s.events = []
         s.max_m = 0.0
@@ -84,18 +77,33 @@ class Pos:
         return s.cost / s.sh if s.sh else np.inf
 
 
-def simulate(C, ma25, tr, mode="A", margin=True, single=False, log=False):
-    Cf = C.ffill()
+def simulate(C, ma25, tr, mode="A", margin=True, single=False, log=False, exit_rule="ma25", reentry=False):
+    Cf = simulate.Cf
+    ma50 = load.ma50
     by_day = {}
     for t in tr:
         by_day.setdefault(t["day"], []).append(t)
-    exit_of = {(t["code"], t["day"]): t["exit"] for t in tr}
     start = pd.Timestamp(min(t["day"] for t in tr))
     end = C.index[-1]
-    if single:
-        end = tr[0]["exit"] or end
     days = C.index[(C.index >= start) & (C.index <= end)]
+
+    def should_exit(p, d):
+        q = C.at[d, p.code]
+        if np.isnan(q):
+            return False
+        if exit_rule == "ma25" or p.buys >= 3:
+            m = ma25.at[d, p.code]
+            return not np.isnan(m) and q < m
+        if p.buys == 2:
+            return q < p.avg()
+        if exit_rule == "pct10":
+            return q <= p.first * 0.90
+        m = ma50.at[d, p.code]
+        return not np.isnan(m) and q < m
     cash, pos = INIT, {}
+    ok = {}                      # 買い直してよい銘柄(3回買い切って25日線で売った後)
+    ATH = simulate.ath
+    codes1 = {t["code"] for t in tr}
     rec, closed = [], []
     series = []
 
@@ -141,13 +149,15 @@ def simulate(C, ma25, tr, mode="A", margin=True, single=False, log=False):
         # 金利
         cash -= sum(p.mcost for p in pos.values()) * RATE
         # 25日線割れで全部売り
-        for k in [k for k, p in pos.items() if exit_of[k] is not None and exit_of[k] == d]:
+        for k in [k for k, p in pos.items() if p.entry < ds and should_exit(p, d)]:
             p = pos.pop(k)
             q = px(p.code, d)
             pnl = p.realized + (p.sh * q - p.cost) + (p.msh * q - p.mcost)
             cash += p.sh * q + (p.msh * q - p.mcost)
             p.events.append([ds, "exit", 100])
-            closed.append({"code": p.code, "entry": p.entry, "exit": ds, "slot": round(p.slot, 1), "buys": p.buys,
+            if reentry:
+                ok[p.code] = p.buys >= 3
+            closed.append({"code": p.code, "entry": p.entry, "exit": ds, "slot": round(p.slot, 1), "buys": p.buys, "stage_exit": p.buys, "re": p.re,
                            "pnl": round(pnl, 2), "max_m": round(p.max_m, 1), "events": p.events if log else None})
         # 既存銘柄の2回目・3回目
         for k, p in list(pos.items()):
@@ -157,11 +167,22 @@ def simulate(C, ma25, tr, mode="A", margin=True, single=False, log=False):
             elif p.buys == 2 and q >= p.avg() * 1.20:
                 buy(p, d, p.slot / 3, "buy3"); p.buys = 3
         # 新しい銘柄
-        for t in by_day.get(ds, []):
+        held = {p.code for p in pos.values()}
+        todo = list(by_day.get(ds, []))
+        if reentry:
+            todo += [{"code": c, "day": ds, "re": True} for c in ATH.get(ds, ()) if ok.get(c) and c not in held
+                     and (not single or c in codes1)]
+        for t in todo:
+            if t["code"] in held:
+                continue        # 持っている間の再シグナルは何もしない
             k = (t["code"], t["day"])
             p = Pos(t["code"], equity(d) / (len(pos) + 1), ds)
-            if buy(p, d, p.slot / 3, "buy1") > 0:
+            p.re = bool(t.get("re"))
+            if buy(p, d, p.slot / 3, "rebuy1" if p.re else "buy1") > 0:
                 p.buys = 1
+                p.first = px(p.code, d)
+                held.add(p.code)
+                ok[p.code] = False
                 pos[k] = p
         # 信用の調整
         if margin:
@@ -201,6 +222,8 @@ def simulate(C, ma25, tr, mode="A", margin=True, single=False, log=False):
         E = equity(d)
         expo = sum((p.sh + p.msh) * px(p.code, d) for p in pos.values())
         rec.append([ds, round(E, 2), len(pos), round(expo / E, 3) if E > 0 else None, round(cash, 1)])
+        if single and closed and not pos and not any(ok.values()):
+            break
         if log:
             for p in pos.values():
                 q = px(p.code, d)
@@ -208,7 +231,7 @@ def simulate(C, ma25, tr, mode="A", margin=True, single=False, log=False):
     # 最終日に残っている銘柄
     for k, p in pos.items():
         q = px(p.code, days[-1])
-        closed.append({"code": p.code, "entry": p.entry, "exit": None, "slot": round(p.slot, 1), "buys": p.buys,
+        closed.append({"code": p.code, "entry": p.entry, "exit": None, "slot": round(p.slot, 1), "buys": p.buys, "stage_exit": None, "re": p.re,
                        "pnl": round(p.realized + (p.sh * q - p.cost) + (p.msh * q - p.mcost), 2), "max_m": round(p.max_m, 1),
                        "events": p.events if log else None})
     return rec, closed, series
@@ -221,72 +244,88 @@ def bench_ret(s, a, b):
     return float(y.iloc[-1] / x.iloc[-1] - 1)
 
 
+EXITS = {"ma25": "第2版：どの段階も25日線割れで全部売る",
+         "pct10": "第3版：1/3のときは買値−10%で損切り",
+         "ma50": "第3版：1/3のときは50日線割れで損切り"}
+
+
 def main():
     C, ma25, tpx, nk = load()
+    simulate.Cf = C.ffill()
+    chg = C.pct_change(fill_method=None).abs() >= 0.45
+    ath = json.loads((ROOT / "cache_period" / "pyr_ath_v2.json").read_text())
+    idx = C.index
+    simulate.ath = {d: [c for c in cs if not chg[c].iloc[idx.get_loc(pd.Timestamp(d)) + 1: idx.get_loc(pd.Timestamp(d)) + 501].any()]
+                    for d, cs in ath.items()}
     sigs = json.loads((ROOT / "cache_period" / "pyr_signals_v2.json").read_text())
     tr, drop = trades(C, ma25, sigs)
-    print("取引", len(tr), "値の飛びで除外", drop)
+    print("シグナル", len(tr), "値の飛びで除外", drop, flush=True)
     out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d"), "data_end": C.index[-1].strftime("%Y-%m-%d"),
-           "n_signals": len(sigs), "n_trades": len(tr), "dropped": drop, "runs": {}, "single": {}}
-    # 口座全体の運用
-    for mode in ("A", "B"):
-        for mg in (True, False):
-            key = f"{mode}{'m' if mg else 'c'}"
-            rec, closed, _ = simulate(C, ma25, tr, mode, mg)
-            eq = pd.Series({pd.Timestamp(r[0]): r[1] for r in rec})
-            npos = [r[2] for r in rec]
-            imax = int(np.argmax(npos))
-            peak = eq.cummax(); dd = float((eq / peak - 1).min())
-            out["runs"][key] = {"rec": rec, "closed": closed, "max_pos": npos[imax], "max_pos_day": rec[imax][0],
-                                "final": rec[-1][1], "mdd": round(dd * 100, 1)}
-            print(key, "最終", rec[-1][1], "最大銘柄数", npos[imax], rec[imax][0], "最大下落", round(dd * 100, 1), flush=True)
-    s0, s1 = out["runs"]["Am"]["rec"][0][0], out["runs"]["Am"]["rec"][-1][0]
+           "n_signals": len(sigs), "dropped": drop, "exits": EXITS, "runs": {}, "single": {}, "examples": {}}
+    for ex in EXITS:
+        for mode in ("A", "B"):
+            for mg in (True, False):
+                key = f"{ex}_{mode}{'m' if mg else 'c'}"
+                rec, closed, _ = simulate(C, ma25, tr, mode, mg, exit_rule=ex, reentry=ex != "ma25")
+                eq = pd.Series({pd.Timestamp(r[0]): r[1] for r in rec})
+                npos = [r[2] for r in rec]
+                imax = int(np.argmax(npos))
+                dd = float((eq / eq.cummax() - 1).min())
+                expo = [r[3] for r in rec if r[3] is not None]
+                st = [c["buys"] for c in closed]
+                n_re = sum(1 for c in closed if c.get("re"))
+                out["runs"][key] = {"rec": rec, "max_pos": npos[imax], "max_pos_day": rec[imax][0], "final": rec[-1][1],
+                                    "mdd": round(dd * 100, 1), "expo": round(float(np.mean(expo)), 3), "n_trades": len(closed),
+                                    "stage": {i: st.count(i) for i in (1, 2, 3)}, "n_re": n_re}
+                print(key, "最終", rec[-1][1], "最大銘柄数", npos[imax], rec[imax][0], "最大下落", round(dd * 100, 1),
+                      "建玉", round(float(np.mean(expo)), 2), "段階", out["runs"][key]["stage"], "買い直し", n_re, flush=True)
+    s0, s1 = out["runs"]["ma25_Am"]["rec"][0][0], out["runs"]["ma25_Am"]["rec"][-1][0]
     out["bench"] = {"nk": [[d.strftime("%Y-%m-%d"), v] for d, v in nk[s0:s1].items()],
                     "tpx": [[d.strftime("%Y-%m-%d"), v] for d, v in tpx[s0:s1].items()]}
-    # 単独運用
-    rows = {"m": [], "c": []}
-    for t in tr:
-        for mg in (True, False):
-            rec, closed, series = simulate(C, ma25, [t], "B", mg, single=True, log=mg)
-            c = closed[0]
-            e = t["exit"].strftime("%Y-%m-%d") if t["exit"] is not None else C.index[-1].strftime("%Y-%m-%d")
-            r = {"code": t["code"], "entry": t["day"], "exit": e, "open": t["exit"] is None, "days": len(rec),
-                 "ret": round(rec[-1][1] / INIT * 100 - 100, 2), "buys": c["buys"], "max_m": c["max_m"],
-                 "tpx": None if (b := bench_ret(tpx, t["day"], e)) is None else round(b * 100, 2),
-                 "nk": round(bench_ret(nk, t["day"], e) * 100, 2)}
-            if mg:
-                r["events"], r["series"] = c["events"], series
-            rows["m" if mg else "c"].append(r)
-    for k, rs in rows.items():
-        v = np.array([r["ret"] for r in rs]); tp = np.array([r["tpx"] for r in rs if r["tpx"] is not None])
-        print("単独", k, "平均", round(v.mean(), 2), "中央値", round(float(np.median(v)), 2), "勝率", round(float((v > 0).mean()) * 100, 1),
-              "TOPIX平均", round(tp.mean(), 2), "TOPIX中央", round(float(np.median(tp)), 2))
-    # 例: 単独・信用ありで利益の大きい5サイクル(別の年から)
-    best, yrs = [], set()
-    for r in sorted(rows["m"], key=lambda r: -r["ret"]):
-        if r["entry"][:4] in yrs or r["open"]:
-            continue
-        best.append(r); yrs.add(r["entry"][:4])
-        if len(best) == 5:
-            break
-    for r in best:
-        # 例のチャートは買う前後も少し見せる
-        i0 = C.index.get_loc(pd.Timestamp(r["entry"])); i1 = C.index.get_loc(pd.Timestamp(r["exit"]))
-        w = C.index[max(0, i0 - 30): min(len(C.index), i1 + 15)]
-        r["chart"] = [[d.strftime("%Y-%m-%d"), None if np.isnan(C.at[d, r["code"]]) else round(float(C.at[d, r["code"]]), 2),
-                       None if np.isnan(ma25.at[d, r["code"]]) else round(float(ma25.at[d, r["code"]]), 2)] for d in w]
-        r["series"] = [[x[0], round(float(x[3]), 2) if x[3] else None, round(x[4], 1), round(x[5], 1)] for x in r["series"]]
-    out["examples"] = [dict(r) for r in best]
-    for k in rows:
-        for r in rows[k]:
-            r.pop("series", None)
-            if r not in best:
-                r.pop("events", None)
-    out["single"] = rows
     import csv
     with (ROOT / "sector33.csv").open(encoding="utf-8-sig") as fh:
         nm = {r["コード"]: r.get("銘柄名", "") for r in csv.DictReader(fh)}
     out["names"] = {t["code"]: nm.get(t["code"], "") for t in tr}
+    for ex in EXITS:
+        rows = {"m": [], "c": []}
+        for t in tr:
+            for mg in (True, False):
+                rec, closed, series = simulate(C, ma25, [t], "B", mg, single=True, log=mg, exit_rule=ex, reentry=ex != "ma25")
+                c = closed[0]
+                last = closed[-1]
+                e = last["exit"] or C.index[-1].strftime("%Y-%m-%d")
+                b = bench_ret(tpx, t["day"], e)
+                r = {"code": t["code"], "entry": t["day"], "exit": e, "open": last["exit"] is None, "days": len(rec), "n_re": len(closed) - 1,
+                     "ret": round(rec[-1][1] / INIT * 100 - 100, 2), "buys": c["buys"], "max_m": c["max_m"],
+                     "tpx": None if b is None else round(b * 100, 2), "nk": round(bench_ret(nk, t["day"], e) * 100, 2)}
+                if mg:
+                    r["events"], r["series"] = [ev for cc in closed for ev in (cc["events"] or [])], series
+                rows["m" if mg else "c"].append(r)
+        for k, rs in rows.items():
+            v = np.array([r["ret"] for r in rs])
+            print("単独", ex, k, "平均", round(v.mean(), 2), "中央値", round(float(np.median(v)), 2), "勝率", round(float((v > 0).mean()) * 100, 1), flush=True)
+        best, yrs = [], set()
+        for r in sorted(rows["m"], key=lambda r: -r["ret"]):
+            if r["entry"][:4] in yrs or r["open"]:
+                continue
+            best.append(r); yrs.add(r["entry"][:4])
+            if len(best) == 5:
+                break
+        exs = []
+        for r in best:
+            i0 = C.index.get_loc(pd.Timestamp(r["entry"])); i1 = C.index.get_loc(pd.Timestamp(r["exit"]))
+            w = C.index[max(0, i0 - 30): min(len(C.index), i1 + 15)]
+            e = {k: v for k, v in r.items() if k != "series"}
+            e["chart"] = [[d.strftime("%Y-%m-%d"), None if np.isnan(C.at[d, r["code"]]) else round(float(C.at[d, r["code"]]), 2),
+                           None if np.isnan(ma25.at[d, r["code"]]) else round(float(ma25.at[d, r["code"]]), 2),
+                           None if np.isnan(load.ma50.at[d, r["code"]]) else round(float(load.ma50.at[d, r["code"]]), 2)] for d in w]
+            e["series"] = [[x[0], round(float(x[3]), 2) if x[3] else None, round(x[4], 1), round(x[5], 1)] for x in r["series"]]
+            exs.append(e)
+        out["examples"][ex] = exs
+        for k in rows:
+            for r in rows[k]:
+                r.pop("series", None); r.pop("events", None)
+        out["single"][ex] = rows
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "portfolio.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=str), encoding="utf8")
 
