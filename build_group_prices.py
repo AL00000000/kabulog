@@ -299,6 +299,12 @@ def main():
           f"(全銘柄 {len(old)}銘柄 / 5年キャッシュ無し {nodata}銘柄は過去を出せない)", flush=True)
 
     # 「注目銘柄」タブの騰落率時系列。失敗してもグループ別の出力は守る
+    if fetch:
+        try:
+            import fetch_us_prices                          # 注目銘柄の米国株(本人の指示 2026-12-07)
+            fetch_us_prices.main()
+        except Exception as e:                              # noqa: BLE001
+            print(f"us_prices.json の取得に失敗: {e}", flush=True)
     try:
         import build_attention_ts
         build_attention_ts.build()

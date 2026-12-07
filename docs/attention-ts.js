@@ -14,7 +14,21 @@
   const get = (p) => fetch(p + bust, { cache: 'no-store' }).then((r) => { if (!r.ok) throw Error(p); return r.json(); });
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  function fromPrices(list, pr) {
+  // 米国株(東証コードでない銘柄)を東証の日付に当てはめる。build_attention_ts.py の us_col と同じ計算
+  function usCol(u, dates, n, fx) {
+    const ud = u.d, uc = u.c, uv = u.v;
+    const idx = (day) => { let k = -1; ud.forEach((x, j) => { if (x < day) k = j; }); return k; };
+    const p = [];
+    for (let i = dates.length - n; i < dates.length; i++) {
+      const a = idx(dates[i - 1]), b = idx(dates[i]);
+      p.push(a >= 0 && b > a && uc[a] ? Math.round((uc[b] / uc[a] - 1) * 10000) / 100 : null);
+    }
+    let tv = null;
+    if (fx && ud.length) { const k = ud.length, m = Math.min(20, k); let t = 0; for (let j = k - m; j < k; j++) t += uc[j] * uv[j]; tv = Math.round(t / m * fx / 1e5) / 10; }
+    return { close: uc.length ? uc[uc.length - 1] : null, tv, p, us: true, us_date: ud[ud.length - 1] || null };
+  }
+
+  function fromPrices(list, pr, us) {
     const items = list.items || [];
     const names = new Map(items.map((x) => [String(x.code || '').toUpperCase(), x.name || '']));
     const themes = new Map(items.map((x) => [String(x.code || '').toUpperCase(), x.theme || '']));
@@ -22,7 +36,12 @@
     const n = Math.min(DAYS, pr.dates.length - 1), L = pr.dates.length;
     const stocks = [], skipped = [];
     for (const code of order) {
-      if (!/^\d[0-9A-Z]{3}$/.test(code)) { skipped.push({ code, name: names.get(code), why: '東証コードではない' }); continue; }
+      if (!/^\d[0-9A-Z]{3}$/.test(code)) {
+        const u = ((us && us.stocks) || {})[code];
+        if (!u || !u.d || !u.d.length) { skipped.push({ code, name: names.get(code), why: '米国株の株価データがまだ無い' }); continue; }
+        stocks.push({ code, name: names.get(code), theme: themes.get(code), ...usCol(u, pr.dates, n, us.fx) });
+        continue;
+      }
       const s = pr.stocks[code];
       if (!s) { skipped.push({ code, name: names.get(code), why: '株価データがまだ無い' }); continue; }
       const p = [];
@@ -44,6 +63,7 @@
   // 株価。前引けの行が出ているときは前日終値×(1+前引けの前日比)の概算
   function price(s, live) {
     let v = s.close;
+    if (s.us) return v == null ? '—' : '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (live && v && live.p[s.code] != null) v = v * (1 + live.p[s.code] / 100);
     if (v == null || isNaN(v)) return '—';
     const dec = live || !Number.isInteger(v) ? (v < 1000 ? 1 : 0) : 0;
@@ -94,6 +114,9 @@
   // 無ければ銘柄の theme がまとめ列の theme と同じものを束ねる
   const groupOf = (s, groups) => {
     const gs = groups || [];
+    // 米国株は全部「米国株」の枠(us:true のまとめ列)にまとめる(本人の指示 2026-12-07)
+    const usg = s.us && gs.find((g) => g.us);
+    if (usg) return usg.theme;
     const byCode = gs.find((g) => Array.isArray(g.codes) && g.codes.map((c) => String(c).toUpperCase()).includes(s.code));
     if (byCode) return byCode.theme;
     return s.theme && gs.some((g) => !Array.isArray(g.codes) && g.theme === s.theme) ? s.theme : null;
@@ -197,7 +220,7 @@
     for (const s of d.stocks) {
       const gk = groupOf(s, d.groups), m = gk ? members.get(gk) : null;
       // 銘柄を codes で指定したまとめ列(遠材料など)は、表に出る銘柄が1つでもまとめ列にする(本人の指示 2026-12-07)
-      const fixed = gk && (d.groups || []).some((g) => g.theme === gk && Array.isArray(g.codes));
+      const fixed = gk && (d.groups || []).some((g) => g.theme === gk && (Array.isArray(g.codes) || g.us));
       if (!m || (m.length < 2 && !fixed)) { cols.push({ kind: 'stock', s }); continue; }
       if (done.has(gk)) continue;
       done.add(gk);
@@ -384,7 +407,8 @@
         if (editing && !c.member) th.append(mover(s.code));
         // 銘柄名を押すと株探のチャートタブを別タブで開く
         const a = el('a', 'stk');
-        a.href = `https://kabutan.jp/stock/chart?code=${encodeURIComponent(s.code)}`;
+        a.href = s.us ? `https://us.kabutan.jp/stocks/${encodeURIComponent(s.code)}/chart`
+          : `https://kabutan.jp/stock/chart?code=${encodeURIComponent(s.code)}`;
         a.target = '_blank';
         a.rel = 'noopener';
         a.draggable = false;
@@ -393,7 +417,8 @@
         if (dot) cd.append(dot);
         a.append(el('span', s.name.length <= 6 ? 'nm nw' : 'nm', s.name), cd);
         th.append(a);
-        th.title = `${s.code} ${s.name}（株探のチャートを開く）`;
+        th.title = s.us ? `${s.code} ${s.name}（米国株・最新は米国 ${s.us_date} の終値。米国株かぶたんのチャートを開く）`
+          : `${s.code} ${s.name}（株探のチャートを開く）`;
         markName(th, topHits([s]));
         markRecent(th, [s], recentDays, liveRow ? live : null);
         head.append(th);
@@ -487,7 +512,8 @@
     };
     if (fresh) return show({ ...ts, groups: list.timeseries_groups || ts.groups || [] });
     root.querySelector('.ts-status').textContent = '株価ファイルから計算中…';
-    return get('./data_groups/prices.json').then((pr) => show(fromPrices(list, pr)));
+    return Promise.all([get('./data_groups/prices.json'), get('./data_groups/us_prices.json').catch(() => null)])
+      .then(([pr, us]) => show(fromPrices(list, pr, us)));
   }).catch(() => {
     root.querySelector('.ts-status').textContent = '取得できませんでした。再読み込みしてください。';
   });
