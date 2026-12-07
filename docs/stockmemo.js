@@ -27,6 +27,8 @@
   const LS_TOKEN = "kabulog_gh_token";
   const CODE_RE = /^[0-9][0-9][0-9][0-9A-Z]$/;
 
+  const LOCK_URL = new URL("data_lockup/lockup.json", scriptSrc).href;
+  let lockups = {};                       // IPOのロックアップ(build_lockup.py)。期限の31日前〜期限日に「!」を付ける
   let repo = { lists: {}, stocks: {} };   // memos.json の中身
   let loaded = false;
   const listeners = [];
@@ -164,6 +166,9 @@
 td.smemo-host{overflow:visible!important}
 a.smemo-klink{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}
 a.smemo-klink:hover{opacity:.75}
+.smemo-lock{display:inline-block;min-width:14px;height:14px;line-height:14px;border-radius:7px;margin:0 0 0 3px;padding:0 3px;
+  font:700 11px/14px system-ui,sans-serif;text-align:center;color:#1a1000;background:#ffb020;vertical-align:middle;cursor:pointer;flex:none;position:relative;top:-1px}
+.smemo-lock.now{background:#ff5a36;color:#fff}
 `;
   const nameLike = t => {
     t = (t || "").trim();
@@ -272,12 +277,43 @@ a.smemo-klink:hover{opacity:.75}
     }
   }
 
+  // ロックアップ期限が近い銘柄の ● の右に「!」(本人の指示 2026-12-07)。期限の31日前〜期限日。期限まで7日以内は赤
+  const LOCK_AHEAD = 31;
+  function lockInfo(code) {
+    const v = lockups[code];
+    if (!v) return null;
+    const t0 = new Date(today() + "T00:00:00");
+    const days = e => Math.round((new Date(e + "T00:00:00") - t0) / 864e5);
+    const hits = v.terms.filter(t => t.end && days(t.end) >= 0 && days(t.end) <= LOCK_AHEAD);
+    if (!hits.length) return null;
+    const near = Math.min(...hits.map(t => days(t.end)));
+    const lines = [`ロックアップ期限が近い：${v.name}（${code}・${v.listed}上場${v.offer ? "・公開価格" + v.offer.toLocaleString() + "円" : ""}）`];
+    for (const t of v.terms) {
+      const d = t.end ? days(t.end) : null;
+      lines.push(`${d != null && d >= 0 && d <= LOCK_AHEAD ? "▶ " : "　"}${t.holder} ${t.pct}：${t.text}${t.end ? "（期限の目安 " + t.end + (d >= 0 ? "・あと" + d + "日" : "・経過") + "）" : ""}${t.release && v.offer ? "／" + Math.round(v.offer * t.release).toLocaleString() + "円以上で期限前に解除" : ""}`);
+    }
+    lines.push("期限は上場日＋期間の目安（正式な日は目論見書）。出典 ipokiso.com");
+    return { near, title: lines.join("\n") };
+  }
+  function markLocks(doc) {
+    for (const b of doc.querySelectorAll(".smemo-dot")) {
+      const info = lockInfo(b.dataset.smemo);
+      let x = b.nextElementSibling && b.nextElementSibling.classList.contains("smemo-lock") ? b.nextElementSibling : null;
+      if (!info) { if (x) x.remove(); continue; }
+      if (!x) { x = doc.createElement("span"); x.className = "smemo-lock"; x.textContent = "!"; b.after(x); }
+      x.classList.toggle("now", info.near <= 7);
+      x.title = info.title;
+      x.setAttribute("aria-label", "ロックアップ期限まであと" + info.near + "日");
+    }
+  }
+
   function refreshDots(doc) {
     for (const b of doc.querySelectorAll(".smemo-dot")) {
       const h = hasMemo(b.dataset.smemo);
       b.classList.toggle("has", h);
       b.title = (h ? "メモあり" : "メモを書く") + "(" + b.dataset.smemo + ")";
     }
+    markLocks(doc);
   }
 
   function attach(doc) {
@@ -285,15 +321,17 @@ a.smemo-klink:hover{opacity:.75}
     docs.add(doc);
     const st = doc.createElement("style"); st.textContent = CSS; doc.head.appendChild(st);
     doc.addEventListener("click", ev => {
+      const lk = ev.target.closest && ev.target.closest(".smemo-lock");
+      if (lk) { ev.preventDefault(); ev.stopPropagation(); (doc.defaultView || window).alert(lk.title); return; }   // スマホは title が見えないので押したら出す
       const b = ev.target.closest && ev.target.closest(".smemo-dot");
       if (!b) return;
       ev.preventDefault(); ev.stopPropagation();
       open(b.dataset.smemo, b.dataset.smemoName);
     }, true);
     let timer = null;
-    const run = () => { timer = null; try { decorate(doc); } catch (e) { console.error(e); } };
+    const run = () => { timer = null; try { decorate(doc); markLocks(doc); } catch (e) { console.error(e); } };
     new MutationObserver(muts => {
-      if (muts.every(m => [...m.addedNodes].every(n => n.classList && n.classList.contains("smemo-dot")))) return;
+      if (muts.every(m => [...m.addedNodes].every(n => n.classList && (n.classList.contains("smemo-dot") || n.classList.contains("smemo-lock"))))) return;
       if (!timer) timer = setTimeout(run, 250);
     }).observe(doc.body, { childList: true, subtree: true, characterData: true });
     run();
@@ -452,6 +490,8 @@ a.smemo-klink:hover{opacity:.75}
     pendingCount: () => Object.keys(readPending()).length,
     hasToken: () => !!token(),
   };
-  const start = () => { attach(document); load(); };
+  const loadLocks = () => fetch(LOCK_URL + "?t=" + Math.floor(Date.now() / 36e5), { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null).then(j => { if (j && j.stocks) { lockups = j.stocks; for (const d of docs) markLocks(d); } }).catch(() => {});
+  const start = () => { attach(document); load(); loadLocks(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

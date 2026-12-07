@@ -208,6 +208,10 @@ footer a { color: var(--accent); }
 .tabgroup-new .tabgroup-label { color: var(--new); }
 .tab-home { display: none; }
 .tabgroup[hidden] { display: none; }
+/* 週次更新・その他・仮説検証等は横に並べる(本人の指示 2026-12-07)。開いたグループだけ1行を使う */
+.tabrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 9px 28px; }
+.tabrow > .tabgroup:has(.tabgroup-sub:not([hidden])) { flex-basis: 100%; }
+.tabrow > .tabgroup + .tabgroup .tabgroup-label { width: auto; white-space: nowrap; }
 .wkSmall { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 4px 10px; font-size: .88rem; }
 .wkSmall label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 32px; }
 .wkSmall input { width: 18px; height: 18px; accent-color: var(--accent); }
@@ -367,7 +371,7 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
 /* ---- 横画面モード(注目銘柄・期間騰落率)。スマホを横にすると自動で入り、縦に戻すと抜ける ---- */
 .landBtn { display: none; font: inherit; font-size: .8rem; color: var(--accent); background: var(--panel2);
   border: 1px solid var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
-@media (pointer: coarse), (max-width: 900px) { .landBtn { display: inline-block; } }
+@media (hover: none) and (pointer: coarse) { .landBtn { display: inline-block; } }   /* PC(マウス)では出さない */
 .embed-note .landBtn { float: right; margin: 0 0 6px 8px; }
 .subnav .landBtn { margin-left: auto; }
 #landExit { position: fixed; right: 18px; bottom: 18px; z-index: 50; font: inherit; font-size: .7rem; opacity: .85;
@@ -459,6 +463,7 @@ body.land #view-period td.name { max-width: 110px; }
         </div>
       </div>
     </div>
+    <div class="tabrow">
     <div class="tabgroup">
       <span class="tabgroup-label">週次更新</span>
       <div class="tabgroup-items">
@@ -468,10 +473,11 @@ body.land #view-period td.name { max-width: 110px; }
       </div>
     </div>
     <div class="tabgroup">
-      <span class="tabgroup-label ended">更新終了</span>
+      <span class="tabgroup-label ended">その他</span>
       <div class="tabgroup-items">
         <button class="tabgroup-toggle" id="endedToggle" type="button" aria-expanded="false" aria-controls="endedTabs"></button>
         <div class="tabgroup-sub" id="endedTabs" hidden>
+        <button class="tab" data-tab="fusei" title="個人的メモ・手動更新">不誠実株</button>
         <button class="tab is-ended" data-tab="kenshoyearly" title="2026-11-30掲載・自動更新なし">500億円以上の年間騰落率ランキング</button>
         <button class="tab is-ended" data-tab="tsetop5" title="2026-10-21掲載・自動更新なし">東証売買代金TOP5の推移</button>
         <button class="tab is-ended" data-tab="split">分割後1ヶ月騰落</button>
@@ -519,11 +525,6 @@ body.land #view-period td.name { max-width: 110px; }
         </div>
       </div>
     </div>
-    <div class="tabgroup">
-      <span class="tabgroup-label">個人的メモ</span>
-      <div class="tabgroup-items">
-<button class="tab" data-tab="fusei" title="個人的メモ・手動更新">不誠実株</button>
-      </div>
     </div>
   </nav>
 
@@ -5528,7 +5529,7 @@ markUpdates();
    スマホを横にしたときも、この2タブなら自動で入る。縦に戻すと抜ける。見出し・タブ・注釈を隠して表を画面いっぱいにする */
 (function () {
   const LAND_TABS = new Set(["bottomup", "period"]);
-  const phoneLand = matchMedia("(orientation: landscape) and (max-height: 500px)");
+  const phoneLand = matchMedia("(hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px)");   // PCの低い窓では入らない
   const exitBtn = document.getElementById("landExit");
   const cur = () => (document.querySelector(".tab.active") || {}).dataset?.tab;
   let manual = false;
@@ -5573,6 +5574,6 @@ markUpdates();
 <!-- 日付プルダウンに取得失敗日を赤く差し込む（売買代金ランキング / 15:24→引け分析） -->
 <script src="./fetchstatus.js" data-select="dateSel" defer></script>
 <script src="./fetchstatus.js" data-select="iaDateSel" defer></script>
-<script src="./stockmemo.js"></script>
+<script src="./stockmemo.js?v=20261207d"></script>
 </body>
 </html>
