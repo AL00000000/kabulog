@@ -441,6 +441,7 @@ body.land #view-period td.name { max-width: 110px; }
           </div>
           <div class="tabgroup-cat">
             <span class="tabgroup-cat-label">開示・イベント</span>
+          <button class="tab" data-tab="pu">適時開示PU</button>
           <button class="tab" data-tab="jigyou">事業整理の開示</button>
           <button class="tab" data-tab="ichioshi">イチオシ決算カレンダー</button>
           <button class="tab" data-tab="event">金融イベント</button>
@@ -817,6 +818,31 @@ body.land #view-period td.name { max-width: 110px; }
       本サイトのデータの正確性は保証されません。投資判断はご自身の責任で行ってください。
     </footer>
   </div><!-- /view-lowvolume -->
+
+  <div id="view-pu" hidden>
+    <div class="toolbar">
+      <span><label>日付</label><select id="puDateSel"></select></span>
+      <span><label>区分</label><select id="puKind"><option value="">すべて</option><option>ロング候補</option><option>見張り</option><option>ショート候補</option></select></span>
+      <span class="stat" id="puStat"></span>
+    </div>
+    <div class="banner" id="puBanner">読み込み中…</div>
+    <div class="hintRow">
+      <div class="hint"><b>前の営業日の引け後までに出た適時開示を Claude が毎朝読み、伝える価値のあるものを1日最大4銘柄だけ選んだタブ</b>です（毎朝05:00ごろ更新）。対象は<b>時価総額500億円超</b>だけで、自己株式の取得状況・役員人事・月次の売上速報などの定型の開示は読む前に外しています。<br>
+      選ぶ基準：<b>EPSが伸びるだけでは選ばず、PERが伸びる（またはしぼむ）材料と解釈があるもの</b>。業態変化・利益率の段差的な改善・損益分岐点を超えた新事業・資本政策の大転換・AI関連と、AI以外で資金が向かうテーマを加点。<b>機関が買えるか</b>（売買代金・信用の比率）も見ます。事業整理は加点だけで、単独では選びません。<br>
+      優先順位は <span class="rec">ロング候補</span> → <span class="rec">見張り</span>（監視リストの銘柄に出た開示）→ <span class="rec">ショート候補</span>（天井のサインが2つ以上重なったときだけ）。<br>
+      「解釈」の欄は Claude の推論で、検証していません。数字は開示本文と TradingView の前日の値です。</div>
+    </div>
+    <div class="tablecard">
+      <table id="puTbl">
+        <thead><tr><th>区分</th><th>銘柄</th><th>開示</th><th>要点（開示の数字）</th><th>解釈（なぜPERが動きうるか）</th><th>機関が買えるか</th></tr></thead>
+        <tbody id="puBody"><tr><td class="loading" colspan="6">読み込み中…</td></tr></tbody>
+      </table>
+    </div>
+    <footer>
+      適時開示: <a href="https://www.release.tdnet.info/inbs/I_main_00.html" target="_blank" rel="noopener">TDnet(東京証券取引所)</a> / 時価総額・売買代金: TradingView / 選定と解釈: Claude（AI）。<br>
+      AIによる選定・解釈です。誤りがあります。本サイトのデータの正確性は保証されません。投資判断はご自身の責任で行ってください。
+    </footer>
+  </div><!-- /view-pu -->
 
   <div id="view-jigyou" hidden>
     <div class="toolbar">
@@ -3433,6 +3459,44 @@ async function jgInit() {
 }
 
 
+/* ---- 適時開示PU（Claudeが毎朝選ぶ最大4銘柄） ---- */
+let puData = null, puInited = false;
+const puEsc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function puRender() {
+  const day = (puData.days || []).find(d => d.date === document.getElementById("puDateSel").value);
+  const kind = document.getElementById("puKind").value;
+  const picks = ((day && day.picks) || []).filter(p => !kind || p.kind === kind);
+  document.getElementById("puBanner").innerHTML = day
+    ? "<b>" + day.date + "</b> の朝の報告：未読の開示 <b>" + (day.read_total ?? "-") + "</b>件 → 500億円超・定型以外 <b>"
+      + (day.candidates ?? "-") + "</b>件を読んで <b>" + (day.picks || []).length + "</b>銘柄"
+      + (day.note ? "<br>" + puEsc(day.note) : "") + " / 作成: " + puEsc(day.as_of || "-")
+    : "データがありません";
+  document.getElementById("puStat").innerHTML = "表示 <b>" + picks.length + "</b>";
+  document.getElementById("puBody").innerHTML = picks.length ? picks.map(p =>
+    "<tr><td><span class=\"rec\">" + puEsc(p.kind) + "</span></td>"
+    + '<td><a href="https://kabutan.jp/stock/?code=' + encodeURIComponent(p.code) + '" target="_blank" rel="noopener">'
+    + puEsc(p.code) + " " + puEsc(p.name) + "</a><br><small>時価" + puEsc(p.mcap_oku) + "億 / PER" + puEsc(p.per ?? "-")
+    + (p.watch ? "<br>監視: " + puEsc(p.watch) : "") + "</small></td>"
+    + "<td>" + (p.disclosures || []).map(d => '<a href="' + puEsc(d.url) + '" target="_blank" rel="noopener">'
+      + puEsc(d.title) + "</a> <small>" + puEsc(d.when || "") + "</small>").join("<br>") + "</td>"
+    + "<td>" + puEsc(p.facts) + "</td><td>" + puEsc(p.why) + "</td><td>" + puEsc(p.institutional) + "</td></tr>"
+  ).join("") : '<tr><td class="loading" colspan="6">' + (day && day.note ? puEsc(day.note) : "この日は伝える価値のある開示がありませんでした") + "</td></tr>";
+}
+async function puInit() {
+  try {
+    const r = await fetch("data_pu/data.json", { cache: "no-cache" });
+    puData = r.ok ? await r.json() : { days: [] };
+    const sel = document.getElementById("puDateSel");
+    sel.innerHTML = (puData.days || []).map(d => '<option value="' + d.date + '">' + d.date + "</option>").join("");
+    sel.onchange = puRender;
+    document.getElementById("puKind").onchange = puRender;
+    puRender();
+  } catch (e) {
+    document.getElementById("puBanner").innerHTML = '<span class="err">読み込みエラー: ' + e + "</span>";
+  }
+}
+
+
 /* ---- 市場活況度(東証3市場の売買代金) ---- */
 let tvData = null, tvInited = false, tvRange = 20;
 
@@ -5238,7 +5302,7 @@ const VIEW_ID = {
   yori: "view-yori", minute: "view-minute", min5: "view-min5", sector: "view-sector",
   stop: "view-stop", stoplow: "view-stoplow", streaks: "view-streaks",
   pts: "view-pts", watch: "view-watch", ichioshi: "view-ichioshi", shinyo: "view-shinyo",
-  newhigh: "view-newhigh", lowvolume: "view-lowvolume", jigyou: "view-jigyou",
+  newhigh: "view-newhigh", lowvolume: "view-lowvolume", jigyou: "view-jigyou", pu: "view-pu",
   jukyu: "view-jukyu",
   uchu: "view-uchu", topix: "view-topix", turnover: "view-turnover", period: "view-period",
   wk: "view-wk", fx: "view-fx",
@@ -5260,6 +5324,7 @@ function switchTab(name) {
   if (name === "newhigh" && !nhInited) { nhInited = true; nhInit(); }
   if (name === "lowvolume" && !lvInited) { lvInited = true; lvInit(); }
   if (name === "jigyou" && !jgInited) { jgInited = true; jgInit(); }
+  if (name === "pu" && !puInited) { puInited = true; puInit(); }
   if (name === "turnover" && !tvInited) { tvInited = true; tvInit(); }
   if (name === "selran" && !srInited) { srInited = true; srInit(); }
   if (name === "baibai" && !bbInited) { bbInited = true; bbInit(); }
@@ -5320,6 +5385,7 @@ const FEEDS = {
   newhigh:  { kind: "index", url: "./data_newhigh/index.json", freq: "daily" },
   lowvolume: { kind: "index", url: "./data_lowvolume/index.json", freq: "daily" },
   jigyou:   { kind: "index", url: "./data_jigyou/index.json", freq: "daily" },
+  pu:       { kind: "field", url: "./data_pu/data.json", field: "updated", freq: "daily" },
   activist: { kind: "field", url: "./data_activist/data.json", field: "updated", freq: "daily" },
   po: { kind: "field", url: "./data_po/data.json", field: "updated", freq: "daily" },
   shinshin: { kind: "field", url: "./data_shinshin/data.json", field: "updated", freq: "daily" },
