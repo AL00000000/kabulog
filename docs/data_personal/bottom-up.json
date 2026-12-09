@@ -315,6 +315,24 @@
       "checked_at": "",
       "listed_from": "",
       "listing_source_url": ""
+    },
+    {
+      "name": "ノタ（Nota）",
+      "code": "NOTA",
+      "yahoo": "486990.KQ",
+      "market": "KOSDAQ",
+      "approach": "",
+      "theme": "韓国株",
+      "bullish": "",
+      "bearish": "",
+      "facts": "「NOTA」はYahooの銘柄検索で韓国KOSDAQのNota Inc.（486990.KQ）が該当。AIモデルの軽量化・最適化の会社。本人の指定は「NOTA」の4文字のみで、この銘柄で合っているかは未確認（Claudeの推定）。",
+      "next_check": "",
+      "source_url": "https://finance.yahoo.com/quote/486990.KQ/",
+      "source_note": "本人の指示（2026-12-10・「注目銘柄 NOTA追加」）",
+      "recorded_at": "2026-12-10",
+      "checked_at": "",
+      "listed_from": "",
+      "listing_source_url": ""
     }
   ],
   "timeseries_order": [
@@ -370,6 +388,15 @@
       "sort": "tv",
       "us": true,
       "note": "東証コードでない銘柄（米国のティッカー）は全部この枠にまとめる（本人の指示・2026-12-07）。値は米国の取引日の前日比で、東証の日付Dの行には「Dの朝までに終わった米国の取引」を入れる。売買代金はドル×その日のドル円で円にした概算"
+    },
+    {
+      "theme": "韓国株",
+      "label": "韓国株",
+      "sort": "tv",
+      "codes": [
+        "NOTA"
+      ],
+      "note": "韓国の銘柄（ウォン建て）。KOSDAQは東証と同じ15:30に引けるので、東証の日付Dの行にはDの終値を入れる。売買代金はその日のウォン円で円にした概算"
     }
   ],
   "timeseries_groups_note": "同じテーマの銘柄を1列にまとめ、押すと開いて個別の列が出る（本人の指定・2026-12-04）。まとめた列の値は、構成銘柄の前日比%の単純平均（AIが決めた）。売買代金は構成銘柄の合計。 sort:\"tv\" を付けたまとめ列は、開いたときの構成銘柄を20日平均売買代金の多い順に左から並べる（毎日の数字で自動的に並び替わる）。"

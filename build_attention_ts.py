@@ -31,11 +31,13 @@ def us_col(u, dates, n, fx):
     """米国株を東証の日付に当てはめる。東証の日付Dには「Dより前に終わった最後の米国の取引日」の終値を使う
     (米国の取引は日本時間の翌朝に終わるため)。その間に米国の取引が無ければ空欄。"""
     ud, uc, uv = u["d"], u["c"], u["v"]
+    same = bool(u.get("same_day"))          # アジアの市場は東証と同じ日付の終値
+    fx = u.get("fx") or fx
 
     def idx(day):
         k = -1
         for j, x in enumerate(ud):
-            if x < day:
+            if x < day or (same and x == day):
                 k = j
         return k
 
@@ -47,7 +49,8 @@ def us_col(u, dates, n, fx):
     if fx and ud:
         k = len(ud)
         tv = round(sum(uc[j] * uv[j] for j in range(max(0, k - 20), k)) / min(20, k) * fx / 1e6, 1)
-    return {"close": uc[-1] if uc else None, "tv": tv, "p": pct, "us": True, "us_date": ud[-1] if ud else None}
+    return {"close": uc[-1] if uc else None, "tv": tv, "p": pct, "us": True, "us_date": ud[-1] if ud else None,
+            "cur": u.get("cur") or "USD", "sym": u.get("sym") or ""}
 
 
 def build():
@@ -69,7 +72,7 @@ def build():
         if not re.fullmatch(r"\d[0-9A-Z]{3}", code):
             u = (us.get("stocks") or {}).get(code)
             if not u or not u.get("d"):
-                skipped.append({"code": code, "name": names[code], "why": "米国株の株価データがまだ無い"})
+                skipped.append({"code": code, "name": names[code], "why": "海外株の株価データがまだ無い"})
                 continue
             cols.append({"code": code, "name": names[code], "theme": themes[code], **us_col(u, dates, n, us.get("fx"))})
             continue

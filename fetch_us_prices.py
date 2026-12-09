@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""「注目銘柄」タブの米国株(東証コードでない銘柄)の日足を Yahoo から取る。
+"""「注目銘柄」タブの海外株(東証コードでない銘柄)の日足を Yahoo から取る。
+米国株はティッカーをそのまま、それ以外は items の "yahoo" に Yahoo の記号を書く(例: NOTA → 486990.KQ)。
+通貨は Yahoo の meta.currency を見て、円換算のレート(USD→JPY=X、KRW→KRWJPY=X)を銘柄ごとに持たせる。
+アジア(日本時間で東証の引けまでに終わる市場)は same_day=true で、東証の日付と同じ日の終値を当てはめる。
 
 入力: docs/data_personal/bottom-up.json(items の code が東証コードの形でないもの＝米国のティッカー)
 出力: docs/data_groups/us_prices.json
@@ -32,14 +35,22 @@ def chart(sym):
                 res = json.load(r)["chart"]["result"][0]
             q = res["indicators"]["quote"][0]
             tz = datetime.timezone(datetime.timedelta(seconds=res["meta"].get("gmtoffset", 0)))
+            meta = res["meta"]
             d, c, v = [], [], []
-            for t, cl, vo in zip(res["timestamp"], q["close"], q["volume"]):
+            rows = list(zip(res["timestamp"], q["close"], q["volume"]))
+            # 韓国株などは最新日の日足が終値 None で来ることがある(2026-12-10 確認)。同じ日の meta の現在値で埋める
+            if rows and rows[-1][1] is None and meta.get("regularMarketPrice") and meta.get("regularMarketTime"):
+                day = lambda x: datetime.datetime.fromtimestamp(x, tz).date()  # noqa: E731
+                if day(rows[-1][0]) == day(meta["regularMarketTime"]):
+                    rows[-1] = (rows[-1][0], meta["regularMarketPrice"], rows[-1][2] or meta.get("regularMarketVolume") or 0)
+            for t, cl, vo in rows:
                 if cl is None:
                     continue
                 d.append(datetime.datetime.fromtimestamp(t, tz).date().isoformat())
                 c.append(round(cl, 4))
                 v.append(vo or 0)
-            return {"d": d, "c": c, "v": v}
+            return {"d": d, "c": c, "v": v, "cur": meta.get("currency") or "USD",
+                    "gmtoffset": meta.get("gmtoffset", 0)}
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(1)
@@ -48,8 +59,9 @@ def chart(sym):
 
 def main():
     lst = json.loads(LIST.read_text(encoding="utf-8"))
-    codes = [str(x.get("code") or "").upper() for x in lst.get("items") or []]
-    codes = [c for c in dict.fromkeys(codes) if c and not TSE.fullmatch(c)]
+    items = lst.get("items") or []
+    syms = {str(x.get("code") or "").upper(): x.get("yahoo") or str(x.get("code") or "").upper() for x in items}
+    codes = [c for c in dict.fromkeys(syms) if c and not TSE.fullmatch(c)]
     old = {}
     if OUT.exists():
         try:
@@ -59,7 +71,8 @@ def main():
     stocks = {}
     for c in codes:
         try:
-            stocks[c] = chart(c)
+            stocks[c] = chart(syms[c])
+            stocks[c]["sym"] = syms[c]
         except Exception as e:  # noqa: BLE001
             print(f"  {c}: 取得失敗 {e}", flush=True)
             if c in (old.get("stocks") or {}):
@@ -71,6 +84,17 @@ def main():
     except Exception as e:  # noqa: BLE001
         print(f"  ドル円: 取得失敗 {e}", flush=True)
         fx = old.get("fx")
+    rates = {"USD": fx}
+    for st in stocks.values():
+        cur = st.get("cur") or "USD"
+        if cur not in rates:
+            try:
+                rates[cur] = chart(f"{cur}JPY=X")["c"][-1]
+            except Exception as e:  # noqa: BLE001
+                print(f"  {cur}円: 取得失敗 {e}", flush=True)
+                rates[cur] = None
+        st["fx"] = rates[cur]
+        st["same_day"] = st.get("gmtoffset", 0) >= 8 * 3600     # アジアの市場は東証と同じ日付で当てはめる
     out = {"updated": datetime.datetime.now().isoformat(timespec="seconds"), "fx": fx, "stocks": stocks}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"us_prices.json: {len(stocks)} 銘柄 / ドル円 {fx}", flush=True)
