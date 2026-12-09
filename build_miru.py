@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""「見るべき指数」タブのデータ(金・原油の日足 1年分)を作り、最後に build_cds.py(AI関連企業のCDS)を呼ぶ。
+"""「見るべき指数」タブのデータ(金・原油・ビットコインの日足 1年分)を作り、最後に build_cds.py(AI関連企業のCDS)を呼ぶ。
 
 出力: docs/data_miru/data.json
       {"updated": 最新の日付, "fetched": 取得時刻, "series": {key: {"name", "unit", "group", "d": [日付], "c": [終値]}}}
@@ -24,6 +24,7 @@ SERIES = [
     ("gold", "GC=F", "金先物（NY・期近）", "ドル/トロイオンス", "gold"),
     ("wti", "CL=F", "WTI原油先物（期近）", "ドル/バレル", "oil"),
     ("brent", "BZ=F", "北海ブレント原油先物（期近）", "ドル/バレル", "oil"),
+    ("btc", "BTC-USD", "ビットコイン", "ドル", "btc"),
 ]
 
 

@@ -38,7 +38,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
 <body>
 <header class="top band"><div class="wrap">
 <h1>見るべき指数</h1>
-<p>AI関連企業のCDS（5年）・金・原油の日々の動き。毎朝 9:30 更新（前日の米国の取引まで）</p>
+<p>AI関連企業のCDS（5年）・金・原油・ビットコインの日々の動き。毎朝 9:30 更新（前日の米国の取引まで）</p>
 </div></header>
 <main class="main band"><div class="wrap">
 <div class="ctrl">
@@ -53,7 +53,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
 <p class="note">
 <b>CDS（5年）</b>：その会社が倒産したときに損失を肩代わりしてもらう保険料（年率・bp＝0.01%）。<b>上がる＝市場がその会社の倒産を心配している</b>。最新値で150bp以上（ハイイールド債の水準）と未満（投資適格債の水準）に分けて表示。<br>
 取得元は DTCC の公開約定データ（米国の規制で公開されるスワップの約定の速報。米国の当事者が絡む約定だけ）。1日の値はその日に約定した5年物の中央値で、<b>約定の無い日は点が無く、前後を線でつないでいます</b>。約定の多くはスプレッドではなく「標準クーポン100bp/500bp＋前払い金」の形で載るので、ISDA標準に近い計算（回収率40%）でスプレッドに直しています。2026-12-04の値は報道・画像の数字と数bp以内で一致（CoreWeaveのみ約25bp高め）。北米ハイイールド/投資適格は指数CDS（CDX HY / CDX IG）。iTraxx Japan は JPX の利用条件で蓄積・再配信が禁止されているため載せていません。データは2025年12月から。<br>
-<b>金</b>：ニューヨークの金先物（期近）の終値、ドル/トロイオンス。<b>原油</b>：WTI（米国）と北海ブレント（欧州）の原油先物（期近）の終値、ドル/バレル。Yahoo Finance の日足。期近の先物は限月の乗り換えで値が飛ぶことがあります。
+<b>金</b>：ニューヨークの金先物（期近）の終値、ドル/トロイオンス。<b>原油</b>：WTI（米国）と北海ブレント（欧州）の原油先物（期近）の終値、ドル/バレル。Yahoo Finance の日足。期近の先物は限月の乗り換えで値が飛ぶことがあります。<b>ビットコイン</b>：Yahoo Finance の BTC-USD（ドル建て）の日足。土日も動くので、前日比は前の暦日との比較です。
 </p>
 </div></main>
 <script>
@@ -155,6 +155,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
     for (const c of [
       { title: '金', sub: 'NY金先物・ドル/トロイオンス', keys: ['gold'] },
       { title: '原油', sub: 'WTI・ブレント先物・ドル/バレル', keys: ['wti', 'brent'] },
+      { title: 'ビットコイン', sub: 'BTC-USD・ドル', keys: ['btc'], color: '#f7931a' },
     ]) {
       const card = el('section', 'card');
       card.append(el('h2', '', c.title), el('p', 'sub', c.sub));
@@ -164,11 +165,11 @@ svg text.lab{font-size:11.5px;font-weight:500}
         if (!s) continue;
         const i0 = Math.max(0, s.d.findIndex((d) => d >= cut));
         const d = s.d.slice(i0), v = s.c.slice(i0);
-        const color = ['#d9a400', '#1d8a5a', '#2f7fd1'][ci++ % 3];
-        lines.push({ d, v, color, label: s.sym, dec: v[v.length - 1] >= 1000 ? 1 : 2 });
+        const color = c.color || ['#d9a400', '#1d8a5a', '#2f7fd1'][ci++ % 3];
+        lines.push({ d, v, color, label: s.sym, dec: v[v.length - 1] >= 10000 ? 0 : v[v.length - 1] >= 1000 ? 1 : 2 });
         const last = s.c[s.c.length - 1], prev = s.c[s.c.length - 2], dd = pct(prev, last), dr = pct(v[0], last);
         const box = el('span'), sw = el('span', 'sw'); sw.style.background = color;
-        box.append(sw, `${s.name} `, el('b', '', num(last, last >= 1000 ? 1 : 2)), ' ');
+        box.append(sw, `${s.name} `, el('b', '', num(last, last >= 10000 ? 0 : last >= 1000 ? 1 : 2)), ' ');
         box.append(el('span', dd > 0 ? 'up' : dd < 0 ? 'dn' : '', `前日比 ${sgn(dd)}`), '・', el('span', dr > 0 ? 'up' : dr < 0 ? 'dn' : '', `期間 ${sgn(dr, 1)}`));
         box.title = `${s.sym}・最新 ${s.d[s.d.length - 1]}・${s.unit}`;
         vals.append(box);
@@ -186,7 +187,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
     if (mkt) mktCards(grid);
     const u = [];
     if (cds) u.push(`CDS 最新 ${cds.updated}`);
-    if (mkt) u.push(`金・原油 最新 ${mkt.updated}`);
+    if (mkt) u.push(`金・原油・BTC 最新 ${mkt.updated}`);
     document.getElementById('upd').textContent = u.join('　') || '取得できませんでした。再読み込みしてください。';
   }
 
