@@ -173,6 +173,7 @@ def main():
     caps = fp.market_caps(fp.load_json(fp.SHARES, {}) or {},
                           fp.load_json(fp.RAWCLOSE, {}) or {})
 
+    watch = {c for c, _ in (fp.bottomup_group().get("注目銘柄") or [])}
     series, missing, refreshed = {}, 0, []
     for i, code in enumerate(codes, 1):
         c5, sh = cached_5y(code, fetch), short.get(code) or []
@@ -182,7 +183,8 @@ def main():
             refreshed.append(code)
         bars = fp.fix_jumps(merge(c5, sh))
         bars = [b for b in bars if b[0] >= START and b[1]]
-        if len(bars) < 2:
+        # 上場初日の銘柄は日足が1本しかない。注目銘柄に入れたものだけは1本でも載せる(前日比は空欄、終値は出る)
+        if len(bars) < (1 if code in watch else 2):
             missing += 1
             continue
         series[code] = bars
