@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "events": [
   {
    "date": "2021-01-28",
@@ -1309,7 +1309,7 @@
   {
    "date": "2026-12-09",
    "time": "上場日",
-   "name": "IPO ＮＯＴＡ（株）",
+   "name": "IPO ＮＯＴＡ（株）代表者インタビュー",
    "country": "JP",
    "note": "673A・上場承認 2026/11/06",
    "source": "ipo",
@@ -1323,15 +1323,6 @@
    "note": "December 8-9* の最終日 14:00 ET",
    "source": "fomc",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
-  },
-  {
-   "date": "2026-12-10",
-   "time": "06:00頃",
-   "name": "決算 ブロードコム",
-   "country": "US",
-   "note": "AVGO・日程確定(Yahoo)",
-   "source": "kessan",
-   "url": "https://finance.yahoo.com/quote/AVGO/"
   },
   {
    "date": "2026-12-10",
@@ -1622,6 +1613,15 @@
    "url": "https://www.stat.go.jp/data/roudou/pdf/kohyo26.pdf"
   },
   {
+   "date": "2027-03-04",
+   "time": "06:00頃",
+   "name": "決算 ブロードコム",
+   "country": "US",
+   "note": "AVGO・日程確定(Yahoo)",
+   "source": "kessan",
+   "url": "https://finance.yahoo.com/quote/AVGO/"
+  },
+  {
    "date": "2027-03-05",
    "time": "22:30",
    "name": "米雇用統計",
@@ -1653,7 +1653,7 @@
    "time": "03:00",
    "name": "FOMC 政策金利発表",
    "country": "US",
-   "note": "March 16-17 の最終日 14:00 ET",
+   "note": "March 16-17* の最終日 14:00 ET",
    "source": "fomc",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
   },
@@ -1788,7 +1788,7 @@
    "time": "03:00",
    "name": "FOMC 政策金利発表",
    "country": "US",
-   "note": "June 8-9 の最終日 14:00 ET",
+   "note": "June 8-9* の最終日 14:00 ET",
    "source": "fomc",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
   },
@@ -1950,7 +1950,7 @@
    "time": "03:00",
    "name": "FOMC 政策金利発表",
    "country": "US",
-   "note": "September 14-15 の最終日 14:00 ET",
+   "note": "September 14-15* の最終日 14:00 ET",
    "source": "fomc",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
   },
@@ -2040,7 +2040,7 @@
    "time": "04:00",
    "name": "FOMC 政策金利発表",
    "country": "US",
-   "note": "November 16-17 の最終日 14:00 ET",
+   "note": "November 16-17* の最終日 14:00 ET",
    "source": "fomc",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
   },
