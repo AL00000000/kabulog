@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公募割れ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--head:light-dark(#1d3a5c,#16304d);--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--soft:light-dark(#f4f6f8,#16202b);--hit:light-dark(#fff4d6,#3a3112)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{background:var(--band);color:#fff;padding-top:24px;padding-bottom:18px}
+.top h1{margin:0;font-weight:900;font-size:clamp(26px,4.5vw,40px);line-height:1.1}
+.top p{margin:8px 0 0;color:#c9d6e4;font-size:13.5px}
+.wrap{max-width:1240px;margin:0 auto}
+.main{padding-block:16px 40px}
+h2{font-size:18px;font-weight:900;margin:22px 0 8px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;font-size:13.5px}
+.ctrl select{font:inherit;font-size:13.5px;padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);min-height:32px}
+#upd,.cnt{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:auto;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{background:var(--soft);font-weight:700;font-size:12.5px;position:sticky;top:0}
+td.l,th.l{text-align:left}
+td.nm{white-space:normal;min-width:150px;max-width:230px}
+tbody tr:last-child td{border-bottom:0}
+tr.recent td{background:var(--hit)}
+.new{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:#d23;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.dn{color:var(--down);font-weight:700}.up{color:var(--up)}
+.cd{color:var(--mute);font-size:12px;margin-left:6px}
+a{color:inherit}
+.bar{display:inline-block;height:9px;background:var(--down);border-radius:2px;vertical-align:middle;margin-left:6px;opacity:.75}
+.how{font-size:12px;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);line-height:1.7;margin:18px 0 0}
+.note b{color:var(--ink)}
+#years td:first-child{font-weight:700}
+#years tr{cursor:pointer}
+#years tr[aria-current=true] td{background:var(--hit)}
+</style></head>
+<body>
+<header class="top band"><div class="wrap">
+<h1>公募割れ</h1>
+<p>IPOの初値が公募価格（公開価格）を下回った銘柄の履歴（2011年〜）。毎日 19:30 に確認し、新しく出たら株ログのタブに NEW が付きます。</p>
+</div></header>
+<main class="main band"><div class="wrap">
+<div class="ctrl"><span id="upd">読み込み中…</span></div>
+
+<h2>公募割れの一覧</h2>
+<div class="ctrl">
+  <label>年 <select id="fy"><option value="">全期間</option></select></label>
+  <label>市場 <select id="fm"><option value="">すべて</option></select></label>
+  <label>並び <select id="fs"><option value="date">上場日の新しい順</option><option value="pct">割れ幅の大きい順</option></select></label>
+  <span class="cnt" id="cnt"></span>
+</div>
+<div class="scroll"><table>
+<thead><tr><th class="l">上場日</th><th class="l">銘柄</th><th class="l">市場</th><th>仮条件</th><th>公募価格</th><th>初値</th><th class="l">初値の公募比</th></tr></thead>
+<tbody id="list"></tbody></table></div>
+
+<h2>年ごとの件数</h2>
+<div class="scroll"><table id="years">
+<thead><tr><th class="l">年</th><th>IPO</th><th>公募割れ</th><th class="l">割れ率</th><th>公募と同値</th><th>初値の公募比（中央値）</th></tr></thead>
+<tbody></tbody></table></div>
+<p class="how">年の行を押すと、上の一覧がその年だけになります。</p>
+
+<p class="note">
+<b>公募割れ</b>：上場初日（初値が付かなければ付いた日）の初値が公募価格を下回ったもの。公募価格と同じ値で付いたものは「公募と同値」として別に数え、一覧には入れていません。<br>
+<b>仮条件の列</b>：公募価格が仮条件の上限で決まったか、下限で決まったか。需要が弱いと下限で決まりやすく、公募割れも出やすくなります。<br>
+取得元は IPO基礎知識（ipokiso.com）の年別一覧で、上場中止や初値の付いていない銘柄は数えていません。TOKYO PRO Market など一覧に載らない上場は含みません。銘柄コードは後に別の会社へ振り直されることがあるので、古い銘柄の株探リンクは別会社を指す場合があります。黄色の行は上場から14日以内です。
+</p>
+</div></main>
+<script>
+(function () {
+  'use strict';
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const yen = (v) => v == null ? '—' : v.toLocaleString('ja-JP') + '円';
+  const sg = (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  const fy = document.getElementById('fy'), fm = document.getElementById('fm'), fs = document.getElementById('fs');
+  let rows = [];
+  const today = new Date();
+  const daysAgo = (d) => (today - new Date(d + 'T00:00:00+09:00')) / 864e5;
+
+  // 公募価格が仮条件のどこで決まったか
+  function how(r) {
+    const n = (r.kari || '').replace(/[.,]/g, '').match(/\d+(\.\d+)?/g);
+    if (!n || n.length < 2 || r.kobo == null) return '';
+    const lo = +n[0], hi = +n[n.length - 1];
+    if (r.kobo === hi) return '上限';
+    if (r.kobo === lo) return '下限';
+    if (r.kobo > hi) return '上限超え';
+    if (r.kobo < lo) return '下限割れ';
+    return '範囲内';
+  }
+
+  function list() {
+    const y = fy.value, m = fm.value;
+    let xs = rows.filter((r) => r.pct < 0 && (!y || r.date.startsWith(y)) && (!m || r.market === m));
+    xs = fs.value === 'pct' ? xs.slice().sort((a, b) => a.pct - b.pct) : xs;
+    const tb = document.getElementById('list');
+    tb.replaceChildren();
+    const mx = Math.max(10, ...xs.map((r) => -r.pct));
+    for (const r of xs) {
+      const tr = el('tr', daysAgo(r.date) <= 14 ? 'recent' : '');
+      const d = el('td', 'l', r.date);
+      if (daysAgo(r.date) <= 7) d.append(el('span', 'new', 'NEW'));
+      const nm = el('td', 'l nm');
+      const a = el('a', '', r.name); a.href = `https://kabutan.jp/stock/chart?code=${encodeURIComponent(r.code)}`; a.target = '_blank'; a.rel = 'noopener';
+      nm.append(a);
+      const cd = el('span', 'cd'); const b = el('a', '', r.code); b.href = r.url || '#'; b.target = '_blank'; b.rel = 'noopener'; b.title = 'IPO基礎知識の銘柄ページ'; cd.append(b); nm.append(cd);
+      const k = el('td'); k.append(r.kari || '—'); const h = how(r); if (h) k.append(el('span', 'how', `（${h}）`));
+      const p = el('td', 'l'); p.append(el('span', 'dn', sg(r.pct))); const bar = el('span', 'bar'); bar.style.width = Math.round(-r.pct / mx * 90) + 'px'; p.append(bar);
+      const mk = el('td', 'l', r.market); if (r.market_raw && r.market_raw !== r.market) mk.title = r.market_raw;
+      tr.append(d, nm, mk, k, el('td', '', yen(r.kobo)), el('td', '', yen(r.hatsune)), p);
+      tb.append(tr);
+    }
+    if (!xs.length) { const tr = el('tr'); const td = el('td', 'l', '該当なし'); td.colSpan = 7; tr.append(td); tb.append(tr); }
+    const all = rows.filter((r) => (!y || r.date.startsWith(y)) && (!m || r.market === m));
+    document.getElementById('cnt').textContent = `${xs.length}件（同じ条件のIPO ${all.length}社のうち ${all.length ? (xs.length / all.length * 100).toFixed(1) : 0}%）`;
+    for (const tr of document.querySelectorAll('#years tbody tr')) tr.setAttribute('aria-current', String(tr.dataset.y === y));
+  }
+
+  function years() {
+    const by = new Map();
+    for (const r of rows) { const y = r.date.slice(0, 4); if (!by.has(y)) by.set(y, []); by.get(y).push(r); }
+    const tb = document.querySelector('#years tbody');
+    for (const [y, xs] of [...by].sort((a, b) => b[0].localeCompare(a[0]))) {
+      const w = xs.filter((r) => r.pct < 0).length, e = xs.filter((r) => r.pct === 0).length;
+      const ps = xs.map((r) => r.pct).sort((a, b) => a - b), med = ps.length % 2 ? ps[(ps.length - 1) / 2] : (ps[ps.length / 2 - 1] + ps[ps.length / 2]) / 2;
+      const tr = el('tr'); tr.dataset.y = y;
+      const rate = el('td', 'l', (w / xs.length * 100).toFixed(1) + '%'); const bar = el('span', 'bar'); bar.style.width = Math.round(w / xs.length * 200) + 'px'; rate.append(bar);
+      tr.append(el('td', 'l', y + (y === String(today.getFullYear()) ? '（途中）' : '')), el('td', '', xs.length + '社'), el('td', '', w + '社'), rate, el('td', '', e + '社'), el('td', '', sg(med)));
+      tr.addEventListener('click', () => { fy.value = fy.value === y ? '' : y; list(); });
+      tb.append(tr);
+      fy.append(new Option(y + '年', y));
+    }
+  }
+
+  fetch('./data_kobowari/data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+    rows = d.rows || [];
+    const w = rows.filter((r) => r.pct < 0);
+    document.getElementById('upd').textContent = `最新の公募割れ ${d.updated || '—'}・全期間 IPO ${rows.length}社のうち公募割れ ${w.length}社（${(w.length / rows.length * 100).toFixed(1)}%）・確認 ${String(d.fetched || '').replace('T', ' ').slice(0, 16)}`;
+    for (const m of [...new Set(rows.map((r) => r.market))].sort()) fm.append(new Option(m, m));
+    years();
+    list();
+  }).catch(() => { document.getElementById('upd').textContent = '読み込めませんでした。再読み込みしてください。'; });
+  for (const s of [fy, fm, fs]) s.addEventListener('change', list);
+})();
+</script>
+</body></html>
