@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-12",
  "source": "https://www.ipokiso.com/company/",
  "note": "期限は上場日+期間の目安。正式な日は目論見書による。releaseは公開価格の何倍で解除か",
  "stocks": {
@@ -24,184 +24,6 @@
      "text": "180日間",
      "fund": false,
      "end": "2026-05-16",
-     "release": null
-    }
-   ]
-  },
-  "420A": {
-   "code": "420A",
-   "name": "ファイントゥデイホールディングス",
-   "listed": "2025-11-05",
-   "offer": null,
-   "url": "https://www.ipokiso.com/company/2025/finetoday.html",
-   "terms": [
-    {
-     "holder": "Oriental Beauty Holding （HK） Limited",
-     "pct": "99.25％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "小森 哲郎（社長）",
-     "pct": "0.08％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "須原 伸太郎",
-     "pct": "0.05％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "高橋 友樹",
-     "pct": "0.04％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "子会社従業員",
-     "pct": "0.04％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "子会社従業員",
-     "pct": "0.03％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "子会社従業員",
-     "pct": "0.02％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "岡上 啓太",
-     "pct": "0.02％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "瀬戸 温夫",
-     "pct": "0.02％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "両角 浩人",
-     "pct": "0.02％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    }
-   ]
-  },
-  "442A": {
-   "code": "442A",
-   "name": "クラシコ",
-   "listed": "2025-11-05",
-   "offer": 1390,
-   "url": "https://www.ipokiso.com/company/2025/classico.html",
-   "terms": [
-    {
-     "holder": "大和新（社長）",
-     "pct": "36.89％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "（株）エラン",
-     "pct": "30.48％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "MNインターファッション（株）",
-     "pct": "8.5％",
-     "text": "継続保有",
-     "fund": false,
-     "end": null,
-     "release": null
-    },
-    {
-     "holder": "大豆生田伸夫",
-     "pct": "7.6％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "狩野高志",
-     "pct": "5.23％",
-     "text": "90日間 3倍",
-     "fund": false,
-     "end": "2026-02-03",
-     "release": 3.0
-    },
-    {
-     "holder": "福島信広",
-     "pct": "4.13％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "（株）an butter",
-     "pct": "1.98％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-04",
-     "release": null
-    },
-    {
-     "holder": "相馬知明",
-     "pct": "1.88％",
-     "text": "継続保有",
-     "fund": false,
-     "end": null,
-     "release": null
-    },
-    {
-     "holder": "従業員",
-     "pct": "0.2％",
-     "text": "継続保有",
-     "fund": false,
-     "end": null,
-     "release": null
-    },
-    {
-     "holder": "従業員",
-     "pct": "0.2％",
-     "text": "継続保有",
-     "fund": false,
-     "end": null,
      "release": null
     }
    ]
@@ -564,8 +386,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 189.0
+    "date": "2026-12-11",
+    "close": 167.0
    }
   },
   "469A": {
@@ -653,8 +475,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 910.0
+    "date": "2026-12-11",
+    "close": 882.0
    }
   },
   "471A": {
@@ -961,8 +783,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 2418.0
+    "date": "2026-12-11",
+    "close": 2350.0
    }
   },
   "477A": {
@@ -1155,8 +977,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 645.0
+    "date": "2026-12-11",
+    "close": 618.0
    }
   },
   "479A": {
@@ -1260,8 +1082,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 1002.0
+    "date": "2026-12-11",
+    "close": 992.0
    }
   },
   "480A": {
@@ -1848,8 +1670,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 235.0
+    "date": "2026-12-11",
+    "close": 229.0
    }
   },
   "520A": {
@@ -1951,8 +1773,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 399.0
+    "date": "2026-12-11",
+    "close": 383.0
    }
   },
   "523A": {
@@ -2811,8 +2633,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 6520.0
+    "date": "2026-12-11",
+    "close": 6270.0
    }
   },
   "559A": {
@@ -2906,8 +2728,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 962.0
+    "date": "2026-12-11",
+    "close": 934.0
    }
   },
   "581A": {
@@ -3600,8 +3422,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 139.0
+    "date": "2026-12-11",
+    "close": 137.0
    }
   },
   "618A": {
@@ -3703,8 +3525,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 1567.0
+    "date": "2026-12-11",
+    "close": 1580.0
    }
   },
   "619A": {
@@ -3885,8 +3707,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 891.0
+    "date": "2026-12-11",
+    "close": 877.0
    }
   },
   "622A": {
@@ -3972,8 +3794,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 360.0
+    "date": "2026-12-11",
+    "close": 345.0
    }
   },
   "623A": {
@@ -4328,8 +4150,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 917.0
+    "date": "2026-12-11",
+    "close": 966.0
    }
   },
   "634A": {
@@ -4579,8 +4401,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 3665.0
+    "date": "2026-12-11",
+    "close": 3330.0
    }
   },
   "653A": {
@@ -4680,8 +4502,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 501.0
+    "date": "2026-12-11",
+    "close": 453.0
    }
   },
   "655A": {
@@ -5016,8 +4838,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 620.0
+    "date": "2026-12-11",
+    "close": 608.0
    }
   },
   "660A": {
@@ -5109,8 +4931,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 709.0
+    "date": "2026-12-11",
+    "close": 708.0
    }
   },
   "664A": {
@@ -5214,8 +5036,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 998.0
+    "date": "2026-12-11",
+    "close": 943.0
    }
   },
   "666A": {
@@ -5504,8 +5326,103 @@
     }
    ],
    "px": {
-    "date": "2026-12-09",
-    "close": 1176.0
+    "date": "2026-12-11",
+    "close": 1117.0
+   }
+  },
+  "674A": {
+   "code": "674A",
+   "name": "Beyont",
+   "listed": "2026-12-11",
+   "offer": 2050,
+   "url": "https://www.ipokiso.com/company/2026/beyont.html",
+   "terms": [
+    {
+     "holder": "TS Asset Management（株）",
+     "pct": "48.47％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-09",
+     "release": null
+    },
+    {
+     "holder": "田原 眞一（社長）",
+     "pct": "17.5％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-09",
+     "release": null
+    },
+    {
+     "holder": "小縣 信也",
+     "pct": "12.46％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-09",
+     "release": null
+    },
+    {
+     "holder": "伊澤 智也",
+     "pct": "9.97％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-09",
+     "release": null
+    },
+    {
+     "holder": "TSV１号投資事業有限責任組合",
+     "pct": "6.65％",
+     "text": "90日間 1.5倍",
+     "fund": true,
+     "end": "2027-03-11",
+     "release": 1.5,
+     "release_price": 3075.0,
+     "met": null
+    },
+    {
+     "holder": "福島 昌吾",
+     "pct": "1.32％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "書上 拓郎",
+     "pct": "0.48％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "従業員",
+     "pct": "0.18％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "従業員",
+     "pct": "0.17％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "子会社従業員",
+     "pct": "0.16％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    }
+   ],
+   "px": {
+    "date": "2026-12-11",
+    "close": 2557.0
    }
   },
   "8303": {
