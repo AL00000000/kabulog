@@ -1,3 +1,5 @@
 ﻿cache/
 detected.json
 __pycache__/
+digest*.txt
+*.log
