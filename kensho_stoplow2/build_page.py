@@ -1,4 +1,4 @@
-"""events.json から docs/kensho_stoplow2.html(2連続ストップ安の翌日)を作る。
+﻿"""events.json から docs/kensho_stoplow2.html(2連続ストップ安の翌日)を作る。
 
 再現手順: py fetch.py (Yahoo日足を cache/ に取得・約30分) → py analyze.py → py validate.py → py build_page.py
 """
@@ -65,6 +65,25 @@ for e in sorted(recent, key=lambda e: e["d2"], reverse=True):
                 f'<td class="n">{e["price2"]:,.0f}</td>{pct(e["cc"])}'
                 + (pct(e["oc"]) if e.get("oc") is not None else '<td class="n">—</td>')
                 + f'<td class="l">{third}</td></tr>')
+
+causes = json.loads((HERE / "causes.json").read_text(encoding="utf-8"))
+cg = collections.defaultdict(list)
+for o in causes:
+    cg[o["cat"]].append(o)
+cat_tbl = ""
+for cat, os_ in sorted(cg.items(), key=lambda x: -len(x[1])):
+    xs = [o["next"] for o in os_ if o["next"] is not None]
+    ex = "、".join(dict.fromkeys(o["name"].replace("\u3000", "") for o in os_))
+    ex = ex if len(ex) <= 60 else ex[:60] + "…"
+    cat_tbl += (f'<tr><td>{cat}</td><td class="n">{len(os_)}</td>{pct(S.median(xs))}{pct(S.mean(xs))}'
+                f'<td class="l w">{html.escape(ex)}</td></tr>')
+cause_rows = ""
+for o in sorted(causes, key=lambda o: o["d1"], reverse=True):
+    src = f'<a href="{html.escape(o["url"])}" target="_blank" rel="noopener">{html.escape(o["basis"])}</a>' if o["url"] else html.escape(o["basis"])
+    cause_rows += (f'<tr><td class="l">{o["d1"]}</td><td class="l">{o["code"]}</td><td class="l w">{html.escape(o["name"])}</td>'
+                   f'<td class="n">{o["run"]}</td><td class="n">{o["r20"]:+.0f}%</td>'
+                   + (pct(o["next"]) if o["next"] is not None else '<td class="n">—</td>')
+                   + f'<td class="l">{o["cat"]}</td><td class="l w">{html.escape(o["cause"])}</td><td class="l w">{src}</td><td class="l">{o["conf"]}</td></tr>')
 
 page = f"""<!doctype html>
 <html lang="ja" data-theme="dark">
@@ -135,6 +154,18 @@ page = f"""<!doctype html>
   <h2><span class="n">04</span>2024年以降の全{len(recent)}件</h2>
   <p class="small">銘柄名は2026年9月末のJPX上場銘柄一覧から。株価は2日目の終値（当時の値、分割前の単位）。</p>
   <div class="scroll"><table><thead><tr><th class="l">2日目</th><th class="l">コード</th><th class="l">銘柄名</th><th>2日目終値</th><th>翌日 終値</th><th>翌日 始値</th><th class="l">翌日</th></tr></thead><tbody>{ev_rows}</tbody></table></div>
+</section>
+
+<section>
+  <h2><span class="n">05</span>直近3年（2023-12-12以降）の{len(causes)}件と、原因になったとみられる出来事</h2>
+  <p class="small"><span class="badge m">原文ママ</span>2026-12-12</p>
+  <blockquote class="req">ここ3年の2連以上ストップ安のなった銘柄と、その理由になったであろう出来事についてまとめて。</blockquote>
+  <p class="lead">一番多いのは<b>材料の悪化ではなく、急騰の反動</b>（{len(cg["急騰の反動"])}件）。直前20営業日で2倍〜十数倍に上がっていた銘柄が、悪材料の見出しもないまま2日続けてストップ安になっている。次が業績の下方修正・赤字見通し（{len(cg["業績悪化"])}件）。</p>
+  <div class="scroll"><table><thead><tr><th>原因の分類</th><th>件数</th><th>翌日 中央値</th><th>翌日 平均値</th><th class="l">銘柄</th></tr></thead><tbody>{cat_tbl}</tbody></table></div>
+  <p class="small">「翌日」は2日目の終値→翌日の終値。1〜5件の分類は標本が少なく、傾向とは言えない。</p>
+  <h3>全件</h3>
+  <p class="small">原因は Claude の判定。根拠の欄が「開示」「株探記事」のものは見出し・記事で確認したもの、「推測」は個別の悪材料の見出しが見当たらず、直前の急騰（「直前20日」列）から反動と判断したもの。2025年1月以前の32件は、株探のニュース一覧が遡れないため、別のAIエージェントがウェブ検索で調べた（出典リンク付き）。銘柄名は2026年9月末時点。住石HDは株探では3/8から3日連続だが、Yahooのデータでは3/8を判定できず3/11起点になっている。</p>
+  <div class="scroll"><table><thead><tr><th class="l">1日目</th><th class="l">コード</th><th class="l">銘柄名</th><th>連続</th><th>直前20日</th><th>翌日</th><th class="l">分類</th><th class="l">原因とみられる出来事</th><th class="l">根拠</th><th class="l">確度</th></tr></thead><tbody>{cause_rows}</tbody></table></div>
 </section>
 
 <footer>
