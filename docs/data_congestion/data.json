@@ -2,9 +2,9 @@
   "schema_version": 1,
   "companies": {
     "sbi": {
-      "checked_at": "2026-12-12T17:51:57+09:00",
-      "status": "ok",
-      "error": null,
+      "checked_at": "2026-12-13T00:00:02+09:00",
+      "status": "error",
+      "error": "UnicodeDecodeError: 'cp932' codec can't decode byte 0x86 in position 550: illegal multibyte sequence",
       "content": {
         "tables": [
           {
@@ -74,7 +74,7 @@
       "source_url": "https://www.sbisec.co.jp/ETGate/?_ControlID=WPLETmgR001Control&_DataStoreID=DSWPLETmgR001Control&burl=search_home&cat1=home&cat2=support&dir=support%2F&file=home_support.html&getFlg=on"
     },
     "rakuten": {
-      "checked_at": "2026-12-12T17:51:57+09:00",
+      "checked_at": "2026-12-13T00:00:02+09:00",
       "status": "ok",
       "error": null,
       "name": "楽天証券",
@@ -189,12 +189,12 @@
           "cache_control": "max-age=86400"
         }
       ],
-      "last_success_at": "2026-12-12T17:51:57+09:00",
+      "last_success_at": "2026-12-13T00:00:02+09:00",
       "content_observed_since": "2026-11-19T00:00:01+09:00",
       "last_change_detected_at": "2026-11-19T00:00:01+09:00"
     },
     "monex": {
-      "checked_at": "2026-12-12T17:51:57+09:00",
+      "checked_at": "2026-12-13T00:00:02+09:00",
       "status": "error",
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "name": "マネックス証券",
@@ -4045,7 +4045,35 @@
           "error": "HTTPError: HTTP Error 403: Forbidden"
         }
       }
+    },
+    {
+      "at": "2026-12-13T00:00:02+09:00",
+      "companies": {
+        "sbi": {
+          "at": "2026-12-13T00:00:02+09:00",
+          "status": "error",
+          "error": "UnicodeDecodeError: 'cp932' codec can't decode byte 0x86 in position 550: illegal multibyte sequence"
+        },
+        "rakuten": {
+          "at": "2026-12-13T00:00:02+09:00",
+          "status": "unchanged",
+          "fingerprint": "11362b7e2f5e426bee23ec4b288dca2dbcb024c68ac0d3c8875c7b48686930bb",
+          "resources": [
+            {
+              "url": "https://www.rakuten-sec.co.jp/web/support/json/cs-congestion.json",
+              "last_modified": "Wed, 18 Nov 2026 09:28:52 GMT",
+              "etag": "W/\"fb06076b-39b-66089a3a95dcb\"",
+              "cache_control": "max-age=86400"
+            }
+          ]
+        },
+        "monex": {
+          "at": "2026-12-13T00:00:02+09:00",
+          "status": "error",
+          "error": "HTTPError: HTTP Error 403: Forbidden"
+        }
+      }
     }
   ],
-  "updated": "2026-12-12T17:51:57+09:00"
+  "updated": "2026-12-13T00:00:02+09:00"
 }
