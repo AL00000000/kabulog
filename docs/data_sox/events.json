@@ -1,5 +1,5 @@
 {
-  "researched_at": "2026-12-05",
+  "researched_at": "2026-12-12",
   "scope": "半導体史の主要事象と、高値更新直前1〜14暦日のニュース候補。原因や網羅性を保証しない。",
   "pending": [
     {
@@ -2508,7 +2508,7 @@
       "short": "NVIDIA提出遅延の正式届出",
       "kind": "industry",
       "evidence": "SEC NT 10-Q本文・受理時刻と引け後のAP報道を照合",
-      "note": "SEC受理は12/4米東部16:45:13。10/25終了四半期の10-Q提出遅延を届け出、内部統制の重要な不備と台湾での規制対象製品出荷・関連会計の再評価を説明。会社は過去の連結財務諸表の誤表示は生じていないとする一方、過去の統制有効性に関する結論の一部には依拠すべきでないと記載。財務諸表自体が虚偽と確定したものではない。正式公表は引け後のため次の米国取引日12/7へ対応し、12/4の急落原因には割り当てない。12/5確認時点で12/7の日足・反応は未収録。",
+      "note": "SEC受理は12/4米東部16:45:13。10/25終了四半期の10-Q提出遅延を届け出、内部統制の重要な不備と台湾での規制対象製品出荷・関連会計の再評価を説明。会社は過去の連結財務諸表の誤表示は生じていないとする一方、過去の統制有効性に関する結論の一部には依拠すべきでないと記載。財務諸表自体が虚偽と確定したものではない。12/7にAPはNVIDIA株の5.7%安とAI株安を報道したが、SOXは終値ベースで前日比-3.96%で、-5%急落には該当しない。正式届出は引け後のため12/4の-6.40%の説明と混同せず、市場反応を単独原因と断定しない。",
       "sources": [
         {
           "label": "SEC 12/4：NT 10-Q本文",
@@ -2521,9 +2521,83 @@
         {
           "label": "AP 12/4 23:19 UTC：正式届出と統制の不備",
           "url": "https://apnews.com/article/0c915a08f80750566fd90d8086f9e270"
+        },
+        {
+          "label": "AP 12/7：NVIDIA下落とAI株安の市場報道",
+          "url": "https://apnews.com/article/795ecad8f6e3515f40aa5e31b46a5fb4"
         }
       ],
-      "checked_at": "2026-12-05"
+      "checked_at": "2026-12-12"
+    },
+    {
+      "id": "nvidia-2027q3-10q-filed-2026dec",
+      "date": "2026-12-09",
+      "market_date": "2026-12-10",
+      "title": "NVIDIAが提出遅延後の10-QをSECに提出、内部統制の重要な不備を詳述",
+      "short": "NVIDIA 10-Q提出",
+      "kind": "industry",
+      "evidence": "SEC提出原本と同社の10-Q本文で確認",
+      "note": "10/25終了四半期のForm 10-Qを12/9に提出。会社は四半期の財務諸表に過去・当期の誤表示はなかったと説明する一方、内部統制の重要な不備を開示し、過去の内部統制・開示統制に関する結論の一部は依拠すべきでないとした。提出は米東部16:41ごろで通常取引終了後。翌12/10のSOX終値は8,794.95、前日比-4.70%で、5%急落線の閾値には達しない。近接する市場動向の記録であり提出が下落を引き起こしたとの因果は確認できない。",
+      "sources": [
+        {
+          "label": "SEC 12/9提出：NVIDIA Form 10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+        },
+        {
+          "label": "SEC提出記録：アクセッション 0001045810-26-000101",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/0001045810-26-000101-index.htm"
+        },
+        {
+          "label": "AP 12/11：届出後の株価と背景",
+          "url": "https://apnews.com/article/65bee9c18e5ae8845b30d2b4278e6b6f"
+        }
+      ],
+      "checked_at": "2026-12-12"
+    },
+    {
+      "id": "nscale-monarch-pause-2026dec",
+      "date": "2026-12-09",
+      "market_date": "2026-12-10",
+      "title": "NscaleがAnthropic向けWest Virginiaデータセンターの建設を一時減速、資金調達を継続",
+      "short": "Nscale建設を一時減速",
+      "kind": "industry",
+      "evidence": "同社発言を地元報道とReutersが照合",
+      "note": "Nscaleは資金調達を整える間、West Virginia州Monarch Compute Campusの作業を管理下で縮小し一時停止する見込みと説明。Reutersは12/9夜、地元局MetroNewsは同日報道。Anthropic向け計算容量計画と関連し、AIインフラ投資の資金調達リスクを示す近接事象として収録。翌12/10のSOX終値は前日比-4.70%だったが、同日には他の材料もあり、これを単独の原因とは認定しない。",
+      "sources": [
+        {
+          "label": "Reuters 12/9：Nscaleが資金調達のため建設を一時減速",
+          "url": "https://www.fidelity.com/news/article/company-news/202612092020RTRSNEWSCOMBINED_L6N47L029_1"
+        },
+        {
+          "label": "WV MetroNews 12/9：Monarch建設の一時停止と会社説明",
+          "url": "https://wvmetronews.com/2026/12/09/nscale-temporarily-pausing-construction-at-sprawling-monarch-compute-campus-as-company-seeks-to-finalize-financing-for-data-centers/"
+        }
+      ],
+      "checked_at": "2026-12-12"
+    },
+    {
+      "id": "huang-house-intel-hearing-2026dec",
+      "date": "2026-12-10",
+      "title": "Huangが米下院情報委員会で非公開証言、NVIDIAの輸出管理策を説明",
+      "short": "Huang下院非公開証言",
+      "kind": "industry",
+      "evidence": "下院委員長声明と同日AP報道で確認",
+      "note": "下院情報委員会の委員長は12/10、Jensen Huangの証言後に声明を公表。APは同日、Huangが誤りへの謝罪を述べたと報じた。Reutersは同日の準備発言として、NVIDIAが地域クラウド事業者向けシステムの所有権を維持し、利用者・設置場所を確認する方針を伝えた。非公開証言の全文や実施後の具体的な販売・法執行への影響は未確認。SOXは同日-4.70%だが、因果関係は判定しない。",
+      "sources": [
+        {
+          "label": "米下院情報委員会 12/10：Huang証言後の委員長声明",
+          "url": "https://intelligence.house.gov/2026/12/10/chairman-crawford-statement-on-jensen-huang-testimony-before-house-intel-committee/"
+        },
+        {
+          "label": "AP 12/10：Huangの謝罪と議会での説明",
+          "url": "https://apnews.com/article/nvidia-jensen-huang-congress-china-80e060ae08258803638e588ab1c1a921"
+        },
+        {
+          "label": "Reuters 12/10：輸出管理策に関するHuang発言",
+          "url": "https://live.euronext.com/en/financial-news/huang-tells-lawmakers-nvidia-tighten-controls-chinas-access-ai-chips"
+        }
+      ],
+      "checked_at": "2026-12-12"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "researched_at": "2026-12-05",
+  "researched_at": "2026-12-12",
   "scope": "終値・日中高値の連続更新の始点118日を対象に、直前1〜14暦日のニュース候補を調査。67対象月の検索と企業・政府の発表照合。月単位の検索は全日付の記事精査や網羅を意味しない。",
   "searches": [
     {
@@ -644,6 +644,54 @@
         "Reuters November 30 2026 Nvidia export control compliance program",
         "Reuters December 1 2026 Marvell Lumentum guidance",
         "Reuters December 4 2026 Nvidia delay 10-Q Semafor"
+      ]
+    },
+    {
+      "checked_at": "2026-12-12",
+      "period_start": "2026-12-07",
+      "period_end": "2026-12-11",
+      "price_rows_added": 5,
+      "previous_price_end": "2026-12-04",
+      "new_record_dates": [],
+      "drop_dates": [],
+      "new_drop_dates": [],
+      "event_ids": [
+        "nvidia-2027q3-10q-filed-2026dec",
+        "nscale-monarch-pause-2026dec",
+        "huang-house-intel-hearing-2026dec"
+      ],
+      "reviewed_event_ids": [
+        "nvidia-nt10q-2026dec"
+      ],
+      "conclusion": "確定日足5日を追加し全8208日。終値・日中高値とも新高値なし。期間中の終値-5%以下の新規急落なし（最大下落は12/10の-4.70%）。NVIDIAの提出遅延後の10-Q提出、Nscaleデータセンター工事の資金調達に伴う一時減速、Huang下院情報委員会証言を会社・政府資料と当時報道で確認し3件追加、年表141件。12/7はNVIDIA株下落をAPが報じたがSOXは-3.96%で閾値未満。ニュースと指数変動の因果は断定せず。既存価格8203日はすべて維持。",
+      "preservation_note": "再取得で11/6・11/13・11/20・11/27・12/4の小数値に差が出たため、既存8203日をHEADの値で完全保持し、新規12/7〜12/11のみ採用。",
+      "sources": [
+        {
+          "label": "SEC NVIDIA Form 10-Q 12/9",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+        },
+        {
+          "label": "House Intelligence Committee 12/10",
+          "url": "https://intelligence.house.gov/2026/12/10/chairman-crawford-statement-on-jensen-huang-testimony-before-house-intel-committee/"
+        },
+        {
+          "label": "AP market coverage 12/7",
+          "url": "https://apnews.com/article/795ecad8f6e3515f40aa5e31b46a5fb4"
+        },
+        {
+          "label": "Reuters Nscale 12/9",
+          "url": "https://www.fidelity.com/news/article/company-news/202612092020RTRSNEWSCOMBINED_L6N47L029_1"
+        },
+        {
+          "label": "AP Huang hearing 12/10",
+          "url": "https://apnews.com/article/nvidia-jensen-huang-congress-china-80e060ae08258803638e588ab1c1a921"
+        }
+      ],
+      "searches": [
+        "SOX semiconductor stocks December 7 2026 Nvidia delayed 10-Q AP",
+        "Nvidia Q3 FY2027 10-Q filed December 9 2026 SEC",
+        "Nscale Monarch project paused financing December 9 2026 Reuters MetroNews",
+        "Jensen Huang House Intelligence testimony December 10 2026 House AP Reuters"
       ]
     }
   ]
