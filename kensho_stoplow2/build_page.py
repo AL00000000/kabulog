@@ -1,0 +1,148 @@
+"""events.json から docs/kensho_stoplow2.html(2連続ストップ安の翌日)を作る。
+
+再現手順: py fetch.py (Yahoo日足を cache/ に取得・約30分) → py analyze.py → py validate.py → py build_page.py
+"""
+import json, pathlib, re, statistics as S, collections, html
+import pandas as pd
+
+HERE = pathlib.Path(__file__).parent
+DOCS = HERE.parent / "docs"
+ev = [e for e in json.loads((HERE / "events.json").read_text()) if "cc" in e]
+
+names = {}
+for p in [HERE.parent / "cache_jpx" / "data_j_latest.xls"]:
+    d = pd.read_excel(p, dtype=str)
+    names.update(dict(zip(d["コード"], d["銘柄名"])))
+
+css = re.findall(r"<style>.*?</style>", (DOCS / "kensho_fermi_sankasha.html").read_text(encoding="utf-8"), re.S)
+css = "\n".join(css[:2])
+
+
+def st(xs):
+    xs = [x for x in xs if x is not None]
+    return dict(n=len(xs), med=S.median(xs), mean=S.mean(xs), up=sum(x > 0 for x in xs),
+                dn=sum(x < 0 for x in xs))
+
+
+def pct(x):
+    cls = "pos" if x > 0 else "neg" if x < 0 else ""
+    return f'<td class="n {cls}">{x:+.2f}%</td>'
+
+
+def row(label, xs, hl=False):
+    s = st(xs)
+    return (f'<tr{" class=hl" if hl else ""}><td>{label}</td><td class="n">{s["n"]:,}</td>{pct(s["med"])}{pct(s["mean"])}'
+            f'<td class="n">{s["up"] / s["n"]:.0%}</td></tr>')
+
+
+HEAD = '<tr><th>対象</th><th>件数</th><th>中央値</th><th>平均値</th><th>翌日上昇の割合</th></tr>'
+recent = [e for e in ev if e["d2"] >= "2024"]
+cnt = collections.Counter(e["d2"] for e in ev)
+big = {d for d, k in cnt.items() if k >= 10}
+s_all, s_rec = st([e["cc"] for e in ev]), st([e["cc"] for e in recent])
+
+main_tbl = "".join([
+    row("<b>2024年以降</b>", [e["cc"] for e in recent], True),
+    row("全期間（2000〜2026年）", [e["cc"] for e in ev]),
+    row("全期間・同じ日に10件以上集中した日を除く", [e["cc"] for e in ev if e["d2"] not in big]),
+    row("全期間・集中した日だけ（2011-03-15など）", [e["cc"] for e in ev if e["d2"] in big]),
+    row("2010年以降", [e["cc"] for e in ev if e["d2"] >= "2010"]),
+])
+ohlc_tbl = ""
+for k, lab in [("cc", "終値（前日比）"), ("oc", "始値"), ("hc", "高値"), ("lc", "安値")]:
+    a, r = st([e.get(k) for e in ev]), st([e.get(k) for e in recent])
+    ohlc_tbl += f'<tr><td>{lab}</td>{pct(r["med"])}{pct(r["mean"])}{pct(a["med"])}{pct(a["mean"])}</tr>'
+year_tbl = ""
+for y in sorted({e["d2"][:4] for e in ev}):
+    xs = [e["cc"] for e in ev if e["d2"][:4] == y]
+    year_tbl += row(y + ("年" if True else ""), xs, y >= "2024")
+
+ev_rows = ""
+for e in sorted(recent, key=lambda e: e["d2"], reverse=True):
+    nm = html.escape(names.get(e["code"], ""))
+    third = "ストップ安" if e.get("s3") else ""
+    ev_rows += (f'<tr><td class="l">{e["d2"]}</td><td class="l">{e["code"]}</td><td class="l w">{nm}</td>'
+                f'<td class="n">{e["price2"]:,.0f}</td>{pct(e["cc"])}'
+                + (pct(e["oc"]) if e.get("oc") is not None else '<td class="n">—</td>')
+                + f'<td class="l">{third}</td></tr>')
+
+page = f"""<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2連続ストップ安の翌日</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+{css}
+<style>td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">仮説検証等 ／ 2026-12-12 ／ 自動更新なし</div>
+  <h1>2連続ストップ安の翌日</h1>
+  <p class="sub">2営業日続けて引けでストップ安になった銘柄が、その次の営業日にどう動いたか。2000年1月〜2026年11月の{len(ev):,}件を集計しました。値動きは「2日目の終値→翌日の終値」の前日比です。</p>
+  <div class="cards">
+    <div class="card" style="--c:var(--neg)"><div class="lbl">2024年以降<br>翌日の中央値</div><div class="big">{s_rec["med"]:+.2f}%</div><div class="foot">n={s_rec["n"]}</div></div>
+    <div class="card" style="--c:var(--neg)"><div class="lbl">2024年以降<br>翌日の平均値</div><div class="big">{s_rec["mean"]:+.2f}%</div><div class="foot">上昇 {s_rec["up"]} ／ 下落 {s_rec["dn"]}</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="lbl">全期間<br>翌日の中央値</div><div class="big">{s_all["med"]:+.2f}%</div><div class="foot">n={s_all["n"]:,}</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="lbl">全期間<br>翌日の平均値</div><div class="big">{s_all["mean"]:+.2f}%</div><div class="foot">上昇 {s_all["up"]} ／ 下落 {s_all["dn"]}</div></div>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">00</span>本人の依頼</h2>
+  <p class="small"><span class="badge m">原文ママ</span>2026-12-12</p>
+  <blockquote class="req">2連続ストップ安になった過去の株を遡れるだけ遡って、その次の日の値動きの中央値と平均値を調べて</blockquote>
+  <blockquote class="req">2024年以降に絞るとどうなる？</blockquote>
+</section>
+
+<section>
+  <h2><span class="n">01</span>結果</h2>
+  <p class="lead">翌日は下がるほうが多く、2024年以降はとくに弱い。全期間の数字は、相場全体が崩れた日（2011-03-15の震災で161件、2008年10月、2006年1月のライブドアショック）に件数が集中していて、その翌日の反発に引き上げられています。2024年以降は同じ日に3件以上重なった日がなく、ほぼ個別の悪材料によるストップ安です。</p>
+  <div class="scroll"><table><thead>{HEAD}</thead><tbody>{main_tbl}</tbody></table></div>
+  <h3>翌日の始値・高値・安値（2日目の終値と比べて）</h3>
+  <div class="scroll"><table><thead><tr><th>翌日の値</th><th>2024年以降 中央値</th><th>2024年以降 平均値</th><th>全期間 中央値</th><th>全期間 平均値</th></tr></thead><tbody>{ohlc_tbl}</tbody></table></div>
+  <p class="small">翌日も3日連続でストップ安になったのは全期間で{sum(1 for e in ev if e.get("s3"))}件、2024年以降で{sum(1 for e in recent if e.get("s3"))}件。</p>
+  <h3>年別（翌日の終値）</h3>
+  <div class="scroll"><table><thead>{HEAD}</thead><tbody>{year_tbl}</tbody></table></div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>定義と方法</h2>
+  <ul>
+    <li><strong>ストップ安</strong>：終値が、前日終値を基準値段として東証の制限値幅表から計算したストップ安値段と一致した日。ザラ場でタッチしただけの日は数えない。</li>
+    <li><strong>2連続</strong>：その2日目を1件とする。3日以上続いた場合も2日目の1件だけ（その時点では3日目が来るか分からないため）。</li>
+    <li><strong>売買不成立の日</strong>：Yahooでは出来高0の横ばいで記録される。次に約定した日の寄り値がストップ安気配の値段以下なら、気配のままストップ安だったとみなし、気配値段を基準値段として続けた。</li>
+    <li><strong>データ</strong>：現在上場している3,707銘柄の日足（Yahoo Finance、2000年〜、分割履歴から未調整株価を復元）。Yahooが祝日も出来高0の行で埋めるため、全銘柄の出来高から立会日を決め直した。株探の日足は300営業日しか遡れないので使っていない。</li>
+    <li><strong>検証</strong>：株ログの「ストップ高・安」タブが2026-07以降に保存した株探のストップ安一覧と照合し、一致153件・見逃し3件・余分1件。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">03</span>注意点</h2>
+  <div class="caveats">
+    <div class="cv"><h4>上場廃止銘柄が入っていない（生存バイアス）</h4><p>Yahooに残っていないため。2連続ストップ安のあと上場廃止になった銘柄は翌日も悪かったはずなので、実際の中央値・平均値はこのページの数字より悪いと考えるのが自然（推測、規模は測れていない）。</p></div>
+    <div class="cv"><h4>2009年以前の値幅表はデータからの復元</h4><p>データ上、値幅表は2010年1月（arrowhead稼働）に今の表へ切り替わっている（例：1,000〜1,500円は旧200円→現300円）。旧表は「終値=安値で大きく下げた日」の下げ幅を価格帯ごとに数えた最頻値から作ったAIの推定で、JPXの旧規則の原文は確認できていない。2000〜2005年は判定精度が落ちている可能性がある。</p></div>
+    <div class="cv"><h4>値幅拡大の日</h4><p>連続ストップで売買不成立が続いたあとの値幅拡大（2020-08以降は4倍）は、売買不成立が続いた場合だけ考慮している。約定ありの連続では拡大しない前提。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>2024年以降の全{len(recent)}件</h2>
+  <p class="small">銘柄名は2026年9月末のJPX上場銘柄一覧から。株価は2日目の終値（当時の値、分割前の単位）。</p>
+  <div class="scroll"><table><thead><tr><th class="l">2日目</th><th class="l">コード</th><th class="l">銘柄名</th><th>2日目終値</th><th>翌日 終値</th><th>翌日 始値</th><th class="l">翌日</th></tr></thead><tbody>{ev_rows}</tbody></table></div>
+</section>
+
+<footer>
+  集計：Claude（2026-12-12）。株価：Yahoo Finance 日足。制限値幅：<a href="https://www.jpx.co.jp/equities/trading/domestic/06.html" target="_blank" rel="noopener">JPX 内国株の売買制度</a>。スクリプトとデータはリポジトリの <code>kensho_stoplow2/</code>（再現は fetch.py → analyze.py → validate.py → build_page.py）。
+</footer>
+</div>
+</body>
+</html>
+"""
+(DOCS / "kensho_stoplow2.html").write_text(page, encoding="utf-8")
+print("wrote", DOCS / "kensho_stoplow2.html", len(page))
