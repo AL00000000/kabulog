@@ -43,6 +43,30 @@ def limit(base):
     return 10000000
 
 
+import math
+
+# 呼値の単位(一般銘柄)。2014年以降の表と以前の表の両方を候補にする
+TICKS_NEW = [(3000, 1), (5000, 5), (30000, 10), (50000, 50), (300000, 100), (500000, 500), (3000000, 1000),
+             (5000000, 5000), (30000000, 10000), (50000000, 50000)]
+TICKS_OLD = [(2000, 1), (3000, 5), (30000, 10), (50000, 50), (300000, 100), (3000000, 1000), (30000000, 10000)]
+
+
+def _tick(p, table, last):
+    for b, t in table:
+        if p <= b:
+            return t
+    return last
+
+
+def stop_prices(base, sign, m=1):
+    """ストップ値段の候補。値幅の端が呼値に乗らないときは外側の呼値に切り上げ(切り下げ)られる"""
+    sp = base + sign * limit(base) * m
+    out = {sp}
+    for t in {_tick(sp, TICKS_NEW, 100000), _tick(sp, TICKS_OLD, 100000)}:
+        out.add(math.ceil(sp / t - 1e-9) * t if sign > 0 else math.floor(sp / t + 1e-9) * t)
+    return out
+
+
 def tol(base):
     return max(0.51, base * 0.0004)
 
@@ -76,10 +100,11 @@ def load(code):
     return rows
 
 
-def classify(rows):
+def classify(rows, sign=-1):
     """各日の状態と「実質終値」(未調整単位)を返す。
     st: 'S'=引けストップ安(約定あり) / 'K'=ストップ安気配のまま売買不成立(推定) / None
     ref: その日の終値。K の日はストップ安気配値段(=翌日の基準値段)
+    sign=-1 でストップ安、+1 でストップ高(K はストップ高買い気配のまま売買不成立)
     """
     n = len(rows)
     st = [None] * n
@@ -92,13 +117,13 @@ def classify(rows):
         # 前日の実質終値を当日の単位に換算したものが基準値段
         base = ref[i - 1] * (f / rows[i - 1][6])
         if v > 0:
-            rc, rl = c * f, l * f
+            rc, rl, rh = c * f, l * f, h * f
             mults = [1]
             if i >= 2 and st[i - 1] == "K" and st[i - 2] in ("K", "S"):
                 mults = [1, 2, 4]  # 連続ストップ後の値幅拡大(2020-08以降4倍、以前は2倍)
             for m in mults:
-                sp = base - limit(base) * m
-                if abs(rc - sp) <= tol(base) and rc <= rl + tol(base):
+                at_edge = rc <= rl + tol(base) if sign < 0 else rc >= rh - tol(base)
+                if at_edge and any(abs(rc - sp) <= tol(base) for sp in stop_prices(base, sign, m)):
                     st[i] = "S"
                     break
             ref[i] = rc
@@ -111,12 +136,12 @@ def classify(rows):
         chain = []
         q = base
         for j in range(i, k):
-            q = q - limit(q)
+            q = q + sign * limit(q)
             chain.append(q)
         ok = False
         if k < n and rows[k][1]:
             ko = rows[k][1] * f  # 寄り値を区間初日(i)の単位に換算
-            ok = ko <= chain[-1] + tol(chain[-1])
+            ok = ko <= chain[-1] + tol(chain[-1]) if sign < 0 else ko >= chain[-1] - tol(chain[-1])
         for idx, j in enumerate(range(i, k)):
             if ok:
                 st[j] = "K"

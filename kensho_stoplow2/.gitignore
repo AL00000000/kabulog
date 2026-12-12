@@ -3,3 +3,5 @@ detected.json
 __pycache__/
 digest*.txt
 *.log
+single_events.json
+events_prev.json
