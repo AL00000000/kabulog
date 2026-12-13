@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "source": "https://www.ipokiso.com/company/",
  "note": "期限は上場日+期間の目安。正式な日は目論見書による。releaseは公開価格の何倍で解除か",
  "stocks": {
@@ -2801,6 +2801,87 @@
      "text": "180日間",
      "fund": false,
      "end": "2026-12-13",
+     "release": null
+    }
+   ]
+  },
+  "5840": {
+   "code": "5840",
+   "name": "日本総険",
+   "listed": "2026-12-14",
+   "offer": 550,
+   "url": "https://www.ipokiso.com/company/2026/iba-ns.html",
+   "terms": [
+    {
+     "holder": "葛󠄀石 智（社長）",
+     "pct": "37.7％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-12",
+     "release": null
+    },
+    {
+     "holder": "葛󠄀石 真士",
+     "pct": "15.2％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-12",
+     "release": null
+    },
+    {
+     "holder": "葛󠄀石 晋三",
+     "pct": "15.2％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-12",
+     "release": null
+    },
+    {
+     "holder": "日本アジア投資（株）",
+     "pct": "6.5％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-12",
+     "release": null
+    },
+    {
+     "holder": "K＆Pパートナーズ1号投資事業有限責任組合",
+     "pct": "4.5％",
+     "text": "90日間 1.5倍",
+     "fund": true,
+     "end": "2027-03-14",
+     "release": 1.5
+    },
+    {
+     "holder": "K＆Pパートナーズ2号投資事業有限責任組合",
+     "pct": "3.5％",
+     "text": "90日間 1.5倍",
+     "fund": true,
+     "end": "2027-03-14",
+     "release": 1.5
+    },
+    {
+     "holder": "上村 龍文",
+     "pct": "3％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-12",
+     "release": null
+    },
+    {
+     "holder": "神原 正晶",
+     "pct": "1.5％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-12",
+     "release": null
+    },
+    {
+     "holder": "葛石 朋子",
+     "pct": "1.1％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-12",
      "release": null
     }
    ]
