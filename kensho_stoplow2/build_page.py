@@ -87,13 +87,15 @@ for o in sorted(causes, key=lambda o: o["d1"], reverse=True):
 
 import single_sections
 sg = single_sections.build(pct)
+import double_high_section
+dh = double_high_section.build(pct)
 
 page = f"""<!doctype html>
 <html lang="ja" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2連続ストップ安の翌日</title>
+<title>2連続ストップ安・ストップ高の翌日</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
@@ -104,14 +106,14 @@ page = f"""<!doctype html>
 <div class="wrap">
 
 <header class="top">
-  <div class="eyebrow">仮説検証等 ／ 2026-12-12 ／ 自動更新なし</div>
-  <h1>2連続ストップ安の翌日</h1>
-  <p class="sub">2営業日続けて引けでストップ安になった銘柄が、その次の営業日にどう動いたか。2000年1月〜2026年11月の{len(ev):,}件を集計しました。値動きは「2日目の終値→翌日の終値」の前日比です。</p>
+  <div class="eyebrow">仮説検証等 ／ 2026-12-12（2026-12-14 追記）／ 自動更新なし</div>
+  <h1>2連続ストップ安・ストップ高の翌日</h1>
+  <p class="sub">2営業日続けて引けでストップ安になった銘柄が、その次の営業日にどう動いたか。2000年1月〜2026年11月の{len(ev):,}件を集計しました。値動きは「2日目の終値→翌日の終値」の前日比です。2連続ストップ高の{dh["n"]:,}件は<a href="#high2">08</a>にあります。</p>
   <div class="cards">
-    <div class="card" style="--c:var(--neg)"><div class="lbl">2024年以降<br>翌日の中央値</div><div class="big">{s_rec["med"]:+.2f}%</div><div class="foot">n={s_rec["n"]}</div></div>
-    <div class="card" style="--c:var(--neg)"><div class="lbl">2024年以降<br>翌日の平均値</div><div class="big">{s_rec["mean"]:+.2f}%</div><div class="foot">上昇 {s_rec["up"]} ／ 下落 {s_rec["dn"]}</div></div>
-    <div class="card" style="--c:var(--slate)"><div class="lbl">全期間<br>翌日の中央値</div><div class="big">{s_all["med"]:+.2f}%</div><div class="foot">n={s_all["n"]:,}</div></div>
-    <div class="card" style="--c:var(--slate)"><div class="lbl">全期間<br>翌日の平均値</div><div class="big">{s_all["mean"]:+.2f}%</div><div class="foot">上昇 {s_all["up"]} ／ 下落 {s_all["dn"]}</div></div>
+    <div class="card" style="--c:var(--neg)"><div class="lbl">2024年以降<br>ストップ安翌日の中央値</div><div class="big">{s_rec["med"]:+.2f}%</div><div class="foot">n={s_rec["n"]}</div></div>
+    <div class="card" style="--c:var(--neg)"><div class="lbl">2024年以降<br>ストップ安翌日の平均値</div><div class="big">{s_rec["mean"]:+.2f}%</div><div class="foot">上昇 {s_rec["up"]} ／ 下落 {s_rec["dn"]}</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="lbl">全期間<br>ストップ安翌日の中央値</div><div class="big">{s_all["med"]:+.2f}%</div><div class="foot">n={s_all["n"]:,}</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="lbl">全期間<br>ストップ安翌日の平均値</div><div class="big">{s_all["mean"]:+.2f}%</div><div class="foot">上昇 {s_all["up"]} ／ 下落 {s_all["dn"]}</div></div>
   </div>
 </header>
 
@@ -149,7 +151,7 @@ page = f"""<!doctype html>
   <div class="caveats">
     <div class="cv"><h4>上場廃止銘柄が入っていない（生存バイアス）</h4><p>Yahooに残っていないため。2連続ストップ安のあと上場廃止になった銘柄は翌日も悪かったはずなので、実際の中央値・平均値はこのページの数字より悪いと考えるのが自然（推測、規模は測れていない）。</p></div>
     <div class="cv"><h4>2009年以前の値幅表はデータからの復元</h4><p>データ上、値幅表は2010年1月（arrowhead稼働）に今の表へ切り替わっている（例：1,000〜1,500円は旧200円→現300円）。旧表は「終値=安値で大きく下げた日」の下げ幅を価格帯ごとに数えた最頻値から作ったAIの推定で、JPXの旧規則の原文は確認できていない。2000〜2005年は判定精度が落ちている可能性がある。</p></div>
-    <div class="cv"><h4>値幅拡大の日</h4><p>連続ストップで売買不成立が続いたあとの値幅拡大（2020-08以降は4倍）は、売買不成立が続いた場合だけ考慮している。約定ありの連続では拡大しない前提。</p></div>
+    <div class="cv"><h4>値幅拡大の日</h4><p>連続ストップで売買不成立が続いたあとの値幅拡大（2020-08以降は4倍）は、2日続けて「売買不成立」か「ストップ値段だけで約定」だった場合に考慮している。それ以外の連続では拡大しない前提。</p></div>
   </div>
 </section>
 
@@ -188,8 +190,21 @@ page = f"""<!doctype html>
   <p class="small">判定の確認：株探のストップ高・安一覧を日々保存した記録（2026年7〜11月）と照合し、ストップ高の1日目は477件中460件一致（見逃し17・余分3）、ストップ安の1日目は136件中132件一致。見逃しには新規上場直後の銘柄（150A・584A・604Aなど）が含まれます。</p>
 </section>
 
+<section id="high2">
+  <h2><span class="n">08</span>2連続ストップ高の翌日</h2>
+  <p class="small"><span class="badge m">原文ママ</span>2026-12-14</p>
+  <blockquote class="req">2連ストップ高になった銘柄の翌日の平均値と中央値を出して、それを株ログにも入れて、</blockquote>
+  <p class="lead">2営業日続けて引けでストップ高になった{dh["n"]:,}件（{dh["codes"]:,}銘柄、2000年1月〜2026年12月）。翌日の終値は<b>2024年以降で中央値{dh["rec"]["med"]:+.2f}%・平均{dh["rec"]["mean"]:+.2f}%</b>、全期間で中央値{dh["all"]["med"]:+.2f}%・平均{dh["all"]["mean"]:+.2f}%。数え方は2連続ストップ安と同じで、2日目の終値が起点、3日以上続いた場合も2日目の1件だけです。</p>
+  {dh["tbl"]}
+  <p class="small">上げは寄り付きに集中しています。2024年以降、翌日の始値で買って終値で売った場合は中央値{dh["o2c"]["med"]:+.2f}%・平均{dh["o2c"]["mean"]:+.2f}%です。2日目の終値はストップ高なので、買い注文が残っていて実際には買えないことも多く、「翌日の終値」の数字はそのまま取れる利益ではありません。</p>
+  <p class="small">翌日も3日連続でストップ高になった割合は、全期間で{dh["third"]:.0%}、2024年以降で{dh["third_rec"]:.0%}。翌日が売買不成立（買い気配のまま）の{dh["notrade"]}件は、終値の代わりに気配値段で計算し、始値・高値・安値からは外しています。比較対象（全銘柄・全営業日の翌日）は中央値{dh["base"]["med"]:+.2f}%・平均{dh["base"]["mean"]:+.2f}%。</p>
+  <p class="small">判定の確認：株探のストップ高一覧を日々保存した記録（2026年7〜12月のうち3営業日続けて記録がある85日）と照合し、86件中82件一致（見逃し4・余分1）。分割の調整漏れとみられる動きを含む12件は除外。上場廃止銘柄は入っていません。</p>
+  <h3>年別（翌日の終値）</h3>
+  {dh["years"]}
+</section>
+
 <footer>
-  集計：Claude（2026-12-12）。株価：Yahoo Finance 日足。制限値幅：<a href="https://www.jpx.co.jp/equities/trading/domestic/06.html" target="_blank" rel="noopener">JPX 内国株の売買制度</a>。スクリプトとデータはリポジトリの <code>kensho_stoplow2/</code>（再現は fetch.py → analyze.py → validate.py → build_page.py）。
+  集計：Claude（2026-12-12、2026-12-14 追記）。株価：Yahoo Finance 日足。制限値幅：<a href="https://www.jpx.co.jp/equities/trading/domestic/06.html" target="_blank" rel="noopener">JPX 内国株の売買制度</a>。スクリプトとデータはリポジトリの <code>kensho_stoplow2/</code>（再現は fetch.py → analyze.py → validate.py → single_day.py → double_high.py → build_page.py）。
 </footer>
 </div>
 </body>

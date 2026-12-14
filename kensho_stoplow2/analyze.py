@@ -110,6 +110,12 @@ def classify(rows, sign=-1):
     st = [None] * n
     ref = [None] * n
     ref[0] = rows[0][4] * rows[0][6]
+
+    def only_stop(j):
+        """値幅拡大の条件: 売買不成立か、ストップ値段だけで約定した(ストップ配分のみの)日"""
+        r = rows[j]
+        return st[j] == "K" or (st[j] == "S" and r[2] == r[3] == r[4])
+
     i = 1
     while i < n:
         d, o, h, l, c, v, f = rows[i]
@@ -119,7 +125,7 @@ def classify(rows, sign=-1):
         if v > 0:
             rc, rl, rh = c * f, l * f, h * f
             mults = [1]
-            if i >= 2 and st[i - 1] == "K" and st[i - 2] in ("K", "S"):
+            if i >= 2 and only_stop(i - 1) and only_stop(i - 2):
                 mults = [1, 2, 4]  # 連続ストップ後の値幅拡大(2020-08以降4倍、以前は2倍)
             for m in mults:
                 at_edge = rc <= rl + tol(base) if sign < 0 else rc >= rh - tol(base)
