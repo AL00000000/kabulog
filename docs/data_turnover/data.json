@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-14",
  "days": [
   {
    "date": "2026-08-19",
@@ -6124,6 +6124,92 @@
      "name": "キオクシア",
      "volume": 112489100.0,
      "turnover": 995199.0
+    }
+   }
+  },
+  {
+   "date": "2026-12-14",
+   "total": 6783778.0,
+   "prime": 6499146.0,
+   "prime_volume": 220615.0,
+   "prime_risen": 1326.0,
+   "prime_fallen": 192.0,
+   "standard": 131503.0,
+   "standard_volume": 32211.0,
+   "standard_risen": 908.0,
+   "standard_fallen": 479.0,
+   "growth": 153129.0,
+   "growth_volume": 78465.37,
+   "growth_risen": 361.0,
+   "growth_fallen": 189.0,
+   "total_volume": 331291.37,
+   "top": [
+    {
+     "code": "285A",
+     "name": "ｷｵｸｼｱHD",
+     "market": "プライム",
+     "turnover": 989499.0
+    },
+    {
+     "code": "6857",
+     "name": "ｱﾄﾞﾊﾞﾝﾃ",
+     "market": "プライム",
+     "turnover": 435849.0
+    },
+    {
+     "code": "9984",
+     "name": "ｿﾌﾄﾊﾞﾝｸG",
+     "market": "プライム",
+     "turnover": 291196.0
+    },
+    {
+     "code": "6920",
+     "name": "ﾚｰｻﾞｰﾃｸ",
+     "market": "プライム",
+     "turnover": 278509.0
+    },
+    {
+     "code": "4062",
+     "name": "ｲﾋﾞﾃﾞﾝ",
+     "market": "プライム",
+     "turnover": 138595.0
+    },
+    {
+     "code": "8035",
+     "name": "東ｴﾚｸ",
+     "market": "プライム",
+     "turnover": 135419.0
+    },
+    {
+     "code": "6976",
+     "name": "太陽誘電",
+     "market": "プライム",
+     "turnover": 129068.0
+    },
+    {
+     "code": "8306",
+     "name": "三菱UFJ",
+     "market": "プライム",
+     "turnover": 100844.0
+    },
+    {
+     "code": "5803",
+     "name": "フジクラ",
+     "market": "プライム",
+     "turnover": 95209.0
+    },
+    {
+     "code": "7974",
+     "name": "任天堂",
+     "market": "プライム",
+     "turnover": 86234.0
+    }
+   ],
+   "stocks": {
+    "285A": {
+     "name": "キオクシア",
+     "volume": 113105800.0,
+     "turnover": 989499.0
     }
    }
   }
