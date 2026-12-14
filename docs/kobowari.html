@@ -46,6 +46,8 @@ a{color:inherit}
 #chart .col b{font-size:12px}
 #chart .col i{width:62%;max-width:30px;background:var(--down);opacity:.8;border-radius:3px 3px 0 0}
 #chart .yy{font-size:12px;font-weight:700;margin-top:3px}
+#chart .yy+.yy{margin-top:-3px}
+#chart .yy:empty{display:none}
 #chart .nn{font-size:11px;color:var(--mute)}
 </style></head>
 <body>
@@ -59,6 +61,7 @@ a{color:inherit}
 <h2>年ごとの公募割れの割合</h2>
 <div id="chart"></div>
 <p class="how">棒の上が割れ率、年の下が「公募割れ／IPO」の社数。押すと下の一覧がその年だけになります。REIT・インフラファンドは除いて数えています。2001年は169社のうち値が分かる150社分です。</p>
+<p class="how">※ 2026年は前半（1〜6月）と後半（7月〜）に分けています。前半は半導体の大相場（日経平均は半年で+39%）、後半はそれが大きく崩れ（12月11日時点で6月末から−18%）、相場の空気がまったく違っていたためです。<span id="y26"></span></p>
 
 <h2>公募割れの一覧</h2>
 <div class="ctrl">
@@ -108,7 +111,7 @@ a{color:inherit}
 
   function list() {
     const y = fy.value, m = fm.value;
-    let xs = rows.filter((r) => r.pct < 0 && (!y || r.date.startsWith(y)) && (!m || r.market === m));
+    let xs = rows.filter((r) => r.pct < 0 && inY(r, y) && (!m || r.market === m));
     xs = fs.value === 'pct' ? xs.slice().sort((a, b) => a.pct - b.pct) : xs;
     const tb = document.getElementById('list');
     tb.replaceChildren();
@@ -128,36 +131,41 @@ a{color:inherit}
       tb.append(tr);
     }
     if (!xs.length) { const tr = el('tr'); const td = el('td', 'l', '該当なし'); td.colSpan = 7; tr.append(td); tb.append(tr); }
-    const all = rows.filter((r) => (!y || r.date.startsWith(y)) && (!m || r.market === m));
+    const all = rows.filter((r) => inY(r, y) && (!m || r.market === m));
     document.getElementById('cnt').textContent = `${xs.length}件（同じ条件のIPO ${all.length}社のうち ${all.length ? (xs.length / all.length * 100).toFixed(1) : 0}%）`;
     for (const tr of document.querySelectorAll('#years tbody tr')) tr.setAttribute('aria-current', String(tr.dataset.y === y));
     for (const b of document.querySelectorAll('#chart button')) b.setAttribute('aria-pressed', String(b.dataset.y === y));
   }
 
+  // 2026年は6月までと7月以降で地合いが違うので分けて数える(本人の指示 2026-12-14)
+  const per = (r) => r.date.startsWith('2026') ? '2026' + (r.date < '2026-07' ? '前半' : '後半') : r.date.slice(0, 4);
+  const inY = (r, y) => !y || r.date.startsWith(y) || per(r) === y;
   const isFund = (r) => /REIT|インフラ/.test(r.market) || /投資法人/.test(r.name);
   function years() {
     const by = new Map();
-    for (const r of rows.filter((x) => !isFund(x))) { const y = r.date.slice(0, 4); if (!by.has(y)) by.set(y, []); by.get(y).push(r); }
+    for (const r of rows.filter((x) => !isFund(x))) { const y = per(r); if (!by.has(y)) by.set(y, []); by.get(y).push(r); }
     const tb = document.querySelector('#years tbody');
-    for (const [y, xs] of [...by].sort((a, b) => b[0].localeCompare(a[0]))) {
+    for (const [y, xs] of [...by].sort((a, b) => b[0] > a[0] ? 1 : -1)) {
       const w = xs.filter((r) => r.pct < 0).length, e = xs.filter((r) => r.pct === 0).length;
       const ps = xs.map((r) => r.pct).sort((a, b) => a - b), med = ps.length % 2 ? ps[(ps.length - 1) / 2] : (ps[ps.length / 2 - 1] + ps[ps.length / 2]) / 2;
       const tr = el('tr'); tr.dataset.y = y;
       const rate = el('td', 'l', (w / xs.length * 100).toFixed(1) + '%'); const bar = el('span', 'bar'); bar.style.width = Math.round(w / xs.length * 200) + 'px'; rate.append(bar);
-      tr.append(el('td', 'l', y + (y === String(today.getFullYear()) ? '（途中）' : '')), el('td', '', xs.length + '社'), el('td', '', w + '社'), rate, el('td', '', e + '社'), el('td', '', sg(med)));
+      tr.append(el('td', 'l', y + (y.startsWith(String(today.getFullYear())) && !y.endsWith('前半') ? '（途中）' : '')), el('td', '', xs.length + '社'), el('td', '', w + '社'), rate, el('td', '', e + '社'), el('td', '', sg(med)));
       tr.addEventListener('click', () => { fy.value = fy.value === y ? '' : y; list(); });
       tb.append(tr);
-      fy.append(new Option(y + '年', y));
+      fy.append(new Option(y.replace(/^\d{4}/, '$&年'), y));
     }
-    const ch = document.getElementById('chart'), st = [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([y, xs]) => [y, xs.length, xs.filter((r) => r.pct < 0).length]);
+    const ch = document.getElementById('chart'), st = [...by].sort((a, b) => a[0] > b[0] ? 1 : -1).map(([y, xs]) => [y, xs.length, xs.filter((r) => r.pct < 0).length]);
     const top = Math.max(...st.map(([, n, w]) => w / n));
     for (const [y, n, w] of st) {
-      const b = el('button'); b.type = 'button'; b.dataset.y = y; b.title = `${y}年 IPO ${n}社のうち公募割れ ${w}社`;
+      const b = el('button'); b.type = 'button'; b.dataset.y = y; b.title = `${y.replace(/^\d{4}/, '$&年')} IPO ${n}社のうち公募割れ ${w}社`;
       const c = el('div', 'col'); const bar = el('i'); bar.style.height = (w / n / top * 145) + 'px';
       c.append(el('b', '', Math.round(w / n * 100) + '%'), bar);
-      const f = el('div'); f.append(el('div', 'yy', y), el('div', 'nn', `${w}/${n}`));
+      const f = el('div'); f.append(el('div', 'yy', y.slice(0, 4)), el('div', 'yy', y.slice(4)), el('div', 'nn', `${w}/${n}`));
       b.append(c, f); b.addEventListener('click', () => { fy.value = fy.value === y ? '' : y; list(); }); ch.append(b);
     }
+    const z = st.filter(([y]) => y.startsWith('2026')), zn = z.reduce((a, x) => a + x[1], 0), zw = z.reduce((a, x) => a + x[2], 0);
+    if (zn) document.getElementById('y26').textContent = `2026年を通しで見ると ${zw}/${zn}社（${Math.round(zw / zn * 100)}%）です。`;
     ch.scrollLeft = ch.scrollWidth;
   }
 
