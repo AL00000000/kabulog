@@ -89,6 +89,8 @@ import single_sections
 sg = single_sections.build(pct)
 import double_high_section
 dh = double_high_section.build(pct)
+import open_extreme_section
+ox = open_extreme_section.build(pct)
 
 page = f"""<!doctype html>
 <html lang="ja" data-theme="dark">
@@ -108,7 +110,7 @@ page = f"""<!doctype html>
 <header class="top">
   <div class="eyebrow">仮説検証等 ／ 2026-12-12（2026-12-14 追記）／ 自動更新なし</div>
   <h1>2連続ストップ安・ストップ高の翌日</h1>
-  <p class="sub">2営業日続けて引けでストップ安になった銘柄が、その次の営業日にどう動いたか。2000年1月〜2026年11月の{len(ev):,}件を集計しました。値動きは「2日目の終値→翌日の終値」の前日比です。2連続ストップ高の{dh["n"]:,}件は<a href="#high2">08</a>にあります。</p>
+  <p class="sub">2営業日続けて引けでストップ安になった銘柄が、その次の営業日にどう動いたか。2000年1月〜2026年11月の{len(ev):,}件を集計しました。値動きは「2日目の終値→翌日の終値」の前日比です。2連続ストップ高の{dh["n"]:,}件は<a href="#high2">08</a>、翌日の始値がその日の高値・安値になりやすいかの検証は<a href="#openext">09</a>にあります。</p>
   <div class="cards">
     <div class="card" style="--c:var(--neg)"><div class="lbl">2024年以降<br>ストップ安翌日の中央値</div><div class="big">{s_rec["med"]:+.2f}%</div><div class="foot">n={s_rec["n"]}</div></div>
     <div class="card" style="--c:var(--neg)"><div class="lbl">2024年以降<br>ストップ安翌日の平均値</div><div class="big">{s_rec["mean"]:+.2f}%</div><div class="foot">上昇 {s_rec["up"]} ／ 下落 {s_rec["dn"]}</div></div>
@@ -203,8 +205,21 @@ page = f"""<!doctype html>
   {dh["years"]}
 </section>
 
+<section id="openext">
+  <h2><span class="n">09</span>翌日の始値は、その日の高値（安値）になりやすいか</h2>
+  <p class="small"><span class="badge m">原文ママ</span>2026-12-14</p>
+  <blockquote class="req">2連続ストップ高の場合は、その翌日始め値が、その日の最高値になりやすい傾向、逆はその日の始め値が最安値になりやすい傾向っていう風になるんじゃないかっていうのを考えていって、それを仮説検証したい。で、もし、ぴったりそうではないとしても、その時の始め値が高値安値、その日の高値安値とどのくらいずれるかっていうのも中央値平均値を出してほしい。</blockquote>
+  <p class="lead">「逆」は2連続ストップ安の翌日のことと解釈しました（AIの解釈）。<b>ストップ高側は弱い傾向だけあり、ストップ安側は近年では成り立ちません。</b>2024年以降、ストップ高の翌日に始値がそのまま高値だったのは{ox["h"]["eq_high"]:.1%}で、始値から高値まで中央値{ox["h"]["up_med"]:+.2f}%の上昇余地がありました。ストップ安の翌日に始値がそのまま安値だったのは{ox["l"]["eq_low"]:.1%}で、始値からさらに中央値{ox["l"]["dn_med"]:+.2f}%下げています。</p>
+  <h3>始値が高値・安値と一致した割合</h3>
+  {ox["share"]}
+  <h3>始値から高値・安値までのずれ</h3>
+  {ox["gap"]}
+  <p class="small">全期間のストップ安は始値＝安値が{ox["lall"]["eq_low"]:.1%}と高く見えますが、震災やリーマン期のように多くの銘柄が同時にストップ安になった日の翌日の反発が押し上げていて、除くと{ox["lcl"]["eq_low"]:.1%}です。2024年以降のストップ安は{ox["l"]["n"]}件と少なく、割合には数ポイントの誤差があります。</p>
+  <p class="small">「同じ値幅の通常の日」は、全銘柄の通常の日（5日おきに抽出）を、その日の値幅（高値÷安値）の分布がそろうように重みづけしたもの。値動きが小さい日ほど始値と高値・安値は一致しやすいため、そろえないと比べられません。1日中同じ値段だった日（2024年以降でストップ高{ox["h"]["flat"]}件・ストップ安{ox["l"]["flat"]}件）は始値が高値でも安値でもあるので除きました。始値・高値・安値は株探の日足と直近18件を照合し、すべて一致。</p>
+</section>
+
 <footer>
-  集計：Claude（2026-12-12、2026-12-14 追記）。株価：Yahoo Finance 日足。制限値幅：<a href="https://www.jpx.co.jp/equities/trading/domestic/06.html" target="_blank" rel="noopener">JPX 内国株の売買制度</a>。スクリプトとデータはリポジトリの <code>kensho_stoplow2/</code>（再現は fetch.py → analyze.py → validate.py → single_day.py → double_high.py → build_page.py）。
+  集計：Claude（2026-12-12、2026-12-14 追記）。株価：Yahoo Finance 日足。制限値幅：<a href="https://www.jpx.co.jp/equities/trading/domestic/06.html" target="_blank" rel="noopener">JPX 内国株の売買制度</a>。スクリプトとデータはリポジトリの <code>kensho_stoplow2/</code>（再現は fetch.py → analyze.py → validate.py → single_day.py → double_high.py → open_extreme.py → build_page.py）。
 </footer>
 </div>
 </body>
