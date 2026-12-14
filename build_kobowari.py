@@ -4,6 +4,8 @@
 取得元: IPO基礎知識(ipokiso.com)の年別一覧 /company/YYYY/index.html(2011年〜)と今年の一覧 /company/index.html。
         年によって表の形が2通りある(〜2017: 1つの表に企業名も入る / 2018〜: 企業名の表とデータの表が別)。
         どちらも見出し(th)の名前で列を決めるので、列の並びが変わっても読める。
+        2001〜2010年は old_2001_2010.json(2026-12-14 に 96ut.com/ipo/list.php?year= から一度だけ取ったもの)を足す。
+        2002〜2010年は社数が学術統計(慶應・金子名誉教授)と一致、2001年だけ169社中150社。REITは入れていない。
 出力: docs/data_kobowari/data.json
       {"updated": 最新の公募割れの上場日, "fetched": 取得時刻, "source": ..., "rows": [全IPO(初値の決まったもの)]}
       rows の各行: {"date","code","name","market","kari"(仮条件),"souten"(想定価格),"kobo"(公募価格),"hatsune"(初値),"pct","url"}
@@ -25,6 +27,7 @@ BASE = Path(__file__).parent
 OUT = BASE / "docs" / "data_kobowari" / "data.json"
 SITE = "https://www.ipokiso.com"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+OLD = BASE / "docs" / "data_kobowari" / "old_2001_2010.json"
 FIRST_YEAR = 2011
 
 
@@ -162,7 +165,8 @@ def main():
         time.sleep(0.7)
     if not got:
         raise SystemExit("1年も取れなかった")
-    rows = [r for r in old.get("rows") or [] if int(r["date"][:4]) not in got]   # 取り直した年は入れ替え
+    rows = [r for r in old.get("rows") or [] if FIRST_YEAR <= int(r["date"][:4]) and int(r["date"][:4]) not in got]   # 取り直した年は入れ替え
+    rows += json.loads(OLD.read_text(encoding="utf-8"))
     for y in sorted(got):
         rows += got[y]
     seen, out = set(), []
@@ -183,7 +187,7 @@ def main():
     wari = [r for r in out if r["pct"] < 0]
     updated = wari[0]["date"] if wari else None
     res = {"updated": updated, "fetched": datetime.datetime.now().isoformat(timespec="seconds"),
-           "source": "IPO基礎知識(ipokiso.com)の年別一覧", "rows": out}
+           "source": "IPO基礎知識(ipokiso.com)の年別一覧、2001〜2010年は96ut.com", "rows": out}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"data_kobowari/data.json: IPO {len(out)}社 / 公募割れ {len(wari)}社 / 最新 {updated}", flush=True)

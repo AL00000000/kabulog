@@ -38,14 +38,27 @@ a{color:inherit}
 #years td:first-child{font-weight:700}
 #years tr{cursor:pointer}
 #years tr[aria-current=true] td{background:var(--hit)}
+#chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(40px,1fr);gap:4px;overflow-x:auto;padding:4px 0 2px}
+#chart button{all:unset;cursor:pointer;display:grid;grid-template-rows:170px auto;border-radius:6px;padding:4px 2px;text-align:center;font-variant-numeric:tabular-nums}
+#chart button:hover,#chart button[aria-pressed=true]{background:var(--hit)}
+#chart button:focus-visible{outline:2px solid var(--down)}
+#chart .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--rule)}
+#chart .col b{font-size:12px}
+#chart .col i{width:62%;max-width:30px;background:var(--down);opacity:.8;border-radius:3px 3px 0 0}
+#chart .yy{font-size:12px;font-weight:700;margin-top:3px}
+#chart .nn{font-size:11px;color:var(--mute)}
 </style></head>
 <body>
 <header class="top band"><div class="wrap">
 <h1>公募割れ</h1>
-<p>IPOの初値が公募価格（公開価格）を下回った銘柄の履歴（2011年〜）。毎日 19:30 に確認し、新しく出たら株ログのタブに NEW が付きます。</p>
+<p>IPOの初値が公募価格（公開価格）を下回った銘柄の履歴（2001年〜）。毎日 19:30 に確認し、新しく出たら株ログのタブに NEW が付きます。</p>
 </div></header>
 <main class="main band"><div class="wrap">
 <div class="ctrl"><span id="upd">読み込み中…</span></div>
+
+<h2>年ごとの公募割れの割合</h2>
+<div id="chart"></div>
+<p class="how">棒の上が割れ率、年の下が「公募割れ／IPO」の社数。押すと下の一覧がその年だけになります。REIT・インフラファンドは除いて数えています。2001年は169社のうち値が分かる150社分です。</p>
 
 <h2>公募割れの一覧</h2>
 <div class="ctrl">
@@ -58,7 +71,7 @@ a{color:inherit}
 <thead><tr><th class="l">上場日</th><th class="l">銘柄</th><th class="l">市場</th><th>仮条件</th><th>公募価格</th><th>初値</th><th class="l">初値の公募比</th></tr></thead>
 <tbody id="list"></tbody></table></div>
 
-<h2>年ごとの件数</h2>
+<h2>年ごとの件数（数字の表）</h2>
 <div class="scroll"><table id="years">
 <thead><tr><th class="l">年</th><th>IPO</th><th>公募割れ</th><th class="l">割れ率</th><th>公募と同値</th><th>初値の公募比（中央値）</th></tr></thead>
 <tbody></tbody></table></div>
@@ -67,7 +80,7 @@ a{color:inherit}
 <p class="note">
 <b>公募割れ</b>：上場初日（初値が付かなければ付いた日）の初値が公募価格を下回ったもの。公募価格と同じ値で付いたものは「公募と同値」として別に数え、一覧には入れていません。<br>
 <b>仮条件の列</b>：公募価格が仮条件の上限で決まったか、下限で決まったか。需要が弱いと下限で決まりやすく、公募割れも出やすくなります。<br>
-取得元は IPO基礎知識（ipokiso.com）の年別一覧で、上場中止や初値の付いていない銘柄は数えていません。TOKYO PRO Market など一覧に載らない上場は含みません。銘柄コードは後に別の会社へ振り直されることがあるので、古い銘柄の株探リンクは別会社を指す場合があります。黄色の行は上場から14日以内です。
+取得元は2011年以降が IPO基礎知識（ipokiso.com）の年別一覧、2001〜2010年が 96ut.com のIPO初値一覧で（仮条件の記録は2011年以降だけ）、上場中止や初値の付いていない銘柄は数えていません。TOKYO PRO Market など一覧に載らない上場は含みません。銘柄コードは後に別の会社へ振り直されることがあるので、古い銘柄の株探リンクは別会社を指す場合があります。黄色の行は上場から14日以内です。
 </p>
 </div></main>
 <script>
@@ -118,11 +131,13 @@ a{color:inherit}
     const all = rows.filter((r) => (!y || r.date.startsWith(y)) && (!m || r.market === m));
     document.getElementById('cnt').textContent = `${xs.length}件（同じ条件のIPO ${all.length}社のうち ${all.length ? (xs.length / all.length * 100).toFixed(1) : 0}%）`;
     for (const tr of document.querySelectorAll('#years tbody tr')) tr.setAttribute('aria-current', String(tr.dataset.y === y));
+    for (const b of document.querySelectorAll('#chart button')) b.setAttribute('aria-pressed', String(b.dataset.y === y));
   }
 
+  const isFund = (r) => /REIT|インフラ/.test(r.market) || /投資法人/.test(r.name);
   function years() {
     const by = new Map();
-    for (const r of rows) { const y = r.date.slice(0, 4); if (!by.has(y)) by.set(y, []); by.get(y).push(r); }
+    for (const r of rows.filter((x) => !isFund(x))) { const y = r.date.slice(0, 4); if (!by.has(y)) by.set(y, []); by.get(y).push(r); }
     const tb = document.querySelector('#years tbody');
     for (const [y, xs] of [...by].sort((a, b) => b[0].localeCompare(a[0]))) {
       const w = xs.filter((r) => r.pct < 0).length, e = xs.filter((r) => r.pct === 0).length;
@@ -134,6 +149,16 @@ a{color:inherit}
       tb.append(tr);
       fy.append(new Option(y + '年', y));
     }
+    const ch = document.getElementById('chart'), st = [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([y, xs]) => [y, xs.length, xs.filter((r) => r.pct < 0).length]);
+    const top = Math.max(...st.map(([, n, w]) => w / n));
+    for (const [y, n, w] of st) {
+      const b = el('button'); b.type = 'button'; b.dataset.y = y; b.title = `${y}年 IPO ${n}社のうち公募割れ ${w}社`;
+      const c = el('div', 'col'); const bar = el('i'); bar.style.height = (w / n / top * 145) + 'px';
+      c.append(el('b', '', Math.round(w / n * 100) + '%'), bar);
+      const f = el('div'); f.append(el('div', 'yy', y), el('div', 'nn', `${w}/${n}`));
+      b.append(c, f); b.addEventListener('click', () => { fy.value = fy.value === y ? '' : y; list(); }); ch.append(b);
+    }
+    ch.scrollLeft = ch.scrollWidth;
   }
 
   fetch('./data_kobowari/data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
