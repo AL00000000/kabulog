@@ -9,6 +9,9 @@
       {"updated": 取得時刻, "fx": ドル円, "stocks": {"OKLO": {"d": [米国の日付], "c": [終値ドル], "v": [出来高]}}}
 
 build_group_prices.py が build_attention_ts.py の前に呼ぶ。単独でも `py fetch_us_prices.py` で作り直せる。
+朝の速報: GitHub Actions(attention-live.yml)が米国の引け後(日本時間6:15以降)に
+`python fetch_us_prices.py --out docs/data_groups/us_morning.json` で別ファイルに書く。
+PCの夕方のタスクが書く us_prices.json とぶつからないよう、朝の分は us_morning.json にだけ書く(本人の依頼 2026-12-15)。
 日付は米国の取引日(ニューヨーク時間)。東証の日付への当てはめは build_attention_ts.py / attention-ts.js がする。
 """
 import datetime
@@ -22,6 +25,7 @@ from pathlib import Path
 BASE = Path(__file__).parent
 LIST = BASE / "docs" / "data_personal" / "bottom-up.json"
 OUT = BASE / "docs" / "data_groups" / "us_prices.json"
+JST = datetime.timezone(datetime.timedelta(hours=9))
 TSE = re.compile(r"\d[0-9A-Z]{3}")
 UA = {"User-Agent": "Mozilla/5.0"}
 
@@ -57,15 +61,16 @@ def chart(sym):
     raise last
 
 
-def main():
+def main(out_path=None):
+    out_path = Path(out_path) if out_path else OUT
     lst = json.loads(LIST.read_text(encoding="utf-8"))
     items = lst.get("items") or []
     syms = {str(x.get("code") or "").upper(): x.get("yahoo") or str(x.get("code") or "").upper() for x in items}
     codes = [c for c in dict.fromkeys(syms) if c and not TSE.fullmatch(c)]
     old = {}
-    if OUT.exists():
+    if out_path.exists():
         try:
-            old = json.loads(OUT.read_text(encoding="utf-8"))
+            old = json.loads(out_path.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             old = {}
     stocks = {}
@@ -95,12 +100,15 @@ def main():
                 rates[cur] = None
         st["fx"] = rates[cur]
         st["same_day"] = st.get("gmtoffset", 0) >= 8 * 3600     # アジアの市場は東証と同じ日付で当てはめる
-    out = {"updated": datetime.datetime.now().isoformat(timespec="seconds"), "fx": fx, "stocks": stocks}
-    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"us_prices.json: {len(stocks)} 銘柄 / ドル円 {fx}", flush=True)
+    # 時刻は日本時間で書く(Actions の実行環境は UTC のため)
+    now = datetime.datetime.now(JST).replace(tzinfo=None)
+    out = {"updated": now.isoformat(timespec="seconds"), "fx": fx, "stocks": stocks}
+    out_path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"{out_path.name}: {len(stocks)} 銘柄 / ドル円 {fx}", flush=True)
 
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    args = sys.argv[1:]
+    main(args[args.index("--out") + 1] if "--out" in args else None)

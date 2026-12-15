@@ -2,6 +2,7 @@
 // 行=日付(新しい順)、列=銘柄(bottom-up.json の timeseries_order の順)。見出しに20日平均売買代金。
 // テーマ単位のまとめ列(bottom-up.json の timeseries_groups)は押すと開いて構成銘柄の列が出る。値は単純平均。
 // 平日昼は data_groups/attention_live.json(GitHub Actions が11:35ごろ書く)から当日の前引け行を一番上に足す。
+// 朝は data_groups/us_morning.json(GitHub Actions が米国の引け後6:15以降に書く)から、米国株の前夜の値動きを次の東証の日の行として一番上に足す。
 // 普段は data_groups/attention_ts.json(毎日 build_attention_ts.py が作る小さいファイル)を読む。
 // それが data_groups の更新日より古い/無いときは data_groups/prices.json から同じ計算をする。
 (function () {
@@ -50,6 +51,41 @@
       stocks.push({ code, name: names.get(code), close: s.c[L - 1], tv: s.tv, theme: themes.get(code), p });
     }
     return { updated: pr.dates[L - 1], dates: pr.dates.slice(L - n), stocks, skipped, groups: list.timeseries_groups || [] };
+  }
+
+  // 朝の米国株(本人の依頼 2026-12-15「朝のできるだけ早い時間に」)。
+  // 表の最新日(東証)より後に米国の取引日があれば、その値動きを「次の東証の日」の行にする。当てはめ方は usCol と同じ。
+  // 前引けの行(attention_live)が同じ日にあれば、そこへ米国株の値を足す。
+  const tokyoToday = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+  const isWeekend = (day) => { const w = new Date(day + 'T00:00:00Z').getUTCDay(); return w === 0 || w === 6; };
+  function nextWeekday(day) {
+    const t = new Date(day + 'T00:00:00Z');
+    do t.setUTCDate(t.getUTCDate() + 1); while (t.getUTCDay() === 0 || t.getUTCDay() === 6);
+    return t.toISOString().slice(0, 10);
+  }
+  function applyMorning(d, live, mo) {
+    if (!mo || !mo.stocks || !d.dates.length) return live;
+    const lastJp = d.dates[d.dates.length - 1], today = tokyoToday();
+    const rowDate = today > lastJp && !isWeekend(today) ? today : nextWeekday(today > lastJp ? today : lastJp);
+    const p = {};
+    let any = false;
+    for (const s of d.stocks) {
+      if (!s.us) continue;
+      const u = mo.stocks[s.code];
+      if (!u || !u.d || !u.d.length) continue;
+      const same = !!u.same_day;
+      const idx = (day) => { let k = -1; u.d.forEach((x, j) => { if (x < day || (same && x === day)) k = j; }); return k; };
+      // 株価の行も新しいほうの終値にする
+      const ld = u.d[u.d.length - 1];
+      if (!s.us_date || ld > s.us_date) { s.close = u.c[u.c.length - 1]; s.us_date = ld; }
+      const a = idx(lastJp), b = idx(rowDate);
+      if (a >= 0 && b > a && u.c[a]) { p[s.code] = Math.round((u.c[b] / u.c[a] - 1) * 10000) / 100; any = true; }
+    }
+    if (!any) return live;
+    const asOf = String(mo.updated || '').replace('T', ' ').slice(0, 16);
+    if (live && live.date === rowDate) return { ...live, p: { ...p, ...live.p }, us_as_of: asOf };
+    if (live && live.date > lastJp) return live;
+    return { date: rowDate, as_of: asOf, p, ath: {}, morning: true };
   }
 
   // 売買代金(百万円)を 億/万 で短く書く
@@ -361,8 +397,11 @@
     const tv0 = el('th', 'ts-date tvl');
     tv0.append(el('span', '', '売買代金'), el('small', '', '20日平均'));
     r1.append(tv0);
-    const px0 = el('th', 'ts-date tvl', liveRow ? '株価(前引け概算)' : '株価');
-    px0.title = liveRow ? `前引け時点の前日比から計算（取得 ${live.as_of}）` : `${d.dates[d.dates.length - 1]} の終値`;
+    const midday = liveRow && !live.morning;
+    const px0 = el('th', 'ts-date tvl', midday ? '株価(前引け概算)' : '株価');
+    px0.title = midday ? `前引け時点の前日比から計算（取得 ${live.as_of}）`
+      : liveRow ? `日本株は ${d.dates[d.dates.length - 1]} の終値、米国株は最新の終値（取得 ${live.as_of}）`
+      : `${d.dates[d.dates.length - 1]} の終値`;
     rp.append(px0);
     head.append(el('th', 'ts-date', '日付'));
     // 列を動かすボタン(並べ替え中だけ)
@@ -405,7 +444,7 @@
       } else {
         const s = c.s;
         r1.append(el('th', 'tv' + (c.member ? ' mem' : ''), yen(s.tv)));
-        rp.append(el('th', c.member ? 'mem' : '', price(s, liveRow ? live : null)));
+        rp.append(el('th', c.member ? 'mem' : '', price(s, midday ? live : null)));
         const th = el('th', 'ts-name' + (c.member ? ' mem' : ''));
         if (editing && !c.member) th.append(mover(s.code));
         // 銘柄名を押すと株探のチャートタブを別タブで開く
@@ -438,10 +477,13 @@
       const dt = new Date(live.date + 'T00:00:00');
       const td0 = el('th', 'ts-date');
       td0.scope = 'row';
-      td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', '前引け'));
-      td0.title = '取得 ' + live.as_of;
+      td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', live.morning ? '米国' : '前引け'));
+      td0.title = live.morning ? `米国株の前夜の値動き（取得 ${live.as_of}）。日本株は前引け後に出る`
+        : '取得 ' + live.as_of + (live.us_as_of ? `（米国株は ${live.us_as_of}）` : '');
       tr.append(td0);
-      for (const c of cols) { const td = cell(val(c, (s) => live.p[s.code])); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, live.date, live), true); tr.append(td); }
+      // 米国株だけの行では、日本株を含むまとめ列は平均を出さない(米国株だけの平均になってしまうため)
+      const rowVal = (c) => live.morning && c.kind === 'group' && c.m.some((s) => live.p[s.code] == null) ? null : val(c, (s) => live.p[s.code]);
+      for (const c of cols) { const td = cell(rowVal(c)); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, live.date, live), true); tr.append(td); }
     }
     for (let i = d.dates.length - 1; i >= 0; i--) {
       const tr = body.insertRow();
@@ -499,7 +541,8 @@
     get('./data_groups/attention_ts.json').catch(() => null),
     get('./data_groups/attention_live.json').catch(() => null),
     get('./data_ath/events.json').catch(() => null),
-  ]).then(([list, idx, ts, live, ath]) => {
+    get('./data_groups/us_morning.json').catch(() => null),
+  ]).then(([list, idx, ts, live, ath, mo]) => {
     setAth(ath);
     listOrder = (list.timeseries_order || []).map((c) => String(c).toUpperCase());
     const codes = new Set((list.items || []).map((x) => String(x.code || '').toUpperCase()));
@@ -513,7 +556,7 @@
         const local = JSON.parse(ls.get(ORDER_KEY) || 'null');
         if (local) { const saved = local; ls.del(ORDER_KEY); if (JSON.stringify(keyOrder(d)) !== JSON.stringify(saved)) ls.set(ORDER_KEY, JSON.stringify(saved)); }
       } catch (e) { /* 壊れていたら無視 */ }
-      render(applyOrder(d), live);
+      render(applyOrder(d), applyMorning(d, live, mo));
     };
     if (fresh) return show({ ...ts, groups: list.timeseries_groups || ts.groups || [] });
     root.querySelector('.ts-status').textContent = '株価ファイルから計算中…';

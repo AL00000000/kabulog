@@ -1,16 +1,27 @@
-# 「注目銘柄」タブの当日行(前引け時点の前日比%)を平日昼に更新する。
-# 本人が表を見るのは11:30〜15:00ごろ(2026-12-04)。Actionsのcronは数分〜数十分遅れることがあるので3回試す。
-# 2回目以降は、その日の分がもう書けていれば何もしない。
+# 「注目銘柄」タブの速報を書く。2つの時間帯がある。
+#  - 朝(火〜土 6:15〜12:00): 米国株の前夜の終値 → docs/data_groups/us_morning.json(本人の依頼 2026-12-15「朝のできるだけ早い時間に」)
+#    米国の引けは日本時間6:00(夏時間は5:00)。PCの夕方のタスクが書く us_prices.json とはファイルを分けて競合を避ける。
+#  - 昼(平日 11:31〜15:00): 前引け時点の前日比 → docs/data_groups/attention_live.json
+#    本人が表を見るのは11:30〜15:00ごろ(2026-12-04)。
+# Actions の cron はこのリポジトリでは10〜17時間遅れることがあり(2026-12-07〜14 実測。昼の分は翌日0〜5時に動いて何も書けていなかった)、
+# 当てにならない。そこで main への push(PCのタスクが 6:30・7:00・7:40・12:00 などに毎日 push する)でも起動し、
+# 時間帯とその日の分が書けているかを見て、必要なときだけ取得する。Actions 自身の push では起動しない(GITHUB_TOKEN の仕様)。
 name: attention-live
 on:
-  schedule:
-    - cron: "35 2 * * 1-5"   # 11:35 JST
-    - cron: "55 2 * * 1-5"   # 11:55 JST
-    - cron: "30 3 * * 1-5"   # 12:30 JST
-  workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/attention-live.yml", "fetch_attention_live.py"]
+  schedule:
+    - cron: "20 21 * * 1-5"  # 06:20 JST 火〜土
+    - cron: "5 22 * * 1-5"   # 07:05 JST 火〜土
+    - cron: "35 2 * * 1-5"   # 11:35 JST
+    - cron: "30 3 * * 1-5"   # 12:30 JST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto=時間帯で判断 / morning=米国株を今すぐ / midday=前引けを今すぐ"
+        type: choice
+        options: [auto, morning, midday]
+        default: auto
 permissions:
   contents: write
 concurrency:
@@ -24,27 +35,48 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: skip if already written today (scheduled runs only)
+      - name: decide what to fetch
         id: chk
+        env:
+          FORCE: ${{ github.event.inputs.mode }}
         run: |
           today=$(TZ=Asia/Tokyo date +%F)
-          if [ "${{ github.event_name }}" = "schedule" ] && grep -q "\"date\":\"$today\"" docs/data_groups/attention_live.json 2>/dev/null; then
-            echo "skip=1" >> "$GITHUB_OUTPUT"
+          hm=$(TZ=Asia/Tokyo date +%H%M)
+          dow=$(TZ=Asia/Tokyo date +%u)   # 1=月 … 7=日
+          mode=none
+          if [ "$FORCE" = morning ] || [ "$FORCE" = midday ]; then
+            mode=$FORCE
+          elif [ "$dow" -ge 2 ] && [ "$dow" -le 6 ] && [ "$hm" -ge 615 ] && [ "$hm" -lt 1200 ]; then
+            # 今日 6:15 以降に書いた分があれば済み
+            if ! python3 -c "import json,sys; u=json.load(open('docs/data_groups/us_morning.json')).get('updated',''); sys.exit(0 if u >= '${today}T06:15' else 1)" 2>/dev/null; then
+              mode=morning
+            fi
           fi
-      - name: fetch
-        if: steps.chk.outputs.skip != '1'
+          if [ "$mode" = none ] && [ -z "$FORCE" -o "$FORCE" = auto ] && [ "$dow" -le 5 ] && [ "$hm" -ge 1131 ] && [ "$hm" -lt 1500 ]; then
+            if ! grep -q "\"date\":\"$today\"" docs/data_groups/attention_live.json 2>/dev/null; then
+              mode=midday
+            fi
+          fi
+          echo "mode=$mode ($today $hm, dow=$dow, event=${{ github.event_name }})"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.chk.outputs.mode != 'none'
+        with:
+          python-version: "3.12"
+      - name: fetch (morning, US stocks)
+        if: steps.chk.outputs.mode == 'morning'
+        run: python fetch_us_prices.py --out docs/data_groups/us_morning.json
+      - name: fetch (midday)
+        if: steps.chk.outputs.mode == 'midday'
         run: python fetch_attention_live.py
       - name: commit
-        if: steps.chk.outputs.skip != '1'
+        if: steps.chk.outputs.mode != 'none'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data_groups/attention_live.json
+          git add docs/data_groups/attention_live.json docs/data_groups/us_morning.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "Update attention live row $(TZ=Asia/Tokyo date '+%F %H:%M')"
+          git commit -m "Update attention ${{ steps.chk.outputs.mode }} row $(TZ=Asia/Tokyo date '+%F %H:%M')"
           for i in 1 2 3 4; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep $((i * 5))
