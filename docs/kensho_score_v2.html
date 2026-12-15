@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>買いたい株の点数づけ v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D; --nikkei:#9A5340;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#12161A; --surface:#191E24; --surface-2:#20262D; --line:#2E353D; --line-soft:#252C33;
+  --ink:#E9E7E1; --ink-2:#A8AEB6; --ink-3:#79808A;
+  --brass:#DCA946; --teal:#64AE9A; --slate:#86A9C6; --nikkei:#D28B70;
+  --pos:#5FB489; --neg:#D97B6D; --band:#242019;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;font-size:15px;line-height:1.8;margin:0;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 96px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;line-height:1.4;margin:0}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header.top{border-bottom:1px solid var(--line);padding:48px 0 26px;margin-bottom:30px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:14px}
+h1{font-size:clamp(28px,5vw,40px)}
+.sub{color:var(--ink-2);font-size:14.5px;margin-top:14px;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:26px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12.5px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-size:28px;font-weight:600;color:var(--c,var(--ink));margin-top:8px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+section{margin-top:50px}
+h2{font-size:21px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);letter-spacing:.08em}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:8px 0}
+.note{color:var(--ink-3);font-size:12.5px;line-height:1.7}
+.box{background:var(--band);border-left:3px solid var(--brass);padding:12px 16px;margin:14px 0;font-size:14px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--surface-2);color:var(--ink-2);font-weight:700;font-size:12px;text-align:left;padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-top:1px solid var(--line-soft);vertical-align:top}
+td.r,th.r{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mute{color:var(--ink-3)}
+.tag{display:inline-block;font-size:11px;border-radius:3px;padding:0 6px;margin:1px 3px 1px 0;white-space:nowrap;border:1px solid var(--line);color:var(--ink-2)}
+.tag.p{border-color:var(--pos);color:var(--pos)}.tag.m{border-color:var(--neg);color:var(--neg)}
+.v-ok{color:var(--pos);font-weight:700}.v-ng{color:var(--neg);font-weight:700}.v-mix{color:var(--ink-3);font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}
+.ctrl select,.ctrl input{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink)}
+.seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);padding:4px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#111}
+.seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}
+svg text{fill:var(--ink-3);font-family:"IBM Plex Mono",monospace;font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink-2);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.av{color:var(--neg);font-size:11px;margin-left:4px}
+ul{padding-left:1.3em;margin:6px 0}li{margin:3px 0}
+</style>
+</head>
+<body><div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">KENSHO · SCORE MODEL v2</div>
+  <h1>買いたい株の点数づけ v2</h1>
+  <p class="sub">v1（本人ルールを株価から機械判定）とは<b>無関係の別物</b>。会社の<b>実力</b>と、それを<b>市場がどう評価しているか</b>を分けて採点し、差が大きくて<b>モメンタムもある</b>株を買い候補にする。株の相談で話題に出た銘柄を、その場で採点してためていく。<b>ルールは作成中</b>（2026-12-15開始）。</p>
+</header>
+
+<section>
+  <h2><span class="n">01</span>ルール</h2>
+  <div class="box"><b>買い候補</b> ＝ 実力点と株価点の差が大きい ＋ モメンタムがある</div>
+
+  <h3>A. 実力（いい会社か）</h3>
+  <ul>
+    <li>稼ぐ力：ROIC（無ければROE）、営業利益率。業種内の順位</li>
+    <li>成長：直近3年の売上・営業利益の伸びと安定性</li>
+    <li>利益の質・財務：営業CF÷純利益、借金の多さ</li>
+    <li>競争優位の持続：粗利率の水準と5年間のブレ</li>
+  </ul>
+  <p class="note">数字で測れない項目（競争優位など）もAIが判定して点数を出し、理由を書く（2026-12-15 本人決定）。</p>
+
+  <h3>株主構成（経営陣の持ちすぎ）</h3>
+  <p>経営陣＋創業家＋資産管理会社＋親会社＋親族の合計持株比率（議決権ベース）。2026-12-15に本人が確定。</p>
+  <div class="scroll"><table>
+    <tr><th>合計持株比率</th><th>扱い</th></tr>
+    <tr><td>30%以下</td><td>減点なし</td></tr>
+    <tr><td>30%超〜50%未満</td><td>−1</td></tr>
+    <tr><td>50%以上</td><td><b>投資対象外</b></td></tr>
+  </table></div>
+
+  <h3>B. 市場評価（株価はその実力を何点と見ているか）</h3>
+  <p>株価点 ＝ 益利回り（1株利益÷株価）の偏差値。割高なほど高い向き。上下の極端な値は切る。市場全体との相対比較で、「絶対的に安い」とは言えない。</p>
+  <p class="note">差がある理由の点検：時価総額500億円以下、浮動株が少ない、個人比率が高い、利益が一時的、親子上場・会計不信など。</p>
+
+  <h3>C. モメンタム（買うタイミング）</h3>
+  <p>売買代金が低いことは減点。売買代金はA・Bには入れない（2026-12-15 本人決定）。減点の基準額と、ほかの要素は未定。</p>
+
+  <h3>C-2. 勝ちパターンによるAIの加点（自由・理由必須）</h3>
+  <p>会社の評価ではなく買うタイミングの話なので、実力点・株価点とは別にする（2026-12-15 本人決定）。AIが自由に加点できる。加点するときは理由と、どの観点に当たるかを書く。観点は本人の投資メモ「勝ちパターンと時代別手法」「コア思想」から抜き出したもの。</p>
+  <ul>
+    <li>業態変化（卸→メーカーなど）</li>
+    <li>事業整理・不採算整理</li>
+    <li>利益率の構造変化・高付加価値化</li>
+    <li>損益分岐点を超えた新事業・セグメント</li>
+    <li>EPSが増える見込み</li>
+    <li>既存サイクルの破壊・スーパーサイクル入り・AI等の巨大需要</li>
+    <li>株主還元の余力が大きい</li>
+    <li>アプリのセールスランキング上昇（ゲーム等）</li>
+    <li>同じメモにある候補：テーマ性がある、新高値ブレイク、異常に強いモメンタム</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">02</span>採点した銘柄</h2>
+  <div class="scroll"><table id="scored">
+    <thead><tr><th>採点日</th><th>銘柄</th><th class="r">実力点</th><th class="r">株価点</th><th class="r">差</th><th>モメンタム</th><th>AIの判定理由</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="note" id="empty">まだ採点した銘柄はありません。</p>
+</section>
+
+<script>
+fetch('./data_kensho_score_v2/scores.json').then(r=>r.json()).then(rows=>{
+  if(!rows.length) return;
+  document.getElementById('empty').hidden=true;
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const tb=document.querySelector('#scored tbody');
+  rows.forEach(x=>{
+    const gap=(x.jitsuryoku!=null&&x.kabuka!=null)?(x.jitsuryoku-x.kabuka).toFixed(1):'';
+    tb.insertAdjacentHTML('beforeend',`<tr><td class="num">${esc(x.date)}</td><td>${esc(x.code)} ${esc(x.name)}</td><td class="r">${esc(x.jitsuryoku)}</td><td class="r">${esc(x.kabuka)}</td><td class="r">${gap}</td><td>${esc(x.momentum)}</td><td>${esc(x.reason)}</td></tr>`);
+  });
+});
+</script>
+</div></body>
+</html>
