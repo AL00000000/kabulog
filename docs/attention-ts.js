@@ -2,6 +2,7 @@
 // 行=日付(新しい順)、列=銘柄(bottom-up.json の timeseries_order の順)。見出しに20日平均売買代金。
 // テーマ単位のまとめ列(bottom-up.json の timeseries_groups)は押すと開いて構成銘柄の列が出る。値は単純平均。
 // 平日昼は data_groups/attention_live.json(GitHub Actions が11:35ごろ書く)から当日の前引け行を一番上に足す。
+// 寄り付き後〜前引けまでは同じファイルに始値の前日比(stage="open")が入り、仮の値として「始値」の行で出す(本人の依頼 2026-12-15)。
 // 朝は data_groups/us_morning.json(GitHub Actions が米国の引け後6:15以降に書く)から、米国株の前夜の値動きを次の東証の日の行として一番上に足す。
 // 普段は data_groups/attention_ts.json(毎日 build_attention_ts.py が作る小さいファイル)を読む。
 // それが data_groups の更新日より古い/無いときは data_groups/prices.json から同じ計算をする。
@@ -398,8 +399,10 @@
     tv0.append(el('span', '', '売買代金'), el('small', '', '20日平均'));
     r1.append(tv0);
     const midday = liveRow && !live.morning;
-    const px0 = el('th', 'ts-date tvl', midday ? '株価(前引け概算)' : '株価');
-    px0.title = midday ? `前引け時点の前日比から計算（取得 ${live.as_of}）`
+    const atOpen = midday && live.stage === 'open';
+    const px0 = el('th', 'ts-date tvl', atOpen ? '株価(始値・仮)' : midday ? '株価(前引け概算)' : '株価');
+    px0.title = atOpen ? `当日の始値（仮の値。前引け・終値で置き換わる。取得 ${live.as_of}）`
+      : midday ? `前引け時点の前日比から計算（取得 ${live.as_of}）`
       : liveRow ? `日本株は ${d.dates[d.dates.length - 1]} の終値、米国株は最新の終値（取得 ${live.as_of}）`
       : `${d.dates[d.dates.length - 1]} の終値`;
     rp.append(px0);
@@ -477,8 +480,9 @@
       const dt = new Date(live.date + 'T00:00:00');
       const td0 = el('th', 'ts-date');
       td0.scope = 'row';
-      td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', live.morning ? '米国' : '前引け'));
-      td0.title = live.morning ? `米国株の前夜の値動き（取得 ${live.as_of}）。日本株は前引け後に出る`
+      td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', live.morning ? '米国' : live.stage === 'open' ? '始値' : '前引け'));
+      td0.title = live.morning ? `米国株の前夜の値動き（取得 ${live.as_of}）。日本株は寄り付き後に始値が出る`
+        : live.stage === 'open' ? `始値の前日比（仮の値。前引け・終値で置き換わる。取得 ${live.as_of}${live.us_as_of ? `・米国株は ${live.us_as_of}` : ''}）`
         : '取得 ' + live.as_of + (live.us_as_of ? `（米国株は ${live.us_as_of}）` : '');
       tr.append(td0);
       // 米国株だけの行では、日本株を含むまとめ列は平均を出さない(米国株だけの平均になってしまうため)

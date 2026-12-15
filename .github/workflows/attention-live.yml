@@ -1,7 +1,10 @@
 # 「注目銘柄」タブの速報を書く。2つの時間帯がある。
 #  - 朝(火〜土 6:15〜12:00): 米国株の前夜の終値 → docs/data_groups/us_morning.json(本人の依頼 2026-12-15「朝のできるだけ早い時間に」)
 #    米国の引けは日本時間6:00(夏時間は5:00)。PCの夕方のタスクが書く us_prices.json とはファイルを分けて競合を避ける。
-#  - 昼(平日 11:31〜15:00): 前引け時点の前日比 → docs/data_groups/attention_live.json
+#  - 寄り付き後(平日 9:20〜11:30): 始値の前日比を仮の値として → docs/data_groups/attention_live.json(stage=open)
+#    本人の依頼 2026-12-15「仮データとして、終値更新までの間に始値を表示する」。Yahooの東証は約20分遅れなので9:20から。
+#    まだ寄っていない銘柄があれば、20分以上たった次の起動で取り直す。
+#  - 昼(平日 11:31〜15:00): 前引け時点の前日比 → 同じファイル(stage=midday)。始値の分を置き換える。
 #    本人が表を見るのは11:30〜15:00ごろ(2026-12-04)。
 # Actions の cron はこのリポジトリでは10〜17時間遅れることがあり(2026-12-07〜14 実測。昼の分は翌日0〜5時に動いて何も書けていなかった)、
 # 当てにならない。そこで main への push(PCのタスクが 6:30・7:00・7:40・12:00 などに毎日 push する)でも起動し、
@@ -18,9 +21,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "auto=時間帯で判断 / morning=米国株を今すぐ / midday=前引けを今すぐ"
+        description: "auto=時間帯で判断 / morning=米国株を今すぐ / open=始値を今すぐ / midday=前引けを今すぐ"
         type: choice
-        options: [auto, morning, midday]
+        options: [auto, morning, open, midday]
         default: auto
 permissions:
   contents: write
@@ -44,7 +47,7 @@ jobs:
           hm=$(TZ=Asia/Tokyo date +%H%M)
           dow=$(TZ=Asia/Tokyo date +%u)   # 1=月 … 7=日
           mode=none
-          if [ "$FORCE" = morning ] || [ "$FORCE" = midday ]; then
+          if [ "$FORCE" = morning ] || [ "$FORCE" = open ] || [ "$FORCE" = midday ]; then
             mode=$FORCE
           elif [ "$dow" -ge 2 ] && [ "$dow" -le 6 ] && [ "$hm" -ge 615 ] && [ "$hm" -lt 1200 ]; then
             # 今日 6:15 以降に書いた分があれば済み
@@ -52,12 +55,30 @@ jobs:
               mode=morning
             fi
           fi
-          if [ "$mode" = none ] && [ -z "$FORCE" -o "$FORCE" = auto ] && [ "$dow" -le 5 ] && [ "$hm" -ge 1131 ] && [ "$hm" -lt 1500 ]; then
-            if ! grep -q "\"date\":\"$today\"" docs/data_groups/attention_live.json 2>/dev/null; then
+          # attention_live.json の状態: none=今日の分なし / open-missing=始値だが未寄りあり(20分以上前) / open / midday
+          st=$(python3 -c "
+          import json
+          from datetime import datetime, timedelta
+          try:
+              j = json.load(open('docs/data_groups/attention_live.json'))
+          except Exception:
+              j = {}
+          if j.get('date') != '$today':
+              print('none')
+          elif j.get('stage') == 'open':
+              old = datetime.fromisoformat(j['as_of']) < datetime.fromisoformat('$today ' + '$hm'[:2] + ':' + '$hm'[2:]) - timedelta(minutes=20)
+              print('open-missing' if j.get('missing') and old else 'open')
+          else:
+              print('midday')
+          ")
+          if [ "$mode" = none ] && [ -z "$FORCE" -o "$FORCE" = auto ] && [ "$dow" -le 5 ]; then
+            if [ "$hm" -ge 920 ] && [ "$hm" -lt 1131 ] && { [ "$st" = none ] || [ "$st" = open-missing ]; }; then
+              mode=open
+            elif [ "$hm" -ge 1131 ] && [ "$hm" -lt 1500 ] && [ "$st" != midday ]; then
               mode=midday
             fi
           fi
-          echo "mode=$mode ($today $hm, dow=$dow, event=${{ github.event_name }})"
+          echo "mode=$mode ($today $hm, dow=$dow, live=$st, event=${{ github.event_name }})"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         if: steps.chk.outputs.mode != 'none'
@@ -66,6 +87,9 @@ jobs:
       - name: fetch (morning, US stocks)
         if: steps.chk.outputs.mode == 'morning'
         run: python fetch_us_prices.py --out docs/data_groups/us_morning.json
+      - name: fetch (open, provisional)
+        if: steps.chk.outputs.mode == 'open'
+        run: python fetch_attention_live.py --open
       - name: fetch (midday)
         if: steps.chk.outputs.mode == 'midday'
         run: python fetch_attention_live.py

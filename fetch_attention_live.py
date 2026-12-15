@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """「注目銘柄」タブの当日行(前引け時点の前日比%)を作る。GitHub Actions で平日11:35ごろに動く。
+`--open` を付けると始値の前日比を書く(stage="open")。寄り付き後〜前引けまでの仮の値(本人の依頼 2026-12-15
+「仮データとして、終値更新までの間に始値を表示する」)。前引けの分(stage="midday")が書けたら置き換わる。
 
 出力: docs/data_groups/attention_live.json
   {"date": "YYYY-MM-DD", "as_of": "YYYY-MM-DD HH:MM", "p": {code: 前日比%}, "missing": [code...],
@@ -42,7 +44,7 @@ def chart(code):
     raise RuntimeError(f"{code}: {last}")
 
 
-def main():
+def main(stage="midday"):
     now = datetime.now(JST)
     today = now.strftime("%Y-%m-%d")
     items = json.loads(LIST.read_text(encoding="utf-8")).get("items") or []
@@ -57,7 +59,9 @@ def main():
         try:
             res = chart(code)
             ts = res.get("timestamp") or []
-            closes = (res.get("indicators", {}).get("quote") or [{}])[0].get("close") or []
+            quote = (res.get("indicators", {}).get("quote") or [{}])[0]
+            closes = quote.get("close") or []
+            opens = quote.get("open") or []
             days = [datetime.fromtimestamp(t, JST).strftime("%Y-%m-%d") for t in ts]
             meta = res.get("meta", {})
             price = meta.get("regularMarketPrice")
@@ -66,6 +70,12 @@ def main():
             if price is None or not mt or datetime.fromtimestamp(mt, JST).strftime("%Y-%m-%d") != today:
                 missing.append(code)
                 continue
+            if stage == "open":
+                # 当日の日足の始値。まだ寄っていない(特別気配など)銘柄は missing
+                price = next((o for d, o in zip(days, opens) if d == today and o), None)
+                if price is None:
+                    missing.append(code)
+                    continue
             prev = next((c for d, c in zip(reversed(days), reversed(closes)) if c and d < today), None)
             if not prev:
                 missing.append(code)
@@ -84,14 +94,14 @@ def main():
     if not out:
         print(f"{today}: 当日の値が1銘柄も無い(休場日か取得失敗)。書き出さない", flush=True)
         return 0
-    OUT.write_text(json.dumps({"date": today, "as_of": now.strftime("%Y-%m-%d %H:%M"),
+    OUT.write_text(json.dumps({"date": today, "as_of": now.strftime("%Y-%m-%d %H:%M"), "stage": stage,
                                "p": out, "missing": missing, "ath": ath},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"attention_live.json: {len(out)} 銘柄 / 取れず {len(missing)} ({now:%H:%M})", flush=True)
+    print(f"attention_live.json({stage}): {len(out)} 銘柄 / 取れず {len(missing)} ({now:%H:%M})", flush=True)
     return 0
 
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(main())
+    sys.exit(main("open" if "--open" in sys.argv[1:] else "midday"))
