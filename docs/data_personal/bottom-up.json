@@ -331,6 +331,22 @@
       "checked_at": "2026-12-10",
       "listed_from": "2026-12-09",
       "listing_source_url": "https://kabutan.jp/stock/?code=673A"
+    },
+    {
+      "name": "楽天銀行",
+      "code": "5838",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "Yahoo Finance で Rakuten Bank, Ltd.（5838.T）と確認。2026-12-11の終値は3,729円（Yahoo Finance 日足）。",
+      "next_check": "",
+      "source_url": "",
+      "source_note": "本人の指示（2026-12-15・「楽天銀行を追加」）",
+      "recorded_at": "2026-12-15",
+      "checked_at": "2026-12-15",
+      "listed_from": "",
+      "listing_source_url": ""
     }
   ],
   "timeseries_order": [
