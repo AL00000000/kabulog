@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>増配で上がった株の1ヶ月後</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1c; --surface:#101830; --surface-2:#16203c; --line:#1e2a48; --line-soft:#17203a;
+  --ink:#dbe4f5; --ink-2:#9fb0cd; --ink-3:#7787a5;
+  --brass:#ffd166; --teal:#5fd3b4; --slate:#4da3ff;
+  --pos:#4da3ff; --neg:#ff5b6a; --band:#16203c;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px -12px rgba(0,0,0,.75);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.85; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:100%;margin:0 auto;padding:0 4px 48px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;text-wrap:balance;line-height:1.4;margin:0}
+header.top{border-bottom:1px solid var(--line);padding:20px 0 26px;margin-bottom:40px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:16px}
+h1{font-size:clamp(28px,5.2vw,42px);letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:15px;margin-top:16px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:34px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px 20px 18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:31px;font-weight:600;color:var(--c,var(--ink));letter-spacing:-.02em;margin-top:10px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+section{margin-top:56px}
+h2{font-size:22px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);font-weight:600;letter-spacing:.08em}
+h3{font-size:16px;margin:30px 0 10px}
+p{margin:14px 0}
+.lead{color:var(--ink-2)}
+.small{font-size:13px;color:var(--ink-3);line-height:1.7}
+.scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 13px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{background:var(--surface-2);font-weight:700;font-size:11.5px;letter-spacing:.04em;color:var(--ink-2);border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
+td.l,th.l{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tr.hl td{background:var(--band)}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:2px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.badge.m{color:var(--teal);border-color:var(--teal)}
+.badge.i{color:var(--brass);border-color:var(--brass)}
+.badge.a{color:var(--slate);border-color:var(--slate)}
+ul{padding-left:1.15em;margin:12px 0}
+li{margin:7px 0;color:var(--ink-2);font-size:14px}
+li strong{color:var(--ink)}
+a{color:var(--brass);text-underline-offset:3px}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8}
+.note{background:var(--band);border:1px solid var(--line);border-radius:3px;padding:14px 18px;font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:18px 0}
+.note strong{color:var(--ink)}
+.caveats{margin-top:22px;display:grid;gap:2px}
+.cv{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:0 3px 3px 0;padding:16px 20px}
+.cv h4{margin:0 0 6px;font-size:14.5px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+.cv p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+@media (max-width:620px){ td:first-child,th:first-child{min-width:140px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">仮説検証等 ／ 2026-12-15 ／ 自動更新なし</div>
+  <h1>増配で上がった株の1ヶ月後</h1>
+  <p class="sub">増配を発表して株価が上がった銘柄は、その後1ヶ月も上がりやすいか。2022-12-01〜2026-11-10の日本株の増配開示3,348件のうち、発表時に株価が上がった2,202件を、発表翌営業日の終値から1ヶ月後まで追いました。<b>1ヶ月後に上だったのは57.0%だが、同じ期間のTOPIXを上回ったのは48.9%で、増配を見てからの優位性はない。</b></p>
+  <div class="cards">
+    <div class="card" style="--c:var(--brass)"><div class="lbl">1ヶ月後に<br>上だった割合</div><div class="big">57.0%</div><div class="foot">1,256件 ／ n=2,202</div></div>
+    <div class="card" style="--c:var(--neg)"><div class="lbl">1ヶ月後に<br>下だった割合</div><div class="big">42.1%</div><div class="foot">926件（変わらず20件）</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="lbl">同じ1ヶ月で<br>TOPIXが上がった割合</div><div class="big">70.7%</div><div class="foot">同じ日付で比較</div></div>
+    <div class="card" style="--c:var(--teal)"><div class="lbl">TOPIXを<br>上回った割合</div><div class="big">48.9%</div><div class="foot">p=0.31（五分と区別できない）</div></div>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">01</span>問いと答え</h2>
+  <p class="small"><span class="badge m">原文ママ</span>2026-12-15</p>
+  <blockquote class="req">過去の、増配によって株価が上がった例のうち、増配発表の次の日の終値を基準に、一ヶ月後の株価が上だった割合と下だった割合を、調べて</blockquote>
+  <p class="lead">上だった割合は57.0%、下だった割合は42.1%。ただしこの4年間は上げ相場で、同じ日付の1ヶ月でTOPIXが上がった割合は70.7%ありました。TOPIXと比べると上回ったのは48.9%で、増配で上がった銘柄がその後も市場より上がりやすいとは言えません。</p>
+  <p class="small"><span class="badge m">原文ママ</span>本人の結論（2026-12-15）：「増配を見てからの優位性はない」</p>
+  <p class="small"><span class="badge i">AIの解釈</span>「増配によって株価が上がった」は、増配発表を初めて織り込めた日の終値が前日終値より高かったもの、としました。増配と決算が同時のことが多く、上がった理由が増配だけとは限りません。</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>区分別の結果</h2>
+  <p class="lead">発表時の上げ幅が大きいほど1ヶ月後の成績は少し良くなるが、+5%以上でもTOPIXを上回ったのは52.5%（p=0.10）で、偶然と区別できない。</p>
+  <div class="scroll"><table><thead><tr><th>対象</th><th>件数</th><th>1ヶ月後に上</th><th>1ヶ月後に下</th><th>同じ期間にTOPIXが上昇</th><th>TOPIXを上回った割合</th><th>p値</th><th>騰落率の中央値</th><th>TOPIX比の中央値</th></tr></thead><tbody><tr class=hl><td><b>発表時に株価が上がった増配</b></td><td class="n">2,202</td><td class="n">57.0%</td><td class="n">42.1%</td><td class="n">70.7%</td><td class="n">48.9%</td><td class="n">0.31</td><td class="n pos">+1.35%</td><td class="n neg">-0.23%</td></tr><tr><td>発表時に+3%以上上がった</td><td class="n">1,460</td><td class="n">56.9%</td><td class="n">42.3%</td><td class="n">70.1%</td><td class="n">50.0%</td><td class="n">1.00</td><td class="n pos">+1.35%</td><td class="n pos">+0.00%</td></tr><tr><td>発表時に+5%以上上がった</td><td class="n">1,072</td><td class="n">58.3%</td><td class="n">41.0%</td><td class="n">69.4%</td><td class="n">52.5%</td><td class="n">0.10</td><td class="n pos">+1.84%</td><td class="n pos">+0.53%</td></tr><tr><td>発表時に+10%以上上がった</td><td class="n">517</td><td class="n">58.6%</td><td class="n">40.8%</td><td class="n">66.5%</td><td class="n">54.2%</td><td class="n">0.06</td><td class="n pos">+2.60%</td><td class="n pos">+0.97%</td></tr><tr><td>上がった例・プライム</td><td class="n">1,362</td><td class="n">58.1%</td><td class="n">41.3%</td><td class="n">72.2%</td><td class="n">48.8%</td><td class="n">0.36</td><td class="n pos">+1.52%</td><td class="n neg">-0.23%</td></tr><tr><td>上がった例・スタンダード／グロース</td><td class="n">840</td><td class="n">55.4%</td><td class="n">43.3%</td><td class="n">68.2%</td><td class="n">49.2%</td><td class="n">0.63</td><td class="n pos">+1.03%</td><td class="n neg">-0.25%</td></tr><tr><td>参考：発表時に横ばい・下落</td><td class="n">1,146</td><td class="n">50.5%</td><td class="n">48.6%</td><td class="n">75.0%</td><td class="n">42.3%</td><td class="n">0.00</td><td class="n pos">+0.10%</td><td class="n neg">-1.39%</td></tr><tr><td>参考：増配すべて</td><td class="n">3,348</td><td class="n">54.8%</td><td class="n">44.3%</td><td class="n">72.1%</td><td class="n">46.7%</td><td class="n">0.00</td><td class="n pos">+0.87%</td><td class="n neg">-0.61%</td></tr></tbody></table></div>
+  <p class="small">「TOPIXを上回った割合」は配当込みの騰落率とTOPIX連動ETF（1306、分配金込み）の騰落率を比べたもの。p値は「上回る確率が五分」とした二項検定（両側）で、0.05未満なら偶然では出にくい差です。騰落率の中央値は配当落ちを含まない終値ベース。</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>年別：上がった割合は相場次第</h2>
+  <p class="lead">1ヶ月後に上だった割合は年によって49〜65%と動き、TOPIXが上がった年ほど高い。増配の効果というより相場全体の動きで説明できます。</p>
+  <figure><svg viewBox="0 0 640 250" width="100%" role="img" aria-label="年別の上昇割合とTOPIXの上昇割合"><line x1="44" x2="630" y1="216.0" y2="216.0" stroke="var(--line)" stroke-width="0.7" /><text x="38" y="220.0" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">0%</text><line x1="44" x2="630" y1="165.5" y2="165.5" stroke="var(--line)" stroke-width="0.7" /><text x="38" y="169.5" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">25%</text><line x1="44" x2="630" y1="115.0" y2="115.0" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="3 3"/><text x="38" y="119.0" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">50%</text><line x1="44" x2="630" y1="64.5" y2="64.5" stroke="var(--line)" stroke-width="0.7" /><text x="38" y="68.5" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">75%</text><line x1="44" x2="630" y1="14.0" y2="14.0" stroke="var(--line)" stroke-width="0.7" /><text x="38" y="18.0" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">100%</text><rect x="70.4" y="84.6" width="43.9" height="131.4" fill="var(--brass)"/><text x="92.3" y="80.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">65%</text><rect x="118.7" y="51.1" width="43.9" height="164.9" fill="var(--slate)"/><text x="140.7" y="47.1" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">82%</text><text x="117.2" y="234" text-anchor="middle" font-size="12" fill="var(--ink-2)">2023年（392件）</text><rect x="216.9" y="102.6" width="43.9" height="113.4" fill="var(--brass)"/><text x="238.8" y="98.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">56%</text><rect x="265.2" y="68.4" width="43.9" height="147.6" fill="var(--slate)"/><text x="287.2" y="64.4" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">73%</text><text x="263.8" y="234" text-anchor="middle" font-size="12" fill="var(--ink-2)">2024年（520件）</text><rect x="363.4" y="91.9" width="43.9" height="124.1" fill="var(--brass)"/><text x="385.3" y="87.9" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">61%</text><rect x="411.7" y="71.9" width="43.9" height="144.1" fill="var(--slate)"/><text x="433.7" y="67.9" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">71%</text><text x="410.2" y="234" text-anchor="middle" font-size="12" fill="var(--ink-2)">2025年（625件）</text><rect x="509.9" y="117.2" width="43.9" height="98.8" fill="var(--brass)"/><text x="531.8" y="113.2" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">49%</text><rect x="558.2" y="90.2" width="43.9" height="125.8" fill="var(--slate)"/><text x="580.2" y="86.2" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">62%</text><text x="556.8" y="234" text-anchor="middle" font-size="12" fill="var(--ink-2)">2026年（652件）</text></svg>
+  <figcaption><span class="tag" style="background:var(--brass)"></span>発表時に上がった増配のうち、1ヶ月後に上だった割合　<span class="tag" style="background:var(--slate)"></span>同じ期間にTOPIXが上がった割合。年は基準日（発表翌営業日）の年。2022年12月分（13件）は件数が少ないので省略。</figcaption></figure>
+  <div class="scroll"><table><thead><tr><th>対象</th><th>件数</th><th>1ヶ月後に上</th><th>1ヶ月後に下</th><th>同じ期間にTOPIXが上昇</th><th>TOPIXを上回った割合</th><th>p値</th><th>騰落率の中央値</th><th>TOPIX比の中央値</th></tr></thead><tbody><tr><td>2023年</td><td class="n">392</td><td class="n">65.1%</td><td class="n">33.9%</td><td class="n">81.6%</td><td class="n">45.2%</td><td class="n">0.05</td><td class="n pos">+2.61%</td><td class="n neg">-1.04%</td></tr><tr><td>2024年</td><td class="n">520</td><td class="n">56.2%</td><td class="n">42.7%</td><td class="n">73.1%</td><td class="n">50.6%</td><td class="n">0.79</td><td class="n pos">+1.15%</td><td class="n pos">+0.05%</td></tr><tr><td>2025年</td><td class="n">625</td><td class="n">61.4%</td><td class="n">38.1%</td><td class="n">71.4%</td><td class="n">54.7%</td><td class="n">0.02</td><td class="n pos">+2.03%</td><td class="n pos">+0.78%</td></tr><tr><td>2026年</td><td class="n">652</td><td class="n">48.9%</td><td class="n">50.0%</td><td class="n">62.3%</td><td class="n">44.3%</td><td class="n">0.00</td><td class="n neg">-0.05%</td><td class="n neg">-0.95%</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>数え方</h2>
+  <ol>
+    <li>増配の発表：<a href="https://kabutan.jp/disclosures/" target="_blank" rel="noopener">株探の適時開示</a>（決算・業績修正・配当の区分）で、タイトルに「増配」を含む開示。発表日時もここから取りました。同じ銘柄・同じ日の複数の開示は1件にまとめています。</li>
+    <li>発表時の反応：発表を初めて織り込めた日の終値と前日終値の比較。大引け（2024-11-04までは15:00、2024-11-05以降は15:30）より後の発表は翌営業日で判定。</li>
+    <li>基準：発表日の翌営業日の終値。</li>
+    <li>1ヶ月後：基準日から暦で1ヶ月後の日の終値。休場ならその次の営業日。</li>
+    <li>株価：Yahoo Finance 日足（分割調整済みの終値と、配当込みの調整後終値）。TOPIXの代わりにTOPIX連動ETF（1306）。</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">05</span>限界</h2>
+  <ul>
+    <li>決算短信の本文だけで増配を発表したケースは入っていません。対象は増配全体の一部で、別途「増配のお知らせ」を出す会社に偏っています。</li>
+    <li>期間は約4年で、大半が上げ相場でした。下げ相場での結果は確かめていません。</li>
+    <li>上場廃止になった銘柄は株価が取れず、抜けている可能性があります。</li>
+    <li>増配と決算・業績修正が同時の例が多く、発表時の上げには決算内容の影響が混ざっています。</li>
+  </ul>
+</section>
+
+<footer>
+  集計：Claude（2026-12-15）。開示：<a href="https://kabutan.jp/disclosures/" target="_blank" rel="noopener">株探 適時開示</a>。株価：Yahoo Finance 日足。スクリプトとデータはリポジトリの <code>kensho_zouhai/</code>（再現は scrape.py → analyze.py → build_page.py。events.jsonl が収集した増配開示、results.json が1件ごとの計算結果）。
+</footer>
+</div>
+</body>
+</html>

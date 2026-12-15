@@ -500,6 +500,7 @@ body.land #view-period td.name { max-width: 110px; }
       <div class="tabgroup-items">
         <button class="tabgroup-toggle" id="kenshoToggle" type="button" aria-expanded="false" aria-controls="kenshoTabs"></button>
         <div class="tabgroup-sub" id="kenshoTabs" hidden>
+        <button class="tab" data-tab="kenshozouhai" title="2026-12-15掲載・自動更新なし">増配で上がった株の1ヶ月後</button>
         <button class="tab" data-tab="kenshopo" title="2026-12-06掲載・年初と7/1のPO銘柄を次の半年で答え合わせ">パーフェクトオーダー銘柄の次の半年</button>
         <button class="tab" data-tab="kenshopts" title="2026-12-14掲載・鍵付き">🔒決算の夜のPTS</button>
         <button class="tab" data-tab="kenshoscore" title="2026-12-06掲載・本人ルールの点数を2016年から毎月末で答え合わせ">買いたい株の点数づけ</button>
@@ -1438,6 +1439,11 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-kenshoyearly" hidden>
     <div class="embed-note">時価総額<b>500億円以上</b>の内国株だけで、<b>2002〜2026年の暦年ごと</b>の騰落率を順位づけ（年ごとに上位10/30/50・下位10）。年の途中で500億円に届いた銘柄は届いた日の終値から測り、「年初から500億円以上のみ」にも切替可。時価総額は株価×その時点の株式数の概算で、2022年以前は株式数が2023年頃の値の代用。上場廃止銘柄は入らない（2026-11-30掲載、自動更新なし） — <a href="./kensho_yearly.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="時価総額500億円以上の年間騰落率ランキング" data-src="./kensho_yearly.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshozouhai" hidden>
+    <div class="embed-note">増配を発表して<b>株価が上がった銘柄の1ヶ月後</b>を、2022年12月〜2026年11月の日本株2,202件で集計（株探の適時開示でタイトルに「増配」を含むもの）。発表翌営業日の終値から1ヶ月後に上だったのは57.0%・下だったのは42.1%だが、同じ期間にTOPIXが上がった割合は70.7%で、<b>TOPIXを上回ったのは48.9%</b>。増配を見てからの優位性はない（2026-12-15掲載、自動更新なし） — <a href="./kensho_zouhai.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="増配で上がった株の1ヶ月後 — 仮説検証レポート" data-src="./kensho_zouhai.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-kenshopo" hidden>
@@ -5355,7 +5361,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshozouhai: "view-kenshozouhai", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", consensus: "view-consensus", shinshin: "view-shinshin", miru: "view-miru", kobowari: "view-kobowari",
 };
 function switchTab(name) {
