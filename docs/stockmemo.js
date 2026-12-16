@@ -357,7 +357,7 @@ a.smemo-klink:hover{opacity:.75}
       const el = cell ? p : prev && !prev.classList.contains("smemo-dot") ? prev : p;
       if (el) want.set(el, g);
     }
-    // ● が付かない書き方の表も拾う: 「7600 銘柄名」の株探リンク／「3633<span>銘柄名</span>」のセル／「銘柄名 <span>4588・グロース</span>」
+    // ● が付かない書き方の表も拾う: 「7600 銘柄名」の株探リンク／「3633<span>銘柄名</span>」のセル／「銘柄名 <span>4588・グロース</span>」／「銘柄名 <span>(3248)</span>」
     const add = (el, code) => {
       const g = gaps[code];
       if (!g || want.has(el) || el.closest(".ts-name, .smemo-skip, #smemo-modal, thead")) return;
@@ -373,8 +373,8 @@ a.smemo-klink:hover{opacity:.75}
     for (const el of doc.querySelectorAll("td > span, td > small, td > div")) {
       const td = el.parentElement, t = td.firstChild;
       if (t && t.nodeType === 3 && CODE_RE.test(t.nodeValue.trim()) && nameLike(el.textContent)) { add(td, t.nodeValue.trim()); continue; }
-      const m = !el.childElementCount && el.textContent.trim().match(/^([0-9][0-9A-Z]{3})・/);
-      if (m && el.previousSibling && nameLike(el.previousSibling.textContent)) add(td, m[1]);
+      const m = !el.childElementCount && el.textContent.trim().match(/^(?:([0-9][0-9]{2}[0-9A-Z])・|[（(]([0-9][0-9]{2}[0-9A-Z])[）)]$)/);
+      if (m && el.previousSibling && nameLike(el.previousSibling.textContent)) add(td, m[1] || m[2]);
     }
     for (const el of doc.querySelectorAll(".smemo-gold,.smemo-silver")) if (!want.has(el)) {
       el.classList.remove("smemo-gold", "smemo-silver");
