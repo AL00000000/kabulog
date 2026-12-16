@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-16",
+  "as_of": "2026-12-16 16:00",
+  "updated": "2026-12-16",
+  "generated": "2026-12-16T16:45:35+09:00",
+  "min_value": 1000,
+  "window_days": 365,
+  "ma_days": 5,
+  "counts": {
+    "scanned": 650,
+    "universe": 598,
+    "hit": 1,
+    "day_low": 0,
+    "ma_low": 1,
+    "watch": 0,
+    "failed": 0,
+    "stale": 0,
+    "skipped": 6
+  },
+  "failed": [],
+  "stocks": [
+    {
+      "rank": 567,
+      "code": "6814",
+      "name": "古野電",
+      "market": "東Ｐ",
+      "close": 7570.0,
+      "change_pct": -1.69,
+      "value": 1208.0,
+      "watch": null,
+      "volume": 160000.0,
+      "prev_min": 140400.0,
+      "ma": 194000,
+      "ma_prev_min": 207540,
+      "is_low": false,
+      "ma_low": true,
+      "avg52": 430478,
+      "vs_avg_pct": 37.2,
+      "prev_date": "2026-12-15",
+      "gap": 1,
+      "hist_days": 243,
+      "short_hist": false
+    }
+  ]
+}
