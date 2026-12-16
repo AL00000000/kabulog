@@ -56,7 +56,7 @@ h3{font-size:16px;margin:22px 0 8px}
 .empty{padding:28px;text-align:center;color:var(--mute)}
 .patseg{display:inline-flex;margin-right:10px}
 .patseg button{font:inherit;font-size:13px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;padding:3px 10px;cursor:pointer}
-.patseg button:first-child{border-radius:4px 0 0 4px}.patseg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.patseg button:first-child{border-radius:4px 0 0 4px}.patseg button:last-child{border-radius:0 4px 4px 0}.patseg button+button{border-left:0}
 .patseg button[aria-pressed=true]{background:var(--sbuy);color:#fff;border-color:var(--sbuy)}
 
 table{min-width:900px}
@@ -71,11 +71,11 @@ tr.reath{animation:reath 2.4s ease-in-out infinite}
 </style></head><body>
 <header class="top band"><div class="wrap">
   <h1>新新高値</h1>
-  <p>上場来高値を更新した銘柄のうち、<b>ひとつ前の上場来高値が6か月以上前</b>のものだけ（直近半年の間にも上場来高値を更新していた銘柄＝高値を抜き続けている銘柄は除く）</p>
+  <p>上場来高値を更新した銘柄のうち、<b>ひとつ前の上場来高値が<span data-m></span>か月以上前</b>のものだけ（それより最近にも上場来高値を更新していた銘柄＝高値を抜き続けている銘柄は除く）</p>
 </div></header>
 
 <main class="band main"><div class="wrap">
-  <div class="ctrl"><label for="day">日付</label><select id="day"></select><span id="upd"></span></div>
+  <div class="ctrl"><label>前回の上場来高値から</label><span class="patseg" id="per" role="group" aria-label="前回の上場来高値からの期間"><button type="button" data-p="1">1か月以上</button><button type="button" data-p="3">3か月以上</button><button type="button" data-p="6">6か月以上</button></span><label for="day">日付</label><select id="day"></select><span id="upd"></span></div>
   <p class="livebar" id="livebar" hidden></p>
   <div class="stats" id="stats"></div>
   <div class="scroll"><table>
@@ -105,7 +105,7 @@ tr.reath{animation:reath 2.4s ease-in-out infinite}
   </table></div>
   <p class="note">※母集団は<b>20営業日平均売買代金30億円以上</b>（判定日より前の20営業日の 終値×出来高 の平均。Yahooの日足から計算）。上場来高値は高値（ザラ場）ベース・分割調整済み。<br>
   ※平日<b>10:50ごろに場中の速報</b>（株探の1分足でその時点までの高値を見て判定）、<b>16:20ごろに確定版</b>（「新高値」タブの52週新高値の銘柄から判定）に置き換わる。速報の日は日付に「速報」と時刻が付く。11時の速報には、<b>前営業日の11時の速報より後（後場・引けまで）に新新高値になった銘柄</b>も前営業日の終値で判定して足す（11時にしたことで取りこぼさないため）。株探の分足は配信に遅れがあることがある。<br>
-  ※「前回の上場来高値の日」は当日より前で最も高い高値をつけた日（同値に並んだだけの日は数えない）。6か月の境目は暦の6か月前の同じ日。<br>
+  ※「前回の上場来高値の日」は当日より前で最も高い高値をつけた日（同値に並んだだけの日は数えない）。<span data-m></span>か月の境目は暦の<span data-m></span>か月前の同じ日。3か月以上は1か月以上に、6か月以上は3か月以上に含まれる。museなどへの毎日の通知は6か月以上のまま。<br>
   ※「上場来」は厳密にはYahooが持つ全期間（多くの銘柄は2000〜2001年から）。それより前の高値は判定に入らない。<br>
   ※日付に「（再現）」とある日は、新高値タブで後から日足で再現した日のデータから作ったもの。</p>
 </div></main>
@@ -119,24 +119,34 @@ const sgn=(v,dg=2)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.ab
 const cls=v=>v>0?'up':v<0?'down':'';
 const fd=d=>{const p=d.split('-');return p.length===2?p[0]+'/'+(+p[1])+'月':p[0]+'/'+(+p[1])+'/'+(+p[2])};
 const link=(c,n)=>`<a href="https://kabutan.jp/stock/chart?code=${esc(c)}" target="_blank" rel="noopener">${esc(n)}</a>`;
-let D=null,DAYS=[],sortK='gap_months',sortDir=-1;
+let D=null,DAYS=[],P=1,sortK='gap_months',sortDir=-1;
 
+// 期間の条件(1/3/6か月以上)で絞る。既定は1か月(本人の指示 2026-12-16)
+const pick=rows=>rows.filter(r=>(r.tier??6)>=P);
+const cutOf=day=>{const [y,m,d]=day.split('-').map(Number),t=new Date(Date.UTC(y,m-1-P,1)),e=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(d,e));return t.toISOString().slice(0,10);};
+function fillDays(){
+  const keep=$('day').value,rc=new Set(D.reconstructed||[]);
+  $('day').innerHTML=[...DAYS].reverse().map(x=>`<option value="${x}">${fd(x)}（${pick(D.days[x].rows).length}）${rc.has(x)?'（再現）':''}${D.days[x].live?'（速報 '+D.days[x].live+'）':''}</option>`).join('');
+  if(keep)$('day').value=keep;
+  document.querySelectorAll('[data-m]').forEach(e=>e.textContent=P);
+  document.querySelectorAll('#per button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===P)));
+}
 function render(){
-  const day=$('day').value,v=D.days[day];
+  const day=$('day').value,v0=D.days[day],v={...v0,rows:pick(v0.rows),cut:cutOf(day),since_prev:v0.since_prev&&{...v0.since_prev,rows:pick(v0.since_prev.rows||[])}};
   $('livebar').hidden=!v.live;$('livebar').textContent=v.live?`場中の速報（${v.live}時点）。高値・現在値はその時点まで。16:20ごろ確定版に置き換わる`:'';
   $('closeTh').textContent=v.live?'現在値':'終値';
   const sp=v.since_prev;$('spWrap').hidden=!(sp&&sp.day);
   if(sp&&sp.day){
-    $('spTitle').textContent=`この日の11時の通知に足した分：前営業日 ${fd(sp.day)} の${sp.after?sp.after+'の速報より後':'全日（その日は11時の速報なし）'}に新新高値になった銘柄（${sp.rows.length}銘柄・終値で判定）`;
+    $('spTitle').textContent=`この日の11時の速報に足した分：前営業日 ${fd(sp.day)} の${sp.after?sp.after+'の速報より後':'全日（その日は11時の速報なし）'}に新新高値になった銘柄（${sp.rows.length}銘柄・終値で判定）`;
     $('sp').innerHTML=sp.rows.map(r=>`<tr><td class="code">${esc(r.code)}</td><td class="name">${link(r.code,r.name)}</td><td class="n gap">${fmt(r.gap_months,1)}</td><td class="n">${fd(r.prev_ath_date)}</td><td class="n up">${sgn(r.break_pct)}</td><td class="n">${fmt(r.close,r.close%1?1:0)}</td><td class="n ${cls(r.chg)}">${sgn(r.chg)}</td><td class="n">${r.avg20==null?'—':fmt(r.avg20/100,1)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">なし</td></tr>';
   }
-  $('stats').innerHTML=[[v.rows.length+'銘柄','新新高値'],[v.ath+'銘柄','上場来高値（母集団内）'],[fd(v.cut),'これより前の上場来高値なら対象']]
+  $('stats').innerHTML=[[v.rows.length+'銘柄','新新高値'],[v.ath+'銘柄','上場来高値（母集団内）'],[fd(v.cut),'この日以前の上場来高値なら対象']]
     .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
   const list=[...v.rows].sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*sortDir;});
   $('rows').innerHTML=list.map(r=>`<tr><td class="code">${esc(r.code)}</td><td class="name">${link(r.code,r.name)}</td><td class="sec">${esc(r.market)}</td>`+
     `<td class="n gap">${fmt(r.gap_months,1)}</td><td class="n">${fd(r.prev_ath_date)}</td><td class="n">${fmt(r.prev_ath,r.prev_ath%1?1:0)}</td><td class="n">${fmt(r.high,r.high%1?1:0)}</td>`+
     `<td class="n up">${sgn(r.break_pct)}</td><td class="n">${fmt(r.close,r.close%1?1:0)}</td><td class="n ${cls(r.chg)}">${sgn(r.chg)}</td><td class="n">${r.avg20==null?'—':fmt(r.avg20/100,1)}</td></tr>`).join('')
-    ||'<tr><td colspan="11" class="empty">この日の新新高値はなし（上場来高値の銘柄はすべて直近6か月以内にも上場来高値を更新していた）</td></tr>';
+    ||`<tr><td colspan="11" class="empty">この日の新新高値はなし（上場来高値の銘柄はすべて直近${P}か月以内にも上場来高値を更新していた）</td></tr>`;
   document.querySelectorAll('#rows').forEach(()=>{});
   document.querySelectorAll('thead th[data-k]').forEach(th=>th.removeAttribute('aria-sort'));
   const th=document.querySelector(`thead th[data-k="${sortK}"]`);if(th)th.setAttribute('aria-sort',sortDir>0?'ascending':'descending');
@@ -145,7 +155,7 @@ function recent(){
   // 選んだ日までの直近20営業日。その中で、選んだ日にも上場来高値をつけた銘柄（それより前の日の行）を光らせる
   const day=$('day').value,i=DAYS.indexOf(day),ds=DAYS.slice(Math.max(0,i-19),i+1).reverse();
   const ac=D.days[day].ath_codes,hit=new Set(ac||[]);let n=new Set();
-  $('recent').innerHTML=ds.flatMap(d=>D.days[d].rows.map(r=>{const on=d<day&&hit.has(r.code);if(on)n.add(r.code);
+  $('recent').innerHTML=ds.flatMap(d=>pick(D.days[d].rows).map(r=>{const on=d<day&&hit.has(r.code);if(on)n.add(r.code);
     return `<tr${on?' class="reath"':''}><td>${fd(d)}</td><td class="code">${esc(r.code)}</td><td class="name">${link(r.code,r.name)}${on?`<span class="reb">${fd(day)}も上場来高値</span>`:''}</td><td class="n gap">${fmt(r.gap_months,1)}</td><td class="n">${fd(r.prev_ath_date)}</td><td class="n up">${sgn(r.break_pct)}</td></tr>`;})).join('')
     ||'<tr><td colspan="6" class="empty">なし</td></tr>';
   $('recentTitle').textContent=`直近20営業日に出た新新高値（${fd(day)}まで）`;
@@ -153,10 +163,10 @@ function recent(){
 }
 document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;
   if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=['code','name','market'].includes(k)?1:-1;}render();});
+document.querySelectorAll('#per button').forEach(b=>b.addEventListener('click',()=>{if(!D)return;P=+b.dataset.p;fillDays();render();recent();}));
 $('day').addEventListener('change',()=>{render();recent();});
 fetch('./data_shinshin/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  D=d;DAYS=Object.keys(d.days).sort();const rc=new Set(d.reconstructed||[]);
-  $('day').innerHTML=[...DAYS].reverse().map(x=>`<option value="${x}">${fd(x)}（${d.days[x].rows.length}）${rc.has(x)?'（再現）':''}${d.days[x].live?'（速報 '+d.days[x].live+'）':''}</option>`).join('');
+  D=d;DAYS=Object.keys(d.days).sort();fillDays();
   $('upd').textContent='最終更新 '+d.updated;
   render();recent();
 }).catch(()=>{$('rows').innerHTML='<tr><td colspan="11" class="empty">データを読み込めませんでした</td></tr>';});

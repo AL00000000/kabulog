@@ -38,7 +38,8 @@ BASE = Path(__file__).resolve().parent
 NH = BASE / "docs" / "data_newhigh"
 OUT = BASE / "docs" / "data_shinshin" / "data.json"
 LONG = BASE / "cache_bars_long"
-MONTHS = 6
+MONTHS = 6                 # 通知(latest.txt / latest.json)に使う条件
+TIERS = (6, 3, 1)          # 画面で選べる条件(か月)。1か月・3か月は本人の指示で追加(2026-12-16)。行には一番長く満たす条件を tier に入れる
 MIN_AVG = 3000          # 20営業日平均売買代金の足切り(百万円)=30億円
 AVG_N = 20
 RANK = BASE / "docs" / "data"
@@ -59,6 +60,21 @@ def months_before(d: dt.date, n: int) -> dt.date:
         except ValueError:
             continue
     return dt.date(y, m, 1)
+
+
+def tier_of(day: str, when: str):
+    """前回の上場来高値の日 when が、day の何か月前以前か。6/3/1 の一番長いもの。1か月以内なら None"""
+    d = dt.date.fromisoformat(day)
+    return next((m for m in TIERS if when <= months_before(d, m).isoformat()), None)
+
+
+def notice(v: dict) -> dict:
+    """通知用に6か月以上の行だけへ絞る(画面用の rows は1か月以上を全部持っている)"""
+    six = lambda rows: [r for r in rows if r.get("tier", MONTHS) >= MONTHS]
+    out = {**v, "rows": six(v["rows"])}
+    if v.get("since_prev"):
+        out["since_prev"] = {**v["since_prev"], "rows": six(v["since_prev"]["rows"])}
+    return out
 
 
 def load(p: Path):
@@ -183,6 +199,7 @@ def write_latest(day: str, v: dict, live: str | None = None):
         return "—" if x is None else f"{x:,.{dg}f}"
     md = lambda d: f"{int(d[:4])}/{int(d[5:7])}/{int(d[8:10])}"
     head = f"【新新高値・速報】{md(day)} {live}時点" if live else f"【新新高値】{md(day)}"
+    v = notice(v)
     lines = [f"{head}（上場来高値 {v['ath']}銘柄のうち {len(v['rows'])}銘柄）"]
     if not v["rows"]:
         lines.append("該当なし（上場来高値の銘柄はすべて直近6か月以内にも上場来高値を更新していた）")
@@ -219,13 +236,13 @@ def row_of(code, name, market, day, j, close, chg, value, avg):
         "close": close, "chg": chg, "value": value, "avg20": round(avg, 0),
         "high": round(high, 1), "prev_ath": round(val, 1), "prev_ath_date": when,
         "gap_months": round((dt.date.fromisoformat(day) - dt.date.fromisoformat(when)).days / 30.44, 1),
-        "break_pct": round((high / val - 1) * 100, 2),
+        "break_pct": round((high / val - 1) * 100, 2), "tier": tier_of(day, when),
     }
 
 
 def save(days, updated, recon, live=None):
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"updated": updated, "live": live, "months": MONTHS, "min_avg": MIN_AVG,
+    OUT.write_text(json.dumps({"updated": updated, "live": live, "months": MONTHS, "tiers": list(TIERS), "min_avg": MIN_AVG,
                                "reconstructed": recon, "days": days},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -259,7 +276,7 @@ def main() -> int:
             if j is False:
                 continue
             n_ath += 1
-            if j[1] > cut:
+            if not tier_of(day, j[1]):
                 continue
             rows.append(row_of(s["code"], s.get("name"), s.get("market"), day, j,
                                s.get("close"), s.get("change_pct"), s.get("value"), avg))
@@ -285,7 +302,7 @@ def main() -> int:
     save(days, last_day, recon, days[last_day].get("live"))
     write_latest(last_day, days[last_day], days[last_day].get("live"))
     last = days[dates[-1]]
-    print(f"{dates[-1]}: 上場来高値 {last['ath']} → 新新高値 {len(last['rows'])}(判定不能 {last['unknown']}・記録 {len(days)}日)")
+    print(f"{dates[-1]}: 上場来高値 {last['ath']} → 1か月以上ぶり {len(last['rows'])}・うち6か月以上 {len(notice(last)['rows'])}(判定不能 {last['unknown']}・記録 {len(days)}日)")
     return 0
 
 
@@ -334,17 +351,18 @@ def since_prev(meta: dict, today: str, days: dict) -> dict:
     if not lasts:
         return {"day": None, "after": None, "rows": []}
     pday = lasts.most_common(1)[0][0]
-    pcut = months_before(dt.date.fromisoformat(pday), MONTHS).isoformat()
     pv = days.get(pday) or {}
     snap = pv.get("live_snap") or ({"time": pv["live"], "codes": [r["code"] for r in pv.get("rows", [])]} if pv.get("live") else None)
     done = set(snap["codes"]) if snap else set()
+    # 1か月・3か月を足す前の速報は6か月以上の銘柄しか控えていない。その日の分は6か月以上だけを「速報より後」とする
+    low = 1 if not snap or snap.get("min") == 1 else MONTHS
     out = []
     for c, (name, market) in meta.items():
         avg = avg_value(c, pday)
         if avg is None or avg < MIN_AVG or c in done:
             continue
         j = judge(c, pday)
-        if not j or j[1] > pcut:
+        if not j or (tier_of(pday, j[1]) or 0) < low:
             continue
         b = [x for x in bars_of(c) if x[0] <= pday]
         close, pc = b[-1][2], (b[-2][2] if len(b) > 1 else None)
@@ -421,7 +439,7 @@ def live(test_day: str | None = None) -> int:
         n_ath += 1
         athc.append(c)
         when = next(b for b in before if b[1] == top)[0]
-        if when > cut:
+        if not tier_of(today, when):
             continue
         pc = before[-1][2]
         name, market = meta[c]
@@ -433,7 +451,7 @@ def live(test_day: str | None = None) -> int:
     rows.sort(key=lambda r: -(r["gap_months"] or 0))
     days = old.get("days") or {}
     v = {"rows": rows, "ath": n_ath, "cut": cut, "unknown": n_unk, "live": as_of, "ath_codes": sorted(set(athc)),
-         "live_snap": {"time": as_of, "codes": [r["code"] for r in rows]},
+         "live_snap": {"time": as_of, "codes": [r["code"] for r in rows], "min": 1},
          "since_prev": since_prev(meta, today, days)}
     if test_day:
         print(json.dumps(v, ensure_ascii=False, indent=1))
@@ -441,7 +459,7 @@ def live(test_day: str | None = None) -> int:
     days[today] = v
     save(days, today, old.get("reconstructed") or [], as_of)
     write_latest(today, v, as_of)
-    print(f"{today} {as_of}時点: 上場来高値 {n_ath} → 新新高値 {len(rows)}(判定不能 {n_unk})")
+    print(f"{today} {as_of}時点: 上場来高値 {n_ath} → 1か月以上ぶり {len(rows)}・うち6か月以上 {len(notice(v)['rows'])}(判定不能 {n_unk})")
     return 0
 
 
