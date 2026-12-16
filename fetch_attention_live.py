@@ -2,6 +2,8 @@
 """「注目銘柄」タブの当日行(前引け時点の前日比%)を作る。GitHub Actions で平日11:35ごろに動く。
 `--open` を付けると始値の前日比を書く(stage="open")。寄り付き後〜前引けまでの仮の値(本人の依頼 2026-12-15
 「仮データとして、終値更新までの間に始値を表示する」)。前引けの分(stage="midday")が書けたら置き換わる。
+まだ寄っていない銘柄は "unopened" に入る。その日の始値の分がすでにあれば、unopened の銘柄だけ取り直して足す
+(本人の依頼 2026-12-16「10:00とかにも、前回まだ寄ってなかった分を更新して」)。
 
 出力: docs/data_groups/attention_live.json
   {"date": "YYYY-MM-DD", "as_of": "YYYY-MM-DD HH:MM", "p": {code: 前日比%}, "missing": [code...],
@@ -33,7 +35,7 @@ def chart(code):
     last = None
     for attempt in range(4):
         host = HOSTS[attempt % 2]
-        url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{code}.T?range=5d&interval=1d"
+        url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{code}.T?range=1mo&interval=1d"  # 5d だと新規上場株で当日分しか返らないことがある(2026-12-16 657A・673A)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=20) as r:
@@ -50,7 +52,18 @@ def main(stage="midday"):
     items = json.loads(LIST.read_text(encoding="utf-8")).get("items") or []
     codes = list(dict.fromkeys(str(x.get("code") or "").upper() for x in items))
     codes = [c for c in codes if re.fullmatch(r"\d[0-9A-Z]{3}", c)]
-    out, missing, ath = {}, [], {}
+    out, missing, ath, unopened = {}, [], {}, []
+    if stage == "open":
+        try:
+            old = json.loads(OUT.read_text(encoding="utf-8"))
+        except Exception:                                   # noqa: BLE001
+            old = {}
+        if old.get("date") == today and old.get("stage") == "open" and old.get("p"):
+            redo = [c for c in old.get("unopened", old.get("missing")) or [] if c in codes]
+            out, ath = dict(old["p"]), dict(old.get("ath") or {})
+            missing = [c for c in old.get("missing") or [] if c not in redo]
+            codes = redo
+            print(f"まだ寄っていなかった {len(codes)} 銘柄だけ取り直す: {' '.join(codes)}", flush=True)
     try:
         ath_state = json.loads(ATH.read_text(encoding="utf-8")).get("s", {})
     except Exception:                                       # noqa: BLE001
@@ -69,12 +82,15 @@ def main(stage="midday"):
             # 当日に約定があるかは regularMarketTime で見る(日足の当日分が遅れて出ない銘柄があるため)
             if price is None or not mt or datetime.fromtimestamp(mt, JST).strftime("%Y-%m-%d") != today:
                 missing.append(code)
+                if stage == "open":
+                    unopened.append(code)               # 今日まだ約定が無い(寄っていない)
                 continue
             if stage == "open":
                 # 当日の日足の始値。まだ寄っていない(特別気配など)銘柄は missing
                 price = next((o for d, o in zip(days, opens) if d == today and o), None)
                 if price is None:
                     missing.append(code)
+                    unopened.append(code)
                     continue
             prev = next((c for d, c in zip(reversed(days), reversed(closes)) if c and d < today), None)
             if not prev:
@@ -94,7 +110,7 @@ def main(stage="midday"):
     if not out:
         print(f"{today}: 当日の値が1銘柄も無い(休場日か取得失敗)。書き出さない", flush=True)
         return 0
-    OUT.write_text(json.dumps({"date": today, "as_of": now.strftime("%Y-%m-%d %H:%M"), "stage": stage,
+    OUT.write_text(json.dumps({"date": today, "as_of": now.strftime("%Y-%m-%d %H:%M"), "stage": stage, **({"unopened": unopened} if stage == "open" else {}),
                                "p": out, "missing": missing, "ath": ath},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"attention_live.json({stage}): {len(out)} 銘柄 / 取れず {len(missing)} ({now:%H:%M})", flush=True)

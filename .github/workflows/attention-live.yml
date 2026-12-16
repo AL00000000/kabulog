@@ -3,7 +3,9 @@
 #    米国の引けは日本時間6:00(夏時間は5:00)。PCの夕方のタスクが書く us_prices.json とはファイルを分けて競合を避ける。
 #  - 寄り付き後(平日 9:20〜11:30): 始値の前日比を仮の値として → docs/data_groups/attention_live.json(stage=open)
 #    本人の依頼 2026-12-15「仮データとして、終値更新までの間に始値を表示する」。Yahooの東証は約20分遅れなので9:20から。
-#    まだ寄っていない銘柄があれば、20分以上たった次の起動で取り直す。
+#    まだ寄っていない銘柄(unopened)があれば、同じジョブのまま 10:00・10:30・11:00 まで待ってその銘柄だけ取り直す
+#    (本人の依頼 2026-12-16「10:00とかにも、前回まだ寄ってなかった分を更新して」。cron は遅れるので待つ方式)。
+#    そのあとの起動でも、20分以上たっていれば取り直す。
 #  - 昼(平日 11:31〜15:00): 前引け時点の前日比 → 同じファイル(stage=midday)。始値の分を置き換える。
 #    本人が表を見るのは11:30〜15:00ごろ(2026-12-04)。
 # Actions の cron はこのリポジトリでは10〜17時間遅れることがあり(2026-12-07〜14 実測。昼の分は翌日0〜5時に動いて何も書けていなかった)、
@@ -33,7 +35,7 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 120   # 始値の取り直しで最長 11:00 まで待つ
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,7 +69,7 @@ jobs:
               print('none')
           elif j.get('stage') == 'open':
               old = datetime.fromisoformat(j['as_of']) < datetime.fromisoformat('$today ' + '$hm'[:2] + ':' + '$hm'[2:]) - timedelta(minutes=20)
-              print('open-missing' if j.get('missing') and old else 'open')
+              print('open-missing' if j.get('unopened', j.get('missing')) and old else 'open')
           else:
               print('midday')
           ")
@@ -87,14 +89,41 @@ jobs:
       - name: fetch (morning, US stocks)
         if: steps.chk.outputs.mode == 'morning'
         run: python fetch_us_prices.py --out docs/data_groups/us_morning.json
-      - name: fetch (open, provisional)
+      - name: fetch (open, provisional) and retry unopened at 10:00 / 10:30 / 11:00
         if: steps.chk.outputs.mode == 'open'
-        run: python fetch_attention_live.py --open
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          F=docs/data_groups/attention_live.json
+          save() {
+            git add "$F"
+            if git diff --cached --quiet; then echo "no change"; return 0; fi
+            git commit -m "Update attention open row $(TZ=Asia/Tokyo date '+%F %H:%M')"
+            for i in 1 2 3 4; do
+              git pull --rebase origin main && git push origin HEAD:main && return 0
+              sleep $((i * 5))
+            done
+            return 1
+          }
+          python fetch_attention_live.py --open
+          save
+          for t in 1000 1030 1100; do
+            left=$(python3 -c "import json; print(len(json.load(open('$F')).get('unopened') or []))")
+            [ "$left" = 0 ] && { echo "all opened"; break; }
+            now=$(TZ=Asia/Tokyo date +%H%M)
+            [ "$now" -ge "$t" ] && continue
+            wait=$(( $(TZ=Asia/Tokyo date -d "today ${t:0:2}:${t:2:2}" +%s) - $(date +%s) ))
+            echo "unopened $left: wait ${wait}s until $t"
+            sleep "$wait"
+            git pull -q --rebase origin main || true
+            python fetch_attention_live.py --open
+            save
+          done
       - name: fetch (midday)
         if: steps.chk.outputs.mode == 'midday'
         run: python fetch_attention_live.py
       - name: commit
-        if: steps.chk.outputs.mode != 'none'
+        if: steps.chk.outputs.mode == 'morning' || steps.chk.outputs.mode == 'midday'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
