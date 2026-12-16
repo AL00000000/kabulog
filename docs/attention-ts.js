@@ -119,6 +119,12 @@
   const OPEN_KEY = 'attention-ts-open';
   let open = new Set();
   try { open = new Set(JSON.parse(localStorage.getItem(OPEN_KEY) || '[]')); } catch (e) { /* 保存できない環境 */ }
+  // open:true のまとめ列は開いた状態が既定(本人の指示 2026-12-16)。閉じたときだけ、その端末で覚える
+  const CLOSED_KEY = 'attention-ts-closed';
+  let closed = new Set();
+  try { closed = new Set(JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]')); } catch (e) { /* 保存できない環境 */ }
+  const openByDefault = (t, groups) => (groups || []).some((g) => g.theme === t && g.open);
+  const isOpenGroup = (t, groups) => openByDefault(t, groups) ? !closed.has(t) : open.has(t);
   let last = null;
 
   // ---- 列の並べ替え ----
@@ -170,6 +176,11 @@
     const base = [...new Set(listOrder.map((c) => byCode.get(c)).filter(Boolean))];
     let local = null;
     try { local = JSON.parse(ls.get(ORDER_KEY) || 'null'); } catch (e) { /* 壊れていたら無視 */ }
+    // 端末に保存した古い並びには後から足した列が無い。そのままだと右端に付くので、サイトの並びで右隣にある列の左へ差し込む
+    if (local && !local.includes('g:セキュリティ銘柄') && base.includes('g:セキュリティ銘柄') && local.includes('3110')) {
+      local = local.filter((k) => k !== '657A');
+      local.splice(local.indexOf('3110'), 0, '657A', 'g:セキュリティ銘柄');   // 本人の指定(2026-12-16):HiJoJo・セキュリティ銘柄・日東紡 の順
+    }
     return [...new Set([...(local || []), ...base, ...keys])].filter((k) => keys.includes(k));
   }
   function applyOrder(d) {
@@ -255,7 +266,8 @@
     for (const s of d.stocks) { const g = groupOf(s, d.groups); if (g) { if (!members.has(g)) members.set(g, []); members.get(g).push(s); } }
     // sort:"tv" のまとめ列は、開いたときの構成銘柄を20日平均売買代金の多い順に並べる(毎日の数字で並び替わる)
     for (const [t, m] of members) if (gsort.get(t) === 'tv') m.sort((a, b) => (b.tv ?? -1) - (a.tv ?? -1));
-    // まとめ列は全部右端に寄せる(本人の指示 2026-12-07)。まとめ列どうしの順は並べ替えの順のまま
+    // まとめ列は全部右端に寄せる(本人の指示 2026-12-07)。まとめ列どうしの順は並べ替えの順のまま。
+    // inplace:true のまとめ列(セキュリティ銘柄)だけは並び順の位置に置く(本人の指示 2026-12-16)
     const cols = [], gcols = [], done = new Set();
     for (const s of d.stocks) {
       const gk = groupOf(s, d.groups), m = gk ? members.get(gk) : null;
@@ -264,9 +276,10 @@
       if (!m || (m.length < 2 && !fixed)) { cols.push({ kind: 'stock', s }); continue; }
       if (done.has(gk)) continue;
       done.add(gk);
-      const isOpen = open.has(gk);
-      gcols.push({ kind: 'group', theme: gk, label: gmap.get(gk), m, isOpen });
-      if (isOpen) for (const x of m) gcols.push({ kind: 'stock', s: x, member: true });
+      const isOpen = isOpenGroup(gk, d.groups);
+      const to = (d.groups || []).some((g) => g.theme === gk && g.inplace) ? cols : gcols;
+      to.push({ kind: 'group', theme: gk, label: gmap.get(gk), m, isOpen });
+      if (isOpen) for (const x of m) to.push({ kind: 'stock', s: x, member: true });
     }
     return cols.concat(gcols);
   }
@@ -435,8 +448,9 @@
         btn.setAttribute('aria-expanded', String(c.isOpen));
         btn.append(el('span', 'nm nw', c.label), el('span', 'cd', `${c.m.length === 1 ? '1銘柄' : c.m.length + '銘柄平均'} ${c.isOpen ? '▾' : '▸'}`));
         btn.addEventListener('click', () => {
-          if (open.has(c.theme)) open.delete(c.theme); else open.add(c.theme);
-          try { localStorage.setItem(OPEN_KEY, JSON.stringify([...open])); } catch (e) { /* 保存できない環境 */ }
+          const def = openByDefault(c.theme, d.groups), set = def ? closed : open;
+          if (set.has(c.theme)) set.delete(c.theme); else set.add(c.theme);
+          try { localStorage.setItem(def ? CLOSED_KEY : OPEN_KEY, JSON.stringify([...set])); } catch (e) { /* 保存できない環境 */ }
           render(...last);
         });
         th.append(btn);

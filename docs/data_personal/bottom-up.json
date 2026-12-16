@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-16",
   "items": [
     {
       "name": "トグルHD",
@@ -363,14 +363,75 @@
       "checked_at": "2026-12-16",
       "listed_from": "",
       "listing_source_url": ""
+    },
+    {
+      "name": "大塚商会",
+      "code": "4768",
+      "approach": "",
+      "theme": "セキュリティ銘柄",
+      "bullish": "",
+      "bearish": "",
+      "facts": "JPXの上場銘柄一覧で証券コード4768・情報通信業と確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=4768",
+      "source_note": "本人の指示（2026-12-16・音声入力「大塚商会」）",
+      "recorded_at": "2026-12-16",
+      "checked_at": "2026-12-16"
+    },
+    {
+      "name": "マクニカHD",
+      "code": "3132",
+      "approach": "",
+      "theme": "セキュリティ銘柄",
+      "bullish": "",
+      "bearish": "",
+      "facts": "JPXの上場銘柄一覧でマクニカホールディングス・証券コード3132・卸売業と確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=3132",
+      "source_note": "本人の指示（2026-12-16・音声入力「マクニカ」）",
+      "recorded_at": "2026-12-16",
+      "checked_at": "2026-12-16"
+    },
+    {
+      "name": "テクマトリックス",
+      "code": "3762",
+      "approach": "",
+      "theme": "セキュリティ銘柄",
+      "bullish": "",
+      "bearish": "",
+      "facts": "JPXの上場銘柄一覧で証券コード3762・情報通信業と確認。「テクマト」をテクマトリックスとAIが読んだ。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=3762",
+      "source_note": "本人の指示（2026-12-16・音声入力「テクマト」）",
+      "recorded_at": "2026-12-16",
+      "checked_at": "2026-12-16"
+    },
+    {
+      "name": "ZenmuTech",
+      "code": "338A",
+      "approach": "",
+      "theme": "セキュリティ銘柄",
+      "bullish": "",
+      "bearish": "",
+      "facts": "JPXの上場銘柄一覧で証券コード338A・情報通信業と確認。「ゼムテック」をZenmuTechとAIが読んだ。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=338A",
+      "source_note": "本人の指示（2026-12-16・音声入力「ゼムテック」）",
+      "recorded_at": "2026-12-16",
+      "checked_at": "2026-12-16"
     }
   ],
   "timeseries_order": [
     "285A",
     "4062",
-    "3110",
+    "657A",
+    "4768",
+    "3132",
+    "3762",
+    "338A",
     "3040",
     "4475",
+    "3110",
     "6072",
     "6071",
     "7485",
@@ -385,8 +446,24 @@
     "4499",
     "9554"
   ],
-  "timeseries_order_note": "騰落率時系列の列の並び（左から）。先頭5銘柄（キオクシアHD・イビデン・日東紡・ソリトン・HENNGE）は本人の指定（2026-12-04）。マイポックスを右から8番目（LLMO関連の直前）に置くのも本人の指定（2026-12-04）。それ以外の順はAIが決めた。ここに無い銘柄はitemsの順で右に続く。米国株など東証コードでない銘柄は表に出ない。",
+  "timeseries_order_note": "騰落率時系列の列の並び（左から）。キオクシアHD・イビデン・HiJoJo Partners・セキュリティ銘柄（まとめ列）・日東紡 の順は本人の指定（2026-12-04と2026-12-16）。マイポックスを右から8番目（LLMO関連の直前）に置くのも本人の指定（2026-12-04）。それ以外の順はAIが決めた。ここに無い銘柄はitemsの順で右に続く。米国株など東証コードでない銘柄は表に出ない。",
   "timeseries_groups": [
+    {
+      "theme": "セキュリティ銘柄",
+      "label": "セキュリティ銘柄",
+      "sort": "tv",
+      "codes": [
+        "4768",
+        "3132",
+        "3762",
+        "338A",
+        "3040",
+        "4475"
+      ],
+      "inplace": true,
+      "open": true,
+      "note": "本人の指定（2026-12-16）。日東紡の左に置き、開いた状態を既定にする（inplace=右端に寄せず並び順の位置に置く・open=既定で開く）"
+    },
     {
       "theme": "LLMO関連",
       "label": "LLMO関連",

@@ -74,7 +74,7 @@ body {
 .key.dash { height: 0; border-top: 2px dashed currentColor; border-radius: 0; }
 
 .plot { position: relative; overflow-x: auto; overflow-y: hidden; }
-.plot svg { display: block; width: 100%; min-width: 620px; height: auto; touch-action: pan-y; }
+.plot svg { display: block; width: 100%; min-width: 620px; height: auto; touch-action: pan-x pan-y; }
 text { font-family: inherit; }
 .tick { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
 .zone-label { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -135,12 +135,13 @@ tbody td:first-child { color: var(--text); font-weight: 500; }
   <div class="controls">
     <span class="ctl-label">粒度</span>
     <div class="seg" role="group" aria-label="データ粒度">
-      <button type="button" data-mode="m" aria-pressed="true">月次＋高安レンジ</button>
-      <button type="button" data-mode="w" aria-pressed="false">週次</button>
+      <button type="button" data-mode="m" aria-pressed="false">月次＋高安レンジ</button>
+      <button type="button" data-mode="w" aria-pressed="true">週次</button>
     </div>
     <span class="ctl-label">期間</span>
     <div class="seg" role="group" aria-label="表示期間">
-      <button type="button" data-span="all" aria-pressed="true">全期間</button>
+      <button type="button" data-span="1" aria-pressed="true">直近1年</button>
+      <button type="button" data-span="all" aria-pressed="false">全期間</button>
       <button type="button" data-span="15" aria-pressed="false">15年</button>
       <button type="button" data-span="10" aria-pressed="false">10年</button>
       <button type="button" data-span="5" aria-pressed="false">5年</button>
@@ -181,13 +182,13 @@ tbody td:first-child { color: var(--text); font-weight: 500; }
     // ── geometry ────────────────────────────────────────────────────
     const W = 1000, H = 470, ML = 54, MR = 18, MT = 30, MB = 34;
     const X0 = ML, X1 = W - MR, Y0 = MT, Y1 = H - MB;
-    const YMAX = 8, YMIN = -42;
+    let YMAX = 8, YMIN = -42;   // 直近1年だけは値の幅に合わせて縮める(render内)
 
     const ty = v => Y0 + (YMAX - v) / (YMAX - YMIN) * (Y1 - Y0);
     const r1 = n => n.toFixed(2);
     const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-    let mode = "m", span = "all";
+    let mode = "w", span = "1";   // 既定は直近1年・週次(本人の指示 2026-12-16)
     let view = [], tMin = 0, tMax = 1;
     const tx = t => X0 + (t - tMin) / (tMax - tMin) * (X1 - X0);
 
@@ -228,7 +229,7 @@ tbody td:first-child { color: var(--text); font-weight: 500; }
       </div>`;
 
     document.getElementById("legend").innerHTML = `
-      <span><i class="key" style="background:var(--series)"></i>評価損益率（月次終値）</span>
+      <span><i class="key" style="background:var(--series)"></i><b id="lg-mode" style="font-weight:inherit"></b></span>
       <span id="lg-band"><i class="key band"></i>月内の高値〜安値レンジ</span>
       <span style="color:var(--ceiling)"><i class="key dash"></i>−3% 天井圏</span>
       <span style="color:var(--floor)"><i class="key dash"></i>−15% 底値圏</span>`;
@@ -243,10 +244,19 @@ tbody td:first-child { color: var(--text); font-weight: 500; }
       if (tMax === tMin) tMax = tMin + 1;
 
       const val = d => mode === "m" ? d[5] : d[2];
+      const short = span === "1";
+      YMAX = 8; YMIN = -42;
+      if (short) {
+        // 天井圏(-3%)と底値圏(-15%)の線は必ず入る範囲にする
+        const vs = view.flatMap(d => mode === "m" ? [d[3], d[4]] : [d[2]]);
+        YMAX = Math.max(0, Math.ceil(Math.max(...vs))) + 1;
+        YMIN = Math.min(-16, Math.floor(Math.min(...vs)) - 1);
+      }
+      const yStep = YMAX - YMIN > 30 ? 5 : 2;
       const s = [];
 
       // horizontal gridlines + y ticks
-      for (let v = 5; v >= -40; v -= 5) {
+      for (let v = Math.floor(YMAX / yStep) * yStep; v >= YMIN; v -= yStep) {
         const y = ty(v);
         s.push(`<line x1="${X0}" x2="${X1}" y1="${y}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`);
         s.push(`<text class="tick" x="${X0 - 9}" y="${y + 4}" text-anchor="end">${v > 0 ? "+" : ""}${v}%</text>`);
@@ -255,9 +265,16 @@ tbody td:first-child { color: var(--text); font-weight: 500; }
       // zero baseline, slightly stronger
       s.push(`<line x1="${X0}" x2="${X1}" y1="${ty(0)}" y2="${ty(0)}" stroke="var(--axis)" stroke-width="1.5"/>`);
 
-      // year gridlines
+      // 直近1年は月ごと、それ以外は年ごとの縦線
+      if (short) {
+        for (let k = Math.ceil(tMin * 12 - 0.01); k <= tMax * 12; k++) {
+          const x = tx(Math.max(tMin, k / 12)), mo = ((k % 12) + 12) % 12 + 1;
+          s.push(`<line x1="${x}" x2="${x}" y1="${Y0}" y2="${Y1}" stroke="var(--grid)" stroke-width="1"/>`);
+          s.push(`<text class="tick" x="${x}" y="${Y1 + 20}" text-anchor="middle">${mo === 1 ? Math.floor(k / 12 + 1e-6) + "年" : ""}${mo}月</text>`);
+        }
+      }
       const yrStep = (tMax - tMin) > 18 ? 5 : (tMax - tMin) > 8 ? 2 : 1;
-      for (let y = Math.ceil(tMin / yrStep) * yrStep; y <= tMax; y += yrStep) {
+      for (let y = Math.ceil(tMin / yrStep) * yrStep; !short && y <= tMax; y += yrStep) {
         const x = tx(y);
         s.push(`<line x1="${x}" x2="${x}" y1="${Y0}" y2="${Y1}" stroke="var(--grid)" stroke-width="1"/>`);
         s.push(`<text class="tick" x="${x}" y="${Y1 + 20}" text-anchor="middle">${y}</text>`);
@@ -308,6 +325,8 @@ tbody td:first-child { color: var(--text); font-weight: 500; }
       plot.insertAdjacentHTML("afterbegin",
         `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="信用評価損益率の推移チャート">${s.join("")}</svg>`);
 
+      document.getElementById("lg-mode").textContent = `評価損益率（${mode === "m" ? "月次終値" : "週次"}）`;
+      for (const e of [plot, plot.parentElement]) e.scrollLeft = e.scrollWidth;   // 狭い画面では最新側を見せる
       document.getElementById("lg-band").style.display = mode === "m" ? "" : "none";
     }
 

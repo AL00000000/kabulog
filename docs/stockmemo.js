@@ -29,6 +29,8 @@
 
   const LOCK_URL = new URL("data_lockup/lockup.json", scriptSrc).href;
   let lockups = {};                       // IPOのロックアップ(build_lockup.py)。期限の31日前〜期限日に「!」を付ける
+  const GAP_URL = new URL("data_athgap/gap.json", scriptSrc).href;
+  let gaps = {};                          // 上場来高値との差(build_ath_gap.py)。銘柄名を金色・銀色に光らせる
   let repo = { lists: {}, stocks: {} };   // memos.json の中身
   let loaded = false;
   const listeners = [];
@@ -169,6 +171,13 @@ a.smemo-klink:hover{opacity:.75}
 .smemo-lock{display:inline-block;min-width:14px;height:14px;line-height:14px;border-radius:7px;margin:0 0 0 3px;padding:0 3px;
   font:700 11px/14px system-ui,sans-serif;text-align:center;color:#1a1000;background:#ffb020;vertical-align:middle;cursor:pointer;flex:none;position:relative;top:-1px}
 .smemo-lock.now{background:#ff5a36;color:#fff}
+.smemo-gold,.smemo-silver{background-image:linear-gradient(var(--smg),var(--smg))!important}
+.smemo-gold{--smg:rgba(255,196,0,.2);box-shadow:inset 0 0 0 1px rgba(255,211,77,.85);animation:smemoGold 2.4s ease-in-out infinite}
+.smemo-silver{--smg:rgba(170,190,220,.17);box-shadow:inset 0 0 0 1px rgba(176,194,220,.6);animation:smemoSilver 3.2s ease-in-out infinite}
+.smemo-gold:not(td):not(th):not(li),.smemo-silver:not(td):not(th):not(li){border-radius:4px;padding:0 4px}
+@keyframes smemoGold{50%{box-shadow:inset 0 0 0 1px #ffd34d,inset 0 0 11px rgba(255,205,50,.75)}}
+@keyframes smemoSilver{50%{box-shadow:inset 0 0 0 1px #c3d0e2,inset 0 0 10px rgba(200,215,238,.6)}}
+@media(prefers-reduced-motion:reduce){.smemo-gold,.smemo-silver{animation:none}}
 `;
   const nameLike = t => {
     t = (t || "").trim();
@@ -329,6 +338,57 @@ a.smemo-klink:hover{opacity:.75}
     }
   }
 
+  // 銘柄名を光らせる(本人の依頼 2026-12-16)。金=上場来高値の更新から5営業日以内、銀=終値が上場来高値の-10%以内。
+  // ● が付いた場所の銘柄名(セルの中なら そのセル、そうでなければ直前の要素)に付ける。
+  // 注目銘柄タブの見出し(.ts-name)は金色を自前で出しているので、ここでは銀だけを付ける
+  function markGaps(doc) {
+    const want = new Map();
+    for (const b of doc.querySelectorAll(".smemo-dot")) {
+      const g = gaps[b.dataset.smemo];
+      if (!g) continue;
+      const th = b.closest(".ts-name");
+      if (th) {
+        if (g[0] === 2 && !th.matches(".ath-name,.ath-recent")) want.set(th, g);
+        continue;
+      }
+      const p = b.parentElement;
+      const cell = p && /^(TD|TH)$/.test(p.tagName);
+      const prev = b.previousElementSibling;
+      const el = cell ? p : prev && !prev.classList.contains("smemo-dot") ? prev : p;
+      if (el) want.set(el, g);
+    }
+    // ● が付かない書き方の表も拾う: 「7600 銘柄名」の株探リンク／「3633<span>銘柄名</span>」のセル／「銘柄名 <span>4588・グロース</span>」
+    const add = (el, code) => {
+      const g = gaps[code];
+      if (!g || want.has(el) || el.closest(".ts-name, .smemo-skip, #smemo-modal, thead")) return;
+      const box = el.closest("td, th, li") || el;
+      const cell = /^T[DH]$/.test(box.tagName) && box.textContent.trim().length < 60 ? box : el;
+      if (want.has(cell) || (el.closest("tr, li") || box).querySelector('.smemo-dot[data-smemo="' + code + '"]')) return;
+      want.set(cell, g);
+    };
+    for (const a of doc.querySelectorAll('a[href*="kabutan.jp/stock"]')) {
+      const m = a.href.match(/code=([0-9][0-9A-Z]{3})(?![0-9A-Z])/);
+      if (m && a.textContent.trim()) add(a, m[1]);
+    }
+    for (const el of doc.querySelectorAll("td > span, td > small, td > div")) {
+      const td = el.parentElement, t = td.firstChild;
+      if (t && t.nodeType === 3 && CODE_RE.test(t.nodeValue.trim()) && nameLike(el.textContent)) { add(td, t.nodeValue.trim()); continue; }
+      const m = !el.childElementCount && el.textContent.trim().match(/^([0-9][0-9A-Z]{3})・/);
+      if (m && el.previousSibling && nameLike(el.previousSibling.textContent)) add(td, m[1]);
+    }
+    for (const el of doc.querySelectorAll(".smemo-gold,.smemo-silver")) if (!want.has(el)) {
+      el.classList.remove("smemo-gold", "smemo-silver");
+      if (el.dataset.smemoGap) { if (el.title === el.dataset.smemoGap) el.removeAttribute("title"); delete el.dataset.smemoGap; }
+    }
+    for (const [el, g] of want) {
+      el.classList.toggle("smemo-gold", g[0] === 1);
+      el.classList.toggle("smemo-silver", g[0] === 2);
+      const t = (g[0] === 1 ? "上場来高値を更新（" + (g[6] ? g[6] + "営業日前" : "直近の営業日") + "）" : "上場来高値まで−10%以内") +
+        "：終値は上場来高値 " + g[2].toLocaleString() + "円（" + g[3] + "）の " + (g[1] > 0 ? "+" : "") + g[1] + "%。" + g[4] + " 時点";
+      if (!el.title || el.title === el.dataset.smemoGap) { el.title = t; el.dataset.smemoGap = t; }
+    }
+  }
+
   function refreshDots(doc) {
     for (const b of doc.querySelectorAll(".smemo-dot")) {
       const h = hasMemo(b.dataset.smemo);
@@ -336,6 +396,7 @@ a.smemo-klink:hover{opacity:.75}
       b.title = (h ? "メモあり" : "メモを書く") + "(" + b.dataset.smemo + ")";
     }
     markLocks(doc);
+    markGaps(doc);
   }
 
   function attach(doc) {
@@ -351,7 +412,7 @@ a.smemo-klink:hover{opacity:.75}
       open(b.dataset.smemo, b.dataset.smemoName);
     }, true);
     let timer = null;
-    const run = () => { timer = null; try { decorate(doc); markLocks(doc); } catch (e) { console.error(e); } };
+    const run = () => { timer = null; try { decorate(doc); markLocks(doc); markGaps(doc); } catch (e) { console.error(e); } };
     new MutationObserver(muts => {
       if (muts.every(m => [...m.addedNodes].every(n => n.classList && (n.classList.contains("smemo-dot") || n.classList.contains("smemo-lock"))))) return;
       if (!timer) timer = setTimeout(run, 250);
@@ -514,6 +575,14 @@ a.smemo-klink:hover{opacity:.75}
   };
   const loadLocks = () => fetch(LOCK_URL + "?t=" + Math.floor(Date.now() / 36e5), { cache: "no-cache" })
     .then(r => r.ok ? r.json() : null).then(j => { if (j && j.stocks) { lockups = j.stocks; for (const d of docs) markLocks(d); } }).catch(() => {});
-  const start = () => { attach(document); load(); loadLocks(); };
+  const loadGaps = () => fetch(GAP_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || !j.s) return;
+      gaps = j.s;
+      for (const d of docs) markGaps(d);
+      const a = document.getElementById("athAsof");
+      if (a) a.textContent = "（" + j.updated + " の終値時点・金" + j.gold + "／銀" + j.silver + "銘柄）";
+    }).catch(() => {});
+  const start = () => { attach(document); load(); loadLocks(); loadGaps(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

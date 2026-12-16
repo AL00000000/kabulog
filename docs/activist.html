@@ -144,7 +144,7 @@ fetch('./data_activist/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>
   D=d;
   ALL=(d.rows||[]).map(r=>({...r,delta:(r.after??0)-(r.before??0),gap:r.unit&&r.price?(r.price/r.unit-1)*100:null}));
   $('upd').textContent='最終更新 '+(d.updated_at||d.updated||'—');
-  $('note').textContent='※毎営業日18:10(日本時間)にEDINETから自動取得。推定単価・推定金額は報告書の「最近60日間の取得又は処分の状況」からの推計値。売却・5%割れの推定金額は売却額。現在値は最終更新時点。出所：EDINET 大量保有報告書。「見本」は2026-11-27放送の画面から書き起こした値で、次の自動取得でEDINETの値に置き換わります。対象ファンドは activist_funds.json。';
+  $('note').textContent=''+((d.rows||[]).some(r=>r.src==='edinet')?'※毎営業日18:10(日本時間)にEDINETから自動取得。':'※自動更新は未稼働（EDINETのAPIキーが未設定）。表示中の行は放送画面から書き起こした見本。')+'推定単価・推定金額は報告書の「最近60日間の取得又は処分の状況」からの推計値。売却・5%割れの推定金額は売却額。現在値は最終更新時点。出所：EDINET 大量保有報告書。「見本」は2026-11-27放送の画面から書き起こした値で、次の自動取得でEDINETの値に置き換わります。対象ファンドは activist_funds.json。';
   render();
 }).catch(e=>{$('rows').innerHTML='<tr><td colspan="11" class="empty">データを読み込めませんでした</td></tr>';});
 }
