@@ -347,6 +347,22 @@
       "checked_at": "2026-12-15",
       "listed_from": "",
       "listing_source_url": ""
+    },
+    {
+      "name": "マネーフォワード",
+      "code": "3994",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "四季報特色欄DB（2026/9版）で証券コード3994・マネーフォワードと確認。",
+      "next_check": "",
+      "source_url": "",
+      "source_note": "本人の指示（2026-12-16・「マネフォを注目銘柄に追加」）",
+      "recorded_at": "2026-12-16",
+      "checked_at": "2026-12-16",
+      "listed_from": "",
+      "listing_source_url": ""
     }
   ],
   "timeseries_order": [
