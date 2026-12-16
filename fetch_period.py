@@ -98,6 +98,10 @@ SHARES_DEFAULT_LIMIT = 150 # 1回の実行で取り直す上限(日次実行を�
 # 未調整の最新終値。fetch_bars が埋める(時価総額の計算にだけ使う)
 RAW_CLOSE = {}
 
+# 直近6か月の高値つき日足 {code: [[日付, 高値, 終値, 出来高], ...]}。build_ath_gap.py(金色・銀色の判定)が使う
+HIGH_BARS = {}
+HIGHS = BASE / "cache_period" / "highs.json"
+
 
 def compact_price(v):
     """JSONを軽くするため、終値は小数1桁に丸め、整数なら整数で書く。
@@ -407,16 +411,19 @@ def fetch_bars(sym):
     res = j["chart"]["result"][0]
     ts = res["timestamp"]
     q = res["indicators"]["quote"][0]
-    bars = []
+    bars, hb = [], []
     for i, t in enumerate(ts):
         c = q["close"][i]
         if c is None:
             continue
+        hb.append([datetime.fromtimestamp(t, JST).strftime("%Y-%m-%d"),
+                   round(q["high"][i] or c, 2), round(c, 2), q["volume"][i] or 0])
         bars.append([datetime.fromtimestamp(t, JST).strftime("%Y-%m-%d"),
                      round(c, 2), q["volume"][i] or 0])
     if bars:
         # 時価総額は「最新の終値 × 発行済株式数」。最新日は分割調整も効かないので終値そのもの
         RAW_CLOSE[sym.split(".")[0]] = [bars[-1][0], bars[-1][1]]
+        HIGH_BARS[sym.split(".")[0]] = hb
     return bars
 
 
@@ -621,6 +628,7 @@ def main():
                 save_json(CACHE, cache, compact=True)
                 print(f"{i}/{len(targets)}", flush=True)
         save_json(CACHE, cache, compact=True)
+        save_json(HIGHS, {**(load_json(HIGHS, {}) or {}), **HIGH_BARS}, compact=True)
 
     # 未調整の併合や桁ずれを直す。--no-fetch でもキャッシュの既存分に効くよう取得とは別に回す
     fixed = []
