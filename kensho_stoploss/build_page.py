@@ -191,6 +191,22 @@ def vol_tercile(c):
     return table(th('', f'15%（{c["endlab"]}）', f'σ×4（{c["endlab"]}）', f'25%（{c["endlab"]}）', f'σ×7（{c["endlab"]}）', '15%（天井）', 'σ×4（天井）'), out)
 
 
+
+
+def act_section():
+    out = []
+    for g in R['act']:
+        rows = []
+        for r in g['rows']:
+            al = 'なし（すぐ有効）' if r['act'] == 1.0 else f'買値の{r["act"]:.0f}倍に達してから'
+            sep = ' class="sep"' if r['act'] == 1.0 and r['w'] != 15 else ''
+            (o_end, o_pk, o_w), (c_end, c_pk, c_w) = r['cells']
+            rows.append(f'<tr{sep}><td>{r["w"]}%で売り</td><td class="l" style="text-align:left">{al}</td>'
+                        f'{rcell(o_end)}{rcell(c_end, sub("勝ち" + str(c_w) + "／" + str(g["n"])))}{rcell(c_pk)}</tr>')
+        out.append(f'<h3>{g["grp"]}（{g["n"]}）</h3>' + table(th('売り', '損切りを効かせる条件', '現在・期末（翌朝寄りで約定）', '現在・期末（終値で約定）', '天井時点（終値で約定）'), rows))
+    return ''.join(out)
+
+
 c0 = R['cyc'][0]['rows']
 post_pre = [np.median([r['sig_post'] / r['sig'] for r in c['rows']]) for c in R['cyc']]
 krows = [f'<tr class="hl"><td>持ち続け</td><td class="n">—</td><td class="n base">{f2(kh["x"])}</td><td class="n">{pc(kh["dd"])}</td><td class="n base">{f2(kh["peak"])}</td></tr>']
@@ -323,7 +339,15 @@ html = f'''<!doctype html>
 </section>
 
 <section>
-  <h2><span class="n">09</span>まとめと限界</h2>
+  <h2><span class="n">09</span>終値で約定した場合と、大きく上がってから損切りを効かせる案</h2>
+  <p class="small"><span class="badge m">原文ママ</span>「一番避けたいものについては、一旦 A も B も C も正直どうでもよくて、成績が良ければいいから」「終値で判断して、一旦終値で売ってる想定でいいよ。現実に即さないかもしれないけど。」</p>
+  <p class="lead">売り・買い直しとも合図の出た日の終値で約定させても、成績はほぼ変わらない。また、ルールが勝つのは急騰後の暴落だけだったので「買値（買い直した値段）の2倍・3倍に達するまでは売らない」案を試したが、持ち続けにほぼ近づくだけで上回らなかった。</p>
+  {act_section()}
+  <p class="small">いずれも持ち続け比の幾何平均。「今回」「前回」は08節と同じ半導体株、期末は今回が現在・前回が2024年末。キオクシアは25/9/11の寄りで買い、評価は現在。最初の買いはどの方式も始値。<br><span class="badge i">AIの解釈</span>キオクシアの15%ルールは終値約定で大きく下がるが（暴落の日の終値で売り、翌朝の反発を取り逃すなど）、母集団ではどちらの約定でも差は数%で、方向も一定しない。3倍条件で母集団が1.01前後になるのは、売る場面がほとんどなくなり実質的に持ち続けになるため。</p>
+</section>
+
+<section>
+  <h2><span class="n">10</span>まとめと限界</h2>
   <div class="caveats">
     <div class="cv"><h4>使うなら「保険」として</h4><p>期待できるのは利益の上乗せではなく、−80%級の下落を−30〜50%程度に抑えること。保険料は上昇相場でのリターンの数割。15%は保険が厚く保険料も高い、40%は保険料がほぼゼロだが暴落も半分近く受ける。</p></div>
     <div class="cv"><h4>天井で負ける分と暴落で避ける分のどちらが大きいかは、値動きだけでは事前に分からない</h4><p>キオクシアやエムスリーのように天井後に戻らなければルールが勝ち、海運やフジクラのように高値圏が続けば持ち続けが勝つ。下落幅をボラティリティに合わせても、この見分けはつかなかった。</p></div>

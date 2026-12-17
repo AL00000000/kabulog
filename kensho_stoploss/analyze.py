@@ -128,7 +128,7 @@ OUT['jun'] = jun; OUT['jun_pool'] = pool4
 HIST = [('2413', 'エムスリー', '2019-06-01', None), ('9101', '日本郵船', '2020-06-01', ('2021', '2022')),
         ('9104', '商船三井', '2020-06-01', ('2021', '2022')), ('9107', '川崎汽船', '2020-06-01', ('2021', '2022')),
         ('7011', '三菱重工', '2023-01-01', None), ('5803', 'フジクラ', '2024-01-01', None)]
-hist = []
+hist = []; EPS = [('キオクシア', pk_, a, ipk, z)]
 for c, nm, s0, pw in HIST:
     d = load(c, long=True, adj=True); raw = load(c, long=True); p = P(d)
     hi = d.close.rolling(750, min_periods=500).max().shift()
@@ -139,6 +139,7 @@ for c, nm, s0, pw in HIST:
         if lab == '天井1年後' and i1 == z3: continue
         h = hold(p, a3, e3)
         pts.append(dict(lab=lab, d=D(d, e3), hold=h, r=[[run(p, a3, e3, e)[kk] for kk in ('x', 'dd', 'n')] for e in VOLR]))
+    EPS.append(('過去の大相場6銘柄', p, a3, ip, z3))
     hist.append(dict(c=c, name=nm, start=D(d, a3), start_px=float(raw.open.iloc[a3]), peak=D(d, ip), peak_px=float(raw.close.iloc[ip]),
                      last_px=float(raw.close.iloc[z3]), sig=float(p.sig[a3 - 1]), pts=pts))
 OUT['hist'] = hist
@@ -160,6 +161,7 @@ for lab, endlab, (s0, s1, end) in (('今回（2025年9月〜）', '現在', ('20
         ip = a3 + int(np.argmax(p.c[a3:z3 + 1]))
         if ip - a3 < 20: continue
         hp, hz = hold(p, a3, ip), hold(p, a3, z3)
+        EPS.append((lab, p, a3, ip, z3))
         post = np.diff(np.log(p.c[a3:min(z3, a3 + 60) + 1])).std()
         row = dict(c=c, name=NAME[c], up=hp[0], days=ip - a3, peak=D(d, ip), start=D(d, a3), sig=float(p.sig[a3 - 1]),
                    sig_post=float(post), hz=hz[0], rp=[], rz=[], ddi=[], w=[], n=[])
@@ -170,6 +172,24 @@ for lab, endlab, (s0, s1, end) in (('今回（2025年9月〜）', '現在', ('20
         rows.append(row)
     cyc.append(dict(lab=lab, endlab=endlab, rows=rows))
 OUT['cyc'] = cyc
+
+# ---------------------------------------------------------------- 終値で約定・何倍から損切りを効かせるか
+ACT = []
+for grp in dict.fromkeys(e[0] for e in EPS):
+    eps = [e for e in EPS if e[0] == grp]
+    rows = []
+    for w in (15, 25, 40):
+        for act in (1.0, 2.0, 3.0):
+            cells = []
+            for fill in ('open', 'close'):
+                rz = []; rp = []
+                for _, p, a3, ip, z3 in eps:
+                    rz.append(run(p, a3, z3, ('trail', w), fill=fill, act=act)['x'] / hold(p, a3, z3)[0])
+                    rp.append(run(p, a3, ip, ('trail', w), fill=fill, act=act)['x'] / hold(p, a3, ip)[0])
+                cells.append([G(rz), G(rp), int((np.array(rz) >= 1.005).sum())])
+            rows.append(dict(w=w, act=act, cells=cells))
+    ACT.append(dict(grp=grp, n=len(eps), rows=rows))
+OUT['act'] = ACT
 
 json.dump(OUT, open(os.path.join(HERE, 'results.json'), 'w', encoding='utf-8'), ensure_ascii=False, default=float)
 print('ok', OUT['asof'], len(S2), len(W2))

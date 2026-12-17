@@ -58,38 +58,56 @@ def short(ex):
     return {'trail': f'{v}%', 'vol': f'σ×{v}', 'atr': f'ATR×{v}'}[k]
 
 
-def run(p, i0, i1, ex, start_in=True, nosell=(), force=None):
+def run(p, i0, i1, ex, start_in=True, nosell=(), force=None, fill='open', act=1.0):
     """i0=最初の約定日, i1=最終評価日(含む)。
     start_in=False なら現金で始め、再inシグナルを待つ。
     nosell=[(a,b)]: 約定日 a<=t<b の売りを出さない（戦争例外）
-    force={i:'S'|'B'}: i日の始値で強制的に売る/買う（戦争例外）"""
+    force={i:'S'|'B'}: i日の始値で強制的に売る/買う
+    fill='close': 合図の出た日の終値で約定する（既定は翌日始値。最初の買いはどちらも i0 の始値）
+    act: 買値（買い直した値段）の act 倍まで上がるまで売りを出さない"""
     force = force or {}
     o, h, l, c = p.o, p.h, p.l, p.c
     k, v = ex
     cash, sh = 1., 0.
     pend = 'B' if start_in else None
     eq, tr, ws = [], [], []
-    peak = 0.; w = None
+    peak = 0.; w = None; ep = 0.
+    if fill == 'close' and start_in:
+        sh = cash * (1 - COST) / o[i0]; cash = 0; tr.append([i0, o[i0], None, None]); ep = o[i0]; pend = None
+        w = v / 100 if k == 'trail' else (min(.9, v * p.sig[i0 - 1]) if k == 'vol' else None)
+        if w is not None: ws.append(w)
     for i in range(i0, i1 + 1):
         if i in force:
             pend = force[i] if (force[i] == 'S') == (sh > 0) else None
         if pend and h[i] != l[i]:
             if pend == 'B':
-                sh = cash * (1 - COST) / o[i]; cash = 0; peak = 0.; tr.append([i, o[i], None, None])
+                sh = cash * (1 - COST) / o[i]; cash = 0; peak = 0.; tr.append([i, o[i], None, None]); ep = o[i]
                 w = v / 100 if k == 'trail' else (min(.9, v * p.sig[i - 1]) if k == 'vol' else None)
                 if w is not None: ws.append(w)
             else:
                 cash = sh * o[i] * (1 - COST); sh = 0; tr[-1][2:] = [i, o[i]]
             pend = None
-        eq.append(cash + sh * c[i])
         if sh:
             peak = max(peak, c[i])
             s = c[i] <= peak - v * p.atr[i] if k == 'atr' else c[i] <= peak * (1 - w)
+            if peak < ep * act:
+                s = False
             if any(a <= i + 1 < b for a, b in nosell):
                 s = False
             pend = 'S' if s else None
         else:
             pend = 'B' if c[i] > p.hi20[i] else None
+        if fill == 'close' and pend and h[i] != l[i]:
+            if pend == 'B':
+                sh = cash * (1 - COST) / c[i]; cash = 0; peak = c[i]; tr.append([i, c[i], None, None]); ep = c[i]
+                w = v / 100 if k == 'trail' else (min(.9, v * p.sig[i]) if k == 'vol' else None)
+                if w is not None: ws.append(w)
+            else:
+                cash = sh * c[i] * (1 - COST); sh = 0; tr[-1][2:] = [i, c[i]]
+            pend = None
+        elif fill == 'close':
+            pend = None
+        eq.append(cash + sh * c[i])
     e = np.array(eq); pk = np.maximum.accumulate(np.r_[1, e])[1:]
     return dict(x=float(e[-1]), dd=float((e / pk - 1).min()), n=len(tr), tr=tr, eq=e,
                 w=float(np.mean(ws)) if ws else None)
