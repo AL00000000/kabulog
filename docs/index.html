@@ -523,6 +523,7 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab" data-tab="kenshostoplow2" title="2026-12-12掲載・2026-12-14追記・自動更新なし">2連続ストップ安・高の翌日</button>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label" title="決めたルールで過去に売買していたら損益がどうなったかを計算したもの">バックテスト</span>
+          <button class="tab" data-tab="kenshoshinshin3y" title="2026-12-17掲載・自動更新なし・2010〜2023年の新新高値(6か月以上)を3年後と比べる">新新高値を3年持ったら</button>
           <button class="tab" data-tab="kenshostoploss" title="2026-12-17掲載・自動更新なし・持ち続けより良かった所を金色で表示">損切り・再inルールは持ち続けに勝てるか</button>
           <button class="tab" data-tab="kenshotopixout" title="2026-12-15掲載・自動更新なし">TOPIX除外銘柄を9/1にショートしたら</button>
           <button class="tab" data-tab="kenshopts" title="2026-12-14掲載・鍵付き">🔒決算の夜のPTS</button>
@@ -1461,6 +1462,11 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-kenshotopixout" hidden>
     <div class="embed-note">2026年10月のTOPIX定期入替で除外が決まった銘柄のうち<b>貸借銘柄600銘柄を9/1の始値で売り、12/15の終値で評価</b>。配当と貸株料を引いた利益は平均+4.71%・中央値+5.14%で、69.7%の銘柄が利益。ただし株価だけで比べると除外銘柄の+5.86%に対し<b>TOPIXを売った場合は+8.49%</b>で、除外銘柄だから下がったとは言えない（2026-12-15掲載、自動更新なし） — <a href="./kensho_topixout.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="TOPIX除外銘柄を9/1にショートしたら — 仮説検証レポート" data-src="./kensho_topixout.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshoshinshin3y" hidden>
+    <div class="embed-note">新新高値（前回の上場来高値から6か月以上）をつけた銘柄を<b>ぴったり3年後</b>まで持ったら、2010〜2023年の388件で単純平均+22.4%・中央値+9.3%。同じ3年のTOPIXは平均+29.3%・中央値+24.1%で、<b>TOPIXを上回ったのは36%</b>（差の中央値−15.5ポイント）。今も上場している銘柄だけの再現なので実際より良く出る側（2026-12-17掲載、自動更新なし） — <a href="./kensho_shinshin3y.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="新新高値を3年持ったら — 仮説検証レポート" data-src="./kensho_shinshin3y.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-kenshozouhai" hidden>
@@ -5387,7 +5393,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshoshinshin3y: "view-kenshoshinshin3y", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", miru: "view-miru", kobowari: "view-kobowari",
 };
 function switchTab(name) {
