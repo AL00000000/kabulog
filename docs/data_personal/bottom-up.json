@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "items": [
     {
       "name": "トグルHD",
@@ -449,6 +449,22 @@
       "source_note": "本人の指示（2026-12-17・「堀場製作所　日東紡の左についか」）",
       "recorded_at": "2026-12-17",
       "checked_at": "2026-12-17",
+      "listed_from": "",
+      "listing_source_url": ""
+    },
+    {
+      "name": "ムービン・ストラテジック・キャリア",
+      "code": "421A",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "株探で ムービン・ストラテジック・キャリア【421A】東証グロース・サービス業と確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=421A",
+      "source_note": "本人の指示（2026-12-18・音声入力「ムービンストラテジックキャピタル。ムービンストラテジックキャリアだ。」）",
+      "recorded_at": "2026-12-18",
+      "checked_at": "2026-12-18",
       "listed_from": "",
       "listing_source_url": ""
     }
