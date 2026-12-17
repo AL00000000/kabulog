@@ -86,6 +86,7 @@ table{min-width:760px}
     <tbody id="rows"><tr><td colspan="10" class="empty">読み込み中</td></tr></tbody>
   </table></div>
   <p class="note" id="unk" hidden></p>
+  <p class="note" id="recon" hidden style="background:#fff4d6;color:#7a5200;padding:6px 10px;border-radius:6px">この日は<b>後から再現した値</b>です（2017/1〜2026/12/16）。今も上場している銘柄だけで、その後に上場廃止した銘柄は入っていません。株価・売買代金はYahooの日足（分割調整済み・配当調整なし）、時価総額は終値×Yahooの過去の株式数。<b>2023年3月期末より前の株式数は一番古い値で代用</b>しているので、その頃は増資・自社株消却があった銘柄の時価総額がずれ、500億円前後の出入りが不正確です。</p>
   <p class="note">※時価総額は<b>その日の終値 × 発行済株式数（株探・自己株式を含む）</b>。前日は500億円以上でも、その日の終値で500億円を割った銘柄は入らない（逆に、上がって届いた銘柄は入る）。<br>
   ※対象は普通株。東証のほか、名証・福証・札証だけに上場する銘柄も含む。ETF・REIT・優先株などの種類株・TOKYO PRO Marketは含まない。<br>
   ※騰落率は株式分割を調整済み、配当落ちは調整していない。その日に取引が無かった銘柄は「取引なし」とし、最後に付いた終値を載せて、上昇・下落の数や平均には入れない。<br>
@@ -115,12 +116,19 @@ function render(){
   document.querySelectorAll('thead th').forEach(t=>t.removeAttribute('aria-sort'));
   document.querySelector(`thead th[data-k="${K}"]`).setAttribute('aria-sort',dir>0?'ascending':'descending');
 }
+let HIST=new Set(),MASTER=null;
 async function open(day){
-  D=await (await fetch(`./data_ret500/${day}.json`,{cache:'no-cache'})).json();
+  if(HIST.has(day)){
+    if(!MASTER)MASTER=await (await fetch('./data_ret500/master.json',{cache:'no-cache'})).json();
+    const h=await (await fetch(`./data_ret500/h/${day}.json`)).json();
+    D={...h,fetched:null,unknown:[],rows:h.rows.map(([c,chg,close,cap,tv])=>({c,n:(MASTER[c]||[])[0]||c,s:(MASTER[c]||[])[1]||'',m:'東証',chg,close,cap,tv,
+      diff:chg==null?null:Math.round((close-close/(1+chg/100))*10)/10}))};
+  }else D=await (await fetch(`./data_ret500/${day}.json`,{cache:'no-cache'})).json();
+  $('recon').hidden=!D.backfill;
   const t=D.rows.filter(r=>r.chg!=null).sort((a,b)=>b.chg-a.chg);t.forEach((r,i)=>{r.rank=i&&t[i-1].chg===r.chg?t[i-1].rank:i+1;});
   const keep=$('sec').value,ss=[...new Set(D.rows.map(r=>r.s).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
   $('sec').innerHTML='<option value="">すべて</option>'+ss.map(s=>`<option>${esc(s)}</option>`).join('');if(ss.includes(keep))$('sec').value=keep;
-  $('upd').textContent='取得 '+D.fetched.slice(0,16).replace('T',' ').replace(/-/g,'/');
+  $('upd').textContent=D.fetched?'取得 '+D.fetched.slice(0,16).replace('T',' ').replace(/-/g,'/'):'';
   $('unk').hidden=!D.unknown.length;$('unk').textContent='時価総額を確かめられず、表に入れていない銘柄：'+D.unknown.join('、');
   render();
 }
@@ -128,7 +136,7 @@ const fail=()=>{$('rows').innerHTML='<tr><td colspan="10" class="empty">デー�
 document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th||!D)return;const k=th.dataset.k;if(K===k)dir=-dir;else{K=k;dir=['c','n','s','m','rank'].includes(k)?1:-1;}render();});
 $('day').addEventListener('change',()=>open($('day').value).catch(fail));
 $('sec').addEventListener('change',()=>D&&render());$('q').addEventListener('input',()=>D&&render());
-fetch('./data_ret500/index.json',{cache:'no-cache'}).then(r=>r.json()).then(x=>{const ds=[...x.dates].reverse();if(!ds.length){$('rows').innerHTML='<tr><td colspan="10" class="empty">まだ記録がありません（引け後16:05ごろに入ります）</td></tr>';return;}$('day').innerHTML=ds.map(d=>`<option value="${d}">${fd(d)}</option>`).join('');return open(ds[0]);}).catch(fail);
+fetch('./data_ret500/index.json',{cache:'no-cache'}).then(r=>r.json()).then(x=>{HIST=new Set(x.hist||[]);const ds=[...x.dates,...(x.hist||[]).filter(d=>!x.dates.includes(d))].sort().reverse();if(!ds.length){$('rows').innerHTML='<tr><td colspan="10" class="empty">まだ記録がありません（引け後16:05ごろに入ります）</td></tr>';return;}$('day').innerHTML=ds.map(d=>`<option value="${d}">${fd(d)}${HIST.has(d)?'（再現）':''}</option>`).join('');return open(ds[0]);}).catch(fail);
 }
 </script>
 </body></html>

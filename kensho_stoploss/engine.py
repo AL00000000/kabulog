@@ -1,7 +1,13 @@
 """損切り・再inルールのバックテスト本体。
 
-約定の決まり（すべての検証で共通）:
-- 売買の判定は終値、約定は翌営業日の始値
+売り（3種類）:
+- ('trail', x): 買ってからの最高終値から x% 下落した終値で売り
+- ('vol', k)  : 同、下落幅を「買う前日までの60営業日の日次リターンの標準偏差 σ」の k 倍にする（買うたびに決め直す）
+- ('atr', k)  : 同、下落幅を「その日の20日ATR（平均的な1日の値幅）」の k 倍にする（毎日変わる）
+再in: 終値が直近20営業日の終値の最高値を超えたら買い直す
+
+約定の決まり:
+- 判定は終値、約定は翌営業日の始値
 - 高値=安値の日（寄らずのストップ安・高）は約定できず、翌日以降に持ち越す
 - コストは片道0.1%
 """
@@ -11,6 +17,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, 'cache')
 COST = 0.001
+SIG_N = 60
 
 
 def load(code, long=False, adj=False):
@@ -35,99 +42,63 @@ class P:
         s.df = df
         s.o, s.h, s.l, s.c = [df[k].to_numpy(float) for k in ('open', 'high', 'low', 'close')]
         c = df.close
-        s.ma = {n: c.rolling(n).mean().to_numpy() for n in (5, 10, 20, 25, 50, 75)}
-        s.lo = {n: c.rolling(n).min().shift().to_numpy() for n in (5, 10, 20, 40, 60)}
-        s.hi = {n: c.rolling(n).max().shift().to_numpy() for n in (5, 10, 12, 15, 18, 20, 22, 25, 30, 40, 60)}
-        s.ath = c.cummax().shift().to_numpy()
+        s.hi20 = c.rolling(20).max().shift().to_numpy()
+        s.sig = np.log(c).diff().rolling(SIG_N).std().to_numpy()
+        tr = pd.concat([df.high - df.low, (df.high - c.shift()).abs(), (df.low - c.shift()).abs()], axis=1).max(axis=1)
+        s.atr = tr.rolling(20).mean().to_numpy()
 
 
-# 売りルール（ex）と再inルール（re）
-EX = [('trail', x) for x in (8, 10, 12, 15, 18, 20, 25, 30, 35, 40)] + \
-     [('ma', n) for n in (5, 10, 20, 25, 50, 75)] + [('lo', n) for n in (5, 10, 20, 40, 60)]
-RE = [('hi', n) for n in (5, 10, 20, 40, 60)] + [('ath', 0), ('exitpx', 0)] + \
-     [('ma', n) for n in (5, 10, 20, 25, 50, 75)] + [('reb', y) for y in (10, 15, 20, 25, 30, 40, 50)] + [('never', 0)]
-
-
-def ex_name(e):
-    k, v = e
-    return {'trail': f'高値から{v}%下落', 'ma': f'{v}日線割れ', 'lo': f'{v}日安値割れ'}[k]
-
-
-def re_name(r):
-    k, v = r
-    return {'hi': f'{v}日高値更新', 'ath': '上場来高値更新', 'exitpx': '売値を上回る', 'ma': f'{v}日線回復',
-            'reb': f'底から+{v}%', 'never': '再inしない'}[k]
-
-
-def ex_short(e):
-    k, v = e
-    return {'trail': f'−{v}%', 'ma': f'{v}日線', 'lo': f'{v}日安値'}[k]
-
-
-def re_short(r):
-    k, v = r
-    return {'hi': f'{v}日高値', 'ath': '最高値', 'exitpx': '売値超', 'ma': f'{v}日線', 'reb': f'底+{v}%', 'never': 'なし'}[k]
-
-
-def _sell(p, i, ex, peak):
+def name(ex):
     k, v = ex
-    if k == 'trail':
-        return p.c[i] <= peak * (1 - v / 100)
-    return p.c[i] < (p.ma if k == 'ma' else p.lo)[v][i]
+    return {'trail': f'高値から{v}%下落', 'vol': f'高値からσの{v}倍下落', 'atr': f'高値からATRの{v}倍下落'}[k]
 
 
-def run(p, i0, i1, ex, re, start_in=True, nosell=(), force=None):
+def short(ex):
+    k, v = ex
+    return {'trail': f'{v}%', 'vol': f'σ×{v}', 'atr': f'ATR×{v}'}[k]
+
+
+def run(p, i0, i1, ex, start_in=True, nosell=(), force=None):
     """i0=最初の約定日, i1=最終評価日(含む)。
     start_in=False なら現金で始め、再inシグナルを待つ。
     nosell=[(a,b)]: 約定日 a<=t<b の売りを出さない（戦争例外）
     force={i:'S'|'B'}: i日の始値で強制的に売る/買う（戦争例外）"""
     force = force or {}
     o, h, l, c = p.o, p.h, p.l, p.c
+    k, v = ex
     cash, sh = 1., 0.
     pend = 'B' if start_in else None
-    eq, tr = [], []
-    peak = 0.; xp = 0.; tro = c[i0 - 1] if not start_in else 1e18
+    eq, tr, ws = [], [], []
+    peak = 0.; w = None
     for i in range(i0, i1 + 1):
         if i in force:
             pend = force[i] if (force[i] == 'S') == (sh > 0) else None
         if pend and h[i] != l[i]:
             if pend == 'B':
                 sh = cash * (1 - COST) / o[i]; cash = 0; peak = 0.; tr.append([i, o[i], None, None])
+                w = v / 100 if k == 'trail' else (min(.9, v * p.sig[i - 1]) if k == 'vol' else None)
+                if w is not None: ws.append(w)
             else:
-                cash = sh * o[i] * (1 - COST); sh = 0; tro = 1e18; xp = o[i]; tr[-1][2:] = [i, o[i]]
+                cash = sh * o[i] * (1 - COST); sh = 0; tr[-1][2:] = [i, o[i]]
             pend = None
         eq.append(cash + sh * c[i])
         if sh:
             peak = max(peak, c[i])
-            s = _sell(p, i, ex, peak)
+            s = c[i] <= peak - v * p.atr[i] if k == 'atr' else c[i] <= peak * (1 - w)
             if any(a <= i + 1 < b for a, b in nosell):
                 s = False
             pend = 'S' if s else None
         else:
-            tro = min(tro, c[i]); k, v = re
-            if k == 'hi': b = c[i] > p.hi[v][i]
-            elif k == 'ath': b = c[i] > p.ath[i]
-            elif k == 'exitpx': b = c[i] > xp if xp else c[i] > p.ma[50][i]
-            elif k == 'ma': b = c[i] > p.ma[v][i]
-            elif k == 'reb': b = c[i] >= tro * (1 + v / 100)
-            else: b = False
-            # 売り条件がまだ成り立っている日は買わない（移動平均・安値割れルールのみ）
-            if b and ex[0] != 'trail' and _sell(p, i, ex, 0):
-                b = False
-            pend = 'B' if b else None
+            pend = 'B' if c[i] > p.hi20[i] else None
     e = np.array(eq); pk = np.maximum.accumulate(np.r_[1, e])[1:]
-    return dict(x=float(e[-1]), dd=float((e / pk - 1).min()), n=len(tr), tr=tr, eq=e)
+    return dict(x=float(e[-1]), dd=float((e / pk - 1).min()), n=len(tr), tr=tr, eq=e,
+                w=float(np.mean(ws)) if ws else None)
 
 
 def hold(p, i0, i1):
     e = p.c[i0:i1 + 1] / p.o[i0] * (1 - COST)
     pk = np.maximum.accumulate(np.r_[1, e])[1:]
     return float(e[-1]), float((e / pk - 1).min())
-
-
-def grid(p, i0, i1, **k):
-    return pd.DataFrame([dict(ex=a, re=b, **{kk: v for kk, v in run(p, i0, i1, a, b, **k).items() if kk in ('x', 'dd', 'n')})
-                         for a in EX for b in RE])
 
 
 def tax_after(df, tr, i_last):

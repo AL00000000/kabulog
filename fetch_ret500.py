@@ -104,6 +104,15 @@ def fix_shares(uni: dict[str, dict]) -> dict:
     return sh
 
 
+def not_stock(c: str, desc: str, exch: str, sec: dict) -> bool:
+    """普通株でないもの。TradingViewはREITや外国株も common で返すので自前で落とす(2026-12-17 に混入を見つけて追加)。
+    REIT・インフラファンド = 名前に「投資法人」。東証で業種が無い数字だけのコード = 外国株など(1773 ワイ・ティー・エル等)。
+    新規上場はアルファベット入りのコードで業種がまだ無いことがあるので残す。名証などの単独上場はもともと業種が無いので東証だけで見る"""
+    if "投資法人" in desc:
+        return True
+    return exch == "TSE" and not sec.get(c) and c.isdigit()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -124,6 +133,8 @@ def main() -> int:
     sec = sectors()
     rows, unk = [], []
     for c, s in uni.items():
+        if not_stock(c, s["description"], s["exchange"], sec):
+            continue
         n = (sh.get(c) or {}).get("n")
         if not n:
             if s["close"] * (s["total_shares_outstanding"] or 0) / 1e8 >= MIN_CAP or not s["total_shares_outstanding"]:
@@ -155,7 +166,8 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{today}.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     dates = sorted(p.stem for p in OUT.glob("20*.json"))
-    (OUT / "index.json").write_text(json.dumps({"updated": dates[-1], "dates": dates}), encoding="utf-8")
+    hist = sorted(p.stem for p in (OUT / "h").glob("20*.json"))   # 2017〜2026-12-16 の再現分(cache_period/ret500_build.py)
+    (OUT / "index.json").write_text(json.dumps({"updated": dates[-1], "dates": dates, "hist": hist}), encoding="utf-8")
     return 0
 
 
