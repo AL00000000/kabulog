@@ -227,6 +227,16 @@ def main():
         bench[code] = {"n": label,
                        "c": [fp.compact_price(s[d]) if d in s else None for d in dates],
                        "spliced": min(recent)[0] if recent else None}
+    for code, label, sym in fp.US_BENCH:          # 米国の指数は Yahoo の5年ぶんをそのまま、日本の営業日にその日以前の値で並べる
+        try:
+            ser = {d: c for d, c, _ in fp.fetch_yahoo_index(sym, "5y") if c and d >= START}
+        except Exception as e:                   # noqa: BLE001
+            print(f"  ! ベンチ {label}: {e}", file=sys.stderr)
+            ser = {d: c for d, c, _ in (short.get(code) or []) if c}
+        if ser:
+            ff = fp.ffill_on(dates, ser)
+            bench[code] = {"n": label, "us": 1,
+                           "c": [fp.compact_price(x) if x is not None and d >= min(ser) else None for d, x in zip(dates, ff)]}
 
     # ---- 直近ぶんと過去ぶんに割って出す ----
     # 「タブを分けないと重い」を避けるための分割。期間騰落率タブが最初に読むのは

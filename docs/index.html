@@ -3989,7 +3989,7 @@ function pdBenchChg(si, ei) {
   const out = {};
   for (const [code, b] of Object.entries(pdData.bench || {})) {
     const a = pdAt(b.c, si), z = pdAt(b.c, ei);
-    out[code] = { name: b.n, chg: (a && z) ? (z / a - 1) * 100 : null };
+    out[code] = { name: b.n, us: !!b.us, chg: (a && z) ? (z / a - 1) * 100 : null };
   }
   return out;
 }
@@ -4056,7 +4056,7 @@ function pdRenderCards(bench, shown) {
   const down = pdRows.filter(s => s.chg < 0).length;
   const avg = pdRows.length ? pdRows.reduce((n, s) => n + s.chg, 0) / pdRows.length : null;
   const bcards = Object.values(bench).map(b =>
-    card(b.name, b.chg == null ? "-" : fmtPct(b.chg), "同期間の指数", signCls(b.chg))).join("");
+    card(b.name, b.chg == null ? "-" : fmtPct(b.chg), b.us ? "同期間の指数(米国・各日付以前の終値)" : "同期間の指数", signCls(b.chg))).join("");
   document.getElementById("pdCards").innerHTML =
     card("上昇", up + " 銘柄", "母集団 " + pdRows.length + " 銘柄中(表示 " + shown + " 件)", "up") +
     card("下落", down + " 銘柄", "変わらず " + (pdRows.length - up - down) + " 銘柄", "down") +

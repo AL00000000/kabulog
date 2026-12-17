@@ -86,6 +86,42 @@ RETRY = 3
 # 銘柄側も `close`(配当調整なし)にそろえたので、この非対称は解消済み。
 BENCH = [("0010", "TOPIX"), ("0000", "日経平均"), ("0012", "グロース250")]
 INDEX_URL = "https://kabutan.jp/stock/read?c={code}&m=1&k=1"
+# 米国の指数(本人の指示 2026-12-17「SP500 と SOX も足して」「ナスダックも」)。株探に無いのでYahooの指数そのもの。
+# 日付は米国の取引日。日本の営業日 D には「米国の日付が D 以前で一番新しい終値」を入れる(17時の日本の引け時点で分かっている値)
+US_BENCH = [("SPX", "S&P500", "%5EGSPC"), ("IXIC", "ナスダック総合", "%5EIXIC"), ("SOX", "SOX指数", "%5ESOX")]
+
+
+def fetch_yahoo_index(sym, rng="2y"):
+    """Yahooの指数の日足 [日付(取引所の現地日), 終値, 0] を古い順で"""
+    import datetime as _dt
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d"
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
+        j = json.load(r)
+    r0 = ((j.get("chart") or {}).get("result") or [None])[0] or {}
+    off = (r0.get("meta") or {}).get("gmtoffset", 0)
+    cl = ((r0.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+    reg = ((r0.get("meta") or {}).get("currentTradingPeriod") or {}).get("regular") or {}
+    now = time.time()
+    out = []
+    for t, c in zip(r0.get("timestamp") or [], cl):
+        if not c:
+            continue
+        if reg.get("start") and reg["start"] <= t and now < reg.get("end", 0):
+            continue                     # 米国の場中(まだ引けていない当日の足)は入れない
+        out.append([_dt.datetime.fromtimestamp(t + off, tz=_dt.timezone.utc).date().isoformat(), float(c), 0.0])
+    return out
+
+
+def ffill_on(dates, series):
+    """series={米国の日付: 終値} を日本の営業日 dates に、その日以前で一番新しい値で並べる"""
+    ks = sorted(series)
+    out, j, last = [], 0, None
+    for d in dates:
+        while j < len(ks) and ks[j] <= d:
+            last = series[ks[j]]
+            j += 1
+        out.append(last)
+    return out
 
 # 時価総額 = 未調整の最新終値 × 発行済株式数。
 # 株式数は株探の銘柄ページから取る。めったに変わらないので取り直しは間引く。
@@ -657,6 +693,21 @@ def main():
                     else:
                         time.sleep(2)
             time.sleep(SLEEP)
+        for code, label, sym in US_BENCH:
+            for attempt in range(RETRY):
+                try:
+                    m = {x[0]: x for x in (cache.get(code) or [])}   # 140本で切らない(期間騰落率の最初の日まで要る)
+                    new = fetch_yahoo_index(sym)
+                    m = {d: x for d, x in m.items() if d < new[0][0] or d in {y[0] for y in new}} if new else m
+                    m.update({x[0]: x for x in new})
+                    cache[code] = [m[d] for d in sorted(m)]
+                    print(f"bench {label}({code}): {len(cache[code])}本 最新 {cache[code][-1][0]} {cache[code][-1][1]}", flush=True)
+                    break
+                except Exception as e:
+                    if attempt == RETRY - 1:
+                        print(f"FAIL bench {code}: {e}", flush=True)
+                    else:
+                        time.sleep(2)
         save_json(CACHE, cache, compact=True)
 
     # 時価総額はグループ別で使うので、対象はグループ銘柄と「TOPIX除外(確定的)」と33業種
@@ -704,6 +755,12 @@ def main():
             if d in idx:
                 closes[idx[d]] = compact_price(c)
         bench[code] = {"n": label, "c": closes}
+    for code, label, _ in US_BENCH:
+        ser = {d: c for d, c, _ in (cache.get(code) or []) if c}
+        if ser:
+            bench[code] = {"n": label, "us": 1,
+                           "c": [compact_price(x) if x is not None and d >= min(ser) else None
+                                 for d, x in zip(dates, ffill_on(dates, ser))]}
 
     updated = dates[-1]
     save_json(OUT / "prices.json",
