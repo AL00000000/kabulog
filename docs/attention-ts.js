@@ -259,7 +259,11 @@
   const fmt = (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2);
 
   // 表に並べる列を作る。まとめ対象のテーマは最初の銘柄の位置に「まとめ列」を置き、開いていれば構成銘柄を続ける
-  function columns(d) {
+  // athFirst = その日(一番上の行の日)に上場来高値を更新した銘柄のコード。まとめ列からも抜いて一番左に並べる(本人の指示 2026-12-17)。
+  // 並びは timeseries_order のまま。並べ替え中は使わない(保存する並びが崩れないように)
+  function columns(d, athFirst) {
+    const first = athFirst && athFirst.size ? d.stocks.filter((s) => athFirst.has(s.code)) : [];
+    if (first.length) d = { ...d, stocks: d.stocks.filter((s) => !athFirst.has(s.code)) };
     const gmap = new Map((d.groups || []).map((g) => [g.theme, g.label || g.theme]));
     const gsort = new Map((d.groups || []).map((g) => [g.theme, g.sort || '']));
     const members = new Map();
@@ -281,7 +285,7 @@
       to.push({ kind: 'group', theme: gk, label: gmap.get(gk), m, isOpen });
       if (isOpen) for (const x of m) to.push({ kind: 'stock', s: x, member: true });
     }
-    return cols.concat(gcols);
+    return first.map((s) => ({ kind: 'stock', s, athFirst: true })).concat(cols, gcols);
   }
 
   function cell(v) {
@@ -393,7 +397,8 @@
     const topHits = (list) => list.map((s) => ({ name: s.name, e: athOf(s.code, topDate, liveRow ? live : null) })).filter((h) => h.e);
     root.querySelector('.ts-status').textContent =
       `${d.dates[0].slice(5).replace('-', '/')}〜${d.dates[d.dates.length - 1].slice(5).replace('-', '/')}・${d.stocks.length}銘柄`;
-    const allCols = columns(d);
+    const athFirst = editing ? null : new Set(d.stocks.filter((s) => athOf(s.code, topDate, liveRow ? live : null)).map((s) => s.code));
+    const allCols = columns(d, athFirst);
     // 10銘柄ずつのページに分ける(本人の指示 2026-12-07)。まとめ列は1つと数え、開いた構成銘柄はまとめ列と同じページに出す。
     // 並べ替え中はページをまたいで動かせるよう全部出す
     let top = -1;
