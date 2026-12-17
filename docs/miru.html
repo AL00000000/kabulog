@@ -156,6 +156,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
       { title: '金', sub: 'NY金先物・ドル/トロイオンス', keys: ['gold'] },
       { title: '原油', sub: 'WTI・ブレント先物・ドル/バレル', keys: ['wti', 'brent'] },
       { title: 'ビットコイン', sub: 'BTC-USD・ドル', keys: ['btc'], color: '#f7931a' },
+      { title: '実質金利（10年）', sub: '米：TIPSの実質利回り（米財務省）／日：10年物価連動国債の最新回の複利利回り（日本証券業協会の売買参考統計値の単価から計算・財務省BEI資料と同じ定義）・%', keys: ['us_real', 'jp_real'], rate: true },
     ]) {
       const card = el('section', 'card');
       card.append(el('h2', '', c.title), el('p', 'sub', c.sub));
@@ -167,10 +168,11 @@ svg text.lab{font-size:11.5px;font-weight:500}
         const d = s.d.slice(i0), v = s.c.slice(i0);
         const color = c.color || ['#d9a400', '#1d8a5a', '#2f7fd1'][ci++ % 3];
         lines.push({ d, v, color, label: s.sym, dec: v[v.length - 1] >= 10000 ? 0 : v[v.length - 1] >= 1000 ? 1 : 2 });
-        const last = s.c[s.c.length - 1], prev = s.c[s.c.length - 2], dd = pct(prev, last), dr = pct(v[0], last);
+        const last = s.c[s.c.length - 1], prev = s.c[s.c.length - 2], dd = c.rate ? last - prev : pct(prev, last), dr = c.rate ? last - v[0] : pct(v[0], last);
         const box = el('span'), sw = el('span', 'sw'); sw.style.background = color;
-        box.append(sw, `${s.name} `, el('b', '', num(last, last >= 10000 ? 0 : last >= 1000 ? 1 : 2)), ' ');
-        box.append(el('span', dd > 0 ? 'up' : dd < 0 ? 'dn' : '', `前日比 ${sgn(dd)}`), '・', el('span', dr > 0 ? 'up' : dr < 0 ? 'dn' : '', `期間 ${sgn(dr, 1)}`));
+        box.append(sw, `${s.name} `, el('b', '', c.rate ? num(last, 3) + '%' : num(last, last >= 10000 ? 0 : last >= 1000 ? 1 : 2)), ' ');
+        if (c.rate) box.append(el('span', '', `前日差 ${(dd >= 0 ? '+' : '−') + Math.abs(dd * 100).toFixed(1)}bp`), '・', el('span', '', `期間 ${(dr >= 0 ? '+' : '−') + Math.abs(dr * 100).toFixed(0)}bp`));
+        else box.append(el('span', dd > 0 ? 'up' : dd < 0 ? 'dn' : '', `前日比 ${sgn(dd)}`), '・', el('span', dr > 0 ? 'up' : dr < 0 ? 'dn' : '', `期間 ${sgn(dr, 1)}`));
         box.title = `${s.sym}・最新 ${s.d[s.d.length - 1]}・${s.unit}`;
         vals.append(box);
       }

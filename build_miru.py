@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""「見るべき指数」タブのデータ(金・原油・ビットコインの日足 1年分)を作り、最後に build_cds.py(AI関連企業のCDS)を呼ぶ。
+"""「見るべき指数」タブのデータ(金・原油・ビットコイン・日米10年の実質金利の日足 1年分)を作り、最後に build_cds.py(AI関連企業のCDS)を呼ぶ。
 
 出力: docs/data_miru/data.json
       {"updated": 最新の日付, "fetched": 取得時刻, "series": {key: {"name", "unit", "group", "d": [日付], "c": [終値]}}}
@@ -73,6 +73,16 @@ def main():
         series[key] = {"name": name, "unit": unit, "group": group, "sym": sym, **s}
         print(f"  {sym}: {len(s['d'])}日 最新 {s['d'][-1]} {s['c'][-1]}", flush=True)
         time.sleep(0.3)
+    try:                                   # 実質金利(10年)。米財務省と日本証券業協会から(build_real.py)
+        import build_real
+        got = build_real.series((datetime.date.today() - datetime.timedelta(days=372)).isoformat())
+        for k in ("us_real", "jp_real"):
+            if k in got:
+                series[k] = got[k]
+            elif k in old:
+                series[k] = old[k]          # 取れなかった日は前回の分を残す
+    except Exception as e:  # noqa: BLE001
+        print(f"実質金利の作成に失敗: {e}", flush=True)
     if not series:
         raise SystemExit("1本も取れなかった")
     OUT.parent.mkdir(parents=True, exist_ok=True)
