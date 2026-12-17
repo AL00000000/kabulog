@@ -438,6 +438,7 @@ body.land #view-period td.name { max-width: 110px; }
           </div>
           <div class="tabgroup-cat">
             <span class="tabgroup-cat-label">値動き・需給</span>
+          <button class="tab" data-tab="ret500" title="終値で時価総額500億円以上の全銘柄の前日比">500億円以上の騰落率</button>
           <button class="tab" data-tab="yori">寄付からの値上がり率</button>
           <button class="tab" data-tab="intraday">15:24→引け 分析</button>
           <button class="tab" data-tab="itayose">GMO板寄せ売買代金</button>
@@ -1348,6 +1349,10 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-consensus" hidden>
     <div class="embed-note">🔒 コンセンサス：登録した端末だけで開けます(毎日更新) — <a href="./consensus.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="コンセンサス" data-src="./consensus.html" loading="lazy"></iframe>
+  </div>
+  <div id="view-ret500" hidden>
+    <div class="embed-note">500億円以上の騰落率：終値で時価総額500億円以上の全銘柄の前日比 — <a href="./ret500.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="500億円以上の騰落率" data-src="./ret500.html" loading="lazy"></iframe>
   </div>
   <div id="view-shinshin" hidden>
     <div class="embed-note">新新高値：1か月以上ぶり（3か月・6か月も選べる）に上場来高値を更新した銘柄(毎営業日更新) — <a href="./shinshin.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
@@ -5377,7 +5382,7 @@ const VIEW_ID = {
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
   kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshotopixout: "view-kenshotopixout", kenshozouhai: "view-kenshozouhai", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
-  bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", consensus: "view-consensus", shinshin: "view-shinshin", miru: "view-miru", kobowari: "view-kobowari",
+  bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", miru: "view-miru", kobowari: "view-kobowari",
 };
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -5455,6 +5460,7 @@ const FEEDS = {
   pu:       { kind: "field", url: "./data_pu/data.json", field: "updated", freq: "daily" },
   activist: { kind: "field", url: "./data_activist/data.json", field: "updated", freq: "daily" },
   po: { kind: "field", url: "./data_po/data.json", field: "updated", freq: "daily" },
+  ret500: { kind: "field", url: "./data_ret500/index.json", field: "updated", freq: "daily" },
   shinshin: { kind: "field", url: "./data_shinshin/data.json", field: "updated", freq: "daily" },
   miru: { kind: "field", url: "./data_miru/data.json", field: "updated", freq: "daily" },
   kobowari: { kind: "field", url: "./data_kobowari/data.json", field: "updated", freq: "daily", badge: true },   // updated は公募割れが新しく出た日だけ進む。出たらNEW(本人の指示 2026-12-10)

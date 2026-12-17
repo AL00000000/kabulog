@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>500億円以上の騰落率</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--head:light-dark(#1d3a5c,#16304d);--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--sbuy:light-dark(#c8202f,#d9434f);--buy:light-dark(#fde3e5,#4a1d22);--buyink:light-dark(#a3121f,#ffb3b8);--tagnew:light-dark(#dff4e4,#163d24);--tagnewink:light-dark(#1d7a3a,#8fe0a6);--zebra:light-dark(#f6f8fa,#131c27)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{background:var(--band);color:#fff;padding-top:24px;padding-bottom:18px}
+.top h1{margin:0;font-weight:900;font-size:clamp(26px,4.5vw,40px);line-height:1.1}
+.top p{margin:8px 0 0;color:#c9d6e4;font-size:13.5px}
+.wrap{max-width:1240px;margin:0 auto}
+.main{padding-block:20px 40px}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px}
+.ctrl label{font-size:13px;color:var(--mute)}
+.ctrl select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+#upd{font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:0 0 14px}
+.stat{border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:#fff}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13.5px}
+thead th{background:var(--head);color:#fff;font-weight:700;font-size:12.5px;text-align:left;padding:9px 8px;white-space:nowrap;cursor:pointer;user-select:none}
+thead th small{font-weight:400;opacity:.75;font-size:11px;margin-left:2px}
+#hnote{margin:6px 0 10px;padding:8px 10px;border-left:3px solid #d9a400;background:rgba(217,164,0,.08);font-size:12px;line-height:1.6}#hnote[hidden]{display:none}
+.t-unj{background:rgba(217,164,0,.15);color:#b07d00;margin-left:6px}
+#ord{margin-left:12px;font-size:12px;color:var(--mute)}.ordbtn{margin-left:8px;font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}.ordbtn[hidden]{display:none}
+thead th[aria-sort=ascending]::after{content:" ▲";font-size:10px}
+thead th[aria-sort=descending]::after{content:" ▼";font-size:10px}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{padding:7px 8px;border-top:1px solid var(--rule);vertical-align:middle}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td.code{color:var(--mute);font-variant-numeric:tabular-nums}
+td.name{font-weight:700;white-space:nowrap}
+td.name a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--mute)}
+td.sec{color:var(--mute);white-space:nowrap}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-sbuy{background:var(--sbuy);color:#fff}
+.t-buy{background:var(--buy);color:var(--buyink)}
+.t-etc{background:var(--zebra);color:var(--mute)}
+.t-new{background:var(--tagnew);color:var(--tagnewink);margin-left:6px}
+.raw{color:var(--mute);font-size:11.5px;margin-left:6px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+h3{font-size:16px;margin:22px 0 8px}
+.drop{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+.drop span{white-space:nowrap}.drop i{font-style:normal;color:var(--mute);margin-left:4px;font-size:12px}
+.note{color:var(--mute);font-size:12.5px;margin:14px 0 0;line-height:1.75}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.patseg{display:inline-flex;margin-right:10px}
+.patseg button{font:inherit;font-size:13px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;padding:3px 10px;cursor:pointer}
+.patseg button:first-child{border-radius:4px 0 0 4px}.patseg button:last-child{border-radius:0 4px 4px 0}.patseg button+button{border-left:0}
+.patseg button[aria-pressed=true]{background:var(--sbuy);color:#fff;border-color:var(--sbuy)}
+
+table{min-width:900px}
+.livebar{margin:8px 0;padding:6px 10px;border-radius:6px;background:#fff4d6;color:#7a5200;font-weight:700}
+.gap{font-weight:700}
+tr.reath td{background:rgba(255,196,0,.16)}
+tr.reath td:first-child{box-shadow:inset 3px 0 0 #f5b300}
+tr.reath{animation:reath 2.4s ease-in-out infinite}
+@keyframes reath{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px rgba(255,190,0,.55))}}
+.reb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:700;color:#7a4b00;background:#ffd666;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){tr.reath{animation:none}}
+
+table{min-width:760px}
+.ctrl input{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);width:11em}
+</style></head><body>
+<header class="top band"><div class="wrap">
+  <h1>500億円以上の騰落率</h1>
+  <p>その日の<b>終値で時価総額500億円以上</b>だった全銘柄の、<b>前営業日の終値 → その日の終値</b>の騰落率</p>
+</div></header>
+<main class="band main"><div class="wrap">
+  <div class="ctrl"><label for="day">日付</label><select id="day"></select><label for="sec">業種</label><select id="sec"></select><label for="q">検索</label><input id="q" type="search" placeholder="コード・銘柄名"><span id="upd"></span></div>
+  <div class="stats" id="stats"></div>
+  <div class="scroll"><table>
+    <thead><tr><th class="n" data-k="rank">順位</th><th data-k="c">コード</th><th data-k="n">銘柄</th><th class="n" data-k="chg">騰落率<small>(%)</small></th><th data-k="s">業種</th><th data-k="m">市場</th>
+      <th class="n" data-k="diff">前日比<small>(円)</small></th><th class="n" data-k="close">終値<small>(円)</small></th>
+      <th class="n" data-k="cap">時価総額<small>(億円)</small></th><th class="n" data-k="tv">売買代金<small>(億円・概算)</small></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="10" class="empty">読み込み中</td></tr></tbody>
+  </table></div>
+  <p class="note" id="unk" hidden></p>
+  <p class="note">※時価総額は<b>その日の終値 × 発行済株式数（株探・自己株式を含む）</b>。前日は500億円以上でも、その日の終値で500億円を割った銘柄は入らない（逆に、上がって届いた銘柄は入る）。<br>
+  ※対象は普通株。東証のほか、名証・福証・札証だけに上場する銘柄も含む。ETF・REIT・優先株などの種類株・TOKYO PRO Marketは含まない。<br>
+  ※騰落率は株式分割を調整済み、配当落ちは調整していない。その日に取引が無かった銘柄は「取引なし」とし、最後に付いた終値を載せて、上昇・下落の数や平均には入れない。<br>
+  ※売買代金は 終値×出来高 の概算。株価はTradingView（約20分遅れのデータを引け後に取得）。</p>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,dg=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('ja-JP',{minimumFractionDigits:dg,maximumFractionDigits:dg});
+const sgn=(v,dg=2)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'±')+fmt(Math.abs(v),dg);
+const cls=v=>v>0?'up':v<0?'down':'';
+const fd=d=>{const p=d.split('-');return p[0]+'/'+(+p[1])+'/'+(+p[2])};
+const px=v=>fmt(v,v%1?1:0);
+const norm=s=>String(s).normalize('NFKC').toLowerCase();
+let D=null,K='chg',dir=-1;
+function render(){
+  const sec=$('sec').value,q=norm($('q').value.trim());
+  const L=D.rows.filter(r=>(!sec||r.s===sec)&&(!q||norm(r.c+' '+r.n).includes(q)));
+  L.sort((a,b)=>{const x=a[K],y=b[K];if(x==null)return y==null?0:1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*dir;});
+  $('rows').innerHTML=L.map(r=>`<tr><td class="n">${r.rank??'—'}</td><td class="code">${esc(r.c)}</td><td class="name"><a href="https://kabutan.jp/stock/chart?code=${esc(r.c)}" target="_blank" rel="noopener">${esc(r.n)}</a></td><td class="n gap ${cls(r.chg)}">${r.chg==null?`<small>取引なし${r.last?'（'+fd(r.last)+'の値）':''}</small>`:sgn(r.chg)}</td><td class="sec">${esc(r.s)}</td><td class="sec">${esc(r.m)}</td>`+
+    `<td class="n ${cls(r.diff)}">${r.diff==null?'—':sgn(r.diff,r.diff%1?1:0)}</td><td class="n">${px(r.close)}</td><td class="n">${fmt(r.cap)}</td><td class="n">${fmt(r.tv,1)}</td></tr>`).join('')
+    ||'<tr><td colspan="10" class="empty">該当なし</td></tr>';
+  const v=L.map(r=>r.chg).filter(x=>x!=null).sort((a,b)=>a-b),n=v.length,m=n?v.reduce((a,b)=>a+b,0)/n:null,med=n?(v[(n-1)>>1]+v[n>>1])/2:null;
+  $('stats').innerHTML=[[fmt(L.length)+'銘柄',n<L.length?`対象（うち取引なし ${L.length-n}）`:'対象'],[fmt(v.filter(x=>x>0).length),'上昇'],[fmt(v.filter(x=>x<0).length),'下落'],[fmt(v.filter(x=>x===0).length),'変わらず'],[sgn(m)+(n?'%':''),'単純平均'],[sgn(med)+(n?'%':''),'中央値']]
+    .map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
+  document.querySelectorAll('thead th').forEach(t=>t.removeAttribute('aria-sort'));
+  document.querySelector(`thead th[data-k="${K}"]`).setAttribute('aria-sort',dir>0?'ascending':'descending');
+}
+async function open(day){
+  D=await (await fetch(`./data_ret500/${day}.json`,{cache:'no-cache'})).json();
+  const t=D.rows.filter(r=>r.chg!=null).sort((a,b)=>b.chg-a.chg);t.forEach((r,i)=>{r.rank=i&&t[i-1].chg===r.chg?t[i-1].rank:i+1;});
+  const keep=$('sec').value,ss=[...new Set(D.rows.map(r=>r.s).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
+  $('sec').innerHTML='<option value="">すべて</option>'+ss.map(s=>`<option>${esc(s)}</option>`).join('');if(ss.includes(keep))$('sec').value=keep;
+  $('upd').textContent='取得 '+D.fetched.slice(0,16).replace('T',' ').replace(/-/g,'/');
+  $('unk').hidden=!D.unknown.length;$('unk').textContent='時価総額を確かめられず、表に入れていない銘柄：'+D.unknown.join('、');
+  render();
+}
+const fail=()=>{$('rows').innerHTML='<tr><td colspan="10" class="empty">データを読み込めませんでした</td></tr>';};
+document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th||!D)return;const k=th.dataset.k;if(K===k)dir=-dir;else{K=k;dir=['c','n','s','m','rank'].includes(k)?1:-1;}render();});
+$('day').addEventListener('change',()=>open($('day').value).catch(fail));
+$('sec').addEventListener('change',()=>D&&render());$('q').addEventListener('input',()=>D&&render());
+fetch('./data_ret500/index.json',{cache:'no-cache'}).then(r=>r.json()).then(x=>{const ds=[...x.dates].reverse();if(!ds.length){$('rows').innerHTML='<tr><td colspan="10" class="empty">まだ記録がありません（引け後16:05ごろに入ります）</td></tr>';return;}$('day').innerHTML=ds.map(d=>`<option value="${d}">${fd(d)}</option>`).join('');return open(ds[0]);}).catch(fail);
+}
+</script>
+</body></html>
