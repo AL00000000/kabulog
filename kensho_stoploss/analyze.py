@@ -197,23 +197,5 @@ for lab, endlab, (s0, s1, end) in (('今回（2025年9月〜）', '現在', ('20
     cyc.append(dict(lab=lab, endlab=endlab, rows=rows))
 OUT['cyc'] = cyc
 
-# ---------------------------------------------------------------- 終値で約定・何倍から損切りを効かせるか
-ACT = []
-for grp in dict.fromkeys(e[0] for e in EPS):
-    eps = [e for e in EPS if e[0] == grp]
-    rows = []
-    for w in (15, 25, 40):
-        for act in (1.0, 2.0, 3.0):
-            cells = []
-            for fill in ('open', 'close'):
-                rz = []; rp = []
-                for _, p, a3, ip, z3 in eps:
-                    rz.append(run(p, a3, z3, ('trail', w), fill=fill, act=act)['x'] / hold(p, a3, z3)[0])
-                    rp.append(run(p, a3, ip, ('trail', w), fill=fill, act=act)['x'] / hold(p, a3, ip)[0])
-                cells.append([G(rz), G(rp), int((np.array(rz) >= 1.005).sum())])
-            rows.append(dict(w=w, act=act, cells=cells))
-    ACT.append(dict(grp=grp, n=len(eps), rows=rows))
-OUT['act'] = ACT
-
 json.dump(OUT, open(os.path.join(HERE, 'results.json'), 'w', encoding='utf-8'), ensure_ascii=False, default=float)
 print('ok', OUT['asof'], len(S2), len(W2))
