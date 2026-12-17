@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "items": [
     {
       "name": "トグルHD",
@@ -419,6 +419,22 @@
       "source_note": "本人の指示（2026-12-16・音声入力「ゼムテック」）",
       "recorded_at": "2026-12-16",
       "checked_at": "2026-12-16"
+    },
+    {
+      "name": "楽待",
+      "code": "6037",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "株探で 楽待【6037】東証スタンダード・サービス業と確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=6037",
+      "source_note": "本人の指示（2026-12-17・「楽待　注目銘柄に追加」）",
+      "recorded_at": "2026-12-17",
+      "checked_at": "2026-12-17",
+      "listed_from": "",
+      "listing_source_url": ""
     }
   ],
   "timeseries_order": [
