@@ -204,6 +204,10 @@ body.land .athlegend { display: none; }
 /* グループ内の小分類。行を分けて見出しを付ける */
 .tabgroup-cat { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tabgroup-cat-label { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; margin-right: 4px; }
+/* 重要な気づき：金色の枠で囲い、他の検証と一目で分ける(本人の指示 2026-12-18) */
+.tabgroup-cat.is-key { border: 1px solid #ffd34d; background: rgba(255,196,0,.08); border-radius: 10px; padding: 8px 10px; margin-bottom: 4px; }
+.tabgroup-cat.is-key .tabgroup-cat-label { color: #ffd34d; }
+.tabgroup-cat.is-key .tabgroup-cat-label::before { content: "★ "; }
 .tabgroup-toggle {
   background: transparent; color: var(--muted); border: 1px dashed var(--border);
   border-radius: 8px; padding: 8px 12px; font: inherit; font-size: .85rem; cursor: pointer;
@@ -510,11 +514,13 @@ body.land #view-period td.name { max-width: 110px; }
       <div class="tabgroup-items">
         <button class="tabgroup-toggle" id="kenshoToggle" type="button" aria-expanded="false" aria-controls="kenshoTabs"></button>
         <div class="tabgroup-sub" id="kenshoTabs" hidden>
-        <div class="tabgroup-cat">
+        <div class="tabgroup-cat is-key">
           <span class="tabgroup-cat-label" title="検証して分かったことのうち、売買の判断に効く重要なもの">重要な気づき</span>
           <button class="tab" data-tab="kenshostoploss" title="2026-12-17掲載・自動更新なし・持ち続けより良かった所を金色で表示">損切り・再inルールは持ち続けに勝てるか</button>
           <button class="tab" data-tab="kenshoroundtrip" title="2026-11-30掲載・自動更新なし">小型株の上昇は行ってこいになりやすいか</button>
         </div>
+        <div class="tabgroup-cat">
+          <span class="tabgroup-cat-label">その他の検証</span>
         <button class="tab" data-tab="kenshosemiday" title="2026-12-18掲載・自動更新なし・2026年の日経+2%以上かつ半導体18銘柄平均+3%以上の31日">半導体が強い日の強さ</button>
         <button class="tab" data-tab="kenshozouhai" title="2026-12-15掲載・自動更新なし">増配で上がった株の1ヶ月後</button>
         <button class="tab" data-tab="kenshoscore2" title="2026-12-15掲載・会社の実力と市場評価を分けて採点（作成中）">買いたい株の点数づけ v2</button>
@@ -527,6 +533,7 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab" data-tab="kenshosize">2026年前半から後半にかけて大型株から中型株に資金流入</button>
         <button class="tab" data-tab="kenshofomc" title="2026-12-02掲載・自動更新なし">FOMC直前の株価と事前確率</button>
         <button class="tab" data-tab="kenshostoplow2" title="2026-12-12掲載・2026-12-14追記・自動更新なし">2連続ストップ安・高の翌日</button>
+        </div>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label" title="決めたルールで過去に売買していたら損益がどうなったかを計算したもの">バックテスト</span>
           <button class="tab" data-tab="kenshoshinshin3y" title="2026-12-17掲載・自動更新なし・2010〜2023年の新新高値(6か月以上)を3年後と比べる">新新高値を3年持ったら</button>
