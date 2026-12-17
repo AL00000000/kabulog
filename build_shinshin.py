@@ -240,6 +240,28 @@ def row_of(code, name, market, day, j, close, chg, value, avg):
     }
 
 
+def add_since(days: dict):
+    """各行に「突破から現在まで」の騰落率を入れる(本人の指示 2026-12-17)。
+    起点 = 前回の上場来高値(抜いた価格・本人の選択)、終点 = 最新の終値。どちらも今の日足(分割調整済み)で取り直す"""
+    rows = [(k, r) for k, v in days.items() for r in v.get("rows", [])]
+    if not rows:
+        return
+    last = max(days)
+    fetch_long({r["code"]: last for _, r in rows})
+    _CACHE.clear()
+    for k, r in rows:
+        bars = bars_of(r["code"])
+        if not bars:
+            continue
+        j = judge(r["code"], k)
+        base = j[0] if j else r.get("prev_ath")
+        if not base:
+            continue
+        r["now"] = round(bars[-1][2], 1)
+        r["now_date"] = bars[-1][0]
+        r["since_pct"] = round((bars[-1][2] / base - 1) * 100, 2)
+
+
 def save(days, updated, recon, live=None):
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"updated": updated, "live": live, "months": MONTHS, "tiers": list(TIERS), "min_avg": MIN_AVG,
@@ -298,6 +320,12 @@ def main() -> int:
     for k, v in (old.get("days") or {}).items():
         if k > dates[-1] and v.get("live"):
             days[k] = v
+    # 記録開始(2026-06-23)より前を全銘柄の日足から作り直した日(cache_period/ss_backfill.py・本人の指示 2026-12-17)は残す
+    for k, v in (old.get("days") or {}).items():
+        if v.get("backfill") and k not in days:
+            days[k] = v
+    recon = sorted(set(recon) | {k for k, v in days.items() if v.get("backfill")})
+    add_since(days)
     last_day = max(days)
     save(days, last_day, recon, days[last_day].get("live"))
     write_latest(last_day, days[last_day], days[last_day].get("live"))
