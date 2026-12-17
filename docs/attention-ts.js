@@ -285,7 +285,10 @@
       to.push({ kind: 'group', theme: gk, label: gmap.get(gk), m, isOpen });
       if (isOpen) for (const x of m) to.push({ kind: 'stock', s: x, member: true });
     }
-    return first.map((s) => ({ kind: 'stock', s, athFirst: true })).concat(cols, gcols);
+    // last:true のまとめ列(アーカイブ)は、開いた構成銘柄ごと一番右に回す(本人の指示 2026-12-18)
+    const isLast = (c) => c.kind === 'group' ? (d.groups || []).some((g) => g.theme === c.theme && g.last) : c.member && (d.groups || []).some((g) => g.last && g.theme === groupOf(c.s, d.groups));
+    const tail = gcols.filter(isLast);
+    return first.map((s) => ({ kind: 'stock', s, athFirst: true })).concat(cols, gcols.filter((c) => !isLast(c)), tail);
   }
 
   function cell(v) {
@@ -369,6 +372,8 @@
   // 見たかどうかは端末ごとに覚える(開いた時点で表に出ている更新を全部既読にする)
   const SEEN_KEY = 'attention-ts-grp-seen';
   function markGroupNew(th, c, days, liveObj) {
+    // アーカイブ(last:true)には付けない。更新した当日は銘柄ごと一番左に出るので、それだけで目につく(本人の指示 2026-12-18)
+    if ((last[0]?.groups || []).some((g) => g.theme === c.theme && g.last)) return;
     const ids = [], who = [];
     for (const dt of days) for (const s of c.m) {
       const e = athOf(s.code, dt, liveObj && dt === liveObj.date ? liveObj : null);
