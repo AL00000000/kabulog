@@ -937,10 +937,10 @@ body.land #view-period td.name { max-width: 110px; }
           <option value="120">直近120営業日</option>
         </optgroup>
         <optgroup label="起点の日を決める" id="pdPinGroup">
-          <option value="ytd">年初来（前年の大納会の終値から）</option>
+          <option value="ytd" selected>年初来（前年の大納会の終値から）</option>
           <option value="d:2026-09-25">2026-09-25から（9/28-）</option>
           <option value="d:2026-08-31">2026-08-31から（9/1-）</option>
-          <option value="d:2026-06-23" selected>2026-06-23から（6.23-）</option>
+          <option value="d:2026-06-23">2026-06-23から（6.23-）</option>
           <option value="d:2024-06-19">2024-06-19から（TOPIX入替の追跡）</option>
         </optgroup>
         <optgroup label="その他">
@@ -4375,14 +4375,14 @@ async function pdInit() {
       if (!PD_AXIS.some(x => x >= d)) o.disabled = true;
     }
 
-    document.getElementById("pdPresetSel").value = "d:2026-06-23";
+    document.getElementById("pdPresetSel").value = "ytd";   // 既定は年初来(本人の指示 2026-12-18)
     pdApplyPreset();
 
     // 期間と1/1・7/1起点はどちらか一方だけが効く。片方を選んだらもう片方は外す
     document.getElementById("pdPresetSel").onchange = () => { document.getElementById("pdHalfSel").value = ""; pdApplyPreset(); pdRender(); };
     document.getElementById("pdHalfSel").onchange = () => {
       const h = document.getElementById("pdHalfSel").value;
-      if (!h) { document.getElementById("pdPresetSel").value = "d:2026-06-23"; pdApplyPreset(); }
+      if (!h) { document.getElementById("pdPresetSel").value = "ytd"; pdApplyPreset(); }
       else { document.getElementById("pdPresetSel").value = "custom"; pdApplyPreset(h); }
       pdRender();
     };
