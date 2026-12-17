@@ -943,12 +943,12 @@ body.land #view-period td.name { max-width: 110px; }
           <option value="d:2026-06-23" selected>2026-06-23から（6.23-）</option>
           <option value="d:2024-06-19">2024-06-19から（TOPIX入替の追跡）</option>
         </optgroup>
-        <optgroup label="1月1日・7月1日から（前の営業日の終値が起点）" id="pdHalfGroup"></optgroup>
         <optgroup label="その他">
           <option value="all">保存されている全期間</option>
           <option value="custom">カスタム</option>
         </optgroup>
       </select></span>
+      <span title="前の営業日の終値が起点（1月1日なら前年の大納会、7月1日なら6月末）"><label>1月1日・7月1日から</label><select id="pdHalfSel"><option value="">選ばない</option></select></span>
       <span><label>開始日</label><select id="pdFromSel"></select></span>
       <span><label>終了日</label><select id="pdToSel"></select></span>
       <span data-sub="all"><label>市場</label><select id="pdMarketSel"><option value="">すべて</option></select></span>
@@ -4240,8 +4240,8 @@ function pdRenderAll() {
 }
 
 // プリセット(固定日・直近N営業日・全期間)から開始日を決める
-function pdApplyPreset() {
-  const v = document.getElementById("pdPresetSel").value;
+function pdApplyPreset(v) {
+  v = v || document.getElementById("pdPresetSel").value;
   if (v === "custom") return;
   const dates = pdData.dates;
   document.getElementById("pdToSel").value = dates[dates.length - 1];
@@ -4350,7 +4350,8 @@ async function pdInit() {
 
     const opts = PD_AXIS.map((d, i) => '<option value="' + d + '">' + d + (i < PD_MON_N ? "（月末）" : "") + "</option>").join("");
     // 1/1・7/1 起点(本人の指示 2026-12-18)。新しい順に、日付軸で起点が取れる限り遡る
-    const half = document.getElementById("pdHalfGroup");
+    // 期間とは別のプルダウンに置く(本人の指示 2026-12-18)
+    const half = document.getElementById("pdHalfSel");
     if (half) {
       const hs = [];
       for (let y = +PD_AXIS[PD_AXIS.length - 1].slice(0, 4); y >= 1990; y--) for (const md of ["07-01", "01-01"]) {
@@ -4358,7 +4359,7 @@ async function pdInit() {
         if (a > PD_AXIS[PD_AXIS.length - 1] || !PD_AXIS.some(d => d < a)) continue;
         hs.push('<option value="h:' + a + '">' + y + "年" + (md === "01-01" ? "1月1日" : "7月1日") + "から</option>");
       }
-      half.innerHTML = hs.join("");
+      half.innerHTML = '<option value="">選ばない</option>' + hs.join("");
     }
     document.getElementById("pdFromSel").innerHTML = opts;
     document.getElementById("pdToSel").innerHTML = opts;
@@ -4377,10 +4378,18 @@ async function pdInit() {
     document.getElementById("pdPresetSel").value = "d:2026-06-23";
     pdApplyPreset();
 
-    document.getElementById("pdPresetSel").onchange = () => { pdApplyPreset(); pdRender(); };
+    // 期間と1/1・7/1起点はどちらか一方だけが効く。片方を選んだらもう片方は外す
+    document.getElementById("pdPresetSel").onchange = () => { document.getElementById("pdHalfSel").value = ""; pdApplyPreset(); pdRender(); };
+    document.getElementById("pdHalfSel").onchange = () => {
+      const h = document.getElementById("pdHalfSel").value;
+      if (!h) { document.getElementById("pdPresetSel").value = "d:2026-06-23"; pdApplyPreset(); }
+      else { document.getElementById("pdPresetSel").value = "custom"; pdApplyPreset(h); }
+      pdRender();
+    };
     for (const id of ["pdFromSel", "pdToSel"]) {
       document.getElementById(id).onchange = () => {
         document.getElementById("pdPresetSel").value = "custom";
+        document.getElementById("pdHalfSel").value = "";
         pdRender();
       };
     }
