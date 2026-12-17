@@ -90,7 +90,7 @@ def run(p, i0, i1, ex, start_in=True, nosell=(), force=None, fill='open', act=1.
         if sh:
             peak = max(peak, c[i])
             s = c[i] <= peak - v * p.atr[i] if k == 'atr' else c[i] <= peak * (1 - w)
-            if peak < ep * act:
+            if act > 1 and peak < ep * act:
                 s = False
             if any(a <= i + 1 < b for a, b in nosell):
                 s = False
