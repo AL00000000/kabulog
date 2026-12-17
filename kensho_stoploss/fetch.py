@@ -5,7 +5,7 @@ import json, os, subprocess, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 C = os.path.join(HERE, 'cache'); os.makedirs(C, exist_ok=True)
 U = json.load(open(os.path.join(HERE, 'universe.json'), encoding='utf-8'))
-LONG = ['2413', '9101', '9104', '9107', '7011', '5803', '2700', '3778', '278A', '186A', '3103', '3350']
+LONG = ['2413', '9101', '9104', '9107', '7011', '5803', '2700', '3778', '278A', '186A', '3103', '3350', '8058', '8031', '8001', '8002', '8053']
 def get(url, f):
     subprocess.run(['curl', '-s', '--retry', '3', '-A', 'Mozilla/5.0', url, '-o', f]); time.sleep(0.3)
 for c in U:
