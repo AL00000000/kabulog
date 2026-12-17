@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>楽天証券の情報漏洩会見と楽天銀行</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1c; --surface:#101830; --surface-2:#16203c; --line:#1e2a48; --line-soft:#17203a;
+  --ink:#dbe4f5; --ink-2:#9fb0cd; --ink-3:#7787a5;
+  --brass:#ffd166; --teal:#5fd3b4; --slate:#4da3ff;
+  --pos:#4da3ff; --neg:#ff5b6a; --band:#16203c;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px -12px rgba(0,0,0,.75);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.85; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:100%;margin:0 auto;padding:0 4px 48px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;text-wrap:balance;line-height:1.4;margin:0}
+header.top{border-bottom:1px solid var(--line);padding:20px 0 26px;margin-bottom:40px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:16px}
+h1{font-size:clamp(28px,5.2vw,42px);letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:15px;margin-top:16px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:34px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px 20px 18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:31px;font-weight:600;color:var(--c,var(--ink));letter-spacing:-.02em;margin-top:10px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+section{margin-top:56px}
+h2{font-size:22px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);font-weight:600;letter-spacing:.08em}
+h3{font-size:16px;margin:30px 0 10px}
+p{margin:14px 0}
+.lead{color:var(--ink-2)}
+.small{font-size:13px;color:var(--ink-3);line-height:1.7}
+.scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 13px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{background:var(--surface-2);font-weight:700;font-size:11.5px;letter-spacing:.04em;color:var(--ink-2);border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
+td.l,th.l{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tr.hl td{background:var(--band)}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:2px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.badge.m{color:var(--teal);border-color:var(--teal)}
+.badge.i{color:var(--brass);border-color:var(--brass)}
+.badge.a{color:var(--slate);border-color:var(--slate)}
+ul{padding-left:1.15em;margin:12px 0}
+li{margin:7px 0;color:var(--ink-2);font-size:14px}
+li strong{color:var(--ink)}
+a{color:var(--brass);text-underline-offset:3px}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8}
+.note{background:var(--band);border:1px solid var(--line);border-radius:3px;padding:14px 18px;font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:18px 0}
+.note strong{color:var(--ink)}
+.caveats{margin-top:22px;display:grid;gap:2px}
+.cv{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:0 3px 3px 0;padding:16px 20px}
+.cv h4{margin:0 0 6px;font-size:14.5px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+.cv p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+@media (max-width:620px){ td:first-child,th:first-child{min-width:140px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">取れたかもしれないトレード ／ 2026-12-18時点 ／ 5838 楽天銀行</div>
+  <h1>楽天証券の会見の夜、PTSは無風だった</h1>
+  <p class="sub">楽天証券（楽天銀行の子会社）の顧客情報漏洩で、楽天銀行株は初報から約1か月で3割下げていました。<strong>12月11日（金）に初めての記者会見が開かれ、お詫び金は1人2,000円相当と発表されました。その夜のPTSは無風だったのに、翌営業日の12月14日（月）は場中に大きく反発しました。</strong></p>
+
+  <div class="cards">
+    <div class="card" style="--c:var(--neg)"><div class="lbl">初報の11/17終値→<br>会見当日12/11終値</div><div class="big">−29.5%</div><div class="foot">5,291円→3,729円</div></div>
+    <div class="card" style="--c:var(--brass)"><div class="lbl">12/11終値→<br>12/14の高値</div><div class="big">+11.2%</div><div class="foot">3,729円→4,147円（10時ごろ）</div></div>
+    <div class="card" style="--c:var(--teal)"><div class="lbl">12/11終値→<br>12/14終値</div><div class="big">+5.1%</div><div class="foot">3,920円・出来高537万株（前日の1.9倍）</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="lbl">お詫び金の総額<br>（楽天銀行の特別損失見込み）</div><div class="big">最大約54億円</div><div class="foot">約271万件×2,000円相当</div></div>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">01</span>本人のメモ</h2>
+  <p><span class="badge m">原文ママ</span>「11月11日、記者会見で補償が2000円と発表された日、PTS が無風だった。ここで買っていれば、翌営業日月曜日の場中の大きな反発を取れた。」</p>
+  <p class="small"><span class="badge i">AIの解釈</span>会見は12月11日（金）で、翌営業日が月曜なのも12月なので、「12月11日」の言い間違いと読みました。また、2,000円は会社の説明では「補償とは別」のお詫び金です。PTSが無風だったことは本人の観察で、PTSの値動きのデータは確認していません。</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>何が起きたか</h2>
+  <ul>
+    <li><strong>11/17（火）</strong>：楽天証券が、テスト環境への不正アクセスで顧客情報が漏れたと第1報を公表。</li>
+    <li><strong>11/18（水）</strong>：楽天銀行は−15.2%。売買代金は約600億円で、ふだんの10倍前後。</li>
+    <li><strong>11/18〜12/10</strong>：その後も下げ、12/7に3,520円まで下落（終値ベースの安値）。</li>
+    <li><strong>12/11（金）</strong>：楽天証券が初めて記者会見を開き、漏洩は合計約1,639万件と説明。資産や年収の情報が漏れた約271万件に、1人2,000円相当のお詫び金を払うと発表。パスワードの漏洩や不正取引は確認していないとした。楽天銀行は、最大約54億円の特別損失を見込むと公表。</li>
+    <li><strong>12/14（月）</strong>：大幅反発。株探の市況記事は「記者会見開催であく抜け感など優勢に」と報じた。</li>
+  </ul>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>日付</th><th>始値</th><th>高値</th><th>安値</th><th>終値</th><th>前日比</th><th>出来高</th></tr></thead>
+    <tbody>
+      <tr><td>11/17（第1報）</td><td class="n">5,194</td><td class="n">5,333</td><td class="n">5,062</td><td class="n">5,291</td><td class="n">−0.1%</td><td class="n">175万株</td></tr>
+      <tr><td>11/18</td><td class="n">4,851</td><td class="n">4,851</td><td class="n">4,291</td><td class="n">4,489</td><td class="n">−15.2%</td><td class="n">1,400万株</td></tr>
+      <tr><td>12/7</td><td class="n">3,652</td><td class="n">3,728</td><td class="n">3,476</td><td class="n">3,520</td><td class="n">−3.4%</td><td class="n">314万株</td></tr>
+      <tr><td>12/10</td><td class="n">3,707</td><td class="n">3,787</td><td class="n">3,658</td><td class="n">3,738</td><td class="n">+2.8%</td><td class="n">202万株</td></tr>
+      <tr class="hl"><td>12/11（会見）</td><td class="n">3,600</td><td class="n">3,827</td><td class="n">3,586</td><td class="n">3,729</td><td class="n">−0.2%</td><td class="n">290万株</td></tr>
+      <tr class="hl"><td>12/14（月）</td><td class="n">3,799</td><td class="n">4,147</td><td class="n">3,761</td><td class="n">3,920</td><td class="n">+5.1%</td><td class="n">537万株</td></tr>
+      <tr><td>12/15</td><td class="n">3,811</td><td class="n">3,919</td><td class="n">3,748</td><td class="n">3,769</td><td class="n">−3.9%</td><td class="n">253万株</td></tr>
+      <tr><td>12/16</td><td class="n">3,643</td><td class="n">3,846</td><td class="n">3,592</td><td class="n">3,829</td><td class="n">+1.6%</td><td class="n">186万株</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">株価はYahoo Financeの日足（12/18取得）。12/14の5分足では、寄り3,799円から10時ごろに4,136円前後まで上げ、その後は上げ幅を縮めて3,920円で引けた。<span class="badge i">未確認</span>会見の開始時刻は確認できていない（ITmediaの会見記事の公開は12/11 21時33分）。</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>取れたかもしれない値幅</h2>
+  <p class="lead">12/11夜のPTSで12/11終値近く（3,729円）で買えたとすると、翌営業日の12/14は次のとおり。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>12/14に売った値段</th><th>株価</th><th>12/11終値比</th></tr></thead>
+    <tbody>
+      <tr><td>寄り付き</td><td class="n">3,799</td><td class="n">+1.9%</td></tr>
+      <tr class="hl"><td>場中の高値（10時ごろ）</td><td class="n">4,147</td><td class="n">+11.2%</td></tr>
+      <tr><td>引け</td><td class="n">3,920</td><td class="n">+5.1%</td></tr>
+      <tr><td>（参考）12/16終値</td><td class="n">3,829</td><td class="n">+2.7%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small"><span class="badge i">AIの解釈</span>寄り付きは+1.9%しか上がっていないので、会見の内容は夜のうちには評価されず、月曜の場中に「悪材料出尽くし」として買われたと見られる。取れたのは主に場中の値幅で、引けまで持つと半分以下になった。</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>本人の見立て：なぜ分が良かったか</h2>
+  <p><span class="badge m">原文ママ</span>「個人がこれを売り材料と評価しなかった機関投資家がこれを個人がこれを売り材料と評価しなかったということは、これ以上の下値余地はリスクがあんまり高くなく、かつ機関投資家が悪材料で尽くし、または2000円の保証だけで手出しが済むというような判断をするっていう家計は割と分が良かったように見える。」</p>
+  <p><span class="badge i">AIが整理</span>音声入力の言い直しを整理すると、次の2段の理屈と読みました。</p>
+  <ul>
+    <li><strong>下値が限られる</strong>：会見の内容が出た夜のPTSで、個人が売り材料と見なさなかった（無風だった）。それなら、ここから大きく下げるリスクは高くない。</li>
+    <li><strong>上値の見込みがある</strong>：翌日の場中に機関投資家が「悪材料出尽くし」「2,000円のお詫び金だけで出費が済む」と判断すれば、買いが入る。</li>
+  </ul>
+  <p class="small"><span class="badge i">AIの解釈</span>下げるリスクが小さく、上げる見込みのある賭けだったという点は、データとも合う。12/11の夜を挟んでも寄りは+1.9%と動かず、上げたのは機関の売買が入る場中だった（10時ごろに高値）。ただ、PTSは参加者も出来高も少ないので、「無風」は買い手も売り手もいなかっただけ、という可能性もある。</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>後知恵の注意</h2>
+  <div class="caveats">
+    <div class="cv"><h4>会見の中身が悪ければ逆に下げていた</h4><p>お詫び金が想定より重い、不正取引が見つかった、といった内容なら、同じPTSの買いは損になっていた。この回は「金額が小さく、被害の確認もない」内容だったので、結果として出尽くしになった。</p></div>
+    <div class="cv"><h4>型として使うなら</h4><p>不祥事で大きく下げた銘柄で、初めての会見や損失額の発表のあと、夜間（PTS）の反応が薄いときは、翌日の場中に出尽くしで買われることがある。これは今回1件の例で、検証はしていない。</p></div>
+  </div>
+</section>
+
+<footer>
+  作成：Claude（2026-12-18）。株価：Yahoo Finance 日足・5分足。出典：<a href="https://www.itmedia.co.jp/news/article/2612/11/2000003977/">ITmedia NEWS（12/11）</a>、<a href="https://kabutan.jp/news/marketnews/?b=n202612140668">株探（12/14）</a>、<a href="https://rocket-boys.co.jp/security-measures-lab/rakuten-securities-data-breach-2000yen-54-billion-2026/">セキュリティ対策Lab（第4報まとめ）</a>。投資判断の推奨ではありません。
+</footer>
+</div>
+</body>
+</html>
