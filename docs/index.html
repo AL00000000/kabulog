@@ -936,6 +936,7 @@ body.land #view-period td.name { max-width: 110px; }
           <option value="d:2026-06-23" selected>2026-06-23から（6.23-）</option>
           <option value="d:2024-06-19">2024-06-19から（TOPIX入替の追跡）</option>
         </optgroup>
+        <optgroup label="1月1日・7月1日から（前の営業日の終値が起点）" id="pdHalfGroup"></optgroup>
         <optgroup label="その他">
           <option value="all">保存されている全期間</option>
           <option value="custom">カスタム</option>
@@ -978,6 +979,7 @@ body.land #view-period td.name { max-width: 110px; }
         「対TOPIX」= 同じ期間の<b>TOPIX(指数そのもの)</b>の騰落率を引いた超過リターン。<b>株価も指数も配当を含まない価格ベース</b>なので、3月末・9月末の権利落ちは両方が同じように下がって相殺されます。地合いぶんを除いてどれだけ強かったかを見るための列です。「期間高値」は開始日〜終了日の終値ベースの最高値、「高値比」は終値がそこからどれだけ下がったか(0%なら期間の最高値で引けている)、「最大上昇率」は開始日から期間高値までの上昇率です。<b>高値比が大きくマイナスの銘柄は、期間中に急騰したあと大きく戻している</b>ことを意味します。<br>
         「平均売買代金」は直近20営業日の平均(終値×出来高)。小型株のノイズを外すため<b>既定で30億円以上に絞っています</b>(「すべて」で全銘柄、「100億円以上」でさらに絞り込み。同じボタンをもう一度押すと30億円に戻ります)。「代金順位」は最新営業日の売買代金ランキング順位で、空欄は現在500位圏外の銘柄です。<br>
         「1週間騰落率」〜「1年騰落率」は<b>終了日の終値</b>を、その1週間・1か月・3か月・6か月・1年前(休場日ならその前の営業日)の終値と比べたものです。開始日には関係しません。その時点で上場していない銘柄は「-」です。<br>
+        <b>2024年6月19日より前は月末の終値だけ</b>を持っています（開始日の一覧に「（月末）」と付く日）。日足は2024年6月19日以降だけです。期間の「1月1日・7月1日から」は、その前の営業日（12月末・6月末）の終値を起点にした騰落率です。銘柄はYahoo Financeの月足で、1999年5月が最古です（それより前に上場した銘柄も1999年5月から）。<b>今ある銘柄だけ</b>なので、途中で上場廃止になった銘柄は入っていません（生き残った銘柄だけの成績になり、古い起点ほど平均は良く見えます）。指数は、日経平均は指数そのもの、<b>TOPIXは2008年1月から</b>ダイワ上場投信TOPIX（1305）、<b>グロース250は2018年1月から</b>マザーズETF（2516）の値動きで代用しています（2024年6月19日の指数値に水準をそろえた値。信託報酬ぶん年0.1%前後低めに出ます）。それより前は「-」です。月末ぶんにかかる期間では、期間高値・高値比・最大上昇率・グラフは月末の終値だけで計算します。<br>
         <b>開始日より前に上場していない銘柄・その日の株価が取れない銘柄は除外されます。</b>列見出しクリックで並び替えできます(既定は騰落率の降順)。「表示する列」で列ごとに表示/非表示を切り替えられ、設定はこのブラウザに保存されて次回も反映されます。</div>
       </div>
     </div>
@@ -3801,14 +3803,16 @@ let pdData = null, pdInited = false, pdRows = [], pdSortKey = "chg", pdSortAsc =
      - グループ別の株価は「グループ別」を開いたとき
      - 過去ぶんは 2026年3月より前の開始日を選んだとき */
 const PV = {
-  all: { url: "data_period/prices.json", longUrl: "data_long/period.json" },
-  grp: { url: "data_groups/prices.json", longUrl: "data_long/groups.json" },
-  sec: { url: "data_sector33/prices.json", longUrl: "data_long/sector33.json" },
+  all: { url: "data_period/prices.json", longUrl: "data_long/period.json", monUrl: "data_monthly/period.json" },
+  grp: { url: "data_groups/prices.json", longUrl: "data_long/groups.json", monUrl: "data_monthly/groups.json" },
+  sec: { url: "data_sector33/prices.json", longUrl: "data_long/sector33.json", monUrl: "data_monthly/sector33.json" },
 };
 let pdSub = "all";              // いま見ている母集団
 let pgSet = "grp";              // グループ別の中身。"grp"=テーマ等 / "sec"=東証33業種
 const pvKey = () => (pdSub === "grp" ? pgSet : pdSub);
-let PD_AXIS = [], PD_LONG_N = 0;  // 正規の日付軸と、その先頭にある過去ぶんの日数
+/* 日付軸は古い順に [月末ぶん(1999年〜・月末の終値だけ) | 過去ぶん(2024-06-19〜・日足) | 直近ぶん(日足)]。
+   月末ぶんは 1/1・7/1 起点のために足したもの(本人の指示 2026-12-18)。選んだ期間が届くときだけ読む */
+let PD_AXIS = [], PD_LONG_N = 0, PD_MON_N = 0;  // 正規の日付軸と、その先頭にある月末ぶん・過去ぶんの本数
 
 /* データを正規の日付軸に並べ直す。ファイルごとに営業日がわずかに違っても
    同じ添字で引けるようにしておく(添字がズレると全部の騰落率が狂う)。 */
@@ -3847,7 +3851,7 @@ async function pvFetchLong(V) {
   const j = await res.json();
   const put = (dst, src) => {
     const a = pvAlign(j.dates, src);
-    for (let i = 0; i < PD_LONG_N; i++) if (a[i] != null) dst[i] = a[i];
+    for (let i = PD_MON_N; i < PD_MON_N + PD_LONG_N; i++) if (a[i] != null) dst[i] = a[i];
   };
   for (const [code, arr] of Object.entries(j.stocks || {})) {
     const st = V.data.stocks[code];
@@ -3860,6 +3864,25 @@ async function pvFetchLong(V) {
   V.longLoaded = true;
 }
 
+/* 月末ぶんを読み足して、先頭の枠を埋める(過去ぶんと同じ作り) */
+function pvLoadMon(key) {
+  const V = PV[key];
+  if (V.monLoaded || !PD_MON_N) return Promise.resolve();
+  if (!V.monPromise) V.monPromise = (async () => {
+    const res = await fetch(V.monUrl, { cache: "no-cache" });
+    if (!res.ok) throw new Error(V.monUrl + " " + res.status);
+    const j = await res.json();
+    const put = (dst, src) => {
+      const a = pvAlign(j.dates, src);
+      for (let i = 0; i < PD_MON_N; i++) if (a[i] != null) dst[i] = a[i];
+    };
+    for (const [code, arr] of Object.entries(j.stocks || {})) { const st = V.data.stocks[code]; if (st) put(st.c, arr); }
+    for (const [k, b] of Object.entries(j.bench || {})) { const t = (V.data.bench || {})[k]; if (t) put(t.c, b.c); }
+    V.monLoaded = true;
+  })().finally(() => { V.monPromise = null; });
+  return V.monPromise;
+}
+
 /* いまの選択を描くのに足りないファイルだけを読む */
 async function pvEnsure() {
   const key = pvKey();
@@ -3867,7 +3890,11 @@ async function pvEnsure() {
   const box = document.getElementById("pdBanner");
   if (!V.data) { box.textContent = "株価を読み込み中…"; await pvLoad(key); }
   const si = PD_AXIS.indexOf(document.getElementById("pdFromSel").value);
-  if (si >= 0 && si < PD_LONG_N && !V.longLoaded) {
+  if (si >= 0 && si < PD_MON_N && !V.monLoaded) {
+    box.textContent = PD_AXIS[0].slice(0, 4) + "年からの月末の株価を読み込み中…（初回だけ時間がかかります）";
+    await pvLoadMon(key);
+  }
+  if (si >= 0 && si < PD_MON_N + PD_LONG_N && !V.longLoaded) {
     box.textContent = "2024年からの株価を読み込み中…（初回だけ時間がかかります）";
     await pvLoadLong(key);
   }
@@ -3876,12 +3903,12 @@ async function pvEnsure() {
   // 表は先に出し、読めたら描き直す(それまでその列は「-」)
   const ei = PD_AXIS.indexOf(document.getElementById("pdToSel").value);
   const hid = colHidden[pdSub === "grp" ? "pg" : "pd"];
-  if (ei >= 0 && !V.longLoaded && PD_TRAIL.some(t => {
+  if (ei >= 0 && (!V.longLoaded || !V.monLoaded) && PD_TRAIL.some(t => {
     if (hid.has(t.key)) return false;
     const bi = pdTrailIdx(ei, t);
-    return bi >= 0 && bi < PD_LONG_N;
+    return bi >= 0 && ((bi < PD_MON_N && !V.monLoaded) || (bi < PD_MON_N + PD_LONG_N && !V.longLoaded));
   })) {
-    pvLoadLong(key).then(() => pdRender())
+    Promise.all([pvLoadLong(key), pvLoadMon(key)]).then(() => pdRender())
       .catch(e => console.warn("過去ぶんの株価を読めませんでした", e));
   }
 }
@@ -4184,7 +4211,7 @@ function pdRenderAll() {
     tb.appendChild(frag);
   }
 
-  banner.innerHTML = "<b>" + from + "</b> の終値 → <b>" + to + "</b> の終値(" + (ei - si) + "営業日)" +
+  banner.innerHTML = "<b>" + from + "</b> の終値 → <b>" + to + "</b> の終値(" + (si < PD_MON_N ? "約" + ((Date.parse(to) - Date.parse(from)) / 31557600000).toFixed(1) + "年・開始日は月末の値" : (ei - si) + "営業日") + ")" +
     " / 母集団 <b>" + pdRows.length + "</b> 銘柄" +
     (skipped ? " / 開始日に株価が無く除外 " + skipped + " 銘柄" : "") +
     " / データ更新: " + pdData.updated;
@@ -4205,6 +4232,8 @@ function pdApplyPreset() {
   else if (v === "ytd") ymd = dates.findLast(d => d < dates[dates.length - 1].slice(0, 4) + "-01-01") || dates[0];
   // 起点の日を決めるプリセット。休場日ならその後の最初の営業日にそろえる
   else if (v.startsWith("d:")) ymd = dates.find(d => d >= v.slice(2)) || dates[0];
+  // 1/1・7/1 起点。年初来と同じく、その日の前の最終営業日(12月末・6月末)の終値を起点にする
+  else if (v.startsWith("h:")) ymd = dates.findLast(d => d < v.slice(2)) || dates[0];
   else ymd = dates[Math.max(0, dates.length - 1 - parseInt(v, 10))];
   document.getElementById("pdFromSel").value = ymd;
 }
@@ -4280,15 +4309,18 @@ async function pdInit() {
   try {
     // 過去ぶんの日付だけを先に取る(数KB)。日付プルダウンを最初から2024年まで
     // 出しておいて、実際の株価は古い期間を選んだときに読み足す。
-    const [res, li] = await Promise.all([
+    const [res, li, mi] = await Promise.all([
       fetch("data_period/prices.json", { cache: "no-cache" }),
       fetch("data_long/index.json", { cache: "no-cache" }).catch(() => null),
+      fetch("data_monthly/index.json", { cache: "no-cache" }).catch(() => null),
     ]);
     if (!res.ok) throw new Error("prices.json " + res.status);
     const base = await res.json();
     const longDates = (li && li.ok ? (await li.json()).dates : null) || [];
+    const monDates = ((mi && mi.ok ? (await mi.json()).dates : null) || []).filter(d => !longDates.length || d < longDates[0]);
     PD_LONG_N = longDates.length;
-    PD_AXIS = longDates.concat(base.dates);
+    PD_MON_N = monDates.length;
+    PD_AXIS = monDates.concat(longDates, base.dates);
     PV._pos = null;
 
     for (const st of Object.values(base.stocks)) st.c = pvAlign(base.dates, st.c);
@@ -4297,7 +4329,18 @@ async function pdInit() {
     PV.all.data = base;
     pdData = base;
 
-    const opts = PD_AXIS.map(d => '<option value="' + d + '">' + d + "</option>").join("");
+    const opts = PD_AXIS.map((d, i) => '<option value="' + d + '">' + d + (i < PD_MON_N ? "（月末）" : "") + "</option>").join("");
+    // 1/1・7/1 起点(本人の指示 2026-12-18)。新しい順に、日付軸で起点が取れる限り遡る
+    const half = document.getElementById("pdHalfGroup");
+    if (half) {
+      const hs = [];
+      for (let y = +PD_AXIS[PD_AXIS.length - 1].slice(0, 4); y >= 1990; y--) for (const md of ["07-01", "01-01"]) {
+        const a = y + "-" + md;
+        if (a > PD_AXIS[PD_AXIS.length - 1] || !PD_AXIS.some(d => d < a)) continue;
+        hs.push('<option value="h:' + a + '">' + y + "年" + (md === "01-01" ? "1月1日" : "7月1日") + "から</option>");
+      }
+      half.innerHTML = hs.join("");
+    }
     document.getElementById("pdFromSel").innerHTML = opts;
     document.getElementById("pdToSel").innerHTML = opts;
 
