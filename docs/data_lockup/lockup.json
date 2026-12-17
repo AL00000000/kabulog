@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "source": "https://www.ipokiso.com/company/",
  "note": "期限は上場日+期間の目安。正式な日は目論見書による。releaseは公開価格の何倍で解除か",
  "stocks": {
@@ -386,7 +386,7 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "close": 126.0
    }
   },
@@ -475,8 +475,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 885.0
+    "date": "2026-12-17",
+    "close": 889.0
    }
   },
   "471A": {
@@ -783,8 +783,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 2524.0
+    "date": "2026-12-17",
+    "close": 2490.0
    }
   },
   "477A": {
@@ -977,8 +977,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 641.0
+    "date": "2026-12-17",
+    "close": 656.0
    }
   },
   "479A": {
@@ -1082,8 +1082,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 1040.0
+    "date": "2026-12-17",
+    "close": 1072.0
    }
   },
   "480A": {
@@ -1670,8 +1670,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 232.0
+    "date": "2026-12-17",
+    "close": 236.0
    }
   },
   "520A": {
@@ -1773,8 +1773,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 373.0
+    "date": "2026-12-17",
+    "close": 405.0
    }
   },
   "523A": {
@@ -2633,8 +2633,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 6540.0
+    "date": "2026-12-17",
+    "close": 6690.0
    }
   },
   "559A": {
@@ -2728,8 +2728,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 954.0
+    "date": "2026-12-17",
+    "close": 957.0
    }
   },
   "581A": {
@@ -3503,8 +3503,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 147.0
+    "date": "2026-12-17",
+    "close": 150.0
    }
   },
   "618A": {
@@ -3606,8 +3606,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 1618.0
+    "date": "2026-12-17",
+    "close": 1723.0
    }
   },
   "619A": {
@@ -3788,8 +3788,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 863.0
+    "date": "2026-12-17",
+    "close": 898.0
    }
   },
   "622A": {
@@ -3875,8 +3875,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 377.0
+    "date": "2026-12-17",
+    "close": 385.0
    }
   },
   "623A": {
@@ -4231,8 +4231,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 957.0
+    "date": "2026-12-17",
+    "close": 1030.0
    }
   },
   "634A": {
@@ -4482,8 +4482,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 3510.0
+    "date": "2026-12-17",
+    "close": 3765.0
    }
   },
   "653A": {
@@ -4583,8 +4583,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 434.0
+    "date": "2026-12-17",
+    "close": 440.0
    }
   },
   "655A": {
@@ -4919,8 +4919,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 623.0
+    "date": "2026-12-17",
+    "close": 599.0
    }
   },
   "660A": {
@@ -5012,7 +5012,7 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "close": 609.0
    }
   },
@@ -5117,8 +5117,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 928.0
+    "date": "2026-12-17",
+    "close": 922.0
    }
   },
   "666A": {
@@ -5407,8 +5407,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 984.0
+    "date": "2026-12-17",
+    "close": 974.0
    }
   },
   "674A": {
@@ -5502,8 +5502,8 @@
     }
    ],
    "px": {
-    "date": "2026-12-16",
-    "close": 2575.0
+    "date": "2026-12-17",
+    "close": 2798.0
    }
   },
   "676A": {
@@ -5745,6 +5745,346 @@
      "pct": "1％",
      "text": "継続保有",
      "fund": false,
+     "end": null,
+     "release": null
+    }
+   ]
+  },
+  "681A": {
+   "code": "681A",
+   "name": "Berry",
+   "listed": "2026-12-18",
+   "offer": null,
+   "url": "https://www.ipokiso.com/company/2026/berryinc.html",
+   "terms": [
+    {
+     "holder": "中野 裕士（社長）",
+     "pct": "21.07％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "坂田 光央",
+     "pct": "19.26％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "小山 智士",
+     "pct": "17.97％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "（株）SK Management",
+     "pct": "17.81％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "松本 壮志",
+     "pct": "8.91％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "DIMENSION2号投資事業有限責任組合",
+     "pct": "8.91％",
+     "text": "90日 1.5倍",
+     "fund": true,
+     "end": "2027-03-18",
+     "release": 1.5
+    },
+    {
+     "holder": "西本 強",
+     "pct": "1.78％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "名越 優太郎",
+     "pct": "1.01％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "古角 昌彦",
+     "pct": "0.68％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "従業員",
+     "pct": "0.49％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    }
+   ]
+  },
+  "686A": {
+   "code": "686A",
+   "name": "IGホールディングス",
+   "listed": "2026-12-18",
+   "offer": 3470,
+   "url": "https://www.ipokiso.com/company/2026/ig-hldgs.html",
+   "terms": [
+    {
+     "holder": "JBCCホールディングス（株）",
+     "pct": "18.92％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "（株）テラスカイ",
+     "pct": "18.92％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "NDIソリューションズ（株）",
+     "pct": "18.92％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "矢花 達也（社長）",
+     "pct": "10.42％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "兼松エレクトロニクス（株）",
+     "pct": "2.52％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "（株）ラック",
+     "pct": "2.52％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "（株）アルゴグラフィックス",
+     "pct": "2.52％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "田中電機工業（株）",
+     "pct": "2.52％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "ベル・データ（株）",
+     "pct": "2.52％",
+     "text": "180日",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    }
+   ]
+  },
+  "688A": {
+   "code": "688A",
+   "name": "コネクティ",
+   "listed": "2026-12-18",
+   "offer": 1620,
+   "url": "https://www.ipokiso.com/company/2026/connecty.html",
+   "terms": [
+    {
+     "holder": "J-GIA2号投資事業有限責任組合(J-LPS)",
+     "pct": "50.99％",
+     "text": "180日間 1.5倍",
+     "fund": true,
+     "end": "2027-06-16",
+     "release": 1.5
+    },
+    {
+     "holder": "服部 恭之（社長）",
+     "pct": "33.87％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "JGII(Cayman),L.P.(C-LPS)",
+     "pct": "5.92％",
+     "text": "180日間 1.5倍",
+     "fund": true,
+     "end": "2027-06-16",
+     "release": 1.5
+    },
+    {
+     "holder": "従業員",
+     "pct": "2.74％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "久保田 朱美",
+     "pct": "1.69％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "従業員",
+     "pct": "1.69％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "従業員",
+     "pct": "0.4％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "従業員",
+     "pct": "0.4％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "従業員",
+     "pct": "0.17％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    }
+   ]
+  },
+  "710A": {
+   "code": "710A",
+   "name": "GROWTH VERSE",
+   "listed": "2026-12-18",
+   "offer": 1890,
+   "url": "https://www.ipokiso.com/company/2026/growth-verse.html",
+   "terms": [
+    {
+     "holder": "吉村英毅・ミダスC有限責任事業組合",
+     "pct": "26.24％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "ミダスキャピタルGVファンド有限責任事業組合",
+     "pct": "10.39％",
+     "text": "180日間",
+     "fund": true,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "ＫＵＲＯＫＡＷＡ ＺＡＡＧ有限責任事業組合",
+     "pct": "9.36％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "ミダス第２号投資事業有限責任組合",
+     "pct": "6.24％",
+     "text": "180日間",
+     "fund": true,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "森 正行",
+     "pct": "4.61％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "丹羽トラスト（株）",
+     "pct": "3.77％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "（株）ipoca",
+     "pct": "3.75％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "渡部 知博（社長）",
+     "pct": "3.62％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-16",
+     "release": null
+    },
+    {
+     "holder": "BIPROGY（株）",
+     "pct": "2.77％",
+     "text": "継続保有",
+     "fund": false,
+     "end": null,
+     "release": null
+    },
+    {
+     "holder": "NBジャパン・アセンダント・クロスオーバー株式ファンド１号投資事業有限責任組合 無限責任組合員NB ジャパン・アセンダント・クロスオーバー株式ファンド１号合同会社",
+     "pct": "2.77％",
+     "text": "継続保有",
+     "fund": true,
      "end": null,
      "release": null
     }
