@@ -510,6 +510,11 @@ body.land #view-period td.name { max-width: 110px; }
       <div class="tabgroup-items">
         <button class="tabgroup-toggle" id="kenshoToggle" type="button" aria-expanded="false" aria-controls="kenshoTabs"></button>
         <div class="tabgroup-sub" id="kenshoTabs" hidden>
+        <div class="tabgroup-cat">
+          <span class="tabgroup-cat-label" title="検証して分かったことのうち、売買の判断に効く重要なもの">重要な気づき</span>
+          <button class="tab" data-tab="kenshostoploss" title="2026-12-17掲載・自動更新なし・持ち続けより良かった所を金色で表示">損切り・再inルールは持ち続けに勝てるか</button>
+            <button class="tab" data-tab="kenshoroundtrip" title="2026-11-30掲載・自動更新なし">小型株の上昇は行ってこいになりやすいか</button>
+        </div>
         <button class="tab" data-tab="kenshosemiday" title="2026-12-18掲載・自動更新なし・2026年の日経+2%以上かつ半導体18銘柄平均+3%以上の31日">半導体が強い日の強さ</button>
         <button class="tab" data-tab="kenshozouhai" title="2026-12-15掲載・自動更新なし">増配で上がった株の1ヶ月後</button>
         <button class="tab" data-tab="kenshoscore2" title="2026-12-15掲載・会社の実力と市場評価を分けて採点（作成中）">買いたい株の点数づけ v2</button>
@@ -520,13 +525,11 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab" data-tab="kenshoshosha">シクリカル割引は解けるか</button>
         <button class="tab" data-tab="kenshotob">TOBされる会社は安いのか</button>
         <button class="tab" data-tab="kenshosize">2026年前半から後半にかけて大型株から中型株に資金流入</button>
-        <button class="tab" data-tab="kenshoroundtrip" title="2026-11-30掲載・自動更新なし">小型株の上昇は行ってこいになりやすいか</button>
         <button class="tab" data-tab="kenshofomc" title="2026-12-02掲載・自動更新なし">FOMC直前の株価と事前確率</button>
         <button class="tab" data-tab="kenshostoplow2" title="2026-12-12掲載・2026-12-14追記・自動更新なし">2連続ストップ安・高の翌日</button>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label" title="決めたルールで過去に売買していたら損益がどうなったかを計算したもの">バックテスト</span>
           <button class="tab" data-tab="kenshoshinshin3y" title="2026-12-17掲載・自動更新なし・2010〜2023年の新新高値(6か月以上)を3年後と比べる">新新高値を3年持ったら</button>
-          <button class="tab" data-tab="kenshostoploss" title="2026-12-17掲載・自動更新なし・持ち続けより良かった所を金色で表示">損切り・再inルールは持ち続けに勝てるか</button>
           <button class="tab" data-tab="kenshotopixout" title="2026-12-15掲載・自動更新なし">TOPIX除外銘柄を9/1にショートしたら</button>
           <button class="tab" data-tab="kenshopts" title="2026-12-14掲載・鍵付き">🔒決算の夜のPTS</button>
           <button class="tab" data-tab="kenshopo" title="2026-12-06掲載・年初と7/1のPO銘柄を次の半年で答え合わせ">パーフェクトオーダー銘柄の次の半年</button>
