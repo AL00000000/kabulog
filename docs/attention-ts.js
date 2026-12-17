@@ -317,7 +317,8 @@
     if (!hits.length) return;
     th.classList.add('ath-name');
     if (hits.some((h) => h.e.long)) th.classList.add('blink');
-    const b = el('span', 'athb', hits.some((h) => h.e.long) ? '上場来高値 半年超' : '上場来高値');
+    const b = el('span', 'athb', '上場来高値');        // 1行に収める(本人の指示 2026-12-17)。半年以上ぶりは点滅と見出しの説明で分かる
+    if (hits.some((h) => h.e.long)) b.title = '半年以上ぶりの上場来高値';
     th.append(b);
   }
 
@@ -359,9 +360,9 @@
     });
     if (!best) return;
     th.classList.add('ath-recent');
-    const b = el('span', 'athb recent', `上場来高値 ${best.k}営業日前`);
+    const b = el('span', 'athb recent', '上場来高値');      // 何営業日前かは書かない(本人の指示 2026-12-17)。押さえたいときは見出しの説明に出る
     th.append(b);
-    th.title = (th.title ? th.title + ' / ' : '') + `${best.s.name}：${best.dt} に上場来高値を更新（前回の高値は ${best.e.prev}${best.e.long ? '・半年以上ぶり' : ''}）`;
+    th.title = (th.title ? th.title + ' / ' : '') + `${best.s.name}：${best.dt}（${best.k}営業日前）に上場来高値を更新（前回の高値は ${best.e.prev}${best.e.long ? '・半年以上ぶり' : ''}）`;
   }
 
   // まとめ列の中の銘柄が上場来高値を更新したら、そのまとめ列を開くまで「NEW」を付けて目立たせる(本人の指示 2026-12-07)。
@@ -441,17 +442,15 @@
     };
     for (const c of cols) {
       if (c.kind === 'group') {
-        const sum = c.m.reduce((x, s) => x + (s.tv || 0), 0);
-        const t = el('th', 'tv grp', yen(sum));
-        t.title = '構成銘柄の合計';
-        r1.append(t);
+        r1.append(el('th', 'tv grp', ''));          // まとめ列の売買代金は出さない(本人の指示 2026-12-17「合計する必要はない」)
         rp.append(el('th', 'grp', '—'));
         const th = el('th', 'ts-name grp' + (c.isOpen ? ' open' : ''));
         if (editing) th.append(mover('g:' + c.theme));
         const btn = el('button', 'gbtn');
         btn.type = 'button';
         btn.setAttribute('aria-expanded', String(c.isOpen));
-        btn.append(el('span', 'nm nw', c.label), el('span', 'cd', `${c.m.length === 1 ? '1銘柄' : c.m.length + '銘柄平均'} ${c.isOpen ? '▾' : '▸'}`));
+        // まとめ列の名前は「セキュリティ／銘柄」のように語の切れ目だけで改行する(本人の指示 2026-12-17)
+        btn.append(el('span', 'nm', String(c.label).replace(/(.)(銘柄|関連)$/, '$1\u200b$2')), el('span', 'cd', `${c.m.length === 1 ? '1銘柄' : c.m.length + '銘柄平均'} ${c.isOpen ? '▾' : '▸'}`));
         btn.addEventListener('click', () => {
           const def = openByDefault(c.theme, d.groups), set = def ? closed : open;
           if (set.has(c.theme)) set.delete(c.theme); else set.add(c.theme);
