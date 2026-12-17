@@ -2,6 +2,7 @@
 使い方: python kensho_stoploss/build_page.py
 持ち続けより成績がよかったセルを、持ち続けとの比の水準で4段階の金色に光らせる。
 """
+import re
 import json, os, math
 import numpy as np
 
@@ -29,6 +30,7 @@ td.base{color:var(--slate);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;font-size:12px}
 .lg{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
 .lg b{display:inline-block;min-width:64px;text-align:center;padding:3px 8px;border-radius:2px;font-family:"IBM Plex Mono",monospace;font-size:12px}
+details.fold{margin:10px 0;border:1px solid var(--line);border-radius:6px;padding:0 14px}details.fold>summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--ink)}details.fold>summary .n{margin-right:8px}details.fold[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 blockquote.req{margin:10px 0;padding:10px 16px;border-left:3px solid var(--teal);background:var(--surface);color:var(--ink);font-size:14px}
 .tr{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-2)}
 tr.sep td{border-top:2px solid var(--line)}
@@ -275,9 +277,6 @@ html = f'''<!doctype html>
   {kx_table}
   <ul>{kx_tr}</ul>
   <p class="small">株価は分割調整後（当時の実際の株価は3倍）。15%ルールの2回の再inはどちらも売値より高く買い直している。勝ったのは6/24に降りて戻らなかったから。</p>
-  <h3>買った日をずらすと</h3>
-  <p class="small">いつ買っても15%ルールが上だが、これは同じ6月の暴落を全員が避けているため。</p>
-  {shift_table}
 </section>
 
 <section>
@@ -363,5 +362,30 @@ html = f'''<!doctype html>
 </body>
 </html>
 '''
+def fold(html):
+    """結論だけ表に出し、02〜09節は「詳細」の折りたたみにしまう(本人の指示 2026-12-17)"""
+    secs = re.findall(r'<section>\n  <h2><span class="n">(\d\d)</span>(.*?)</h2>\n(.*?)</section>\n', html, re.S)
+    if not secs:
+        return html
+    start = html.index('<section>')
+    end = html.index('</section>\n', html.index('<span class="n">10</span>')) + len('</section>\n')
+    by = {n: (t, b) for n, t, b in secs}
+    t1, b1 = by['01']
+    lead = re.search(r'  <p class="lead">.*?</p>\n', b1, re.S).group(0)
+    q1 = b1.replace(lead, '')
+    out = ('<section>\n  <h2><span class="n">01</span>' + t1 + '</h2>\n' + lead
+           + '  <details class="fold"><summary>問いの原文と経緯</summary>\n' + q1 + '  </details>\n</section>\n\n')
+    t10, b10 = by['10']
+    out += '<section>\n  <h2><span class="n">10</span>' + t10 + '</h2>\n' + b10 + '</section>\n\n'
+    out += '<section>\n  <h2>詳細</h2>\n  <p class="small">押すと開きます。</p>\n'
+    for n, t, b in secs:
+        if n in ('01', '10'):
+            continue
+        out += f'  <details class="fold"><summary><span class="n">{n}</span>{t}</summary>\n{b}  </details>\n'
+    out += '</section>\n'
+    return html[:start] + out + html[end:]
+
+
+html = fold(html)
 open(os.path.join(ROOT, 'docs', 'kensho_stoploss.html'), 'w', encoding='utf-8').write(html)
 print('written', len(html))
