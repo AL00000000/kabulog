@@ -150,6 +150,34 @@ def hist_table(idx):
     return table(th('銘柄', '時点', '持ち続け') + [f'<th>{VS[i]}で売り</th>' for i in idx], rows)
 
 
+
+
+def spike_table():
+    rows = []
+    for h in R['spike']:
+        for k, p in enumerate(h['pts']):
+            lab = (f'<b>{h["name"]}</b>（{h["c"]}）<br><span class="sub">買い {jd(h["start"])}（{h["start_px"]:,.0f}円）→ 天井 {jd(h["peak"])}（{h["peak_px"]:,.0f}円）→ 現在 {h["last_px"]:,.0f}円</span>'
+                   if k == 0 else '')
+            rows.append(f'<tr{" class=sep" if k == 0 else ""}><td>{lab}</td><td class="n">{p["lab"]}{sub(jd(p["d"]))}</td>'
+                        f'<td class="n base">{f2(p["hold"][0])}{sub(pc(p["hold"][1]))}</td>'
+                        + ''.join(cell(p['r'][i][0], p['hold'][0], sub=sub(f'{pc(p["r"][i][1])}・{p["r"][i][2]}回')) for i in range(3)) + '</tr>')
+    pool = []
+    for k, lab in enumerate(('天井', '現在')):
+        rr = [np.array([h['pts'][k]['r'][i][0] / h['pts'][k]['hold'][0] for h in R['spike']]) for i in range(3)]
+        pool.append(f'<tr><td>{lab}の時点</td>' + ''.join(rcell(GM(v), sub(f'勝ち{int((v >= 1.005).sum())}／{len(v)}')) for v in rr) + '</tr>')
+    return (table(th('銘柄', '時点', '持ち続け', '高値から15%下落で売り', '高値から25%下落で売り', '高値から40%下落で売り'), rows)
+            + '<h3>6銘柄をまとめると（持ち続け比の幾何平均）</h3>'
+            + table(th('時点', '15%で売り', '25%で売り', '40%で売り'), pool))
+
+
+def spike_trades():
+    out = []
+    for h in R['spike']:
+        t = '、'.join(f'{jd(a)} {b:,.0f}円→' + (f'{jd(c)} {d:,.0f}円' if c else '保有中') for a, b, c, d in h['tr15'])
+        out.append(f'<li><b>{h["name"]}</b>：{t}</li>')
+    return '<ul class="small">' + ''.join(out) + '</ul>'
+
+
 # ---------------------------------------------------------------- 半導体全般
 def cyc_peak(c):
     rows_ = c['rows']; up = np.array([r['up'] for r in rows_]); days = np.array([r['days'] for r in rows_])
@@ -331,14 +359,24 @@ html = f'''<!doctype html>
 </section>
 
 <section>
-  <h2><span class="n">08</span>半導体株全般：天井の時点での比較</h2>
+  <h2><span class="n">08</span>一過性大相場銘柄：木徳神糧・さくらインターネット・テラドローン・アストロスケール・ユニチカ・メタプラネット</h2>
+  <p class="lead">テーマで短期間に数倍になり、その後に大きく崩れた銘柄。天井の時点では持ち続けが上か同じ銘柄が多いが、現在まで含めると6銘柄中5銘柄で15%ルールが持ち続けを上回った。上昇相場が続いた半導体や海運とは逆の結果。</p>
+  {spike_table()}
+  <p class="small">売り・買い直しとも合図の出た日の終値で約定（最初の買いだけ翌日の寄り）。配当込みの調整後株価で計算し、表の価格は分割調整後。買いは過去3年（上場3年未満は上場来）の高値を終値で初めて抜けた翌日。テラドローンは2025年3月の上場直後の高値ではなく、2026年の大相場で前の高値を抜けた日を起点にした。メタプラネットの天井は2024〜25年の最高値。</p>
+  <h3>15%ルールの売買</h3>
+  {spike_trades()}
+  <p class="small"><span class="badge i">AIの解釈</span>天井から戻らない銘柄では、天井後に一度売ってしまえば、その後の買い直しで多少負けても持ち続けの下落より小さく済む。エムスリーと同じ構図。ただし、メタプラネットの25%ルール（持ち続け比13.6倍）は、2025年2〜4月の急落で売って安く買い直せた一度の巡り合わせが大きく、再現性は低い。どの銘柄が「一過性」かは天井の後でしか分からない。</p>
+</section>
+
+<section>
+  <h2><span class="n">09</span>半導体株全般：天井の時点での比較</h2>
   <p class="lead">売買代金10億円以上の半導体関連で、52週高値を抜けた翌日に買い、その銘柄の天井の日で比べた。持ち続けは天井の日に資産が最大になるので、ルールが勝つには売値より安く買い直す必要があり、上昇相場ではほぼ起きない。<b>15%ルールは天井までの成果の1〜2割、大きく上げた銘柄では2〜3割を取り損ねる。</b>40%は天井までに売らなかった銘柄が多く、ほぼ引き分け。</p>
   {''.join(cyc_peak(c) for c in R['cyc'])}
   <p class="small">「勝ち」は持ち続けを0.5%以上上回ったもの、「引き分け」は±0.5%以内（多くは一度も売らなかった銘柄）。前回は2023年中に52週高値を抜けた銘柄を2024年末までの天井で見た。</p>
 </section>
 
 <section>
-  <h2><span class="n">09</span>終値で約定した場合と、大きく上がってから損切りを効かせる案</h2>
+  <h2><span class="n">10</span>終値で約定した場合と、大きく上がってから損切りを効かせる案</h2>
   <p class="small"><span class="badge m">原文ママ</span>「一番避けたいものについては、一旦 A も B も C も正直どうでもよくて、成績が良ければいいから」「終値で判断して、一旦終値で売ってる想定でいいよ。現実に即さないかもしれないけど。」</p>
   <p class="lead">売り・買い直しとも合図の出た日の終値で約定させても、成績はほぼ変わらない。また、ルールが勝つのは急騰後の暴落だけだったので「買値（買い直した値段）の2倍・3倍に達するまでは売らない」案を試したが、持ち続けにほぼ近づくだけで上回らなかった。</p>
   {act_section()}
@@ -346,10 +384,10 @@ html = f'''<!doctype html>
 </section>
 
 <section>
-  <h2><span class="n">10</span>まとめと限界</h2>
+  <h2><span class="n">11</span>まとめと限界</h2>
   <div class="caveats">
     <div class="cv"><h4>使うなら「保険」として</h4><p>期待できるのは利益の上乗せではなく、−80%級の下落を−30〜50%程度に抑えること。保険料は上昇相場でのリターンの数割。15%は保険が厚く保険料も高い、40%は保険料がほぼゼロだが暴落も半分近く受ける。</p></div>
-    <div class="cv"><h4>天井で負ける分と暴落で避ける分のどちらが大きいかは、値動きだけでは事前に分からない</h4><p>キオクシアやエムスリーのように天井後に戻らなければルールが勝ち、海運やフジクラのように高値圏が続けば持ち続けが勝つ。下落幅をボラティリティに合わせても、この見分けはつかなかった。</p></div>
+    <div class="cv"><h4>天井で負ける分と暴落で避ける分のどちらが大きいかは、値動きだけでは事前に分からない</h4><p>キオクシアやエムスリー、一過性大相場の6銘柄のように天井後に戻らなければルールが勝ち、海運やフジクラのように高値圏が続けば持ち続けが勝つ。下落幅をボラティリティに合わせても、この見分けはつかなかった。</p></div>
     <div class="cv"><h4>選び方の偏り</h4><p>キオクシア・過去の大相場の6銘柄・年初来上位12銘柄は、どれも大きく上がったことを知ってから選んでいる。母集団（{R["wide_n2"]}銘柄）も半導体関連としてAIが列挙したもので、データが取れなかった{len(R["uni_err"])}銘柄（上場廃止の可能性あり）を除いている。</p></div>
     <div class="cv"><h4>約定と税</h4><p>翌日寄りでの約定は実際に取れる値だが、寄りの値段で大口が約定できるとは限らない。税は一部を除き無視しており、売買の多いルールほど課税の繰り延べ効果を失う分だけ実際は不利になる。</p></div>
   </div>
@@ -363,23 +401,23 @@ html = f'''<!doctype html>
 </html>
 '''
 def fold(html):
-    """結論だけ表に出し、02〜09節は「詳細」の折りたたみにしまう(本人の指示 2026-12-17)"""
+    """結論だけ表に出し、02〜10節は「詳細」の折りたたみにしまう(本人の指示 2026-12-17)"""
     secs = re.findall(r'<section>\n  <h2><span class="n">(\d\d)</span>(.*?)</h2>\n(.*?)</section>\n', html, re.S)
     if not secs:
         return html
     start = html.index('<section>')
-    end = html.index('</section>\n', html.index('<span class="n">10</span>')) + len('</section>\n')
+    end = html.index('</section>\n', html.index('<span class="n">11</span>')) + len('</section>\n')
     by = {n: (t, b) for n, t, b in secs}
     t1, b1 = by['01']
     lead = re.search(r'  <p class="lead">.*?</p>\n', b1, re.S).group(0)
     q1 = b1.replace(lead, '')
     out = ('<section>\n  <h2><span class="n">01</span>' + t1 + '</h2>\n' + lead
            + '  <details class="fold"><summary>問いの原文と経緯</summary>\n' + q1 + '  </details>\n</section>\n\n')
-    t10, b10 = by['10']
-    out += '<section>\n  <h2><span class="n">10</span>' + t10 + '</h2>\n' + b10 + '</section>\n\n'
+    t10, b10 = by['11']
+    out += '<section>\n  <h2><span class="n">11</span>' + t10 + '</h2>\n' + b10 + '</section>\n\n'
     out += '<section>\n  <h2>詳細</h2>\n  <p class="small">押すと開きます。</p>\n'
     for n, t, b in secs:
-        if n in ('01', '10'):
+        if n in ('01', '11'):
             continue
         out += f'  <details class="fold"><summary><span class="n">{n}</span>{t}</summary>\n{b}  </details>\n'
     out += '</section>\n'

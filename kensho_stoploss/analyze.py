@@ -144,6 +144,28 @@ for c, nm, s0, pw in HIST:
                      last_px=float(raw.close.iloc[z3]), sig=float(p.sig[a3 - 1]), pts=pts))
 OUT['hist'] = hist
 
+# ---------------------------------------------------------------- 一過性大相場銘柄（終値で約定）
+SPIKE = [('2700', '木徳神糧', '2024-06-01', None), ('3778', 'さくらインターネット', '2023-06-01', None),
+         ('278A', 'テラドローン', '2026-01-01', None), ('186A', 'アストロスケールHD', '2025-01-01', None),
+         ('3103', 'ユニチカ', '2024-06-01', None), ('3350', 'メタプラネット', '2024-01-01', ('2024', '2025'))]
+TR3 = [('trail', 15), ('trail', 25), ('trail', 40)]
+spike = []
+for c, nm, s0, pw in SPIKE:
+    d = load(c, long=True, adj=True); raw = load(c, long=True); p = P(d)
+    hi = d.close.rolling(750, min_periods=60).max().shift()
+    m = d.index[(d.close > hi) & (d.index >= s0)][0]; a3 = d.index.get_loc(m) + 1; z3 = len(d) - 1
+    ip = d.index.get_loc((d.close[pw[0]:pw[1]] if pw else d.close[a3:]).idxmax())
+    pts = []
+    for lab, e3 in (('天井', ip), ('現在', z3)):
+        h = hold(p, a3, e3)
+        pts.append(dict(lab=lab, d=D(d, e3), hold=h, r=[[run(p, a3, e3, e, fill='close')[kk] for kk in ('x', 'dd', 'n')] for e in TR3]))
+    q = run(p, a3, z3, ('trail', 15), fill='close')
+    spike.append(dict(c=c, name=nm, start=D(d, a3), start_px=float(raw.open.iloc[a3]), peak=D(d, ip), peak_px=float(raw.close.iloc[ip]),
+                      last_px=float(raw.close.iloc[z3]), sig=float(p.sig[a3 - 1]), pts=pts,
+                      tr15=[[D(d, i), float(raw.open.iloc[i] if i == a3 else raw.close.iloc[i]), D(d, j) if j is not None else None,
+                             float(raw.close.iloc[j]) if j is not None else None] for i, o, j, x in q['tr']]))
+OUT['spike'] = spike
+
 # ---------------------------------------------------------------- 半導体全般：天井時点と期末（固定％とボラ比例）
 cyc = []
 for lab, endlab, (s0, s1, end) in (('今回（2025年9月〜）', '現在', ('2025-09-01', None, None)),
