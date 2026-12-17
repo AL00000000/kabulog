@@ -54,3 +54,6 @@ work_pu/
 
 # DTCC公開約定データから抜き出したCDSの約定(build_cds.py)。再取得可能なので追跡しない
 cache_dtcc/
+
+# 損切り・再in検証(kensho_stoploss)の株価キャッシュ。fetch.pyで再取得可能なので追跡しない
+kensho_stoploss/cache/

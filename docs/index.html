@@ -523,6 +523,7 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab" data-tab="kenshostoplow2" title="2026-12-12掲載・2026-12-14追記・自動更新なし">2連続ストップ安・高の翌日</button>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label" title="決めたルールで過去に売買していたら損益がどうなったかを計算したもの">バックテスト</span>
+          <button class="tab" data-tab="kenshostoploss" title="2026-12-17掲載・自動更新なし・持ち続けより良かった所を金色で表示">損切り・再inルールは持ち続けに勝てるか</button>
           <button class="tab" data-tab="kenshotopixout" title="2026-12-15掲載・自動更新なし">TOPIX除外銘柄を9/1にショートしたら</button>
           <button class="tab" data-tab="kenshopts" title="2026-12-14掲載・鍵付き">🔒決算の夜のPTS</button>
           <button class="tab" data-tab="kenshopo" title="2026-12-06掲載・年初と7/1のPO銘柄を次の半年で答え合わせ">パーフェクトオーダー銘柄の次の半年</button>
@@ -1450,6 +1451,11 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-kenshoyearly" hidden>
     <div class="embed-note">時価総額<b>500億円以上</b>の内国株だけで、<b>2002〜2026年の暦年ごと</b>の騰落率を順位づけ（年ごとに上位10/30/50・下位10）。年の途中で500億円に届いた銘柄は届いた日の終値から測り、「年初から500億円以上のみ」にも切替可。時価総額は株価×その時点の株式数の概算で、2022年以前は株式数が2023年頃の値の代用。上場廃止銘柄は入らない（2026-11-30掲載、自動更新なし） — <a href="./kensho_yearly.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="時価総額500億円以上の年間騰落率ランキング" data-src="./kensho_yearly.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshostoploss" hidden>
+    <div class="embed-note">値動きだけの<b>損切り・再inルール</b>が持ち続けより成績がよくなるかを、2025年9月に新高値を抜けたキオクシア、年初来上位の半導体12銘柄とイビデン、半導体関連96銘柄、過去の大相場（エムスリー・海運3社・三菱重工・フジクラ）で441通り総当たり。キオクシアは結果論で持ち続け7.9倍→ルール21.3倍だが、<b>天井の時点では441通り中4通りしか勝てず</b>、他の銘柄では持ち続けを上回らなかった。持ち続けより良かった所は金色（勝ち幅で4段階）。イラン戦争の例外ルールも検証（2026-12-17掲載、自動更新なし） — <a href="./kensho_stoploss.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="損切り・再inルールは持ち続けに勝てるか — 仮説検証レポート" data-src="./kensho_stoploss.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-kenshotopixout" hidden>
@@ -5381,7 +5387,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshotopixout: "view-kenshotopixout", kenshozouhai: "view-kenshozouhai", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshoyearly: "view-kenshoyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", miru: "view-miru", kobowari: "view-kobowari",
 };
 function switchTab(name) {
