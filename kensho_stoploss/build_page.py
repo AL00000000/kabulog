@@ -223,19 +223,6 @@ def vol_tercile(c):
 
 
 
-def act_section():
-    out = []
-    for g in R['act']:
-        rows = []
-        for r in g['rows']:
-            al = 'なし（すぐ有効）' if r['act'] == 1.0 else f'買値の{r["act"]:.0f}倍に達してから'
-            sep = ' class="sep"' if r['act'] == 1.0 and r['w'] != 15 else ''
-            (o_end, o_pk, o_w), (c_end, c_pk, c_w) = r['cells']
-            rows.append(f'<tr{sep}><td>{r["w"]}%で売り</td><td class="l" style="text-align:left">{al}</td>'
-                        f'{rcell(o_end)}{rcell(c_end, sub("勝ち" + str(c_w) + "／" + str(g["n"])))}{rcell(c_pk)}</tr>')
-        out.append(f'<h3>{g["grp"]}（{g["n"]}）</h3>' + table(th('売り', '損切りを効かせる条件', '現在・期末（翌朝寄りで約定）', '現在・期末（終値で約定）', '天井時点（終値で約定）'), rows))
-    return ''.join(out)
-
 
 c0 = R['cyc'][0]['rows']
 post_pre = [np.median([r['sig_post'] / r['sig'] for r in c['rows']]) for c in R['cyc']]
@@ -292,11 +279,11 @@ html = f'''<!doctype html>
   <ul>
     <li><b>売り</b>：買ってからの最高終値から <b>15%・25%・40%</b> 下落した終値で売る（03節ではボラティリティ比例版も）</li>
     <li><b>再in</b>：終値が直近20営業日の終値の最高値を超えたら買い直す</li>
-    <li>判定は終値、約定は<b>翌営業日の始値</b>。寄らずのストップ安・高（高値＝安値）の日は約定できず翌日以降に持ち越す。売買コストは片道0.1%。</li>
+    <li>判定は終値、約定は<b>翌営業日の始値</b>（07節だけは合図の日の終値）。寄らずのストップ安・高（高値＝安値）の日は約定できず翌日以降に持ち越す。売買コストは片道0.1%。</li>
     <li>税は原則無視。キオクシアだけ特定口座（源泉あり）の概算を併記。</li>
     <li>株価はYahoo Finance日足（分割調整済み）。最終日 {R["asof"]} は<b>前場引け時点</b>の値。過去の大相場（07）は配当込みの調整後株価で計算し、売っている間は配当を受け取らない扱い。</li>
   </ul>
-  <p class="small"><span class="badge i">AIの解釈</span>「新高値抜け」はキオクシアについては2025年3月の上場来高値（分割調整後で高値{km["prev_high"]:,.0f}円）を終値で抜けた25/09/10（終値{km["signal_close"]:,.0f}円）とし、翌日 {jd(km["start"])} の寄り {km["start_px"]:,.0f}円で買ったとした。他の銘柄は「52週高値（07は過去3年の高値）を終値で初めて抜けた翌日の寄り」で機械的に決めた。</p>
+  <p class="small"><span class="badge i">AIの解釈</span>「新高値抜け」はキオクシアについては2025年3月の上場来高値（分割調整後で高値{km["prev_high"]:,.0f}円）を終値で抜けた25/09/10（終値{km["signal_close"]:,.0f}円）とし、翌日 {jd(km["start"])} の寄り {km["start_px"]:,.0f}円で買ったとした。他の銘柄は「52週高値（06・07節は過去3年の高値）を終値で初めて抜けた翌日の寄り」で機械的に決めた。</p>
 </section>
 
 <section>
@@ -368,15 +355,7 @@ html = f'''<!doctype html>
 </section>
 
 <section>
-  <h2><span class="n">09</span>終値で約定した場合と、大きく上がってから損切りを効かせる案</h2>
-  <p class="small"><span class="badge m">原文ママ</span>「一番避けたいものについては、一旦 A も B も C も正直どうでもよくて、成績が良ければいいから」「終値で判断して、一旦終値で売ってる想定でいいよ。現実に即さないかもしれないけど。」</p>
-  <p class="lead">売り・買い直しとも合図の出た日の終値で約定させても、成績はほぼ変わらない。また、ルールが勝つのは急騰後の暴落だけだったので「買値（買い直した値段）の2倍・3倍に達するまでは売らない」案を試したが、持ち続けにほぼ近づくだけで上回らなかった。</p>
-  {act_section()}
-  <p class="small">いずれも持ち続け比の幾何平均。「今回」「前回」は08節（半導体株全般）と同じ半導体株、期末は今回が現在・前回が2024年末。キオクシアは25/9/11の寄りで買い、評価は現在。最初の買いはどの方式も始値。<br><span class="badge i">AIの解釈</span>キオクシアの15%ルールは終値約定で大きく下がるが（暴落の日の終値で売り、翌朝の反発を取り逃すなど）、母集団ではどちらの約定でも差は数%で、方向も一定しない。3倍条件で母集団が1.01前後になるのは、売る場面がほとんどなくなり実質的に持ち続けになるため。</p>
-</section>
-
-<section>
-  <h2><span class="n">10</span>まとめと限界</h2>
+  <h2><span class="n">09</span>まとめと限界</h2>
   <div class="caveats">
     <div class="cv"><h4>使うなら「保険」として</h4><p>期待できるのは利益の上乗せではなく、−80%級の下落を−30〜50%程度に抑えること。保険料は上昇相場でのリターンの数割。15%は保険が厚く保険料も高い、40%は保険料がほぼゼロだが暴落も半分近く受ける。</p></div>
     <div class="cv"><h4>天井で負ける分と暴落で避ける分のどちらが大きいかは、値動きだけでは事前に分からない</h4><p>キオクシアや一過性大相場の7銘柄のように天井後に戻らなければルールが勝ち、海運・フジクラ・商社のように高値圏が続けば持ち続けが勝つ。下落幅をボラティリティに合わせても、この見分けはつかなかった。</p></div>
@@ -393,23 +372,23 @@ html = f'''<!doctype html>
 </html>
 '''
 def fold(html):
-    """結論だけ表に出し、02〜09節は「詳細」の折りたたみにしまう(本人の指示 2026-12-17)"""
+    """結論だけ表に出し、02〜08節は「詳細」の折りたたみにしまう(本人の指示 2026-12-17)"""
     secs = re.findall(r'<section>\n  <h2><span class="n">(\d\d)</span>(.*?)</h2>\n(.*?)</section>\n', html, re.S)
     if not secs:
         return html
     start = html.index('<section>')
-    end = html.index('</section>\n', html.index('<span class="n">10</span>')) + len('</section>\n')
+    end = html.index('</section>\n', html.index('<span class="n">09</span>')) + len('</section>\n')
     by = {n: (t, b) for n, t, b in secs}
     t1, b1 = by['01']
     lead = re.search(r'  <p class="lead">.*?</p>\n', b1, re.S).group(0)
     q1 = b1.replace(lead, '')
     out = ('<section>\n  <h2><span class="n">01</span>' + t1 + '</h2>\n' + lead
            + '  <details class="fold"><summary>問いの原文と経緯</summary>\n' + q1 + '  </details>\n</section>\n\n')
-    t10, b10 = by['10']
-    out += '<section>\n  <h2><span class="n">10</span>' + t10 + '</h2>\n' + b10 + '</section>\n\n'
+    t10, b10 = by['09']
+    out += '<section>\n  <h2><span class="n">09</span>' + t10 + '</h2>\n' + b10 + '</section>\n\n'
     out += '<section>\n  <h2>詳細</h2>\n  <p class="small">押すと開きます。</p>\n'
     for n, t, b in secs:
-        if n in ('01', '10'):
+        if n in ('01', '09'):
             continue
         out += f'  <details class="fold"><summary><span class="n">{n}</span>{t}</summary>\n{b}  </details>\n'
     out += '</section>\n'
