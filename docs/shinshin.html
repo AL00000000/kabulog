@@ -98,6 +98,7 @@ tr.reath{animation:reath 2.4s ease-in-out infinite}
   </table></div>
   </div>
   <h3 id="recentTitle">直近20営業日に出た新新高値</h3>
+  <div class="ctrl"><label>遡る範囲</label><span class="patseg" id="rng" role="group" aria-label="遡る範囲"><button type="button" data-n="20">20営業日</button><button type="button" data-n="60">60営業日</button><button type="button" data-n="0">記録の最初から</button></span></div>
   <p class="note" id="recentNote"></p>
   <div class="scroll"><table>
     <thead><tr><th>日付</th><th>コード</th><th>銘柄</th><th class="n">前回の上場来高値から<small>(か月)</small></th><th class="n">前回の上場来高値の日</th><th class="n">更新幅<small>(%)</small></th></tr></thead>
@@ -151,20 +152,23 @@ function render(){
   document.querySelectorAll('thead th[data-k]').forEach(th=>th.removeAttribute('aria-sort'));
   const th=document.querySelector(`thead th[data-k="${sortK}"]`);if(th)th.setAttribute('aria-sort',sortDir>0?'ascending':'descending');
 }
+let RN=20;
 function recent(){
   // 選んだ日までの直近20営業日。その中で、選んだ日にも上場来高値をつけた銘柄（それより前の日の行）を光らせる
-  const day=$('day').value,i=DAYS.indexOf(day),ds=DAYS.slice(Math.max(0,i-19),i+1).reverse();
+  const day=$('day').value,i=DAYS.indexOf(day),ds=DAYS.slice(RN?Math.max(0,i-RN+1):0,i+1).reverse();
+  document.querySelectorAll('#rng button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===RN)));
   const ac=D.days[day].ath_codes,hit=new Set(ac||[]);let n=new Set();
   $('recent').innerHTML=ds.flatMap(d=>pick(D.days[d].rows).map(r=>{const on=d<day&&hit.has(r.code);if(on)n.add(r.code);
     return `<tr${on?' class="reath"':''}><td>${fd(d)}</td><td class="code">${esc(r.code)}</td><td class="name">${link(r.code,r.name)}${on?`<span class="reb">${fd(day)}も上場来高値</span>`:''}</td><td class="n gap">${fmt(r.gap_months,1)}</td><td class="n">${fd(r.prev_ath_date)}</td><td class="n up">${sgn(r.break_pct)}</td></tr>`;})).join('')
     ||'<tr><td colspan="6" class="empty">なし</td></tr>';
-  $('recentTitle').textContent=`直近20営業日に出た新新高値（${fd(day)}まで）`;
+  $('recentTitle').textContent=RN?`直近${RN}営業日に出た新新高値（${fd(day)}まで）`:`記録の最初（${fd(DAYS[0])}）から${fd(day)}までに出た新新高値`;
   $('recentNote').innerHTML=ac?`光っている行＝<b>${fd(day)}にも上場来高値を更新</b>した銘柄（${n.size}銘柄）。${D.days[day].live?'速報の時点までの高値で判定。':''}日付を変えるとその日で判定し直す。`:`${fd(day)}は上場来高値の銘柄一覧がまだ無いため、光らせる判定なし${D.days[day].live?'（16:20ごろの確定版で判定される）':''}。`;
 }
 document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;
   if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=['code','name','market'].includes(k)?1:-1;}render();});
 document.querySelectorAll('#per button').forEach(b=>b.addEventListener('click',()=>{if(!D)return;P=+b.dataset.p;fillDays();render();recent();}));
 $('day').addEventListener('change',()=>{render();recent();});
+document.querySelectorAll('#rng button').forEach(b=>b.addEventListener('click',()=>{if(!D)return;RN=+b.dataset.n;recent();}));
 fetch('./data_shinshin/data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;DAYS=Object.keys(d.days).sort();fillDays();
   $('upd').textContent='最終更新 '+d.updated;
