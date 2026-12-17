@@ -49,6 +49,7 @@ a{color:inherit}
 #chart .yy+.yy{margin-top:-3px}
 #chart .yy:empty{display:none}
 #chart .nn{font-size:11px;color:var(--mute)}
+.avg{margin:6px 0 10px;padding:8px 10px;border-radius:6px;background:light-dark(#f3f6f9,#16202b);line-height:1.6}.avg .up,td .up{color:light-dark(#c8202f,#ff6b72)}.avg .dn{color:light-dark(#1f5fbf,#6aa5ff)}td .na{color:light-dark(#8a949e,#7d8894);font-size:.85em}
 </style></head>
 <body>
 <header class="top band"><div class="wrap">
@@ -67,11 +68,12 @@ a{color:inherit}
 <div class="ctrl">
   <label>年 <select id="fy"><option value="">全期間</option></select></label>
   <label>市場 <select id="fm"><option value="">すべて</option></select></label>
-  <label>並び <select id="fs"><option value="date">上場日の新しい順</option><option value="pct">割れ幅の大きい順</option></select></label>
+  <label>並び <select id="fs"><option value="date">上場日の新しい順</option><option value="pct">割れ幅の大きい順</option><option value="ret">現在値の公募比の高い順</option><option value="retd">現在値の公募比の低い順</option></select></label>
   <span class="cnt" id="cnt"></span>
 </div>
+<div class="avg" id="avg"></div>
 <div class="scroll"><table>
-<thead><tr><th class="l">上場日</th><th class="l">銘柄</th><th class="l">市場</th><th>仮条件</th><th>公募価格</th><th>初値</th><th class="l">初値の公募比</th></tr></thead>
+<thead><tr><th class="l">上場日</th><th class="l">銘柄</th><th class="l">市場</th><th>仮条件</th><th>公募価格</th><th>初値</th><th class="l">初値の公募比</th><th>現在値</th><th>現在値の公募比</th></tr></thead>
 <tbody id="list"></tbody></table></div>
 
 <h2>年ごとの件数（数字の表）</h2>
@@ -83,7 +85,8 @@ a{color:inherit}
 <p class="note">
 <b>公募割れ</b>：上場初日（初値が付かなければ付いた日）の初値が公募価格を下回ったもの。公募価格と同じ値で付いたものは「公募と同値」として別に数え、一覧には入れていません。<br>
 <b>仮条件の列</b>：公募価格が仮条件の上限で決まったか、下限で決まったか。需要が弱いと下限で決まりやすく、公募割れも出やすくなります。<br>
-取得元は2011年以降が IPO基礎知識（ipokiso.com）の年別一覧、2001〜2010年が 96ut.com のIPO初値一覧で（仮条件の記録は2011年以降だけ）、上場中止や初値の付いていない銘柄は数えていません。TOKYO PRO Market など一覧に載らない上場は含みません。銘柄コードは後に別の会社へ振り直されることがあるので、古い銘柄の株探リンクは別会社を指す場合があります。黄色の行は上場から14日以内です。
+取得元は2011年以降が IPO基礎知識（ipokiso.com）の年別一覧、2001〜2010年が 96ut.com のIPO初値一覧で（仮条件の記録は2011年以降だけ）、上場中止や初値の付いていない銘柄は数えていません。TOKYO PRO Market など一覧に載らない上場は含みません。銘柄コードは後に別の会社へ振り直されることがあるので、古い銘柄の株探リンクは別会社を指す場合があります。黄色の行は上場から14日以内です。<br>
+<b>現在値</b>：最新の終値（毎日19:30ごろ更新。Yahoo!ファイナンスの日足、上場30日以内でYahooに無ければ株探の株価）。<b>現在値の公募比</b>＝公募価格→現在値の騰落率で、株式分割は「初値÷Yahooの上場日の始値」を分割の倍率として公募価格を割り直して調整（倍率が簡単な分数にならない・Yahooの分割履歴と合わない・Yahooに上場日の足が無いものは「判定不能」。別会社がコードを使っている場合などを除くため）。配当は含まない。上場廃止などで値が無いものは「上場廃止等」で、平均には入れていない。<b>今も上場している銘柄だけの平均で、上場廃止になった銘柄（倒産・TOB・合併などすべて）は入っていない</b>ので、公募割れ銘柄全体の成績とは違います。
 </p>
 </div></main>
 <script>
@@ -93,7 +96,8 @@ a{color:inherit}
   const yen = (v) => v == null ? '—' : v.toLocaleString('ja-JP') + '円';
   const sg = (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
   const fy = document.getElementById('fy'), fm = document.getElementById('fm'), fs = document.getElementById('fs');
-  let rows = [];
+  let rows = [], NOW = {};
+  const nw = (r) => NOW[r.code + '|' + r.date] || {};
   const today = new Date();
   const daysAgo = (d) => (today - new Date(d + 'T00:00:00+09:00')) / 864e5;
 
@@ -112,7 +116,9 @@ a{color:inherit}
   function list() {
     const y = fy.value, m = fm.value;
     let xs = rows.filter((r) => r.pct < 0 && inY(r, y) && (!m || r.market === m));
-    xs = fs.value === 'pct' ? xs.slice().sort((a, b) => a.pct - b.pct) : xs;
+    const rv = (r) => nw(r).ret ?? null;
+    if (fs.value === 'pct') xs = xs.slice().sort((a, b) => a.pct - b.pct);
+    else if (fs.value === 'ret' || fs.value === 'retd') { const k = fs.value === 'ret' ? -1 : 1; xs = xs.slice().sort((a, b) => rv(a) == null ? 1 : rv(b) == null ? -1 : (rv(a) - rv(b)) * k); }
     const tb = document.getElementById('list');
     tb.replaceChildren();
     const mx = Math.max(10, ...xs.map((r) => -r.pct));
@@ -127,12 +133,29 @@ a{color:inherit}
       const k = el('td'); k.append(r.kari || '—'); const h = how(r); if (h) k.append(el('span', 'how', `（${h}）`));
       const p = el('td', 'l'); p.append(el('span', 'dn', sg(r.pct))); const bar = el('span', 'bar'); bar.style.width = Math.round(-r.pct / mx * 90) + 'px'; p.append(bar);
       const mk = el('td', 'l', r.market); if (r.market_raw && r.market_raw !== r.market) mk.title = r.market_raw;
-      tr.append(d, nm, mk, k, el('td', '', yen(r.kobo)), el('td', '', yen(r.hatsune)), p);
+      const o = nw(r), nt = el('td'), rt = el('td');
+      if (o.status === 'ok') {
+        nt.textContent = yen(o.now); nt.title = `${o.now_date}の終値（${o.src}）`;
+        rt.append(el('span', o.ret > 0 ? 'up' : o.ret < 0 ? 'dn' : '', sg(o.ret)));
+        rt.title = o.factor !== 1 ? `分割を調整：公募価格 ${r.kobo.toLocaleString('ja-JP')}円 ÷ ${+o.factor.toFixed(4)} = ${o.adj_kobo.toLocaleString('ja-JP')}円と比較` : `公募価格 ${r.kobo.toLocaleString('ja-JP')}円と比較`;
+      } else {
+        nt.append(el('span', 'na', o.status === 'gone' ? '上場廃止等' : o.status === 'unknown' ? '判定不能' : '—'));
+        if (o.why) nt.title = o.why; else if (o.last_date) nt.title = `最後の値は${o.last_date}`;
+        rt.textContent = '—';
+      }
+      tr.append(d, nm, mk, k, el('td', '', yen(r.kobo)), el('td', '', yen(r.hatsune)), p, nt, rt);
       tb.append(tr);
     }
-    if (!xs.length) { const tr = el('tr'); const td = el('td', 'l', '該当なし'); td.colSpan = 7; tr.append(td); tb.append(tr); }
+    if (!xs.length) { const tr = el('tr'); const td = el('td', 'l', '該当なし'); td.colSpan = 9; tr.append(td); tb.append(tr); }
     const all = rows.filter((r) => inY(r, y) && (!m || r.market === m));
     document.getElementById('cnt').textContent = `${xs.length}件（同じ条件のIPO ${all.length}社のうち ${all.length ? (xs.length / all.length * 100).toFixed(1) : 0}%）`;
+    const vs = xs.map(rv).filter((v) => v != null).sort((a, b) => a - b);
+    const av = document.getElementById('avg');
+    if (vs.length) {
+      const mean = vs.reduce((a, b) => a + b, 0) / vs.length, med = vs.length % 2 ? vs[(vs.length - 1) / 2] : (vs[vs.length / 2 - 1] + vs[vs.length / 2]) / 2;
+      const up = vs.filter((v) => v > 0).length, gone = xs.filter((r) => nw(r).status === 'gone').length, unk = xs.length - vs.length - gone;
+      av.innerHTML = `<b>現在値の公募比</b>（公募価格→現在値・分割調整済み・配当は含まない）：平均 <b class="${mean >= 0 ? 'up' : 'dn'}">${sg(mean)}</b>・中央値 <b class="${med >= 0 ? 'up' : 'dn'}">${sg(med)}</b>・公募価格を上回る ${up}/${vs.length}社（${(up / vs.length * 100).toFixed(0)}%）<br><small>現在値の出た${vs.length}社で計算。上場廃止等 ${gone}社・判定不能 ${unk}社は入れていない</small>`;
+    } else av.textContent = '';
     for (const tr of document.querySelectorAll('#years tbody tr')) tr.setAttribute('aria-current', String(tr.dataset.y === y));
     for (const b of document.querySelectorAll('#chart button')) b.setAttribute('aria-pressed', String(b.dataset.y === y));
   }
@@ -169,7 +192,8 @@ a{color:inherit}
     ch.scrollLeft = ch.scrollWidth;
   }
 
-  fetch('./data_kobowari/data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+  Promise.all([fetch('./data_kobowari/data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()), fetch('./data_kobowari/now.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}))]).then(([d, nd]) => {
+    NOW = nd.items || {};
     rows = d.rows || [];
     const w = rows.filter((r) => r.pct < 0);
     document.getElementById('upd').textContent = `最新の公募割れ ${d.updated || '—'}・全期間 IPO ${rows.length}社のうち公募割れ ${w.length}社（${(w.length / rows.length * 100).toFixed(1)}%）・確認 ${String(d.fetched || '').replace('T', ' ').slice(0, 16)}`;
