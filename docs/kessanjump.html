@@ -65,6 +65,13 @@ a{color:inherit}
 .mats .nt{color:var(--mute);font-size:12.5px;margin:4px 0 8px}
 .mats h3{font-size:12.5px;color:var(--mute);margin:8px 0 2px;font-weight:700}
 .mats a{word-break:break-all}
+.mats table.rev{border-collapse:collapse;font-size:13px;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.mats table.rev th,.mats table.rev td{border:1px solid var(--rule);padding:3px 8px;text-align:right;white-space:normal}
+.mats table.rev th{color:var(--mute);font-weight:700}
+.mats table.rev td:first-child,.mats table.rev th:first-child{text-align:left}
+.mats table.rev td:not(:first-child){white-space:nowrap}
+.mats .kv{margin:2px 0 6px}
+.mats .kv b{color:var(--mute);font-weight:700}
 @media (max-width:720px){.cbody{grid-template-columns:1fr}.nums{border-right:0;border-bottom:1px solid var(--rule)}}
 </style></head>
 <body>
@@ -93,7 +100,7 @@ a{color:inherit}
   <span class="cnt" id="cnt"></span>
 </div>
 <div id="list" class="cards"></div>
-<p class="how">黄色の札は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は決算と同じ日の資料（とログミーの書き起こし）を前回の決算の資料と読み比べ、新しく出た情報を Claude が一言にまとめたもの。いまは2023年12月以降の+20%達成分とHENNGEだけ。市場予想（コンセンサス）とは比べていないので、資料に書いてあっても株価がそれで上がったとは限りません。確度「低」は資料から目立つ新情報が見つからなかったもの。</p>
+<p class="how">黄色の札は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は決算と同じ日の資料（とログミーの書き起こし）を前回の決算の資料と読み比べ、新しく出た情報を Claude が一言にまとめたもの。+20%達成の全件（2013年11月〜）とHENNGEに付けています。上方修正の回は、修正の数字（前回の会社予想比・前期比）、資料に書かれた要因、前回の決算の資料での言い方も載せています。市場予想（コンセンサス）とは比べていないので、資料に書いてあっても株価がそれで上がったとは限りません。確度「低」は資料から目立つ新情報が見つからなかったもの。</p>
 
 <h2>年ごとの件数</h2>
 <div class="scroll"><table id="years">
@@ -162,6 +169,17 @@ a{color:inherit}
         for (const t of (m.briefing || [])) tg.append(el('span', 'tag', '説明会：' + t));
         for (const t of (m.kind || [])) tg.append(el('span', 'tag', t));
         mt.append(tg);
+        if (m.rev) {
+          mt.append(el('h3', null, '業績予想の修正'));
+          const tb = el('table', 'rev'); const hr = el('tr');
+          ['項目', '前回予想', '今回', '前回予想比', '前期比'].forEach((t) => hr.append(el('th', null, t))); tb.append(hr);
+          for (const it of (m.rev.items || [])) { const tr = el('tr'); [it.what, it.before, it.after, it.vs_forecast, it.vs_last_year].forEach((t) => tr.append(el('td', null, t || '—'))); tb.append(tr); }
+          if ((m.rev.items || []).length) mt.append(tb);
+          if (m.rev.driver) { const p = el('p', 'kv'); p.append(el('b', null, '効いた要因：'), m.rev.driver); mt.append(p); }
+          if (m.rev.prev_view) { const p = el('p', 'kv'); p.append(el('b', null, '前回の決算の時点では：'), m.rev.prev_view); mt.append(p); }
+        }
+        if (m.targets) { mt.append(el('h3', null, '会社の目標・予想（前回からの変化）')); mt.append(el('p', 'kv', m.targets)); }
+        if (m.backlog) { mt.append(el('h3', null, '受注残・先行指標')); mt.append(el('p', 'kv', m.backlog)); }
         if (m.evidence && m.evidence.length) { mt.append(el('h3', null, '資料の文言')); const ul = el('ul'); for (const e of m.evidence) ul.append(el('li', 'ev', '「' + e + '」')); mt.append(ul); }
         if (m.note) mt.append(el('p', 'nt', '注意：' + m.note));
       } else {
