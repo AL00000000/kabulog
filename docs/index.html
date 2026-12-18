@@ -5548,6 +5548,8 @@ function switchTab(name) {
   clearBadge(name);   // 開いたら既読にしてNEWを消す
   if (typeof returnReadTabs === "function") returnReadTabs(name);
   kenshoToggleSync();
+  // F5で更新しても同じタブを開けるよう、開いているタブをURLの#に残す(履歴は増やさない・本人の依頼 2026-12-18)
+  if (decodeURIComponent(location.hash.slice(1)) !== name) history.replaceState(null, "", "#" + name);
 }
 /* 仮説検証・毎日更新の後半・更新終了は普段は畳んでおく。畳んだ中のタブを開いているときはボタンを強調して、見失わないようにする */
 const TAB_TOGGLES = [["dailyToggle", "dailyTabs"], ["weeklyToggle", "weeklyTabs"], ["endedToggle", "endedTabs"], ["kenshoToggle", "kenshoTabs"]];
@@ -5580,7 +5582,14 @@ document.querySelectorAll("#view-gainersyearly .subtab").forEach(btn => btn.addE
     if (!v.hidden && f && !f.src) f.src = f.dataset.src;
   });
 }));
-switchTab(location.hash === "#fusei" ? "fusei" : location.hash === "#period" ? "period" : "bottomup");
+/* 開くタブはURLの#で決める(F5で同じタブに戻る)。畳んだ中のタブなら、その畳みを開いておく */
+(() => {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const name = VIEW_ID[h] ? h : "bottomup";
+  const btn = document.querySelector(`.tab[data-tab="${name}"]`);
+  if (btn) for (const [, xid] of TAB_TOGGLES) { const box = document.getElementById(xid); if (box && box.contains(btn)) box.hidden = false; }
+  switchTab(name);
+})();
 
 /* ===== タブ別の最終更新日を取得して NEW バッジを出す =====
    各サイトは同一オリジン(al00000000.github.io)なので直接fetchできる。
