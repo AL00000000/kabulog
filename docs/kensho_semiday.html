@@ -61,10 +61,33 @@ a{color:var(--slate);text-decoration:none} a:hover{text-decoration:underline}
 .scroll{max-height:70vh;overflow:auto;border:1px solid var(--line)}
 .note{color:var(--ink-3);font-size:13px}
 .bar{display:inline-block;height:8px;background:var(--teal);vertical-align:middle;margin-left:6px;opacity:.7}
+/* 一番上の検索窓（本人の指示・2026-12-18「一番上に検索ボタンだけつけて」） */
+.searchbox{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);padding:12px 16px;margin:18px 0 6px}
+.searchbox label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
+.searchbox input{width:100%;max-width:420px;font-size:16px;padding:8px 10px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.cands{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cands button{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.cands button:hover,.cands button.on{border-color:var(--brass);color:var(--brass)}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px 18px;margin:8px 0 4px}
+.card h3{font-size:18px;margin:0 0 4px}
+.card .meta{color:var(--ink-3);font-size:13px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--surface-2);border:1px solid var(--line-soft);padding:10px 12px}
+.stat .k{font-size:12px;color:var(--ink-3)}
+.stat .v{font-size:22px;font-family:"IBM Plex Mono",monospace;font-weight:600;margin-top:2px}
+.stat .s{font-size:12px;color:var(--ink-3)}
+#rank tr[data-c]{cursor:pointer}
+tr.pick td{outline:1px solid var(--brass)}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div class="searchbox" id="top">
+  <label for="sq">銘柄を調べる（銘柄名かコード）</label>
+  <input type="search" id="sq" placeholder="例：フジクラ / 5803 / キオクシア" autocomplete="off">
+  <div class="cands" id="cands"></div>
+</div>
+<div id="detail"></div>
 <header class="top">
   <div class="eyebrow">仮説検証 · 2026-12-18掲載（同日に期間を年初からへ拡大） · 自動更新なし</div>
   <h1>半導体が強い日の強さ</h1>
@@ -119,6 +142,60 @@ document.getElementById('ndays').textContent=D.ndays;
 document.getElementById('nhit').textContent=D.days.length;
 const N=D.days.length;
 
+/* ===== 一番上の検索 ===== 注目銘柄は500億円未満の日も数えた成績（xrows）と参考順位を出す */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const XR=D.xrows||{};
+const infoBy=Object.fromEntries(D.info.map(x=>[x.d,x]));
+const POOL=D.rows.concat(Object.values(XR).filter(r=>!byCode[r.c]).map(r=>Object.assign({s:''},r)));
+const poolBy=Object.fromEntries(POOL.map(r=>[r.c,r]));
+// 全角→半角・カタカナ→ひらがな・小文字にそろえて、表記ゆれでも当たるようにする
+const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).replace(/\s+/g,'');
+for(const r of POOL) r._k=norm(r.c+' '+r.n);
+function match(q){
+  const k=norm(q); if(!k) return [];
+  const ex=POOL.filter(r=>norm(r.c)===k);
+  return ex.length?ex:POOL.filter(r=>r._k.includes(k));
+}
+let picked=null;
+function showDetail(r0){
+  picked=r0?r0.c:null;
+  const el=document.getElementById('detail');
+  document.querySelectorAll('#cands button').forEach(b=>b.classList.toggle('on',b.dataset.c===picked));
+  document.querySelectorAll('#rank tr[data-c]').forEach(t=>t.classList.toggle('pick',t.dataset.c===picked));
+  if(!r0){el.innerHTML='';return;}
+  const base=byCode[r0.c], x=XR[r0.c], r=x?Object.assign({s:base?base.s:''},x):r0;
+  let rankTxt, rankSub;
+  if(x){ rankTxt=`参考 ${x.ref}位`; rankSub=`${D.nfull}銘柄のランキングに当てはめた順位`+(base&&base.rank?`（500億円以上の日だけなら ${base.rank}位）`:''); }
+  else { rankTxt=r.rank?`${r.rank}位`:'順位なし'; rankSub=r.rank?`${D.nfull}銘柄中`:`該当${N}日のうち${r.k}日しか数えていないため（500億円未満の日・未上場の日は数えない）`; }
+  let h=`<div class="card"><h3>${link(r.c,esc(r.n))} <span class="note">${r.c}</span>${r.semi?' <span class="note">（半導体18銘柄のひとつ）</span>':''}</h3>
+  <div class="meta">${esc(r.s||'')}${r.s?'・':''}数えた日 ${r.k}/${N}日</div>
+  ${x?`<p class="note" style="margin:-6px 0 12px">注目銘柄タブの銘柄なので、<b>時価総額500億円未満の日も数えています</b>（下の「注目銘柄タブの銘柄」と同じ値）。500億円以上の日だけで数えた日は${x.n500}/${N}日。</p>`:''}
+  <div class="stats">
+   <div class="stat"><div class="k">順位</div><div class="v">${rankTxt}</div><div class="s">${rankSub}</div></div>
+   <div class="stat"><div class="k">プラス割合</div><div class="v">${pct(r.up,r.k)}%</div><div class="s">${r.up}/${r.k}日がプラスで引け</div></div>
+   <div class="stat"><div class="k">日経超え割合</div><div class="v">${pct(r.beat,r.k)}%</div><div class="s">${r.beat}/${r.k}日が日経平均を上回る</div></div>
+   <div class="stat"><div class="k">該当日の平均前日比</div><div class="v ${cls(r.avg)}">${fmt(r.avg)}%</div><div class="s">数えた日だけの単純平均</div></div>
+  </div>
+  <div class="scroll" style="max-height:50vh"><table><tr><th class="l">日付</th><th>日経平均</th><th>半導体18銘柄の平均</th><th>この銘柄</th><th>日経との差</th></tr>`;
+  for(const d of D.days){
+    const v=r.by[d], i=infoBy[d];
+    h+=`<tr><td class="l">${d}</td><td class="num ${cls(i.nk)}">${fmt(i.nk)}%</td><td class="num ${cls(i.semi)}">${fmt(i.semi)}%</td>`+
+      (v==null?`<td class="num note" colspan="2">数えない日</td>`:`<td class="num ${cls(v)}">${fmt(v)}%</td><td class="num ${cls(v-i.nk)}">${fmt(v-i.nk)}pt</td>`)+'</tr>';
+  }
+  el.innerHTML=h+'</table></div></div>';
+}
+function onSearch(){
+  const q=document.getElementById('sq').value.trim(), cands=document.getElementById('cands');
+  cands.innerHTML='';
+  if(!q){showDetail(null);return;}
+  const L=match(q).sort((a,b)=>(a.rank??1e9)-(b.rank??1e9));
+  if(!L.length){showDetail(null);document.getElementById('detail').innerHTML=`<p class="note">「${esc(q)}」に当たる銘柄がありません。該当日に時価総額500億円以上だった日が1日も無い銘柄（注目銘柄タブの銘柄を除く）はデータがありません。</p>`;return;}
+  if(L.length>1) cands.innerHTML=L.slice(0,40).map(r=>`<button type="button" data-c="${r.c}">${esc(r.n)} ${r.c}</button>`).join('')+(L.length>40?`<span class="note">ほか${L.length-40}銘柄</span>`:'');
+  cands.querySelectorAll('button').forEach(b=>b.onclick=()=>showDetail(poolBy[b.dataset.c]));
+  showDetail(L.find(r=>r.c===picked)||L[0]);
+}
+document.getElementById('sq').oninput=onSearch;
+
 function rowTable(list,X){
   let h='<table><tr><th class="l">銘柄</th><th>順位</th><th>プラス割合</th><th>日経超え割合</th><th>平均前日比</th>'+D.days.map(d=>`<th>${d.slice(5)}</th>`).join('')+'</tr>';
   for(const [c,name] of list){
@@ -145,13 +222,17 @@ function draw(){
   if(sortKey==='rank'&&!only) L=L.slice(); else L.sort((a,b)=>{const x=keys[sortKey](a),y=keys[sortKey](b);return (x<y?-1:x>y?1:0)*sortDir;});
   document.getElementById('cnt').textContent=L.length+'銘柄';
   let h='<tr><th data-k="rank">順位</th><th class="l" data-k="name">銘柄</th><th class="l" data-k="sec">業種</th><th data-k="up">プラス割合</th><th data-k="beat">日経超え割合</th><th data-k="avg">平均前日比</th><th data-k="k">数えた日</th></tr>';
-  for(const r of L) h+=`<tr class="${r.semi?'semi':''}"><td class="num">${r.rank??'—'}</td><td class="l">${link(r.c,r.n)} <span class="note">${r.c}</span></td><td class="l note">${r.s}</td><td class="num">${pct(r.up,r.k)}%<span class="bar" style="width:${pct(r.up,r.k)*.6}px"></span></td><td class="num">${pct(r.beat,r.k)}%</td><td class="num ${cls(r.avg)}">${fmt(r.avg)}%</td><td class="num">${r.k}/${N}</td></tr>`;
+  for(const r of L) h+=`<tr data-c="${r.c}" class="${r.semi?'semi':''}${r.c===picked?' pick':''}"><td class="num">${r.rank??'—'}</td><td class="l">${link(r.c,r.n)} <span class="note">${r.c}</span></td><td class="l note">${r.s}</td><td class="num">${pct(r.up,r.k)}%<span class="bar" style="width:${pct(r.up,r.k)*.6}px"></span></td><td class="num">${pct(r.beat,r.k)}%</td><td class="num ${cls(r.avg)}">${fmt(r.avg)}%</td><td class="num">${r.k}/${N}</td></tr>`;
   const t=document.getElementById('rank'); t.innerHTML=h;
+  t.querySelectorAll('tr[data-c]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('a'))return; showDetail(poolBy[tr.dataset.c]); document.getElementById('top').scrollIntoView({behavior:'smooth'});});
   t.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; if(sortKey===k)sortDir=-sortDir; else {sortKey=k;sortDir=1;} draw();});
 }
 document.getElementById('onlyFull').onchange=draw;
 document.getElementById('q').oninput=draw;
 draw();
+// ?q=銘柄 で開くと、その銘柄を最初から表示する
+const q0=new URLSearchParams(location.search).get('q');
+if(q0){document.getElementById('sq').value=q0;onSearch();}
 </script>
 </body>
 </html>
