@@ -404,6 +404,8 @@ body.land #view-period table { font-size: .74rem; }
 body.land #view-period thead th { padding: 6px 5px; font-size: .68rem; }
 body.land #view-period tbody td { padding: 4px 5px; }
 body.land #view-period td.name { max-width: 110px; }
+  a.pdname { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+  a.pdname:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -3937,6 +3939,28 @@ function pdAt(arr, i) {
   for (let k = Math.min(i, arr.length - 1); k >= 0; k--) if (arr[k] != null) return arr[k];
   return null;
 }
+/* 騰落率の起点・終点用。遡るのは暦日10日まで(連休・売買停止の数日ぶん)。
+   無制限に遡ると、途中が欠けた銘柄で何年も前の値を拾ってしまう
+   (2026-12-18: 日経Dインバ1357 が年初来起点で2024年5月末の月末値=併合前の148円を拾い、約20倍と出た) */
+function pdAtNear(arr, i, maxDays = 10) {
+  const lim = Date.parse(PD_AXIS[Math.min(i, PD_AXIS.length - 1)]) - maxDays * 864e5;
+  for (let k = Math.min(i, arr.length - 1); k >= 0; k--) {
+    if (Date.parse(PD_AXIS[k]) < lim) return null;
+    if (arr[k] != null) return arr[k];
+  }
+  return null;
+}
+
+// 銘柄名を株探の銘柄ページへのリンクにする(本人の指示 2026-12-18)。コード列は従来どおりチャートへ
+function pdNameLink(td, code) {
+  const a = document.createElement("a");
+  a.href = "https://kabutan.jp/stock/?code=" + encodeURIComponent(code);
+  a.target = "_blank"; a.rel = "noopener";
+  a.className = "pdname";
+  a.textContent = td.textContent;
+  td.textContent = "";
+  td.appendChild(a);
+}
 
 function pdSpark(c, si, ei) {
   const vals = [];
@@ -3983,7 +4007,7 @@ function pdTrailVals(c, ei, to) {
   const out = {};
   for (const t of PD_TRAIL) {
     const bi = pdTrailIdx(ei, t);
-    const b = bi < 0 ? null : pdAt(c, bi);
+    const b = bi < 0 ? null : pdAtNear(c, bi);
     out[t.key] = (b && to) ? (to / b - 1) * 100 : null;
   }
   return out;
@@ -4065,7 +4089,7 @@ function pdCompute() {
   let skipped = 0;
   for (const [code, s] of Object.entries(pdData.stocks)) {
     const c = s.c;
-    const from = pdAt(c, si), to = pdAt(c, ei);
+    const from = pdAtNear(c, si), to = pdAtNear(c, ei);
     // 開始日に株価が無い = その時点で未上場。騰落率が出せないので除外する
     if (from == null || to == null || from <= 0) { skipped++; continue; }
     let hi = -Infinity;
@@ -4213,6 +4237,7 @@ function pdRenderAll() {
           else if (col.color) td.className = signCls(v);
           td.textContent = col.fmt ? col.fmt(v, s) : (v == null ? "-" : v);
         }
+        if (col.key === "n") pdNameLink(td, s.code);
         if (ath && col.key === "n") {
           // 半年以上ぶりの更新は、終了日が最新日のときだけ点滅させる(過去の日を選んだときは太字の印だけ)
           td.classList.add("ath-name");
@@ -4472,7 +4497,7 @@ function pgCompute(si, ei) {
     let i0 = -1;
     for (let i = si; i <= ei; i++) if (s.c[i] != null) { i0 = i; break; }
     if (i0 < 0) continue;
-    const from = s.c[i0], to = pdAt(s.c, ei);
+    const from = s.c[i0], to = pdAtNear(s.c, ei);
     if (to == null || !from) continue;
     const chg = (to / from - 1) * 100;
     const b0 = bc ? pdAt(bc, i0) : null, b1 = bc ? pdAt(bc, ei) : null;
@@ -4653,6 +4678,7 @@ function pgRender(si, ei) {
         else if (c.color) td.className = v > 0 ? "up" : v < 0 ? "down" : "flat";
         td.textContent = c.fmt ? c.fmt(v) : (v == null ? "-" : v);
       }
+      if (c.key === "n") pdNameLink(td, r.code);
       tr.appendChild(td);
     }
     frag.appendChild(tr);

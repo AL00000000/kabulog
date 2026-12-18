@@ -257,7 +257,9 @@ def main():
         rows = cache.get(c) or []
         if rows:
             rows = anchor_scale(rows, c, daily_at)
-            fixed[c] = dict(fix_unadjusted([r for r in rows if r[0] < SEAM_MONTH], c))
+            # 崩れの検出は月足の全期間でやってから、つなぎ目より前だけ使う。先に切ると、つなぎ目より後の
+            # 併合(1357 の 2024-12 の 100→1)を見逃し、併合前の値(148円)がそのまま残って年初来が約20倍と出た(2026-12-18)
+            fixed[c] = dict(r for r in fix_unadjusted(rows, c) if r[0] < SEAM_MONTH)
     OUT.mkdir(parents=True, exist_ok=True)
     for k, s in srcs.items():
         st = {}

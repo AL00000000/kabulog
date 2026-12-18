@@ -280,11 +280,13 @@ def main():
               f"long {(LONG / 'sector33.json').stat().st_size / 1e6:.2f}MB", flush=True)
 
     # 期間騰落率(全銘柄)の過去ぶんも同じ日割りで作る。母集団が違うだけで作りは同じ。
-    # 5年キャッシュに無い銘柄はここでは取りに行かない(グループ銘柄ほど重要ではないため)。
+    # 5年キャッシュに無い銘柄も取りに行く(初回だけ。以後はキャッシュ)。
+    # 以前は取りに行かず、ETFを中心に135銘柄が2024-06〜2026-02の株価を持たなかった。
+    # そのせいで画面が何年も前の月末値を起点に拾い、日経Dインバ1357が年初来で約20倍と出た(2026-12-18)
     pd_stocks = fp.load_json(BASE / "docs" / "data_period" / "prices.json", {}).get("stocks") or {}
     old, nodata = {}, 0
     for code in pd_stocks:
-        bars = [b for b in cached_5y(code, fetch=False) if START <= b[0] < split and b[1]]
+        bars = [b for b in cached_5y(code, fetch=True) if START <= b[0] < split and b[1]]
         if not bars:
             nodata += 1
             continue
