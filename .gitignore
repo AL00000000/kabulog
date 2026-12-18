@@ -57,3 +57,9 @@ cache_dtcc/
 
 # 損切り・再in検証(kensho_stoploss)の株価キャッシュ。fetch.pyで再取得可能なので追跡しない
 kensho_stoploss/cache/
+
+# 決算で上げてその後も上げた株: 日足とIRBANKの生HTMLは取り直せるので追跡しない。local/ はログミー本文など公開しないもの
+kessan_jump/cache/bars/
+kessan_jump/cache/ir_raw/
+kessan_jump/local/
+kessan_jump/cache/*.log

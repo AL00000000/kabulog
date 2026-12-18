@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>決算で上げてその後も上げた株</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--soft:light-dark(#f4f6f8,#16202b);--hit:light-dark(#fff4d6,#3a3112)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{background:var(--band);color:#fff;padding-top:24px;padding-bottom:18px}
+.top h1{margin:0;font-weight:900;font-size:clamp(24px,4.2vw,38px);line-height:1.15}
+.top p{margin:8px 0 0;color:#c9d6e4;font-size:13.5px;max-width:70em}
+.wrap{max-width:1320px;margin:0 auto}
+.main{padding-block:16px 40px}
+h2{font-size:18px;font-weight:900;margin:22px 0 8px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;font-size:13.5px}
+.ctrl select{font:inherit;font-size:13.5px;padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);min-height:32px}
+#upd,.cnt{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:auto;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;vertical-align:top}
+th{background:var(--soft);font-weight:700;font-size:12.5px;position:sticky;top:0}
+td.l,th.l{text-align:left}
+td.nm{white-space:normal;min-width:130px;max-width:200px}
+td.tt{white-space:normal;min-width:180px;max-width:260px;font-size:12.5px;color:var(--mute)}
+td.mt{white-space:normal;min-width:260px;max-width:460px;text-align:left;font-size:12.5px}
+td.mt a{display:inline-block;margin:0 8px 2px 0}
+td.mt .why{display:block;color:var(--ink);margin-top:3px}
+tbody tr:last-child td{border-bottom:0}
+tr.recent td{background:var(--hit)}
+.up{color:var(--up);font-weight:700}.dn{color:var(--down);font-weight:700}
+.cd{color:var(--mute);font-size:12px;margin-left:6px}
+.st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:4px;padding:0 6px}
+.st.ok{background:light-dark(#fde2e4,#4a1d22);color:var(--up)}
+.st.ng{background:var(--soft);color:var(--mute)}
+.st.wt{background:light-dark(#e3edfb,#18304d);color:var(--down)}
+a{color:inherit}
+.how{font-size:12px;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);line-height:1.75;margin:18px 0 0}
+.note b{color:var(--ink)}
+#years td:first-child{font-weight:700}
+#years tr{cursor:pointer}
+#years tr[aria-current=true] td{background:var(--hit)}
+</style></head>
+<body>
+<header class="top band"><div class="wrap">
+<h1>決算で上げて、その後も上げた株</h1>
+<p>決算で<b>+10%以上</b>上げた銘柄のうち、その反応日の終値から<b>3か月後（次の決算の前まで）</b>にさらに<b>+20%以上</b>上がっていた銘柄。2013年11月から。毎営業日 16:30 に新しい決算の分を足し、+10%以上の銘柄が出た日に株ログのタブに NEW が付きます。</p>
+</div></header>
+<main class="main band"><div class="wrap">
+<div class="ctrl"><span id="upd">読み込み中…</span></div>
+
+<h2>一覧</h2>
+<div class="ctrl">
+  <label>表示 <select id="fst">
+    <option value="達成">+20%以上（達成）</option>
+    <option value="判定待ち">判定待ち（3か月がまだ来ていない）</option>
+    <option value="未達">+20%に届かなかった</option>
+    <option value="">すべて（決算で+10%以上）</option>
+  </select></label>
+  <label>年 <select id="fy"><option value="">全期間</option></select></label>
+  <label>並び <select id="fs">
+    <option value="date">反応日の新しい順</option>
+    <option value="r2">判定日の騰落率の高い順</option>
+    <option value="r1">決算の反応の大きい順</option>
+    <option value="now">反応日から今までの高い順</option>
+  </select></label>
+  <span class="cnt" id="cnt"></span>
+</div>
+<div class="scroll"><table>
+<thead><tr><th class="l">反応日</th><th class="l">銘柄</th><th class="l">決算（発表日時）</th><th>①決算の反応</th><th>20日平均<br>売買代金</th><th class="l">判定日</th><th>②判定日まで</th><th>期間中の<br>最高（終値）</th><th>反応日→<br>今</th><th class="l">結果</th><th class="l">決算の資料・きっかけ</th></tr></thead>
+<tbody id="list"></tbody></table></div>
+<p class="how">黄色の行は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は資料と書き起こしを読んで、長い上昇につながったと思われる文言を Claude が抜き出したもの（推測を含みます）。</p>
+
+<h2>年ごとの件数</h2>
+<div class="scroll"><table id="years">
+<thead><tr><th class="l">年</th><th>決算で+10%以上</th><th>判定済み</th><th>+20%以上（達成）</th><th>達成の割合</th><th>判定待ち</th></tr></thead>
+<tbody></tbody></table></div>
+<p class="how">年の行を押すと、上の一覧がその年だけになります。年は反応日の年。</p>
+
+<p class="note">
+<b>①決算の反応</b>：決算発表の直前の終値 → 反応日の終値。反応日は、発表が東証の大引け前（2024年11月4日までは15:00、それ以降は15:30）なら当日、大引け以降なら翌営業日。決算は「決算短信」だけを数え、業績修正だけの日は入れていません。<br>
+<b>母集団</b>：反応日の前の20営業日の平均売買代金（終値×出来高）が30億円以上。<br>
+<b>②判定日まで</b>：反応日の終値 → 判定日の終値。判定日は「反応日のちょうど3か月後（休場なら次の営業日）」と「次の決算の反応日の前の営業日」の早いほう。<b>判定日の1日の終値だけ</b>で見るので、途中で+20%を超えても判定日に戻していれば未達です（期間中の最高は参考に表示）。<br>
+<b>取得元</b>：決算短信の提出日時は IRBANK の銘柄別の開示一覧（2013年11月より前は残っていないため、この一覧も2013年11月から）、毎日の分は株探の開示一覧。株価は Yahoo!ファイナンスの日足（株式分割は調整済み、配当は含まない）。<br>
+<b>限界</b>：<b>今も上場している銘柄だけ</b>です（上場廃止した銘柄は株価が取れず入っていません）。過去分は「+10%以上上げた日がある銘柄」を株価から先に絞り、その銘柄の開示一覧を取って決算の日か確かめています。
+</p>
+</div></main>
+<script>
+(function () {
+  'use strict';
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const pc = (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  const md = (d) => d ? d.slice(0, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : '—';
+  const fst = document.getElementById('fst'), fy = document.getElementById('fy'), fs = document.getElementById('fs');
+  let rows = [], MAT = {};
+  const today = new Date();
+  const recent = (d) => (today - new Date(d + 'T00:00:00+09:00')) / 864e5 <= 7;
+
+  function cell(tr, v, cls) { const td = el('td', cls); if (v instanceof Node) td.append(v); else td.textContent = v; tr.append(td); return td; }
+  function num(v) { const s = el('span', v == null ? '' : v >= 0 ? 'up' : 'dn', pc(v)); return s; }
+
+  function list() {
+    const st = fst.value, y = fy.value;
+    let xs = rows.filter((r) => (!st || r.status === st) && (!y || r.react.slice(0, 4) === y));
+    const k = fs.value;
+    if (k === 'r2') xs = xs.slice().sort((a, b) => (b.r2 ?? -1e9) - (a.r2 ?? -1e9));
+    else if (k === 'r1') xs = xs.slice().sort((a, b) => b.r1 - a.r1);
+    else if (k === 'now') xs = xs.slice().sort((a, b) => b.now - a.now);
+    document.getElementById('cnt').textContent = xs.length + '件';
+    const tb = document.getElementById('list'); tb.replaceChildren();
+    for (const r of xs) {
+      const tr = el('tr'); if (recent(r.react)) tr.className = 'recent';
+      cell(tr, md(r.react), 'l');
+      const nm = el('td', 'l nm'); const a = el('a', null, r.name); a.href = 'https://kabutan.jp/stock/?code=' + r.code; a.target = '_blank'; a.rel = 'noopener';
+      nm.append(a, el('span', 'cd', r.code)); tr.append(nm);
+      cell(tr, r.title.replace(/〔.*?〕|\[.*?\]|\(連結\)|（連結）|\(非連結\)/g, '') + '（' + md(r.ann.slice(0, 10)) + ' ' + r.ann.slice(11, 16) + '）', 'tt');
+      const c1 = cell(tr, num(r.r1)); c1.title = r.prev + '円 → ' + r.close + '円';
+      cell(tr, r.val.toFixed(1) + '億円');
+      cell(tr, r.end ? md(r.end) + '（' + r.reason + '）' : '〜' + md(r.e3), 'l');
+      cell(tr, num(r.r2));
+      cell(tr, num(r.maxr));
+      const cn = cell(tr, num(r.now)); cn.title = r.last_date + ' 終値 ' + r.last + '円';
+      const s = el('span', 'st ' + (r.status === '達成' ? 'ok' : r.status === '未達' ? 'ng' : 'wt'), r.status === '達成' ? '+20%以上' : r.status);
+      cell(tr, s, 'l');
+      const mt = el('td', 'mt'); const m = MAT[r.code + '|' + r.react];
+      if (m) {
+        for (const [t, u] of (m.docs || [])) { const x = el('a', null, '📄' + t); x.href = u; x.target = '_blank'; x.rel = 'noopener'; mt.append(x); }
+        for (const [t, u] of (m.logmi || [])) { const x = el('a', null, '🎤ログミー：' + t); x.href = u; x.target = '_blank'; x.rel = 'noopener'; mt.append(x); }
+        if (m.why) mt.append(el('span', 'why', '💡' + m.why));
+      }
+      tr.append(mt);
+      tb.append(tr);
+    }
+  }
+
+  function years() {
+    const g = {};
+    for (const r of rows) { const y = r.react.slice(0, 4); (g[y] ||= { n: 0, d: 0, ok: 0, w: 0 }); g[y].n++; if (r.status === '判定待ち') g[y].w++; else { g[y].d++; if (r.status === '達成') g[y].ok++; } }
+    const tb = document.querySelector('#years tbody'); tb.replaceChildren();
+    const ys = Object.keys(g).sort().reverse();
+    let T = { n: 0, d: 0, ok: 0, w: 0 };
+    for (const y of ys) {
+      const v = g[y]; T.n += v.n; T.d += v.d; T.ok += v.ok; T.w += v.w;
+      const tr = el('tr'); tr.dataset.y = y; tr.tabIndex = 0;
+      [y, v.n, v.d, v.ok, v.d ? (v.ok / v.d * 100).toFixed(1) + '%' : '—', v.w].forEach((x, i) => cell(tr, String(x), i ? '' : 'l'));
+      tr.onclick = tr.onkeydown = (e) => { if (e.type === 'keydown' && e.key !== 'Enter') return; fy.value = fy.value === y ? '' : y; mark(); list(); };
+      tb.append(tr);
+    }
+    const tr = el('tr'); ['合計', T.n, T.d, T.ok, T.d ? (T.ok / T.d * 100).toFixed(1) + '%' : '—', T.w].forEach((x, i) => cell(tr, String(x), i ? '' : 'l')); tb.append(tr);
+    for (const y of ys) fy.append(new Option(y + '年', y));
+  }
+  function mark() { document.querySelectorAll('#years tr[data-y]').forEach((t) => t.setAttribute('aria-current', t.dataset.y === fy.value)); }
+
+  fetch('./data_kessanjump/data.json?t=' + Date.now()).then((r) => r.json()).then((d) => {
+    rows = d.rows; MAT = d.materials || {};
+    document.getElementById('upd').textContent = '株価は ' + md(d.last_bar) + ' の終値まで・最終更新 ' + d.updated;
+    years(); list();
+  }).catch(() => { document.getElementById('upd').textContent = 'データを読み込めませんでした'; });
+  [fst, fy, fs].forEach((x) => x.addEventListener('change', () => { mark(); list(); }));
+})();
+</script>
+</body></html>
