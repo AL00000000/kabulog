@@ -44,6 +44,28 @@ a{color:inherit}
 #years td:first-child{font-weight:700}
 #years tr{cursor:pointer}
 #years tr[aria-current=true] td{background:var(--hit)}
+.cards{display:grid;gap:14px}
+.card{border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.card.recent{box-shadow:inset 4px 0 0 #e0a800}
+.chd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--rule)}
+.chd .nm{font-size:17px;font-weight:900}
+.chd .rd{color:var(--mute);font-size:13px}
+.cbody{display:grid;grid-template-columns:minmax(250px,330px) 1fr;gap:0}
+.nums{padding:10px 14px;border-right:1px solid var(--rule);font-size:13.5px;font-variant-numeric:tabular-nums}
+.nums dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.nums dt{color:var(--mute)}
+.nums dd{margin:0;text-align:right}
+.mats{padding:10px 16px;font-size:14px;line-height:1.75}
+.mats .why{font-size:15px;font-weight:700;margin:0 0 6px}
+.mats .why.none{font-weight:400;color:var(--mute)}
+.mats .tags{margin:0 0 8px}
+.mats .tag{display:inline-block;font-size:11.5px;border:1px solid var(--rule);border-radius:999px;padding:0 8px;margin:0 4px 4px 0;color:var(--mute)}
+.mats ul{margin:4px 0 8px;padding-left:1.2em}
+.mats .ev{color:var(--mute);font-size:13px}
+.mats .nt{color:var(--mute);font-size:12.5px;margin:4px 0 8px}
+.mats h3{font-size:12.5px;color:var(--mute);margin:8px 0 2px;font-weight:700}
+.mats a{word-break:break-all}
+@media (max-width:720px){.cbody{grid-template-columns:1fr}.nums{border-right:0;border-bottom:1px solid var(--rule)}}
 </style></head>
 <body>
 <header class="top band"><div class="wrap">
@@ -70,10 +92,8 @@ a{color:inherit}
   </select></label>
   <span class="cnt" id="cnt"></span>
 </div>
-<div class="scroll"><table>
-<thead><tr><th class="l">反応日</th><th class="l">銘柄</th><th class="l">決算（発表日時）</th><th>①決算の反応</th><th>20日平均<br>売買代金</th><th class="l">判定日</th><th>②判定日まで</th><th>期間中の<br>最高（終値）</th><th>反応日→<br>今</th><th class="l">結果</th><th class="l">決算の資料・きっかけ</th></tr></thead>
-<tbody id="list"></tbody></table></div>
-<p class="how">黄色の行は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は決算と同じ日の資料（とログミーの書き起こし）を前回の決算の資料と読み比べ、新しく出た情報を Claude が一言にまとめたもの。いまは2023年12月以降の+20%達成分とHENNGEだけ。市場予想（コンセンサス）とは比べていないので、資料に書いてあっても株価がそれで上がったとは限りません。確度「低」は資料から目立つ新情報が見つからなかったもの。</p>
+<div id="list" class="cards"></div>
+<p class="how">黄色の札は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は決算と同じ日の資料（とログミーの書き起こし）を前回の決算の資料と読み比べ、新しく出た情報を Claude が一言にまとめたもの。いまは2023年12月以降の+20%達成分とHENNGEだけ。市場予想（コンセンサス）とは比べていないので、資料に書いてあっても株価がそれで上がったとは限りません。確度「低」は資料から目立つ新情報が見つからなかったもの。</p>
 
 <h2>年ごとの件数</h2>
 <div class="scroll"><table id="years">
@@ -103,6 +123,7 @@ a{color:inherit}
   function cell(tr, v, cls) { const td = el('td', cls); if (v instanceof Node) td.append(v); else td.textContent = v; tr.append(td); return td; }
   function num(v) { const s = el('span', v == null ? '' : v >= 0 ? 'up' : 'dn', pc(v)); return s; }
 
+  function link(t, u) { const x = el('a', null, t); x.href = u; x.target = '_blank'; x.rel = 'noopener'; return x; }
   function list() {
     const st = fst.value, y = fy.value;
     let xs = rows.filter((r) => (!st || r.status === st) && (!y || r.react.slice(0, 4) === y));
@@ -111,29 +132,49 @@ a{color:inherit}
     else if (k === 'r1') xs = xs.slice().sort((a, b) => b.r1 - a.r1);
     else if (k === 'now') xs = xs.slice().sort((a, b) => b.now - a.now);
     document.getElementById('cnt').textContent = xs.length + '件';
-    const tb = document.getElementById('list'); tb.replaceChildren();
+    const box = document.getElementById('list'); box.replaceChildren();
     for (const r of xs) {
-      const tr = el('tr'); if (recent(r.react)) tr.className = 'recent';
-      cell(tr, md(r.react), 'l');
-      const nm = el('td', 'l nm'); const a = el('a', null, r.name); a.href = 'https://kabutan.jp/stock/?code=' + r.code; a.target = '_blank'; a.rel = 'noopener';
-      nm.append(a, el('span', 'cd', r.code)); tr.append(nm);
-      cell(tr, r.title.replace(/〔.*?〕|\[.*?\]|\(連結\)|（連結）|\(非連結\)/g, '') + '（' + md(r.ann.slice(0, 10)) + ' ' + r.ann.slice(11, 16) + '）', 'tt');
-      const c1 = cell(tr, num(r.r1)); c1.title = r.prev + '円 → ' + r.close + '円';
-      cell(tr, r.val.toFixed(1) + '億円');
-      cell(tr, r.end ? md(r.end) + '（' + r.reason + '）' : '〜' + md(r.e3), 'l');
-      cell(tr, num(r.r2));
-      cell(tr, num(r.maxr));
-      const cn = cell(tr, num(r.now)); cn.title = r.last_date + ' 終値 ' + r.last + '円';
-      const s = el('span', 'st ' + (r.status === '達成' ? 'ok' : r.status === '未達' ? 'ng' : 'wt'), r.status === '達成' ? '+20%以上' : r.status);
-      cell(tr, s, 'l');
-      const mt = el('td', 'mt'); const m = MAT[r.code + '|' + r.react];
-      if (m) {
-        for (const [t, u] of (m.docs || [])) { const x = el('a', null, '📄' + t); x.href = u; x.target = '_blank'; x.rel = 'noopener'; mt.append(x); }
-        for (const [t, u] of (m.logmi || [])) { const x = el('a', null, '🎤ログミー：' + t); x.href = u; x.target = '_blank'; x.rel = 'noopener'; mt.append(x); }
-        if (m.why) mt.append(el('span', 'why', '💡' + m.why + (m.conf ? '（確度：' + m.conf + '）' : '')));
+      const card = el('article', 'card' + (recent(r.react) ? ' recent' : ''));
+      const hd = el('div', 'chd');
+      const nm = el('span', 'nm'); nm.append(link(r.name, 'https://kabutan.jp/stock/?code=' + r.code)); hd.append(nm, el('span', 'cd', r.code));
+      hd.append(el('span', 'st ' + (r.status === '達成' ? 'ok' : r.status === '未達' ? 'ng' : 'wt'), r.status === '達成' ? '+20%以上' : r.status));
+      hd.append(el('span', 'rd', '反応日 ' + md(r.react)));
+      card.append(hd);
+      const body = el('div', 'cbody');
+      const nums = el('div', 'nums'); const dl = el('dl');
+      const row = (k, v) => { dl.append(el('dt', null, k)); const d = el('dd'); if (v instanceof Node) d.append(v); else d.textContent = v; dl.append(d); };
+      row('決算', r.title.replace(/〔.*?〕|\[.*?\]|\(連結\)|（連結）|\(非連結\)/g, ''));
+      row('発表', md(r.ann.slice(0, 10)) + ' ' + r.ann.slice(11, 16));
+      row('①決算の反応', num(r.r1));
+      row('　株価', r.prev.toLocaleString('ja-JP') + '円 → ' + r.close.toLocaleString('ja-JP') + '円');
+      row('20日平均売買代金', r.val.toFixed(1) + '億円');
+      row('判定日', r.end ? md(r.end) + '（' + r.reason + '）' : '〜' + md(r.e3));
+      row('②判定日まで', num(r.r2));
+      row('期間中の最高', num(r.maxr));
+      row('反応日→今', num(r.now));
+      row('　今の株価', r.last.toLocaleString('ja-JP') + '円（' + md(r.last_date) + '）');
+      nums.append(dl); body.append(nums);
+      const mt = el('div', 'mats'); const m = MAT[r.code + '|' + r.react] || {};
+      if (m.why) {
+        mt.append(el('p', 'why', '💡 ' + m.why));
+        const tg = el('div', 'tags');
+        if (m.conf) tg.append(el('span', 'tag', '確度：' + m.conf));
+        for (const t of (m.briefing || [])) tg.append(el('span', 'tag', '説明会：' + t));
+        for (const t of (m.kind || [])) tg.append(el('span', 'tag', t));
+        mt.append(tg);
+        if (m.evidence && m.evidence.length) { mt.append(el('h3', null, '資料の文言')); const ul = el('ul'); for (const e of m.evidence) ul.append(el('li', 'ev', '「' + e + '」')); mt.append(ul); }
+        if (m.note) mt.append(el('p', 'nt', '注意：' + m.note));
+      } else {
+        mt.append(el('p', 'why none', r.status === '達成' ? 'きっかけはまだ読んでいません' : '（きっかけは+20%達成分だけ読んでいます）'));
       }
-      tr.append(mt);
-      tb.append(tr);
+      if ((m.docs || []).length || (m.logmi || []).length) {
+        mt.append(el('h3', null, '決算の日の資料'));
+        const ul = el('ul');
+        for (const [t, u] of (m.docs || [])) { const li = el('li'); li.append(link('📄 ' + t, u)); ul.append(li); }
+        for (const [t, u] of (m.logmi || [])) { const li = el('li'); li.append(link('🎤 ログミー：' + t, u)); ul.append(li); }
+        mt.append(ul);
+      }
+      body.append(mt); card.append(body); box.append(card);
     }
   }
 
