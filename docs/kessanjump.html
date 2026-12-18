@@ -73,7 +73,7 @@ a{color:inherit}
 <div class="scroll"><table>
 <thead><tr><th class="l">反応日</th><th class="l">銘柄</th><th class="l">決算（発表日時）</th><th>①決算の反応</th><th>20日平均<br>売買代金</th><th class="l">判定日</th><th>②判定日まで</th><th>期間中の<br>最高（終値）</th><th>反応日→<br>今</th><th class="l">結果</th><th class="l">決算の資料・きっかけ</th></tr></thead>
 <tbody id="list"></tbody></table></div>
-<p class="how">黄色の行は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は資料と書き起こしを読んで、長い上昇につながったと思われる文言を Claude が抜き出したもの（推測を含みます）。</p>
+<p class="how">黄色の行は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は決算と同じ日の資料（とログミーの書き起こし）を前回の決算の資料と読み比べ、新しく出た情報を Claude が一言にまとめたもの。いまは2023年12月以降の+20%達成分とHENNGEだけ。市場予想（コンセンサス）とは比べていないので、資料に書いてあっても株価がそれで上がったとは限りません。確度「低」は資料から目立つ新情報が見つからなかったもの。</p>
 
 <h2>年ごとの件数</h2>
 <div class="scroll"><table id="years">
@@ -130,7 +130,7 @@ a{color:inherit}
       if (m) {
         for (const [t, u] of (m.docs || [])) { const x = el('a', null, '📄' + t); x.href = u; x.target = '_blank'; x.rel = 'noopener'; mt.append(x); }
         for (const [t, u] of (m.logmi || [])) { const x = el('a', null, '🎤ログミー：' + t); x.href = u; x.target = '_blank'; x.rel = 'noopener'; mt.append(x); }
-        if (m.why) mt.append(el('span', 'why', '💡' + m.why));
+        if (m.why) mt.append(el('span', 'why', '💡' + m.why + (m.conf ? '（確度：' + m.conf + '）' : '')));
       }
       tr.append(mt);
       tb.append(tr);
