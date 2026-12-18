@@ -317,11 +317,16 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
   color: var(--muted); font-size: .78rem; padding: 2px 4px 10px;
 }
 .embed-note a { color: var(--accent); }
+.enote-short { display: none; }
 @media (max-width: 720px) {
   .embed { height: calc(100vh - 210px); }
   /* 注目銘柄はスマホでは画面いっぱいの高さにして、表の中だけで縦横スクロールできるようにする */
   #view-bottomup .embed { height: calc(100svh - 12px); min-height: 480px; border-radius: 8px; }
   #view-bottomup .embed-note { font-size: .72rem; padding-bottom: 6px; }
+  /* 損切り・再in：説明はページ冒頭と同じなので短くし、ページを画面いっぱいに */
+  #view-kenshostoploss .enote-long { display: none; }
+  #view-kenshostoploss .enote-short { display: inline; }
+  #view-kenshostoploss .embed { height: calc(100svh - 40px); min-height: 480px; border-radius: 8px; }
 }
 #g6Tbl tr.late td, #pdTbl tr.late td { background: #2a230f66; }
 .ipo-badge { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: .68rem; color: var(--new); border: 1px solid var(--new); white-space: nowrap; }
@@ -1493,7 +1498,7 @@ body.land #view-period td.name { max-width: 110px; }
   </div>
 
   <div id="view-kenshostoploss" hidden>
-    <div class="embed-note">「買ってからの高値から<b>15%・25%・40%</b>下がったら売り、20日高値更新で買い直す」ルールが持ち続けより成績がよくなるかを、2025年9月に新高値を抜けたキオクシア、年初来上位の半導体12銘柄とイビデン、半導体関連96銘柄、過去の大相場（海運3社・三菱重工・フジクラ・5大商社）、一過性大相場銘柄（エムスリー・木徳神糧・さくらインターネット・テラドローン・アストロスケール・ユニチカ・メタプラネット）で検証。一過性大相場では15%ルールが現在まで含めて全銘柄で持ち続けを上回った。キオクシアは結果論で持ち続け7.9倍→15%ルール21.3倍だが、<b>天井の時点ではどのルールも持ち続けに負けていた</b>。下落幅をボラティリティに比例させる仮説も検証したが改善せず。持ち続けより良かった所は金色（勝ち幅で4段階）（2026-12-17掲載、自動更新なし） — <a href="./kensho_stoploss.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <div class="embed-note"><span class="enote-short">損切り・再inルールの検証（2026-12-17掲載、自動更新なし。要旨は下のページ冒頭）</span><span class="enote-long">「買ってからの高値から<b>15%・25%・40%</b>下がったら売り、20日高値更新で買い直す」ルールが持ち続けより成績がよくなるかを、2025年9月に新高値を抜けたキオクシア、年初来上位の半導体12銘柄とイビデン、半導体関連96銘柄、過去の大相場（海運3社・三菱重工・フジクラ・5大商社）、一過性大相場銘柄（エムスリー・木徳神糧・さくらインターネット・テラドローン・アストロスケール・ユニチカ・メタプラネット）で検証。一過性大相場では15%ルールが現在まで含めて全銘柄で持ち続けを上回った。キオクシアは結果論で持ち続け7.9倍→15%ルール21.3倍だが、<b>天井の時点ではどのルールも持ち続けに負けていた</b>。下落幅をボラティリティに比例させる仮説も検証したが改善せず。持ち続けより良かった所は金色（勝ち幅で4段階）（2026-12-17掲載、自動更新なし）</span> — <a href="./kensho_stoploss.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="損切り・再inルールは持ち続けに勝てるか — 仮説検証レポート" data-src="./kensho_stoploss.html" loading="lazy"></iframe>
   </div>
 

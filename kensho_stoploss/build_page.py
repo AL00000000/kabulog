@@ -34,6 +34,59 @@ details.fold{margin:10px 0;border:1px solid var(--line);border-radius:6px;paddin
 blockquote.req{margin:10px 0;padding:10px 16px;border-left:3px solid var(--teal);background:var(--surface);color:var(--ink);font-size:14px}
 .tr{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-2)}
 tr.sep td{border-top:2px solid var(--line)}
+td.trd{text-align:left;white-space:normal;min-width:300px}
+/* ---- 表：左端の列を固定し、横スクロールできることを影で示す ---- */
+.scroll{position:relative;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(90deg,var(--surface) 30%,transparent) left/24px 100% no-repeat local,
+             linear-gradient(270deg,var(--surface) 30%,transparent) right/24px 100% no-repeat local,
+             radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.55),transparent) right/12px 100% no-repeat scroll,
+             var(--surface)}
+.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+.scroll th:first-child{background:var(--surface-2);z-index:2}
+.scroll tr.hl td:first-child{background:var(--band)}
+.scroll tr.sep td[colspan]{position:static;box-shadow:none}
+details.fold>summary{list-style:none;display:flex;align-items:baseline;gap:8px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"＋";margin-left:auto;color:var(--brass);font-family:"IBM Plex Mono",monospace;font-weight:600}
+details.fold[open]>summary::after{content:"−"}
+/* ---- スマホ ---- */
+@media (max-width:620px){
+  body{font-size:14.5px;line-height:1.8}
+  .wrap{padding:0 14px 40px}
+  header.top{padding:14px 0 18px;margin-bottom:24px}
+  .eyebrow{font-size:10.5px;letter-spacing:.08em;margin-bottom:10px}
+  h1{font-size:24px}
+  p.sub{font-size:13.5px;line-height:1.75;margin-top:12px}
+  .cards{grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 6px}
+  .card{padding:12px 12px 10px}
+  .card .lbl{font-size:11px;min-height:0;line-height:1.5}
+  .card .big{font-size:23px;margin-top:6px}
+  .card .big span{font-size:14px!important}
+  .card .foot{font-size:10.5px;line-height:1.5}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:14px 0 4px;font-size:11px}
+  .lg b{min-width:0;width:74px;flex:none;padding:2px 4px;font-size:10.5px}
+  section{margin-top:36px}
+  h2{font-size:18px;padding-bottom:8px}
+  h3{font-size:15px;margin:22px 0 8px}
+  li{font-size:13.5px}
+  .small{font-size:12.5px}
+  blockquote.req{padding:8px 12px;font-size:13.5px}
+  details.fold{padding:0 12px}
+  details.fold>summary{padding:12px 0;font-size:14.5px;line-height:1.5}
+  .scroll{margin:12px -14px;border-left:0;border-right:0;border-radius:0}
+  table{font-size:12.5px}
+  th,td{padding:7px 8px}
+  th{font-size:10.5px;letter-spacing:0;white-space:normal;min-width:4.8em;vertical-align:bottom}
+  td:first-child,th:first-child{min-width:7.5em;max-width:10.5em;font-size:12px;line-height:1.5}
+  th{min-width:5.5em}
+  span.sub{font-size:10.5px}
+  td.trd{min-width:240px;font-size:11px}
+  .tr{font-size:11px}
+  .cv{padding:12px 14px}
+  .cv h4{font-size:14px;line-height:1.55}
+  .cv p{font-size:13px}
+  footer{font-size:11.5px;margin-top:44px}
+}
 '''
 
 
@@ -127,7 +180,7 @@ def jun_table(c, nm):
     for i, lab in enumerate(R3):
         b, f = J[c]['buy'][i], J[c]['flat'][i]
         rows.append(f'<tr><td>{lab}で売り</td>{cell(b["x"], h[0], sub=f" （{pc(b["x"]-1, True)}）")}<td class="n">{pc(b["dd"])}</td>'
-                    f'{cell(f["x"], h[0])}<td style="text-align:left">{trades_html(b["trades"])}</td></tr>')
+                    f'{cell(f["x"], h[0])}<td class="trd">{trades_html(b["trades"])}</td></tr>')
     return f'<h3>{nm}（6/23の寄り {J[c]["px"]:,.0f}円）</h3>' + table(th('ルール', '6/23に買った場合', '最大下落', '6/23は買わず、20日高値更新の合図で買った場合', '売買（6/23に買った場合）'), rows)
 
 
