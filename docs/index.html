@@ -323,7 +323,8 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
   #view-bottomup .embed { height: calc(100svh - 12px); min-height: 480px; border-radius: 8px; }
   #view-bottomup .embed-note { font-size: .72rem; padding-bottom: 6px; }
 }
-#g6Tbl tr.late td { background: #2a230f66; }
+#g6Tbl tr.late td, #pdTbl tr.late td { background: #2a230f66; }
+.ipo-badge { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: .68rem; color: var(--new); border: 1px solid var(--new); white-space: nowrap; }
 #g6Tbl tr.late td:last-child { color: var(--new); font-weight: 600; }
 .lateNote { color: var(--new); }
 #nhFollow { background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
@@ -993,8 +994,8 @@ body.land #view-period td.name { max-width: 110px; }
         「対TOPIX」= 同じ期間の<b>TOPIX(指数そのもの)</b>の騰落率を引いた超過リターン。<b>株価も指数も配当を含まない価格ベース</b>なので、3月末・9月末の権利落ちは両方が同じように下がって相殺されます。地合いぶんを除いてどれだけ強かったかを見るための列です。「期間高値」は開始日〜終了日の終値ベースの最高値、「高値比」は終値がそこからどれだけ下がったか(0%なら期間の最高値で引けている)、「最大上昇率」は開始日から期間高値までの上昇率です。<b>高値比が大きくマイナスの銘柄は、期間中に急騰したあと大きく戻している</b>ことを意味します。<br>
         「平均売買代金」は直近20営業日の平均(終値×出来高)。小型株のノイズを外すため<b>既定で30億円以上に絞っています</b>(「すべて」で全銘柄、「100億円以上」でさらに絞り込み。同じボタンをもう一度押すと30億円に戻ります)。「代金順位」は最新営業日の売買代金ランキング順位で、空欄は現在500位圏外の銘柄です。<br>
         「1週間騰落率」〜「1年騰落率」は<b>終了日の終値</b>を、その1週間・1か月・3か月・6か月・1年前(休場日ならその前の営業日)の終値と比べたものです。開始日には関係しません。その時点で上場していない銘柄は「-」です。<br>
-        <b>2024年6月19日より前は月末の終値だけ</b>を持っています（開始日の一覧に「（月末）」と付く日）。日足は2024年6月19日以降だけです。期間の「1月1日・7月1日から」は、その前の営業日（12月末・6月末）の終値を起点にした騰落率です。銘柄はYahoo Financeの月足で、1999年5月が最古です（それより前に上場した銘柄も1999年5月から）。<b>今ある銘柄だけ</b>なので、途中で上場廃止になった銘柄は入っていません（生き残った銘柄だけの成績になり、古い起点ほど平均は良く見えます）。指数は、日経平均は指数そのもの、<b>TOPIXは2008年1月から</b>ダイワ上場投信TOPIX（1305）、<b>グロース250は2018年1月から</b>マザーズETF（2516）の値動きで代用しています（2024年6月19日の指数値に水準をそろえた値。信託報酬ぶん年0.1%前後低めに出ます）。それより前は「-」です。月末ぶんにかかる期間では、期間高値・高値比・最大上昇率・グラフは月末の終値だけで計算します。<br>
-        <b>開始日より前に上場していない銘柄・その日の株価が取れない銘柄は除外されます。</b>列見出しクリックで並び替えできます(既定は騰落率の降順)。「表示する列」で列ごとに表示/非表示を切り替えられ、設定はこのブラウザに保存されて次回も反映されます。</div>
+        <b>2024年6月19日より前は月末の終値だけ</b>を持っています（開始日の一覧に「（月末）」と付く日）。日足は2024年6月19日以降だけです。期間の「1月1日・7月1日から」は、その前の営業日（12月末・6月末）の終値を起点にした騰落率です。銘柄はYahoo Financeの月足で、1999年5月が最古です（それより前に上場した銘柄も1999年5月から）。<b>今ある銘柄だけ</b>なので、途中で上場廃止になった銘柄は入っていません（生き残った銘柄だけの成績になり、古い起点ほど平均は良く見えます）。<b>開始日より後に上場した銘柄</b>は、<b>上場初日の終値</b>を起点にして表にもカードの集計にも含め、行を<span class="lateNote">黄色</span>にして「○年○月上場」と付けています（上場日はYahoo!ファイナンスの上場年月日。株価が上場日から残っていない銘柄は起点が分からないので除外のまま）。指数は、日経平均は指数そのもの、<b>TOPIXは2008年1月から</b>ダイワ上場投信TOPIX（1305）、<b>グロース250は2018年1月から</b>マザーズETF（2516）の値動きで代用しています（2024年6月19日の指数値に水準をそろえた値。信託報酬ぶん年0.1%前後低めに出ます）。それより前は「-」です。月末ぶんにかかる期間では、期間高値・高値比・最大上昇率・グラフは月末の終値だけで計算します。<br>
+        <b>開始日の株価が取れない銘柄（上場日が分からない・データが途中から）は除外されます。</b>列見出しクリックで並び替えできます(既定は騰落率の降順)。「表示する列」で列ごとに表示/非表示を切り替えられ、設定はこのブラウザに保存されて次回も反映されます。</div>
       </div>
     </div>
 
@@ -4083,6 +4084,7 @@ function pdBenchChg(si, ei) {
   return out;
 }
 
+let PD_IPO = {};   // {code: [上場日, 上場初日の終値 or null(日足の最初の値)]}
 function pdCompute() {
   const si = pdIdx(document.getElementById("pdFromSel"));
   const ei = pdIdx(document.getElementById("pdToSel"));
@@ -4091,19 +4093,33 @@ function pdCompute() {
   const bench = pdBenchChg(si, ei);
   const topix = bench["0010"] ? bench["0010"].chg : null;
   const rows = [];
-  let skipped = 0;
+  let skipped = 0, nIpo = 0;
   for (const [code, s] of Object.entries(pdData.stocks)) {
     const c = s.c;
-    const from = pdAtNear(c, si), to = pdAtNear(c, ei);
-    // 開始日に株価が無い = その時点で未上場。騰落率が出せないので除外する
+    let from = pdAtNear(c, si), ipo = null;
+    const to = pdAtNear(c, ei);
+    // 開始日より後に上場した銘柄は、上場初日の終値を起点にして含める(本人の指示 2026-12-18)。
+    // 上場日は Yahoo!ファイナンスの上場年月日。株価が上場日から揃っていない銘柄は分からないので除外のまま
+    if (from == null && PD_IPO[code]) {
+      const [L, close] = PD_IPO[code];
+      if (L > PD_AXIS[si] && L <= PD_AXIS[ei]) {
+        if (close != null) { from = close; ipo = L; }
+        else {
+          const k = PD_AXIS.findIndex(d => d >= L);
+          if (k > si && k <= ei && c[k] != null && Date.parse(PD_AXIS[k]) - Date.parse(L) <= 5 * 864e5) { from = c[k]; ipo = L; }
+        }
+      }
+    }
+    // 開始日に株価が無い = その時点で未上場(上場日が分からない)。騰落率が出せないので除外する
     if (from == null || to == null || from <= 0) { skipped++; continue; }
-    let hi = -Infinity;
+    if (ipo) nIpo++;
+    let hi = ipo ? from : -Infinity;
     for (let i = si; i <= ei; i++) if (c[i] != null && c[i] > hi) hi = c[i];
     if (!isFinite(hi)) hi = Math.max(from, to);
     const chg = (to / from - 1) * 100;
     rows.push({
       code, n: s.n, m: s.m, r: s.r ?? null, tv: s.tv ?? null,
-      from, to, hi, chg,
+      from, to, hi, chg, ipo,
       excess: topix == null ? null : chg - topix,
       maxUp: (hi / from - 1) * 100,
       fromHi: (to / hi - 1) * 100,
@@ -4112,7 +4128,7 @@ function pdCompute() {
     });
   }
   pdRows = rows;
-  return { si, ei, bench, skipped };
+  return { si, ei, bench, skipped, nIpo };
 }
 
 function pdBuildHead() {
@@ -4173,7 +4189,7 @@ function pdRenderAll() {
   if (!pdData) return;
   pdAthLoad();
   pdBuildHead();
-  const { si, ei, bench, skipped } = pdCompute();
+  const { si, ei, bench, skipped, nIpo } = pdCompute();
   const from = document.getElementById("pdFromSel").value;
   const to = document.getElementById("pdToSel").value;
   const banner = document.getElementById("pdBanner");
@@ -4243,6 +4259,13 @@ function pdRenderAll() {
           td.textContent = col.fmt ? col.fmt(v, s) : (v == null ? "-" : v);
         }
         if (col.key === "n") pdNameLink(td, s.code);
+        if (s.ipo && col.key === "n") {
+          const b = document.createElement("span");
+          b.className = "ipo-badge";
+          b.textContent = s.ipo.slice(0, 7).replace("-", "/") + "上場";
+          td.appendChild(b);
+          td.title = s.ipo + " に上場。開始日より後の上場なので、上場初日の終値（" + s.from + "）が起点";
+        }
         if (ath && col.key === "n") {
           // 半年以上ぶりの更新は、終了日が最新日のときだけ点滅させる(過去の日を選んだときは太字の印だけ)
           td.classList.add("ath-name");
@@ -4255,6 +4278,7 @@ function pdRenderAll() {
         }
         tr.appendChild(td);
       }
+      if (s.ipo) tr.className = "late";
       frag.appendChild(tr);
     }
     tb.appendChild(frag);
@@ -4262,6 +4286,7 @@ function pdRenderAll() {
 
   banner.innerHTML = "<b>" + from + "</b> の終値 → <b>" + to + "</b> の終値(" + (si < PD_MON_N ? "約" + ((Date.parse(to) - Date.parse(from)) / 31557600000).toFixed(1) + "年・開始日は月末の値" : (ei - si) + "営業日") + ")" +
     " / 母集団 <b>" + pdRows.length + "</b> 銘柄" +
+    (nIpo ? ' / うち開始日より後に上場 <span class="lateNote">' + nIpo + "</span> 銘柄（上場初日の終値が起点・集計に含む）" : "") +
     (skipped ? " / 開始日に株価が無く除外 " + skipped + " 銘柄" : "") +
     " / データ更新: " + pdData.updated;
   document.getElementById("pdStat").innerHTML =
@@ -4358,6 +4383,7 @@ async function pdInit() {
   try {
     // 過去ぶんの日付だけを先に取る(数KB)。日付プルダウンを最初から2024年まで
     // 出しておいて、実際の株価は古い期間を選んだときに読み足す。
+    fetch("data_monthly/ipo.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(j => { PD_IPO = j || {}; if (pdData) pdRender(); }).catch(() => {});
     const [res, li, mi] = await Promise.all([
       fetch("data_period/prices.json", { cache: "no-cache" }),
       fetch("data_long/index.json", { cache: "no-cache" }).catch(() => null),
@@ -4502,14 +4528,18 @@ function pgCompute(si, ei) {
     let i0 = -1;
     for (let i = si; i <= ei; i++) if (s.c[i] != null) { i0 = i; break; }
     if (i0 < 0) continue;
-    const from = s.c[i0], to = pdAtNear(s.c, ei);
+    let from = s.c[i0], fromDate = V.data.dates[i0];
+    const to = pdAtNear(s.c, ei);
+    // 月末ぶんの期間に上場した銘柄は、最初の月末値ではなく上場初日の終値を起点にする
+    const ip = PD_IPO[code];
+    if (i0 > si && ip && ip[1] != null && ip[0] > V.data.dates[si] && ip[0] <= V.data.dates[i0]) { from = ip[1]; fromDate = ip[0]; }
     if (to == null || !from) continue;
     const chg = (to / from - 1) * 100;
     const b0 = bc ? pdAt(bc, i0) : null, b1 = bc ? pdAt(bc, ei) : null;
     const base = {
       code, n: s.n, tv: s.tv ?? 0, px: pdAt(s.c, s.c.length - 1), mc: s.mc ?? null, chg,
       ex: (b0 && b1) ? chg - (b1 / b0 - 1) * 100 : null,
-      late: (i0 - si) > 3, from: V.data.dates[i0],
+      late: (i0 - si) > 3, from: fromDate,
       ...pdTrailVals(s.c, ei, to),
     };
     // 1銘柄が複数グループに入ることがあるので、グループごとに行を作る

@@ -129,6 +129,102 @@ def topix_year_end():
     return out
 
 
+LISTING = BASE / "cache_period" / "listing.json"     # {code: "YYYY-MM-DD" or ""}  上場年月日
+IPO_CACHE = BASE / "cache_period" / "ipo_first.json"  # {code: [date, close, 取得日]}
+
+
+def listing_date(code):
+    """Yahoo!ファイナンスのプロフィールの「上場年月日」。日まで無い(古い会社)・取れないときは "" """
+    import re
+    u = f"https://finance.yahoo.co.jp/quote/{code}.T/profile"
+    h = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read().decode("utf-8", "ignore")
+    i = h.find("上場年月日")
+    m = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日", h[i:i + 1500]) if i >= 0 else None
+    return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else ""
+
+
+def first_daily(sym, ymd):
+    """上場日を含む日足の最初の足 [日付, 終値]"""
+    t0 = int(dt.datetime.fromisoformat(ymd).replace(tzinfo=dt.UTC).timestamp()) - 86400 * 3
+    u = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?period1={t0}&period2={t0 + 86400 * 40}&interval=1d"
+    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r:
+        res = json.load(r)["chart"]["result"][0]
+    off = res["meta"].get("gmtoffset", 0)
+    for t, c in zip(res.get("timestamp") or [], res["indicators"]["quote"][0]["close"]):
+        if c is not None:
+            return [dt.datetime.fromtimestamp(t + off, dt.UTC).strftime("%Y-%m-%d"), float(c)]
+    return None
+
+
+def build_ipo(codes, cache, fixed, refreshed, no_fetch):
+    """開始日より後に上場した銘柄の起点 = 上場初日の終値(本人の指示 2026-12-18)。
+    Yahoo の株価は上場日より後から始まる銘柄が多い(例: レーザーテックは1990年上場だが月足は2010年2月から)ので、
+    上場年月日を Yahoo!ファイナンスのプロフィールで確かめ、**株価が上場月から始まっている銘柄だけ**上場初日の終値を持つ。
+    出力 docs/data_monthly/ipo.json {code: [上場日, 上場初日の終値(つなぎ目より後の上場は null=日足を使う)]}"""
+    lst = fp.load_json(LISTING, {}) or {}
+    ipo = fp.load_json(IPO_CACHE, {}) or {}
+    today = dt.date.today().isoformat()
+    if not no_fetch:
+        miss = [c for c in codes if c not in lst]
+        print(f"上場年月日の取得 {len(miss)} 銘柄", flush=True)
+        for i, c in enumerate(miss, 1):
+            for att in range(3):
+                try:
+                    lst[c] = listing_date(c)
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code == 404:
+                        lst[c] = ""
+                        break
+                    time.sleep(3)
+                except Exception:
+                    time.sleep(3)
+            time.sleep(0.6)
+            if i % 200 == 0:
+                fp.save_json(LISTING, lst)
+                print(f"  {i}/{len(miss)}", flush=True)
+        fp.save_json(LISTING, lst)
+    out = {}
+    nseam = 0
+    for c in codes:
+        L = lst.get(c) or ""
+        rows = cache.get(c) or []
+        if not L or L <= "1999-06-01":
+            continue
+        if L >= SEAM:
+            out[c] = [L, None]          # 日足(data_long/data_period)の最初の値を使う
+            nseam += 1
+            continue
+        if not rows:
+            continue
+        if rows[0][0] != L[:7] or min(fixed.get(c) or {"9": 0}) != L[:7]:   # 株価が上場月から始まっていない(崩れで捨てた銘柄も) → 上場初日の値は無い
+            continue
+        hit = ipo.get(c)
+        if not no_fetch and (not hit or hit[0] != L or c in refreshed):
+            try:
+                fd = first_daily(f"{c}.T", L)
+                hit = [fd[0], round(fd[1], 4), today] if fd else None
+            except Exception:
+                hit = None
+            time.sleep(0.25)
+            if hit:
+                ipo[c] = hit
+        if not hit:
+            continue
+        # 最初の足が上場日から5日以上ずれる・月末値と桁が違う(分割の取り違え)ものは使わない
+        if (dt.date.fromisoformat(hit[0]) - dt.date.fromisoformat(L)).days > 5:
+            continue
+        if not (0.25 < hit[1] / rows[0][1] < 4):
+            continue
+        out[c] = [L, fp.compact_price(hit[1])]
+    fp.save_json(IPO_CACHE, ipo, compact=True)
+    fp.save_json(OUT / "ipo.json", out, compact=True)
+    print(f"ipo.json {len(out)} 銘柄(うち日足を使う {nseam})", flush=True)
+
+
+SEAM = ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--refetch", action="store_true")
@@ -143,6 +239,9 @@ def main():
     codes = sorted(set().union(*[set((s or {}).get("stocks") or {}) for s in srcs.values()]))
     print(f"銘柄 {len(codes)} / つなぎ目 {seam}", flush=True)
 
+    global SEAM
+    SEAM = seam
+    refreshed = set()
     cache = fp.load_json(CACHE, {}) or {}
     meta = fp.load_json(META, {}) or {}
     at = meta.get("at") or {}
@@ -155,6 +254,7 @@ def main():
             old = sorted((c for c in codes if c in cache and (dt.date.today() - dt.date.fromisoformat(at.get(c, "2000-01-01"))).days >= REFETCH_DAYS),
                          key=lambda c: at.get(c, ""))
             todo = miss + old[:max(0, ROTATE - len(miss))]
+        refreshed = set(todo)
         print(f"取得 {len(todo)} 銘柄", flush=True)
         for i, c in enumerate(todo, 1):
             for att in range(3):
@@ -272,6 +372,7 @@ def main():
                 st[c] = arr
         fp.save_json(OUT / f"{NAME[k]}.json", {"dates": dates, "bench": bench, "stocks": st}, compact=True)
         print(f"  {NAME[k]}.json {len(st)} 銘柄 {(OUT / f'{NAME[k]}.json').stat().st_size / 1e6:.2f}MB", flush=True)
+    build_ipo(codes, cache, fixed, refreshed, a.no_fetch)
     fp.save_json(OUT / "index.json", {"dates": dates, "seam": seam,
                                      "note": "月末の終値(日足の過去ぶんより前)。1/1・7/1起点用"})
     return 0
