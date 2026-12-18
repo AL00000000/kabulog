@@ -127,7 +127,7 @@ def fmt_yen(v):
     return f"{v:,.0f}円" if v >= 100 else f"{v:,.1f}円"
 
 
-def write_latest(day: str, hits: list[dict], err: str | None):
+def write_latest(day: str, hits: list[dict], err: str | None, mats: dict | None = None):
     d = dt.date.fromisoformat(day)
     head = f"【決算で+10%】{d.year}/{d.month}/{d.day}"
     if err:
@@ -140,6 +140,11 @@ def write_latest(day: str, hits: list[dict], err: str | None):
             a = r["ann"]
             lines.append(f"・{r['code']} {r['name']}　{r['r1']:+.1f}%（{fmt_yen(r['prev'])}→{fmt_yen(r['close'])}）"
                          f"・発表 {int(a[5:7])}/{int(a[8:10])} {a[11:16]}・{r['title']}・20日平均売買代金 {r['val']:.1f}億円")
+            w = (mats or {}).get(f"{r['code']}|{r['react']}", {})
+            if w.get("why"):
+                lines.append(f"　きっかけ（確度{w.get('conf') or '?'}）：{w['why']}")
+        if mats is not None:
+            lines.append("※きっかけは決算の資料をClaudeが前回の資料と読み比べたもの（推測を含む）")
         lines.append("定義：決算発表前の終値→反応日の終値が+10%以上（20営業日平均売買代金30億円以上）")
         lines.append("※3か月後（次の決算の前まで）に+20%以上かどうかは、判定日が来たら一覧に出ます")
         lines.append(PAGE)
@@ -148,7 +153,7 @@ def write_latest(day: str, hits: list[dict], err: str | None):
     (OUTD / "latest.txt").write_text(text + "\n", encoding="utf-8")
     js = dict(date=day, generated=dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M"), error=err,
               hits=[{k: r[k] for k in ("code", "name", "ann", "title", "react", "prev", "close", "r1", "val")} for r in hits],
-              text=text, page=PAGE)
+              text=text, page=PAGE, why_done=mats is not None)
     (OUTD / "latest.json").write_text(json.dumps(js, ensure_ascii=False, indent=1), encoding="utf-8")
     print(text)
 

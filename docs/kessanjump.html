@@ -77,10 +77,16 @@ a{color:inherit}
 <body>
 <header class="top band"><div class="wrap">
 <h1>決算で上げて、その後も上げた株</h1>
-<p>決算で<b>+10%以上</b>上げた銘柄のうち、その反応日の終値から<b>3か月後（次の決算の前まで）</b>にさらに<b>+20%以上</b>上がっていた銘柄。2013年11月から。毎営業日 16:30 に新しい決算の分を足し、+10%以上の銘柄が出た日に株ログのタブに NEW が付きます。</p>
+<p>決算で<b>+10%以上</b>上げた銘柄のうち、その反応日の終値から<b>3か月後（次の決算の前まで）</b>にさらに<b>+20%以上</b>上がっていた銘柄。2013年11月から。毎営業日 11:00 に暫定、16:30 に確定で新しい決算の分を足し、+10%以上の銘柄が出た日に株ログのタブに NEW が付きます。</p>
 </div></header>
 <main class="main band"><div class="wrap">
 <div class="ctrl"><span id="upd">読み込み中…</span></div>
+
+<section id="livesec" hidden>
+<h2 id="livehd">暫定</h2>
+<p class="how">前営業日の大引け以降に決算を出し、11:00時点の株価（株探の1分足）が前営業日の終値から+10%以上・20営業日平均売買代金30億円以上の銘柄。場中の暫定で、16:30に終値で確定すると下の一覧に移ります。</p>
+<div id="live" class="cards"></div>
+</section>
 
 <h2>一覧</h2>
 <div class="ctrl">
@@ -123,7 +129,7 @@ a{color:inherit}
   const pc = (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
   const md = (d) => d ? d.slice(0, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : '—';
   const fst = document.getElementById('fst'), fy = document.getElementById('fy'), fs = document.getElementById('fs');
-  let rows = [], MAT = {};
+  let rows = [], MAT = {}, LIVE = null, LAST = null;
   const today = new Date();
   const recent = (d) => (today - new Date(d + 'T00:00:00+09:00')) / 864e5 <= 7;
 
@@ -140,11 +146,25 @@ a{color:inherit}
     else if (k === 'now') xs = xs.slice().sort((a, b) => b.now - a.now);
     document.getElementById('cnt').textContent = xs.length + '件';
     const box = document.getElementById('list'); box.replaceChildren();
-    for (const r of xs) {
+    for (const r of xs) box.append(makeCard(r));
+  }
+  function showLive() {
+    const sec = document.getElementById('livesec');
+    if (!LIVE || !LIVE.date || (LAST && LIVE.date <= LAST)) { sec.hidden = true; return; }
+    sec.hidden = false;
+    const t = (LIVE.as_of || LIVE.at);
+    document.getElementById('livehd').textContent = '暫定：' + md(LIVE.date) + ' ' + t + '時点（' + (LIVE.hits || []).length + '銘柄）';
+    const box = document.getElementById('live'); box.replaceChildren();
+    if (LIVE.error) box.append(el('p', 'how', '取得に失敗しました（' + LIVE.error + '）'));
+    else if (!(LIVE.hits || []).length) box.append(el('p', 'how', '該当なし'));
+    for (const h of (LIVE.hits || [])) box.append(makeCard(Object.assign({ live: true }, h)));
+  }
+  function makeCard(r) {
+    {
       const card = el('article', 'card' + (recent(r.react) ? ' recent' : ''));
       const hd = el('div', 'chd');
       const nm = el('span', 'nm'); nm.append(link(r.name, 'https://kabutan.jp/stock/?code=' + r.code)); hd.append(nm, el('span', 'cd', r.code));
-      hd.append(el('span', 'st ' + (r.status === '達成' ? 'ok' : r.status === '未達' ? 'ng' : 'wt'), r.status === '達成' ? '+20%以上' : r.status));
+      if (r.live) hd.append(el('span', 'st wt', '暫定 ' + r.time)); else hd.append(el('span', 'st ' + (r.status === '達成' ? 'ok' : r.status === '未達' ? 'ng' : 'wt'), r.status === '達成' ? '+20%以上' : r.status));
       hd.append(el('span', 'rd', '反応日 ' + md(r.react)));
       card.append(hd);
       const body = el('div', 'cbody');
@@ -152,18 +172,21 @@ a{color:inherit}
       const row = (k, v) => { dl.append(el('dt', null, k)); const d = el('dd'); if (v instanceof Node) d.append(v); else d.textContent = v; dl.append(d); };
       row('決算', r.title.replace(/〔.*?〕|\[.*?\]|\(連結\)|（連結）|\(非連結\)/g, ''));
       row('発表', md(r.ann.slice(0, 10)) + ' ' + r.ann.slice(11, 16));
-      row('①決算の反応', num(r.r1));
-      row('　株価', r.prev.toLocaleString('ja-JP') + '円 → ' + r.close.toLocaleString('ja-JP') + '円');
+      row(r.live ? '①決算の反応（暫定）' : '①決算の反応', num(r.r1));
+      row('　株価', r.prev.toLocaleString('ja-JP') + '円 → ' + (r.live ? r.price : r.close).toLocaleString('ja-JP') + '円' + (r.live ? '（' + r.time + '）' : ''));
       row('20日平均売買代金', r.val.toFixed(1) + '億円');
+      if (!r.live) {
       row('判定日', r.end ? md(r.end) + '（' + r.reason + '）' : '〜' + md(r.e3));
       row('②判定日まで', num(r.r2));
       row('期間中の最高', num(r.maxr));
       row('反応日→今', num(r.now));
       row('　今の株価', r.last.toLocaleString('ja-JP') + '円（' + md(r.last_date) + '）');
+      }
       nums.append(dl); body.append(nums);
       const mt = el('div', 'mats'); const m = MAT[r.code + '|' + r.react] || {};
       if (m.why) {
         mt.append(el('p', 'why', '💡 ' + m.why));
+        if (m.prov) mt.append(el('p', 'nt', '暫定：11:00時点の資料で読んだもの。引け後に読み直します'));
         const tg = el('div', 'tags');
         if (m.conf) tg.append(el('span', 'tag', '確度：' + m.conf));
         for (const t of (m.briefing || [])) tg.append(el('span', 'tag', '説明会：' + t));
@@ -183,7 +206,7 @@ a{color:inherit}
         if (m.evidence && m.evidence.length) { mt.append(el('h3', null, '資料の文言')); const ul = el('ul'); for (const e of m.evidence) ul.append(el('li', 'ev', '「' + e + '」')); mt.append(ul); }
         if (m.note) mt.append(el('p', 'nt', '注意：' + m.note));
       } else {
-        mt.append(el('p', 'why none', r.status === '達成' ? 'きっかけはまだ読んでいません' : '（きっかけは+20%達成分だけ読んでいます）'));
+        mt.append(el('p', 'why none', r.live || r.status === '達成' || r.react === LAST ? 'きっかけはまだ読んでいません（毎日11:00ごろと17:00ごろに読みます）' : '（きっかけは+20%達成分と、2026年12月21日以降の+10%の回に付けています）'));
       }
       if ((m.docs || []).length || (m.logmi || []).length) {
         mt.append(el('h3', null, '決算の日の資料'));
@@ -192,7 +215,7 @@ a{color:inherit}
         for (const [t, u] of (m.logmi || [])) { const li = el('li'); li.append(link('🎤 ログミー：' + t, u)); ul.append(li); }
         mt.append(ul);
       }
-      body.append(mt); card.append(body); box.append(card);
+      body.append(mt); card.append(body); return card;
     }
   }
 
@@ -215,7 +238,8 @@ a{color:inherit}
   function mark() { document.querySelectorAll('#years tr[data-y]').forEach((t) => t.setAttribute('aria-current', t.dataset.y === fy.value)); }
 
   fetch('./data_kessanjump/data.json?t=' + Date.now()).then((r) => r.json()).then((d) => {
-    rows = d.rows; MAT = d.materials || {};
+    rows = d.rows; MAT = d.materials || {}; LAST = d.last_bar;
+    fetch('./data_kessanjump/live.json?t=' + Date.now()).then((r) => r.json()).then((j) => { LIVE = j; showLive(); }).catch(() => {});
     document.getElementById('upd').textContent = '株価は ' + md(d.last_bar) + ' の終値まで・最終更新 ' + d.updated;
     years(); list();
   }).catch(() => { document.getElementById('upd').textContent = 'データを読み込めませんでした'; });
