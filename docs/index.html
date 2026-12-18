@@ -4110,8 +4110,10 @@ function pdCompute() {
       if (L > PD_AXIS[si] && L <= PD_AXIS[ei]) {
         if (close != null) { from = close; ipo = L; }
         else {
-          const k = PD_AXIS.findIndex(d => d >= L);
-          if (k > si && k <= ei && c[k] != null && Date.parse(PD_AXIS[k]) - Date.parse(L) <= 5 * 864e5) { from = c[k]; ipo = L; }
+          // 上場日の一覧と株価の初日が1日ずれる銘柄がある(8303 など)ので、上場日から5日以内の最初の値を使う
+          let k = PD_AXIS.findIndex(d => d >= L);
+          while (k >= 0 && k <= ei && c[k] == null && Date.parse(PD_AXIS[k]) - Date.parse(L) <= 5 * 864e5) k++;
+          if (k > si && k <= ei && c[k] != null && Date.parse(PD_AXIS[k]) - Date.parse(L) <= 5 * 864e5) { from = c[k]; ipo = PD_AXIS[k]; }
         }
       }
     }

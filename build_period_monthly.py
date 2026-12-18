@@ -129,18 +129,8 @@ def topix_year_end():
     return out
 
 
-LISTING = BASE / "cache_period" / "listing.json"     # {code: "YYYY-MM-DD" or ""}  上場年月日
+IPO_LIST = BASE / "docs" / "data_kobowari" / "data.json"   # 公募割れタブの IPO 一覧(2001年〜・上場日つき)
 IPO_CACHE = BASE / "cache_period" / "ipo_first.json"  # {code: [date, close, 取得日]}
-
-
-def listing_date(code):
-    """Yahoo!ファイナンスのプロフィールの「上場年月日」。日まで無い(古い会社)・取れないときは "" """
-    import re
-    u = f"https://finance.yahoo.co.jp/quote/{code}.T/profile"
-    h = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read().decode("utf-8", "ignore")
-    i = h.find("上場年月日")
-    m = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日", h[i:i + 1500]) if i >= 0 else None
-    return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else ""
 
 
 def first_daily(sym, ymd):
@@ -159,31 +149,17 @@ def first_daily(sym, ymd):
 def build_ipo(codes, cache, fixed, refreshed, no_fetch):
     """開始日より後に上場した銘柄の起点 = 上場初日の終値(本人の指示 2026-12-18)。
     Yahoo の株価は上場日より後から始まる銘柄が多い(例: レーザーテックは1990年上場だが月足は2010年2月から)ので、
-    上場年月日を Yahoo!ファイナンスのプロフィールで確かめ、**株価が上場月から始まっている銘柄だけ**上場初日の終値を持つ。
+    上場日は公募割れタブの IPO 一覧(ipokiso・2001〜2010年は96ut)で確かめ、**株価が上場月から始まっている銘柄だけ**
+    上場初日の終値を持つ。IPO 以外の上場(持株会社化・他市場からの移籍など)は一覧に無いので対象外。
+    (Yahoo!ファイナンスのプロフィールの上場年月日は約100件で500を返され続けたので使わない)
     出力 docs/data_monthly/ipo.json {code: [上場日, 上場初日の終値(つなぎ目より後の上場は null=日足を使う)]}"""
-    lst = fp.load_json(LISTING, {}) or {}
+    lst = {}
+    for r in (fp.load_json(IPO_LIST, {}) or {}).get("rows") or []:
+        c, d = str(r.get("code") or ""), str(r.get("date") or "")
+        if c and d and d > lst.get(c, ""):      # コードの使い回しは新しいほう
+            lst[c] = d
     ipo = fp.load_json(IPO_CACHE, {}) or {}
     today = dt.date.today().isoformat()
-    if not no_fetch:
-        miss = [c for c in codes if c not in lst]
-        print(f"上場年月日の取得 {len(miss)} 銘柄", flush=True)
-        for i, c in enumerate(miss, 1):
-            for att in range(3):
-                try:
-                    lst[c] = listing_date(c)
-                    break
-                except urllib.error.HTTPError as e:
-                    if e.code == 404:
-                        lst[c] = ""
-                        break
-                    time.sleep(3)
-                except Exception:
-                    time.sleep(3)
-            time.sleep(0.6)
-            if i % 200 == 0:
-                fp.save_json(LISTING, lst)
-                print(f"  {i}/{len(miss)}", flush=True)
-        fp.save_json(LISTING, lst)
     out = {}
     nseam = 0
     for c in codes:
@@ -197,7 +173,8 @@ def build_ipo(codes, cache, fixed, refreshed, no_fetch):
             continue
         if not rows:
             continue
-        if rows[0][0] != L[:7] or min(fixed.get(c) or {"9": 0}) != L[:7]:   # 株価が上場月から始まっていない(崩れで捨てた銘柄も) → 上場初日の値は無い
+        nxt = (dt.date.fromisoformat(L[:7] + "-01") + dt.timedelta(days=32)).isoformat()[:7]   # 月末に上場して Yahoo が翌月からの銘柄(4011 など)
+        if rows[0][0] not in (L[:7], nxt) or min(fixed.get(c) or {"9": 0}) not in (L[:7], nxt):   # 株価が上場月から始まっていない(崩れで捨てた銘柄も) → 上場初日の値は無い
             continue
         hit = ipo.get(c)
         if not no_fetch and (not hit or hit[0] != L or c in refreshed):
