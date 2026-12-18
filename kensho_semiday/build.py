@@ -195,6 +195,9 @@ def write_tool(data):
     keep['info'] = [x for x in data['info'] if x['hit']]
     # 数えない日(None)は by から落として軽くする
     keep['rows'] = [dict(r, by={d: v for d, v in r['by'].items() if v is not None}) for r in data['rows']]
+    # 注目銘柄は500億円未満の日も数えた成績（本人の指示・2026-12-18）。検索ではこちらを出す
+    keep['xrows'] = {c: dict(r, by={d: v for d, v in r['by'].items() if v is not None})
+                     for c, r in (data.get('xrows') or {}).items()}
     out = tpl.replace('/*STYLE*/', style).replace('/*DATA*/', json.dumps(keep, ensure_ascii=False, separators=(',', ':')))
     open(TOOL_OUT, 'w', encoding='utf-8').write(out)
 
