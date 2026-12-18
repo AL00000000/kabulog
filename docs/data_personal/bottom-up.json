@@ -28,7 +28,8 @@
       "next_check": "上記は本人の投資仮説。確認済みの事実とは区別する。弱気理由は未指定。",
       "source_note": "DOT用指示書（統合版・正本）／トップダウンアプローチ：メモリ",
       "recorded_at": "2026-10-22",
-      "checked_at": ""
+      "checked_at": "",
+      "short": "キオクシア"
     },
     {
       "name": "Faber Company",
@@ -40,7 +41,8 @@
       "facts": "",
       "source_note": "本人がこのチャットで提示したLLMO関連銘柄一覧。関連性の独立検証は未実施。",
       "recorded_at": "2026-10-24",
-      "checked_at": ""
+      "checked_at": "",
+      "short": "Faber"
     },
     {
       "name": "CINC",
@@ -76,7 +78,8 @@
       "facts": "",
       "source_note": "本人がこのチャットで提示したLLMO関連銘柄一覧。関連性の独立検証は未実施。",
       "recorded_at": "2026-10-24",
-      "checked_at": ""
+      "checked_at": "",
+      "short": "Orchestra"
     },
     {
       "name": "ナイル",
@@ -126,7 +129,8 @@
       "source_url": "https://investor.qualys.com/stock-information",
       "source_note": "本人がこのチャットでセキュリティ関連銘柄として指定。",
       "recorded_at": "2026-10-24",
-      "checked_at": "2026-10-24"
+      "checked_at": "2026-10-24",
+      "short": "クオリス"
     },
     {
       "name": "ソリトンシステムズ",
@@ -140,7 +144,8 @@
       "source_url": "https://www.soliton.co.jp/ir/stock.html",
       "source_note": "本人がこのチャットでセキュリティ関連銘柄として指定。",
       "recorded_at": "2026-10-24",
-      "checked_at": "2026-10-24"
+      "checked_at": "2026-10-24",
+      "short": "ソリトン"
     },
     {
       "name": "マイポックス",
@@ -215,7 +220,8 @@
       "source_url": "https://kabutan.jp/stock/?code=141A",
       "source_note": "本人がこのチャットで「トライアル」の追加を指定。トライアルホールディングス（141A）と解釈。分類（トップダウン／ボトムアップ／その他）・テーマ・理由は未指定のため「未分類」で登録。",
       "recorded_at": "2026-11-10",
-      "checked_at": "2026-11-10"
+      "checked_at": "2026-11-10",
+      "short": "トライアル"
     },
     {
       "name": "イビデン",
@@ -256,7 +262,8 @@
       "next_check": "本人の音声入力「アースホールディングス」をClaudeが6072と読んだもの。上場銘柄に「アースホールディングス」という社名は無く、別の銘柄の可能性あり。",
       "source_note": "本人がチャットで注目銘柄として指定（2026-12-06）",
       "recorded_at": "2026-12-06",
-      "checked_at": "2026-12-06"
+      "checked_at": "2026-12-06",
+      "short": "ERTH"
     },
     {
       "name": "日本酸素HD",
@@ -282,7 +289,8 @@
       "next_check": "",
       "source_note": "本人がチャットで注目銘柄として指定（2026-12-07）",
       "recorded_at": "2026-12-07",
-      "checked_at": "2026-12-07"
+      "checked_at": "2026-12-07",
+      "short": "非上場"
     },
     {
       "name": "遠藤照明",
@@ -314,7 +322,8 @@
       "recorded_at": "2026-12-07",
       "checked_at": "",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "オクロ"
     },
     {
       "name": "ＮＯＴＡ",
@@ -362,7 +371,8 @@
       "recorded_at": "2026-12-16",
       "checked_at": "2026-12-16",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "マネフォ"
     },
     {
       "name": "大塚商会",
@@ -390,7 +400,8 @@
       "source_url": "https://kabutan.jp/stock/?code=3132",
       "source_note": "本人の指示（2026-12-16・音声入力「マクニカ」）",
       "recorded_at": "2026-12-16",
-      "checked_at": "2026-12-16"
+      "checked_at": "2026-12-16",
+      "short": "マクニカ"
     },
     {
       "name": "テクマトリックス",
@@ -404,7 +415,8 @@
       "source_url": "https://kabutan.jp/stock/?code=3762",
       "source_note": "本人の指示（2026-12-16・音声入力「テクマト」）",
       "recorded_at": "2026-12-16",
-      "checked_at": "2026-12-16"
+      "checked_at": "2026-12-16",
+      "short": "テクマト"
     },
     {
       "name": "ZenmuTech",
@@ -418,7 +430,8 @@
       "source_url": "https://kabutan.jp/stock/?code=338A",
       "source_note": "本人の指示（2026-12-16・音声入力「ゼムテック」）",
       "recorded_at": "2026-12-16",
-      "checked_at": "2026-12-16"
+      "checked_at": "2026-12-16",
+      "short": "Zenmu"
     },
     {
       "name": "楽待",
@@ -466,7 +479,8 @@
       "recorded_at": "2026-12-18",
       "checked_at": "2026-12-18",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "ムービン"
     },
     {
       "name": "ミネベアミツミ",
@@ -482,7 +496,8 @@
       "recorded_at": "2026-12-18",
       "checked_at": "2026-12-18",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "ミネベア"
     }
   ],
   "timeseries_order": [
@@ -571,5 +586,6 @@
       "last": true
     }
   ],
-  "timeseries_groups_note": "同じテーマの銘柄を1列にまとめ、押すと開いて個別の列が出る（本人の指定・2026-12-04）。まとめた列の値は、構成銘柄の前日比%の単純平均（AIが決めた）。売買代金は構成銘柄の合計。 sort:\"tv\" を付けたまとめ列は、開いたときの構成銘柄を20日平均売買代金の多い順に左から並べる（毎日の数字で自動的に並び替わる）。"
+  "timeseries_groups_note": "同じテーマの銘柄を1列にまとめ、押すと開いて個別の列が出る（本人の指定・2026-12-04）。まとめた列の値は、構成銘柄の前日比%の単純平均（AIが決めた）。売買代金は構成銘柄の合計。 sort:\"tv\" を付けたまとめ列は、開いたときの構成銘柄を20日平均売買代金の多い順に左から並べる（毎日の数字で自動的に並び替わる）。",
+  "short_note": "short＝注目銘柄の表の見出しに出す略称（1行に収める・本人の依頼 2026-12-18）。非上場＝HiJoJo、マネフォ、ムービンは本人の指定、ほかはAIが決めた。無ければ name をそのまま出す。"
 }

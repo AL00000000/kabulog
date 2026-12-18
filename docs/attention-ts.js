@@ -35,6 +35,7 @@
     const items = list.items || [];
     const names = new Map(items.map((x) => [String(x.code || '').toUpperCase(), x.name || '']));
     const themes = new Map(items.map((x) => [String(x.code || '').toUpperCase(), x.theme || '']));
+    const shorts = new Map(items.map((x) => [String(x.code || '').toUpperCase(), x.short || '']));
     const order = [...new Set([...(list.timeseries_order || []).map((c) => String(c).toUpperCase()), ...names.keys()])].filter((c) => names.has(c));
     const n = Math.min(DAYS, pr.dates.length - 1), L = pr.dates.length;
     const stocks = [], skipped = [];
@@ -42,14 +43,14 @@
       if (!/^\d[0-9A-Z]{3}$/.test(code)) {
         const u = ((us && us.stocks) || {})[code];
         if (!u || !u.d || !u.d.length) { skipped.push({ code, name: names.get(code), why: '海外株の株価データがまだ無い' }); continue; }
-        stocks.push({ code, name: names.get(code), theme: themes.get(code), ...usCol(u, pr.dates, n, us.fx) });
+        stocks.push({ code, name: names.get(code), short: shorts.get(code) || undefined, theme: themes.get(code), ...usCol(u, pr.dates, n, us.fx) });
         continue;
       }
       const s = pr.stocks[code];
       if (!s) { skipped.push({ code, name: names.get(code), why: '株価データがまだ無い' }); continue; }
       const p = [];
       for (let i = L - n; i < L; i++) { const a = s.c[i - 1], b = s.c[i]; p.push(a && b ? Math.round((b / a - 1) * 10000) / 100 : null); }
-      stocks.push({ code, name: names.get(code), close: s.c[L - 1], tv: s.tv, theme: themes.get(code), p });
+      stocks.push({ code, name: names.get(code), short: shorts.get(code) || undefined, close: s.c[L - 1], tv: s.tv, theme: themes.get(code), p });
     }
     return { updated: pr.dates[L - 1], dates: pr.dates.slice(L - n), stocks, skipped, groups: list.timeseries_groups || [] };
   }
@@ -484,7 +485,7 @@
         const cd = el('span', 'cd', s.code);
         const dot = memoDot(s.code, s.name);
         if (dot) cd.append(dot);
-        a.append(el('span', s.name.length <= 6 ? 'nm nw' : 'nm', s.name), cd);
+        a.append(el('span', 'nm nw', s.short || s.name), cd);   // 見出しは略称で1行に（本人の依頼 2026-12-18）
         th.append(a);
         th.title = s.us && s.cur && s.cur !== 'USD' ? `${s.code} ${s.name}（海外株 ${s.sym}・最新は現地 ${s.us_date} の終値。Yahoo Finance を開く）`
           : s.us ? `${s.code} ${s.name}（米国株・最新は米国 ${s.us_date} の終値。米国株かぶたんのチャートを開く）`

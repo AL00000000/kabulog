@@ -90,6 +90,7 @@ def build():
     codes = list(dict.fromkeys(order + [str(x.get("code") or "").upper() for x in items]))
     names = {str(x.get("code") or "").upper(): x.get("name") or "" for x in items}
     themes = {str(x.get("code") or "").upper(): x.get("theme") or "" for x in items}
+    shorts = {str(x.get("code") or "").upper(): x.get("short") or "" for x in items}
     codes = [c for c in codes if c in names]          # リストから消した銘柄は出さない
 
     pr = load(PRICES)
@@ -129,6 +130,9 @@ def build():
         cols.append(col)
     if len(ipo) != n_ipo:
         IPO.write_text(json.dumps(ipo, ensure_ascii=False, indent=0), encoding="utf-8")
+    for col in cols:                                  # 見出しの略称（1行に収める）
+        if shorts.get(col["code"]):
+            col["short"] = shorts[col["code"]]
     out = {"updated": dates[-1], "dates": out_dates, "stocks": cols, "skipped": skipped,
            "groups": lst.get("timeseries_groups") or []}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
