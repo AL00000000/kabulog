@@ -7,7 +7,9 @@
 出力: docs/data_groups/attention_ts.json
 
 build_group_prices.py の最後に呼ばれる。単独でも `py build_attention_ts.py` で作り直せる。
-ネットワークには出ない。
+ネットワークに出るのは、上場日（前日の終値が無い日）の初値を株探の日足から取るときだけ。
+上場日の値は「終値÷初値−1」（本人の指定・2026-12-18「初値と比べる」）。取れた初値は
+docs/data_groups/ipo_first.json に貯めるので、1銘柄につき1回しか取りに行かない。
 """
 import json
 import re
@@ -20,6 +22,34 @@ PRICES = BASE / "docs" / "data_groups" / "prices.json"
 US = BASE / "docs" / "data_groups" / "us_prices.json"
 OUT = BASE / "docs" / "data_groups" / "attention_ts.json"
 DAYS = 20
+IPO = BASE / "docs" / "data_groups" / "ipo_first.json"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+
+
+def ipo_first(code, day, cache):
+    """株探の日足で day が上場日（前日比が「－」）なら {open, close} を返す。結果は cache に貯める。"""
+    key = f"{code}:{day}"
+    if key in cache:
+        return cache[key]
+    import time
+    import urllib.request
+    res = None
+    try:
+        req = urllib.request.Request(f"https://kabutan.jp/stock/kabuka?code={code}&ashi=day&page=1",
+                                     headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            t = r.read().decode("utf-8", "replace")
+        time.sleep(3)
+        m = re.search(rf'<time datetime="{day}">[^<]*</time></th>((?:\s*<td>.*?</td>){{7}})', t)
+        if m:
+            cells = [re.sub(r"<[^>]+>", "", x).replace(",", "").strip() for x in re.findall(r"<td>(.*?)</td>", m.group(1))]
+            if cells[5] in ("－", "-", ""):
+                res = {"open": float(cells[0]), "close": float(cells[3])}
+    except Exception as e:                          # noqa: BLE001
+        print(f"  ! 初値 {code} {day}: {e}", file=sys.stderr)
+        return None                                 # 失敗は貯めない（次回また試す）
+    cache[key] = res
+    return res
 
 
 def load(path):
@@ -68,6 +98,8 @@ def build():
     out_dates = dates[-n:]
     us = load(US) if US.exists() else {"stocks": {}}
     cols, skipped = [], []
+    ipo = load(IPO) if IPO.exists() else {}
+    n_ipo = len(ipo)
     for code in codes:
         if not re.fullmatch(r"\d[0-9A-Z]{3}", code):
             u = (us.get("stocks") or {}).get(code)
@@ -81,11 +113,22 @@ def build():
             skipped.append({"code": code, "name": names[code], "why": "株価データがまだ無い"})
             continue
         c = s["c"]
-        pct = []
+        pct, first = [], None
         for i in range(len(dates) - n, len(dates)):
             a, b = c[i - 1], c[i]
-            pct.append(round((b / a - 1) * 100, 2) if a and b else None)
-        cols.append({"code": code, "name": names[code], "close": c[-1], "tv": s.get("tv"), "theme": themes[code], "p": pct})
+            v = round((b / a - 1) * 100, 2) if a and b else None
+            if v is None and b and not any(c[:i]):        # 最初に値が出た日＝上場日かもしれない
+                f = ipo_first(code, dates[i], ipo)
+                if f and f["open"]:
+                    v = round((f["close"] / f["open"] - 1) * 100, 2)
+                    first = {"i": len(pct), "open": f["open"], "close": f["close"]}
+            pct.append(v)
+        col = {"code": code, "name": names[code], "close": c[-1], "tv": s.get("tv"), "theme": themes[code], "p": pct}
+        if first:
+            col["ipo"] = first
+        cols.append(col)
+    if len(ipo) != n_ipo:
+        IPO.write_text(json.dumps(ipo, ensure_ascii=False, indent=0), encoding="utf-8")
     out = {"updated": dates[-1], "dates": out_dates, "stocks": cols, "skipped": skipped,
            "groups": lst.get("timeseries_groups") or []}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

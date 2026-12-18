@@ -519,7 +519,7 @@
       td0.scope = 'row';
       td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', WD[dt.getDay()]));
       tr.append(td0);
-      for (const c of cols) { const td = cell(val(c, (s) => s.p[i])); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, d.dates[i], null), d.dates[i] === topDate); tr.append(td); }
+      for (const c of cols) { const td = cell(val(c, (s) => s.p[i])); if (c.kind === 'stock' && c.s.ipo && c.s.ipo.i === i) { td.title = `上場日：初値 ${c.s.ipo.open.toLocaleString()}円 → 終値 ${c.s.ipo.close.toLocaleString()}円（前日の終値が無いので初値と比べた値）`; td.append(el('small', '', '初値比')); } if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, d.dates[i], null), d.dates[i] === topDate); tr.append(td); }
     }
     const wrap = root.querySelector('.ts-wrap');
     const sl = wrap.scrollLeft, st = wrap.scrollTop;
