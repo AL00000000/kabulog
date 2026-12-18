@@ -5,7 +5,8 @@
   期間 2026-01-01〜2026-12-17。母集団は「日ごとの騰落率ランキング(500億以上)」データ（その日の終値で時価総額500億円以上）。
   プラス割合＝該当日のうち前日比>0%で引けた日の割合（0%ちょうどは含めない）。普段の上がりやすさは差し引かない。
   日経超え割合＝該当日のうち前日比が日経平均の前日比を上回った日の割合。
-使い方: python kensho_semiday/build.py  → docs/kensho_semiday.html
+使い方: python kensho_semiday/build.py  → docs/kensho_semiday.html と docs/tool_semiday.html
+      python kensho_semiday/build.py --tool-only → result.json から docs/tool_semiday.html だけ作り直す
 """
 import json, glob, os, datetime, html
 import requests
@@ -13,6 +14,7 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, 'docs', 'data_ret500')
 OUT = os.path.join(ROOT, 'docs', 'kensho_semiday.html')
+TOOL_OUT = os.path.join(ROOT, 'docs', 'tool_semiday.html')
 START, END = '2026-01-01', '2026-12-17'
 NK_MIN, SEMI_MIN = 2.0, 3.0
 SEMI = ['8035', '6857', '6920', '6146', '7735', '6526', '6723', '285A', '4062', '6963',
@@ -104,9 +106,26 @@ def main():
     style = open(os.path.join(os.path.dirname(__file__), 'head_style.txt'), encoding='utf-8').read()
     out = tpl.replace('/*STYLE*/', style).replace('/*DATA*/', json.dumps(data, ensure_ascii=False))
     open(OUT, 'w', encoding='utf-8').write(out)
+    write_tool(data)
     print('days', len(S), S)
     print('stocks', len(rows), 'full', len(full))
 
+def write_tool(data):
+    """株ログ「ツール」の段の「半導体強気日ランキング・検索」ページ（本人の依頼・2026-12-18）。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    tpl = open(os.path.join(here, 'tool_template.html'), encoding='utf-8').read()
+    style = open(os.path.join(here, 'head_style.txt'), encoding='utf-8').read()
+    keep = {k: data[k] for k in ('days', 'rows', 'nfull', 'start', 'end', 'nk_min', 'semi_min')}
+    keep['info'] = [x for x in data['info'] if x['hit']]
+    # 数えない日(None)は by から落として軽くする
+    keep['rows'] = [dict(r, by={d: v for d, v in r['by'].items() if v is not None}) for r in data['rows']]
+    out = tpl.replace('/*STYLE*/', style).replace('/*DATA*/', json.dumps(keep, ensure_ascii=False, separators=(',', ':')))
+    open(TOOL_OUT, 'w', encoding='utf-8').write(out)
+
 
 if __name__ == '__main__':
-    main()
+    import sys
+    if '--tool-only' in sys.argv:
+        write_tool(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'result.json'), encoding='utf-8')))
+    else:
+        main()

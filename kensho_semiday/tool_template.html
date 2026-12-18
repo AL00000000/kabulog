@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>半導体強気日の銘柄ランキング・検索</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+/*STYLE*/
+.wrap{max-width:1100px}
+header.top{border-bottom:1px solid var(--line);padding:26px 0 16px;margin-bottom:18px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:10px}
+h1{font-size:clamp(22px,4vw,30px)}
+h2{font-size:19px;margin:28px 0 10px}
+.sub{color:var(--ink-2);font-size:14px;margin-top:10px}
+.sub a{color:var(--slate)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface)}
+th,td{border-bottom:1px solid var(--line-soft);padding:5px 8px;text-align:right;white-space:nowrap}
+th{background:var(--surface-2);font-weight:700;position:sticky;top:0;user-select:none}
+#rank th{cursor:pointer}
+td.l,th.l{text-align:left}
+td.num{font-family:"IBM Plex Mono",monospace}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+.semi{background:var(--band)}
+a{color:var(--slate);text-decoration:none} a:hover{text-decoration:underline}
+.searchbox{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);padding:14px 16px;margin:0 0 8px}
+.searchbox label{font-weight:700;font-size:14px;display:block;margin-bottom:8px}
+.searchbox input{width:100%;max-width:420px;font-size:16px;padding:8px 10px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.cands{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cands button{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.cands button:hover,.cands button.on{border-color:var(--brass);color:var(--brass)}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px 18px;margin:10px 0 4px}
+.card h3{font-size:18px;margin:0 0 4px}
+.card .meta{color:var(--ink-3);font-size:13px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--surface-2);border:1px solid var(--line-soft);padding:10px 12px}
+.stat .k{font-size:12px;color:var(--ink-3)}
+.stat .v{font-size:22px;font-family:"IBM Plex Mono",monospace;font-weight:600;margin-top:2px}
+.stat .s{font-size:12px;color:var(--ink-3)}
+.ctrl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:14px}
+.scroll{max-height:70vh;overflow:auto;border:1px solid var(--line)}
+.note{color:var(--ink-3);font-size:13px}
+.bar{display:inline-block;height:8px;background:var(--teal);vertical-align:middle;margin-left:6px;opacity:.7}
+tr.pick td{outline:1px solid var(--brass)}
+#rank tr[data-c]{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">ツール · 半導体強気日 · データ <span id="period"></span> · 自動更新なし</div>
+  <h1>半導体強気日の銘柄ランキング・検索</h1>
+  <p class="sub"><b>半導体強気日</b>＝日経平均の前日比 +<span id="nkmin"></span>%以上 かつ 半導体18銘柄の前日比の平均 +<span id="semimin"></span>%以上の日（<span id="nhit"></span>日）。その日にプラスで引けた割合と、日経平均を上回った割合を銘柄ごとに出しています。時価総額500億円未満だった日は数えません。定義と該当日の一覧は「半導体が強い日の強さ（検証レポート）」タブ（<a href="./kensho_semiday.html" target="_blank" rel="noopener">別タブで開く ↗</a>）。</p>
+</header>
+
+<div class="searchbox">
+  <label for="q">銘柄を調べる（銘柄名かコード）</label>
+  <input type="search" id="q" placeholder="例：フジクラ / 5803 / キオクシア" autocomplete="off">
+  <div class="cands" id="cands"></div>
+</div>
+<div id="detail"><p class="note">名前の一部かコードを入れると、その銘柄の半導体強気日の成績が出ます。下のランキングの行を押しても出ます。</p></div>
+
+<h2>ランキング</h2>
+<div class="ctrl">
+  <label><input type="checkbox" id="onlyFull" checked> 該当日すべてに数字がある銘柄だけ（順位の付く銘柄）</label>
+  <span class="note" id="cnt"></span>
+</div>
+<div class="scroll"><table id="rank"></table></div>
+<p class="note">網かけは半導体18銘柄。見出しを押すと並べ替え。上の検索窓に入れた文字でランキングも絞り込みます。順位はプラス割合→日経超え割合→該当日の平均前日比の順（並べ方はAIが決めたもの）。</p>
+</div>
+
+<script>
+const D = /*DATA*/;
+const N=D.days.length;
+const fmt=(x,d=2)=>x==null?'—':(x>0?'+':'')+x.toFixed(d);
+const cls=x=>x==null?'':x>0?'pos':x<0?'neg':'';
+const pct=(a,b)=>Math.round(a/b*100);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link=(c,n)=>`<a href="https://kabutan.jp/stock/?code=${c}" target="_blank" rel="noopener">${esc(n)}</a>`;
+const info=Object.fromEntries(D.info.map(x=>[x.d,x]));
+const byCode=Object.fromEntries(D.rows.map(r=>[r.c,r]));
+document.getElementById('period').textContent=D.start+'〜'+D.end;
+document.getElementById('nkmin').textContent=D.nk_min;
+document.getElementById('semimin').textContent=D.semi_min;
+document.getElementById('nhit').textContent=N;
+
+// 全角→半角・カタカナ→ひらがな・小文字にそろえて、表記ゆれでも当たるようにする
+const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).replace(/\s+/g,'');
+for(const r of D.rows) r._k=norm(r.c+' '+r.n);
+function match(q){
+  const k=norm(q); if(!k) return [];
+  const exact=D.rows.filter(r=>norm(r.c)===k);
+  if(exact.length) return exact;
+  return D.rows.filter(r=>r._k.includes(k));
+}
+
+let picked=null;
+function showDetail(r){
+  picked=r?r.c:null;
+  const el=document.getElementById('detail');
+  if(!r){el.innerHTML='';return;}
+  const rankTxt=r.rank?`${r.rank}位`:'順位なし';
+  const rankSub=r.rank?`${D.nfull}銘柄中`:`該当${N}日のうち${r.k}日しか数えていないため（500億円未満の日・未上場の日は数えない）`;
+  let h=`<div class="card"><h3>${link(r.c,r.n)} <span class="note">${r.c}</span>${r.semi?' <span class="note">（半導体18銘柄のひとつ）</span>':''}</h3>
+  <div class="meta">${esc(r.s||'')}・数えた日 ${r.k}/${N}日</div>
+  <div class="stats">
+   <div class="stat"><div class="k">順位</div><div class="v">${rankTxt}</div><div class="s">${rankSub}</div></div>
+   <div class="stat"><div class="k">プラス割合</div><div class="v">${pct(r.up,r.k)}%</div><div class="s">${r.up}/${r.k}日がプラスで引け</div></div>
+   <div class="stat"><div class="k">日経超え割合</div><div class="v">${pct(r.beat,r.k)}%</div><div class="s">${r.beat}/${r.k}日が日経平均を上回る</div></div>
+   <div class="stat"><div class="k">該当日の平均前日比</div><div class="v ${cls(r.avg)}">${fmt(r.avg)}%</div><div class="s">数えた日だけの単純平均</div></div>
+  </div>
+  <div class="scroll" style="max-height:50vh"><table><tr><th class="l">日付</th><th>日経平均</th><th>半導体18銘柄の平均</th><th>この銘柄</th><th>日経との差</th></tr>`;
+  for(const d of D.days){
+    const v=r.by[d], x=info[d];
+    h+=`<tr><td class="l">${d}</td><td class="num ${cls(x.nk)}">${fmt(x.nk)}%</td><td class="num ${cls(x.semi)}">${fmt(x.semi)}%</td>`+
+      (v==null?`<td class="num note" colspan="2">数えない日</td>`:`<td class="num ${cls(v)}">${fmt(v)}%</td><td class="num ${cls(v-x.nk)}">${fmt(v-x.nk)}pt</td>`)+'</tr>';
+  }
+  el.innerHTML=h+'</table></div></div>';
+  document.querySelectorAll('#cands button').forEach(b=>b.classList.toggle('on',b.dataset.c===picked));
+  document.querySelectorAll('#rank tr[data-c]').forEach(t=>t.classList.toggle('pick',t.dataset.c===picked));
+}
+
+function onQuery(){
+  const q=document.getElementById('q').value.trim();
+  const M=match(q), cands=document.getElementById('cands');
+  cands.innerHTML='';
+  if(!q){showDetail(null);document.getElementById('detail').innerHTML='<p class="note">名前の一部かコードを入れると、その銘柄の半導体強気日の成績が出ます。下のランキングの行を押しても出ます。</p>';draw();return;}
+  if(!M.length){
+    showDetail(null);
+    document.getElementById('detail').innerHTML=`<p class="note">「${esc(q)}」に当たる銘柄がありません。該当日に時価総額500億円以上だった日が1日も無い銘柄（小型株・米国株など）はデータがありません。</p>`;
+  }else{
+    const L=M.slice().sort((a,b)=>(a.rank??1e9)-(b.rank??1e9));
+    if(L.length>1) cands.innerHTML=L.slice(0,40).map(r=>`<button type="button" data-c="${r.c}">${esc(r.n)} ${r.c}</button>`).join('')+(L.length>40?`<span class="note">ほか${L.length-40}銘柄</span>`:'');
+    cands.querySelectorAll('button').forEach(b=>b.onclick=()=>showDetail(byCode[b.dataset.c]));
+    showDetail(L.find(r=>r.c===picked)||L[0]);
+  }
+  draw();
+}
+
+let sortKey='rank',sortDir=1;
+const keys={rank:r=>r.rank??1e9,name:r=>r.n,sec:r=>r.s,up:r=>-(r.up/r.k),beat:r=>-(r.beat/r.k),avg:r=>-r.avg,k:r=>-r.k};
+function draw(){
+  const only=document.getElementById('onlyFull').checked, q=document.getElementById('q').value.trim();
+  const M=q?new Set(match(q).map(r=>r.c)):null;
+  let L=D.rows.filter(r=>(!only||r.k===N)&&(!M||M.has(r.c)));
+  if(!(sortKey==='rank'&&!only&&sortDir===1)) L.sort((a,b)=>{const x=keys[sortKey](a),y=keys[sortKey](b);return (x<y?-1:x>y?1:0)*sortDir;});
+  document.getElementById('cnt').textContent=L.length+'銘柄'+(M&&only&&M.size>L.length?`（順位なしの${M.size-L.length}銘柄はチェックを外すと出ます）`:'');
+  let h='<tr><th data-k="rank">順位</th><th class="l" data-k="name">銘柄</th><th class="l" data-k="sec">業種</th><th data-k="up">プラス割合</th><th data-k="beat">日経超え割合</th><th data-k="avg">平均前日比</th><th data-k="k">数えた日</th></tr>';
+  for(const r of L.slice(0,2000)) h+=`<tr data-c="${r.c}" class="${r.semi?'semi':''}${r.c===picked?' pick':''}"><td class="num">${r.rank??'—'}</td><td class="l">${link(r.c,r.n)} <span class="note">${r.c}</span></td><td class="l note">${esc(r.s)}</td><td class="num">${pct(r.up,r.k)}%<span class="bar" style="width:${pct(r.up,r.k)*.6}px"></span></td><td class="num">${pct(r.beat,r.k)}%</td><td class="num ${cls(r.avg)}">${fmt(r.avg)}%</td><td class="num">${r.k}/${N}</td></tr>`;
+  const t=document.getElementById('rank'); t.innerHTML=h;
+  t.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; if(sortKey===k)sortDir=-sortDir; else {sortKey=k;sortDir=1;} draw();});
+  t.querySelectorAll('tr[data-c]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('a'))return; showDetail(byCode[tr.dataset.c]); document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'});});
+}
+document.getElementById('onlyFull').onchange=draw;
+document.getElementById('q').oninput=onQuery;
+// ?q=銘柄 で開くと、その銘柄を最初から表示する
+const q0=new URLSearchParams(location.search).get('q');
+if(q0){document.getElementById('q').value=q0;onQuery();}else draw();
+</script>
+</body>
+</html>
