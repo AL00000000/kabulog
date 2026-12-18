@@ -54,7 +54,7 @@ a{color:var(--slate);text-decoration:none} a:hover{text-decoration:underline}
 <div id="asked"></div>
 
 <h2>注目銘柄タブの銘柄</h2>
-<p class="note">注目銘柄リストの全銘柄。該当日に時価総額500億円以上の日が無い銘柄は「対象外」。米国株は対象外。</p>
+<p class="note">注目銘柄リストの全銘柄。<b>ここだけは時価総額500億円未満の日も数えます</b>（前日比はYahooの日足終値から計算）。順位は上の500億円以上のランキングに当てはめた<b>参考順位</b>です（同じ割合の銘柄より上に置いています）。上場前の日など値の無い日は数えず、該当日が全部そろわない銘柄は順位を付けません。米国株は対象外。</p>
 <div id="attn"></div>
 
 <h2>該当日</h2>
@@ -85,17 +85,18 @@ document.getElementById('ndays').textContent=D.ndays;
 document.getElementById('nhit').textContent=D.days.length;
 const N=D.days.length;
 
-function rowTable(list){
+function rowTable(list,X){
   let h='<table><tr><th class="l">銘柄</th><th>順位</th><th>プラス割合</th><th>日経超え割合</th><th>平均前日比</th>'+D.days.map(d=>`<th>${d.slice(5)}</th>`).join('')+'</tr>';
   for(const [c,name] of list){
-    const r=byCode[c];
+    const r=X?X[c]:byCode[c];
+    if(X&&r){h+=`<tr class="${r.semi?'semi':''}"><td class="l">${link(c,r.n)} <span class="note">${c}</span></td><td class="num">${r.k===N?'参考 '+r.ref+'位/'+D.nfull:'—（'+r.k+'日分）'}</td><td class="num">${r.up}/${r.k}日 ${pct(r.up,r.k)}%</td><td class="num">${r.beat}/${r.k}日 ${pct(r.beat,r.k)}%</td><td class="num ${cls(r.avg)}">${fmt(r.avg)}%</td>`+D.days.map(d=>`<td class="num ${cls(r.by[d])}">${fmt(r.by[d],1)}</td>`).join('')+'</tr>';continue;}
     if(!r){h+=`<tr><td class="l">${link(c,name)} <span class="note">${c}</span></td><td colspan="${4+N}" class="l note">対象外（該当日に時価総額500億円以上の日が無い）</td></tr>`;continue;}
     h+=`<tr class="${r.semi?'semi':''}"><td class="l">${link(c,r.n)} <span class="note">${c}</span></td><td class="num">${r.rank?r.rank+'位/'+D.nfull:'—（'+r.k+'日分）'}</td><td class="num">${r.up}/${r.k}日 ${pct(r.up,r.k)}%</td><td class="num">${r.beat}/${r.k}日 ${pct(r.beat,r.k)}%</td><td class="num ${cls(r.avg)}">${fmt(r.avg)}%</td>`+D.days.map(d=>`<td class="num ${cls(r.by[d])}">${fmt(r.by[d],1)}</td>`).join('')+'</tr>';
   }
   return h+'</table>';
 }
 document.getElementById('asked').innerHTML='<div class="scroll">'+rowTable(D.asked.map(c=>[c,byCode[c]?byCode[c].n:c]))+'</div>';
-document.getElementById('attn').innerHTML='<div class="scroll">'+rowTable(D.attn.filter(([c])=>/^[0-9][0-9A-Z]{3}$/.test(c)))+'</div>'
+document.getElementById('attn').innerHTML='<div class="scroll">'+rowTable(D.attn.filter(([c])=>/^[0-9][0-9A-Z]{3}$/.test(c)),D.xrows)+'</div>'
   +'<p class="note">米国株で対象外：'+D.attn.filter(([c])=>!/^[0-9][0-9A-Z]{3}$/.test(c)).map(x=>x[1]).join('、')+'</p>';
 
 let dh='<table><tr><th class="l">日付</th><th>日経平均</th><th>半導体18銘柄の平均</th><th>半導体で上がった銘柄</th></tr>';
