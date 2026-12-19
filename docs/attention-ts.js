@@ -328,13 +328,16 @@
     th.append(b);
   }
 
-  // ---- 10銘柄ずつのページ ----
+  // ---- 10列ずつのページ ----
+  // 開いたまとめ列の構成銘柄も1列と数える。画面が狭くて10列が収まらないときは、収まるまで列を減らす
+  // (本人の指示 2026-12-19「画面一覧に収まるように」。前は開いた構成銘柄を数えず、1ページ目が16列になってはみ出していた)
   const PER = 10;
+  let per = PER;
   let page = 0, pages = 1;   // 開くたびに1ページ目から
   const pager = el('div', 'ts-pager');
   const prevB = el('button', 'pg-prev', '◀'), nextB = el('button', 'pg-next', ''), info = el('span', 'pg-info', '');
   prevB.type = nextB.type = 'button';
-  prevB.setAttribute('aria-label', '前の10銘柄');
+  prevB.setAttribute('aria-label', '前のページ');
   pager.append(prevB, info, nextB);
   root.querySelector('.ts-head').insertBefore(pager, root.querySelector('.ts-edit'));
   function go(n) {
@@ -349,9 +352,9 @@
     pager.hidden = pages < 2;
     if (pages < 2) return;
     info.textContent = `${page + 1} / ${pages}ページ`;
-    info.title = '1ページ10列（まとめ列は1列と数える）';
-    nextB.textContent = page + 1 < pages ? '次の10銘柄 ▶' : '最初へ ▶';
-    nextB.setAttribute('aria-label', page + 1 < pages ? '次の10銘柄' : '1ページ目に戻る');
+    info.title = `1ページ最大${per}列（開いたまとめ列の構成銘柄も1列と数える。画面に収まる列数まで減らす）`;
+    nextB.textContent = page + 1 < pages ? '次へ ▶' : '最初へ ▶';
+    nextB.setAttribute('aria-label', page + 1 < pages ? '次のページ' : '1ページ目に戻る');
   }
 
   // 上場来高値を更新してから5営業日(更新日を含む)は銘柄名を光らせる(本人の指示 2026-12-07・Bの案)。
@@ -408,10 +411,21 @@
       `${d.dates[0].slice(5).replace('-', '/')}〜${d.dates[d.dates.length - 1].slice(5).replace('-', '/')}・${d.stocks.length}銘柄`;
     const athFirst = editing ? null : new Set(d.stocks.filter((s) => athOf(s.code, topDate, liveRow ? live : null)).map((s) => s.code));
     const allCols = columns(d, athFirst);
-    // 10銘柄ずつのページに分ける(本人の指示 2026-12-07)。まとめ列は1つと数え、開いた構成銘柄はまとめ列と同じページに出す。
+    // 10列ずつのページに分ける(本人の指示 2026-12-07。2026-12-20から開いた構成銘柄も1列と数え、画面に収まらなければ列を減らす)。
     // 並べ替え中はページをまたいで動かせるよう全部出す
-    let top = -1;
-    const pageOf = allCols.map((c) => { if (!c.member) top++; return Math.floor(Math.max(top, 0) / PER); });
+    // まとめ列と開いた構成銘柄はひとかたまりにして、ページをまたがせない(1ページに収まらないほど大きいときだけ分ける)
+    const pageOf = [];
+    let pg = 0, used = 0;
+    for (let i = 0; i < allCols.length; i++) {
+      if (!allCols[i].member) {
+        let n = 1;
+        while (allCols[i + n] && allCols[i + n].member) n++;
+        if (used > 0 && n <= per && used + n > per) { pg++; used = 0; }
+      }
+      if (used >= per) { pg++; used = 0; }
+      used++;
+      pageOf.push(pg);
+    }
     pages = editing ? 1 : Math.max(1, (pageOf[pageOf.length - 1] ?? 0) + 1);
     if (page >= pages) page = pages - 1;
     const cols = editing ? allCols : allCols.filter((c, i) => pageOf[i] === page);
@@ -528,11 +542,33 @@
     const sl = wrap.scrollLeft, st = wrap.scrollTop;
     wrap.replaceChildren(table);
     wrap.scrollLeft = sl; wrap.scrollTop = st;
+    // 画面からはみ出したら1列ずつ減らして描き直す(非表示のタブでは幅が0なので測らない)
+    if (!editing && wrap.clientWidth > 0 && table.scrollWidth > wrap.clientWidth + 1 && per > 3) {
+      per--;
+      render(d, live);
+      return;
+    }
     const notes = root.querySelector('.ts-skipped');
     notes.textContent = d.skipped && d.skipped.length
       ? '表に出ない銘柄：' + d.skipped.map((x) => `${x.name}（${x.code}・${x.why}）`).join('、')
       : '';
   }
+
+  // 表の枠の幅が変わったら測り直す(横画面で見る・窓の大きさを変えた・隠れていたタブが表に出たとき)
+  (function watchWidth() {
+    const wrap = root.querySelector('.ts-wrap');
+    if (!wrap || !window.ResizeObserver) return;
+    let lastW = wrap.clientWidth, t = null;
+    new ResizeObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const w = wrap.clientWidth;
+        if (!last || !w || w === lastW) return;
+        lastW = w; per = PER;   // ページをめくるたびに測り直すと列が飛ぶので、測り直すのは幅が変わったときだけ
+        render(...last);
+      }, 150);
+    }).observe(wrap);
+  })();
 
   // マウスで表を掴んでドラッグするとスクロールする(スマホ・タブレットは指で元々スクロールできるので触らない)
   (function dragScroll() {
