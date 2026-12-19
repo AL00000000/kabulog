@@ -288,8 +288,10 @@
     }
     // last:true のまとめ列(アーカイブ)は、開いた構成銘柄ごと一番右に回す(本人の指示 2026-12-18)
     const isLast = (c) => c.kind === 'group' ? (d.groups || []).some((g) => g.theme === c.theme && g.last) : c.member && (d.groups || []).some((g) => g.last && g.theme === groupOf(c.s, d.groups));
-    const tail = gcols.filter(isLast);
-    return first.map((s) => ({ kind: 'stock', s, athFirst: true })).concat(cols, gcols.filter((c) => !isLast(c)), tail);
+    // right:true のまとめ列(いい会社)は、アーカイブを除いた一番右に回す(本人の指示 2026-12-19)
+    const isRight = (c) => c.kind === 'group' ? (d.groups || []).some((g) => g.theme === c.theme && g.right) : c.member && (d.groups || []).some((g) => g.right && g.theme === groupOf(c.s, d.groups));
+    const tail = gcols.filter(isLast), right = gcols.filter((c) => !isLast(c) && isRight(c));
+    return first.map((s) => ({ kind: 'stock', s, athFirst: true })).concat(cols, gcols.filter((c) => !isLast(c) && !isRight(c)), right, tail);
   }
 
   function cell(v) {
