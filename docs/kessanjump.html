@@ -73,14 +73,14 @@ a{color:inherit}
 .mats .kv{margin:2px 0 6px}
 .mats .kv b{color:var(--mute);font-weight:700}
 .rows{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
-.rowi{display:grid;grid-template-columns:minmax(9em,1.6fr) minmax(9em,1fr) 7.5em 6.5em minmax(9em,auto);gap:4px 16px;align-items:baseline;padding:9px 14px;border-bottom:1px solid var(--rule);cursor:zoom-in}
+.rowi{display:grid;grid-template-columns:minmax(9em,1.6fr) minmax(9em,1fr) 7.5em 6.5em minmax(12em,auto);gap:4px 16px;align-items:baseline;padding:9px 14px;border-bottom:1px solid var(--rule);cursor:zoom-in}
 .rowi:last-child{border-bottom:0}
 .rowi:hover,.rowi:focus-visible{background:var(--soft)}
 .rowi.recent{box-shadow:inset 4px 0 0 #e0a800}
 .rowi .rn{font-weight:700;font-size:15px}
 .rowi .rk{color:var(--mute);font-size:13px;white-space:nowrap}
 .rowi .rm{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13.5px}
-.rowhd{display:grid;grid-template-columns:minmax(9em,1.6fr) minmax(9em,1fr) 7.5em 6.5em minmax(9em,auto);gap:4px 16px;padding:6px 14px;font-size:12px;color:var(--mute);background:var(--soft);border-bottom:1px solid var(--rule)}
+.rowhd{display:grid;grid-template-columns:minmax(9em,1.6fr) minmax(9em,1fr) 7.5em 6.5em minmax(12em,auto);gap:4px 16px;padding:6px 14px;font-size:12px;color:var(--mute);background:var(--soft);border-bottom:1px solid var(--rule)}
 .rowhd span:nth-child(n+3){text-align:right}
 .rowi .rp{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
 .rowi .rp .lb{color:var(--mute);font-size:12px;font-weight:400}
@@ -224,7 +224,7 @@ body.fx-on{overflow:hidden}
     ps.forEach((r) => box.append(clickable(makeRow(r), 'prov', r)));
   }
   // 一覧は1銘柄1行（銘柄名・いつの決算・②の%）。押すと全画面で詳細
-  function rowHead() { const h = el('div', 'rowhd'); ['銘柄', '決算（発表日）', '時価総額（今）', '売買代金（今）', '騰落率'].forEach((t) => h.append(el('span', null, t))); h.lastChild.title = '判定日まで（反応日の終値→判定日の終値）。判定待ちは期間中の最高'; h.children[3].title = '直近20営業日の平均売買代金。11:00の暫定は反応日の前20営業日'; return h; }
+  function rowHead() { const h = el('div', 'rowhd'); ['銘柄', '決算（発表日）', '時価総額（今）', '売買代金（今）', '騰落率'].forEach((t) => h.append(el('span', null, t))); h.lastChild.title = '判定日まで（反応日の終値→判定日の終値）。判定前は、反応日の終値→今の終値（今）と、期間中の終値の最高（最高）'; h.children[3].title = '直近20営業日の平均売買代金。11:00の暫定は反応日の前20営業日'; return h; }
   function makeRow(r) {
     const a = el('div', 'rowi' + (recent(r.react) ? ' recent' : ''));
     const nm = el('div', 'rn'); nm.append(link(r.name, 'https://kabutan.jp/stock/?code=' + r.code), el('span', 'cd', r.code)); a.append(nm);
@@ -236,7 +236,7 @@ body.fx-on{overflow:hidden}
     const pv = el('div', 'rp');
     if (r.live) pv.append(el('span', 'lb', '決算の反応(暫定) '), num(r.r1));
     else if (r.r2 != null) pv.append(num(r.r2));
-    else pv.append(el('span', 'lb', '判定前・最高 '), num(r.maxr));
+    else pv.append(el('span', 'lb', '今 '), num(r.now), el('span', 'lb', '　最高 '), num(r.maxr));
     a.append(pv);
     return a;
   }
