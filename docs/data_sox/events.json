@@ -1,5 +1,5 @@
 {
-  "researched_at": "2026-12-12",
+  "researched_at": "2026-12-19",
   "scope": "半導体史の主要事象と、高値更新直前1〜14暦日のニュース候補。原因や網羅性を保証しない。",
   "pending": [
     {
@@ -2598,6 +2598,133 @@
         }
       ],
       "checked_at": "2026-12-12"
+    },
+    {
+      "id": "nvidia-china-shipments-paused-2026dec",
+      "date": "2026-12-15",
+      "title": "NVIDIAが輸出規則上販売可能な複数のAIチップの対中出荷を停止したとの報道",
+      "short": "NVIDIA対中出荷停止報道",
+      "kind": "industry",
+      "evidence": "Reuters・Caixinの関係者報道。NVIDIAの公式確認なし",
+      "note": "Reutersは匿名の関係者2人の話として、NVIDIAが中国顧客に対し、L20、RTX Pro 5000、RTX Pro 6000Dなど輸出規則上販売可能な複数製品の出荷を一時停止し、RTX Pro 5500の12月出荷計画も取り消したと報道。Caixinも12/16に関係者情報として一部を報じた。NVIDIAの公式確認や停止期間・理由は確認できていないため、報道段階の観測として記録。12/15のSOX終値は前日比-0.52%で、因果は判定しない。",
+      "sources": [
+        {
+          "label": "Reuters 12/15：輸出規則適合チップの中国出荷停止を関係者が説明",
+          "url": "https://www.streetinsider.com/Reuters/Exclusive-Nvidia%2Bhalts%2BChina%2Bshipments%2Bof%2Bseveral%2BAI%2Bchips%2Bthat%2Bmeet%2BUS%2Bexport%2Brules%2C%2Bsources%2Bsay/27474469.html"
+        },
+        {
+          "label": "Caixin 12/16：関係者情報と会社未回答",
+          "url": "https://www.caixinglobal.com/2026-12-16/nvidia-suspends-supplies-of-several-ai-chips-to-china-102516235.html"
+        }
+      ],
+      "checked_at": "2026-12-19"
+    },
+    {
+      "id": "trump-xi-chip-exports-2026dec",
+      "date": "2026-12-16",
+      "market_date": "2026-12-16",
+      "title": "中国外務省発表として、トランプ氏が習氏に米国の対中半導体輸出拡大に前向きと伝えたとの報道",
+      "short": "米中首脳の半導体輸出発言",
+      "kind": "industry",
+      "evidence": "APが中国外務省の説明を報道。米側の確認・具体策なし",
+      "note": "APは中国外務省の発表を引用し、12/15の米中首脳会談でトランプ大統領が中国向けコンピューティングチップ輸出の拡大に前向きだと習近平主席に伝えたと報道。米政府側の独立確認や具体的な許可・政策変更は確認できていないため、中国側の説明として記録する。12/16のSOXは+5.99%だったが、発言が上昇を引き起こしたとは断定しない。",
+      "sources": [
+        {
+          "label": "AP 12/16：中国外務省発表に基づく首脳会談の説明",
+          "url": "https://apnews.com/article/6a3237aa5d5662e831e13795d972e7eb"
+        }
+      ],
+      "checked_at": "2026-12-19"
+    },
+    {
+      "id": "micron-q1fy27-2026dec",
+      "date": "2026-12-17",
+      "market_date": "2026-12-18",
+      "title": "Micronが過去最高の2027年度1Q業績を発表、次四半期見通し後に株価下落",
+      "short": "Micron最高益・株価下落",
+      "kind": "industry",
+      "evidence": "Micron公式決算とReutersの株価・需給報道を照合",
+      "note": "Micronは引け後に2027年度1Qの過去最高業績を発表し、売上高・利益が自社見通し上限を上回った。2Q売上見通しは中央値680億ドルで市場予想を上回る水準とReutersは報じた一方、スマートフォン・PC需要、対中輸出規制、データセンター規制の逆風も会社が説明。決算後の時間外取引で株価は6%超下落し、12/18の通常取引でも軟調とReutersが報じた。市場の期待がさらに高かったとの説明は報道側の解釈として扱い、確定事実とはしない。SOXは12/18に+0.14%で、個別株の下落と指数の動きは異なる。",
+      "sources": [
+        {
+          "label": "Micron 12/17：2027年度1Q決算と2Q見通し（公式）",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx"
+        },
+        {
+          "label": "Reuters 12/17：2Q見通し・需要環境と時間外株価",
+          "url": "https://ca.investing.com/news/stock-market-news/micron-forecasts-secondquarter-revenue-above-estimates-on-steady-memory-chip-demand-5019736"
+        },
+        {
+          "label": "Reuters 12/18：需要逆風と市場での反応",
+          "url": "https://www.marketscreener.com/news/micron-shares-slide-as-export-curbs-weak-china-demand-cloud-outlook-ce7850ddd08ef521"
+        }
+      ],
+      "checked_at": "2026-12-19"
+    },
+    {
+      "id": "tsmc-texas-2nm-fab-2026dec",
+      "date": "2026-12-17",
+      "title": "TSMCがTexas州に2nm対応工場を建設する計画を発表、投資額約226億ドル",
+      "short": "TSMC Texas 2nm工場",
+      "kind": "industry",
+      "evidence": "TSMC公式発表と当日報道で確認",
+      "note": "TSMCはTexas州Brazos Countyに2nm製造技術を使う工場を建設・運営する計画を発表。総投資額は約226億ドルで、土地取得を始め、長納期装置・施設部材の発注による敷地外作業を開始したと説明。米国内の先端製造能力拡張計画として収録。12/17のSOXは+8.65%だが、計画発表を指数急伸の原因とは断定しない。",
+      "sources": [
+        {
+          "label": "TSMC 12/17：Texas先端半導体工場の公式発表",
+          "url": "https://pr.tsmc.com/english/news/3364"
+        },
+        {
+          "label": "当日報道：Texasの2nm工場と投資額",
+          "url": "https://www.tomshardware.com/tech-industry/semiconductors/tsmc-announces-a-usd22-6-billion-2nm-capable-fab-in-texas-third-tsmc-us-facility-is-around-30-miles-from-elon-musks-terafab"
+        }
+      ],
+      "checked_at": "2026-12-19"
+    },
+    {
+      "id": "lutnick-senate-export-hearing-2026dec",
+      "date": "2026-12-17",
+      "title": "Lutnick商務長官が上院でAI半導体輸出管理を証言、NVIDIA向け許可を巡り議論",
+      "short": "Lutnick上院証言",
+      "kind": "industry",
+      "evidence": "上院委員会の公聴会資料・証言とAP報道で確認",
+      "note": "上院銀行委員会は12/17、Lutnick商務長官を証人として米国輸出管理の公開公聴会を開催。NVIDIA製AIチップの中国流出疑惑や、Megaspeedへの輸出許可・商務省の執行を巡り議員が質問し、長官は省庁間の手続きなどを説明した。疑惑・議会の質問・政府の対応を区別し、法令違反の確定とは扱わない。SOXは同日+8.65%。同日の上昇と公聴会の因果関係は確認できない。",
+      "sources": [
+        {
+          "label": "米上院銀行委員会 12/17：公聴会日程・議題・証人",
+          "url": "https://www.banking.senate.gov/hearings/oversight-of-u-s-export-controls/"
+        },
+        {
+          "label": "Howard Lutnick 12/17：上院提出証言",
+          "url": "https://www.banking.senate.gov/wp-content/uploads/meetings/637c9382-a7ce-4c99-91e9-bb59a37d4491/Lutnick-Testimony-12-17-26_673b2038-195c-48cc-b5cb-d68d830fa1f0.pdf"
+        },
+        {
+          "label": "AP 12/17：公聴会のやり取りと輸出管理上の論点",
+          "url": "https://apnews.com/article/84cbf14c570a3165ab23866abc760a57"
+        }
+      ],
+      "checked_at": "2026-12-19"
+    },
+    {
+      "id": "bis-entity-list-47-dec2026",
+      "date": "2026-12-18",
+      "market_date": "2026-12-18",
+      "title": "米BISが47団体をEntity Listに追加する最終規則を発出、12/18発効",
+      "short": "BIS Entity List 47件",
+      "kind": "industry",
+      "evidence": "BIS最終規則のFederal Register公開前閲覧版で確認",
+      "note": "米商務省BISは最終規則で12か国・地域の47団体をEntity Listに加え、既存の3記載を改訂。規則は12/18発効し、Federal Registerでの正式掲載は12/22予定と公表前閲覧版に明記。掲載理由に該当する個々の事実認定は規則本文で確認できる範囲に限定し、NVIDIAや特定顧客に対する新たな制限と短絡しない。12/18のSOXは+0.14%で、発効と指数変動の因果は確認できない。",
+      "sources": [
+        {
+          "label": "BIS最終規則（Federal Register公開前閲覧版、12/22掲載予定・12/18発効）",
+          "url": "https://public-inspection.federalregister.gov/2026-26009.pdf"
+        },
+        {
+          "label": "Axios 12/18：Entity Listへの47団体追加と政策背景",
+          "url": "https://www.axios.com/2026/12/18/commerce-department-entity-list-nvidia-howard-lutnick"
+        }
+      ],
+      "checked_at": "2026-12-19"
     }
   ]
 }

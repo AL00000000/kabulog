@@ -1,5 +1,5 @@
 {
-  "researched_at": "2026-12-12",
+  "researched_at": "2026-12-19",
   "scope": "終値・日中高値の連続更新の始点118日を対象に、直前1〜14暦日のニュース候補を調査。67対象月の検索と企業・政府の発表照合。月単位の検索は全日付の記事精査や網羅を意味しない。",
   "searches": [
     {
@@ -692,6 +692,65 @@
         "Nvidia Q3 FY2027 10-Q filed December 9 2026 SEC",
         "Nscale Monarch project paused financing December 9 2026 Reuters MetroNews",
         "Jensen Huang House Intelligence testimony December 10 2026 House AP Reuters"
+      ]
+    },
+    {
+      "checked_at": "2026-12-19",
+      "period_start": "2026-12-14",
+      "period_end": "2026-12-18",
+      "price_rows_added": 5,
+      "previous_price_end": "2026-12-11",
+      "new_record_dates": [],
+      "drop_dates": [],
+      "new_drop_dates": [],
+      "event_ids": [
+        "nvidia-china-shipments-paused-2026dec",
+        "trump-xi-chip-exports-2026dec",
+        "micron-q1fy27-2026dec",
+        "tsmc-texas-2nm-fab-2026dec",
+        "lutnick-senate-export-hearing-2026dec",
+        "bis-entity-list-47-dec2026"
+      ],
+      "reviewed_event_ids": [
+        "nvidia-2027q3-10q-filed-2026dec",
+        "nscale-monarch-pause-2026dec",
+        "huang-house-intel-hearing-2026dec"
+      ],
+      "conclusion": "米国市場の確定日足5日を追加し全8213日。終値・日中高値とも新高値なし。終値-5%以下の新規急落なし。12/14 -3.07%、12/15 -0.52%、12/16 +5.99%、12/17 +8.65%、12/18 +0.14%。NVIDIA対中出荷停止の関係者報道、米中首脳の輸出発言に関する中国側説明、Micron決算と株価反応、TSMC Texas 2nm工場計画、Lutnick上院証言、BIS Entity List規則を6件追加し年表147件。公式資料と報道、報道段階の観測を区別。Micronの好決算後の個別株下落に対しSOXは12/18 +0.14%。指数やニュースの因果は断定しない。既存価格8208日はHEADの値で完全保持。",
+      "preservation_note": "再取得で11/6・11/13・11/20・11/27・12/4に小数値差。既存8208日はHEADの値を保持し、12/14〜12/18の新規5日だけ採用。",
+      "sources": [
+        {
+          "label": "Micron公式決算 12/17",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx"
+        },
+        {
+          "label": "TSMC公式発表 12/17",
+          "url": "https://pr.tsmc.com/english/news/3364"
+        },
+        {
+          "label": "上院銀行委員会 12/17",
+          "url": "https://www.banking.senate.gov/hearings/oversight-of-u-s-export-controls/"
+        },
+        {
+          "label": "BIS最終規則 公開前閲覧版",
+          "url": "https://public-inspection.federalregister.gov/2026-26009.pdf"
+        },
+        {
+          "label": "Reuters/NVIDIA出荷停止の関係者報道",
+          "url": "https://www.streetinsider.com/Reuters/Exclusive-Nvidia%2Bhalts%2BChina%2Bshipments%2Bof%2Bseveral%2BAI%2Bchips%2Bthat%2Bmeet%2BUS%2Bexport%2Brules%2C%2Bsources%2Bsay/27474469.html"
+        },
+        {
+          "label": "AP 米中会談の半導体輸出説明 12/16",
+          "url": "https://apnews.com/article/6a3237aa5d5662e831e13795d972e7eb"
+        }
+      ],
+      "searches": [
+        "SOX semiconductor stocks December 14-18 2026 Reuters AP",
+        "Nvidia suspends export-compliant China chip shipments Dec 15 Reuters Caixin",
+        "Micron fiscal Q1 2027 results and share decline Dec 17-18 2026 Reuters",
+        "TSMC 22.6 billion Texas 2nm fab Dec 17 2026 official",
+        "Howard Lutnick Senate Banking export controls hearing December 17 2026",
+        "BIS Federal Register Entity List 47 effective December 18 2026"
       ]
     }
   ]
