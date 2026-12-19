@@ -72,6 +72,28 @@ a{color:inherit}
 .mats table.rev td:not(:first-child){white-space:nowrap}
 .mats .kv{margin:2px 0 6px}
 .mats .kv b{color:var(--mute);font-weight:700}
+.cards .card{cursor:zoom-in}
+.cards .card:hover{border-color:var(--mute)}
+body.fx-on{overflow:hidden}
+#fx{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column}
+#fx[hidden]{display:none}
+.fxbar{display:flex;align-items:center;gap:8px;padding:8px max(2vw,10px);border-bottom:1px solid var(--rule);background:var(--soft)}
+.fxbar .fxsp{flex:1}
+#fxpos{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fxbar button{font:inherit;font-size:20px;line-height:1;width:44px;height:38px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.fxbar button:hover:not(:disabled){border-color:var(--mute)}
+.fxbar button:disabled{opacity:.35;cursor:default}
+#fxclose{font-size:22px}
+#fxbody{flex:1;min-height:0;display:flex;padding:10px max(2vw,10px) 12px}
+#fxbody .card{flex:1;display:flex;flex-direction:column;cursor:auto;min-height:0}
+#fxbody .card:hover{border-color:var(--rule)}
+#fxbody .chd .nm{font-size:21px}
+#fxbody .cbody{flex:1;min-height:0;grid-template-columns:minmax(260px,320px) 1fr}
+#fxbody .nums{overflow:auto;font-size:14.5px}
+#fxbody .mats{overflow:auto}
+@media (min-width:1200px){#fxbody .mats{column-width:34em;column-gap:28px;column-rule:1px solid var(--rule)}
+#fxbody .mats.onecol{columns:auto}#fxbody .mats>*{break-inside:avoid}#fxbody .mats h3{break-after:avoid}}
+@media (max-width:720px){#fxbody .cbody{display:block;overflow:auto}#fxbody .nums,#fxbody .mats{overflow:visible}}
 @media (max-width:720px){.cbody{grid-template-columns:1fr}.nums{border-right:0;border-bottom:1px solid var(--rule)}}
 </style></head>
 <body>
@@ -106,7 +128,7 @@ a{color:inherit}
   <span class="cnt" id="cnt"></span>
 </div>
 <div id="list" class="cards"></div>
-<p class="how">黄色の札は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は決算と同じ日の資料（とログミーの書き起こし）を前回の決算の資料と読み比べ、新しく出た情報を Claude が一言にまとめたもの。+20%達成の全件（2013年11月〜）とHENNGEに付けています。上方修正の回は、修正の数字（前回の会社予想比・前期比）、資料に書かれた要因、前回の決算の資料での言い方も載せています。市場予想（コンセンサス）とは比べていないので、資料に書いてあっても株価がそれで上がったとは限りません。確度「低」は資料から目立つ新情報が見つからなかったもの。</p>
+<p class="how">カードを押すと、その銘柄だけを画面いっぱいに出します（←→キー・右上の矢印で前後の銘柄、×かEscで一覧に戻る）。黄色の札は反応日が7日以内。銘柄名は株探、資料は IRBANK に残っている PDF、ログミーは書き起こし記事へのリンクです。「きっかけ」は決算と同じ日の資料（とログミーの書き起こし）を前回の決算の資料と読み比べ、新しく出た情報を Claude が一言にまとめたもの。+20%達成の全件（2013年11月〜）とHENNGEに付けています。上方修正の回は、修正の数字（前回の会社予想比・前期比）、資料に書かれた要因、前回の決算の資料での言い方も載せています。市場予想（コンセンサス）とは比べていないので、資料に書いてあっても株価がそれで上がったとは限りません。確度「低」は資料から目立つ新情報が見つからなかったもの。</p>
 
 <h2>年ごとの件数</h2>
 <div class="scroll"><table id="years">
@@ -122,6 +144,13 @@ a{color:inherit}
 <b>限界</b>：<b>今も上場している銘柄だけ</b>です（上場廃止した銘柄は株価が取れず入っていません）。過去分は「+10%以上上げた日がある銘柄」を株価から先に絞り、その銘柄の開示一覧を取って決算の日か確かめています。
 </p>
 </div></main>
+<div id="fx" hidden role="dialog" aria-modal="true" aria-label="1銘柄の表示">
+<div class="fxbar"><span id="fxpos"></span><span class="fxsp"></span>
+<button id="fxprev" title="前の銘柄（←キー）" aria-label="前の銘柄">←</button>
+<button id="fxnext" title="次の銘柄（→キー）" aria-label="次の銘柄">→</button>
+<button id="fxclose" title="一覧に戻る（Escキー）" aria-label="閉じる">×</button></div>
+<div id="fxbody"></div>
+</div>
 <script>
 (function () {
   'use strict';
@@ -146,7 +175,7 @@ a{color:inherit}
     else if (k === 'now') xs = xs.slice().sort((a, b) => b.now - a.now);
     document.getElementById('cnt').textContent = xs.length + '件';
     const box = document.getElementById('list'); box.replaceChildren();
-    for (const r of xs) box.append(makeCard(r));
+    xs.forEach((r, i) => box.append(clickable(makeCard(r), xs, i)));
   }
   function showLive() {
     const sec = document.getElementById('livesec');
@@ -157,7 +186,8 @@ a{color:inherit}
     const box = document.getElementById('live'); box.replaceChildren();
     if (LIVE.error) box.append(el('p', 'how', '取得に失敗しました（' + LIVE.error + '）'));
     else if (!(LIVE.hits || []).length) box.append(el('p', 'how', '該当なし'));
-    for (const h of (LIVE.hits || [])) box.append(makeCard(Object.assign({ live: true }, h)));
+    const ls = (LIVE.hits || []).map((h) => Object.assign({ live: true }, h));
+    ls.forEach((r, i) => box.append(clickable(makeCard(r), ls, i)));
   }
   function makeCard(r) {
     {
@@ -218,6 +248,54 @@ a{color:inherit}
       body.append(mt); card.append(body); return card;
     }
   }
+
+  // ---- 1銘柄を全画面で見る（カードを押すと開く・←→で前後・×/Escで戻る） ----
+  const fx = document.getElementById('fx'), fxb = document.getElementById('fxbody');
+  let SEQ = [], POS = 0, backY = 0;
+  const inFrame = window.parent !== window;
+  function clickable(card, seq, i) {
+    card.tabIndex = 0;
+    card.addEventListener('click', (e) => { if (e.target.closest('a,button,select,input') || getSelection().toString()) return; openFx(seq, i); });
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === card) openFx(seq, i); });
+    return card;
+  }
+  function showFx() {
+    const r = SEQ[POS];
+    fxb.replaceChildren(makeCard(r));
+    document.getElementById('fxpos').textContent = (POS + 1) + ' / ' + SEQ.length + '件';
+    document.getElementById('fxprev').disabled = POS <= 0;
+    document.getElementById('fxnext').disabled = POS >= SEQ.length - 1;
+    fxb.querySelectorAll('.nums,.mats,.cbody').forEach((x) => { x.scrollTop = 0; });
+    fitCols();
+  }
+  // 2列に入りきらない銘柄は、列が右へはみ出して見えなくなるので1列の縦スクロールに戻す
+  function fitCols() { const m = fxb.querySelector('.mats'); if (!m) return; m.classList.remove('onecol'); if (m.scrollWidth > m.clientWidth + 2) m.classList.add('onecol'); }
+  addEventListener('resize', () => { if (!fx.hidden) fitCols(); });
+  function openFx(seq, i) {
+    SEQ = seq; POS = i; backY = scrollY;
+    fx.hidden = false; document.body.classList.add('fx-on');
+    if (inFrame) parent.postMessage({ embedMax: true }, '*');
+    showFx(); document.getElementById('fxclose').focus();
+  }
+  function closeFx() {
+    if (fx.hidden) return;
+    fx.hidden = true; document.body.classList.remove('fx-on'); fxb.replaceChildren();
+    if (inFrame) parent.postMessage({ embedMax: false }, '*');
+    scrollTo(0, backY);
+  }
+  function step(d) { const n = POS + d; if (n < 0 || n >= SEQ.length) return; POS = n; showFx(); }
+  document.getElementById('fxprev').onclick = () => step(-1);
+  document.getElementById('fxnext').onclick = () => step(1);
+  document.getElementById('fxclose').onclick = closeFx;
+  document.addEventListener('keydown', (e) => {
+    if (fx.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeFx(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+  let tx = null;
+  fxb.addEventListener('touchstart', (e) => { tx = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  fxb.addEventListener('touchend', (e) => { if (!tx) return; const dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1]; tx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) step(dx < 0 ? 1 : -1); });
 
   function years() {
     const g = {};

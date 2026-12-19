@@ -313,6 +313,9 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
   border: 1px solid var(--border); border-radius: 12px;
   background: var(--panel2);
 }
+/* 埋め込みページが「1銘柄を全画面」にしたとき、iframe を画面いっぱいに広げる（kessanjump.html から postMessage） */
+iframe.embed.embed-max { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; min-height: 0; z-index: 2147483000; border: 0; border-radius: 0; }
+body.embed-max-on { overflow: hidden; }
 .embed-note {
   color: var(--muted); font-size: .78rem; padding: 2px 4px 10px;
 }
@@ -5839,5 +5842,16 @@ markUpdates();
 <script src="./fetchstatus.js" data-select="dateSel" defer></script>
 <script src="./fetchstatus.js" data-select="iaDateSel" defer></script>
 <script src="./stockmemo.js?v=20261216b"></script>
+<script>
+// 埋め込みページからの「全画面にして／戻して」の合図（今は kessanjump.html だけが送る）
+window.addEventListener('message', function (e) {
+  var d = e.data; if (!d || typeof d.embedMax !== 'boolean') return;
+  document.querySelectorAll('iframe.embed').forEach(function (f) {
+    if (f.contentWindow !== e.source) return;
+    f.classList.toggle('embed-max', d.embedMax);
+    document.body.classList.toggle('embed-max-on', d.embedMax);
+  });
+});
+</script>
 </body>
 </html>
