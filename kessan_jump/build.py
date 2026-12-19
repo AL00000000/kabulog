@@ -16,6 +16,7 @@
 import datetime as dt
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -228,6 +229,7 @@ def judge_code(code: str, name: str, today: str | None = None) -> list[dict]:
             last=round(C[-1], 2), last_date=days[-1],
             now=round((C[-1] / C[i] - 1) * 100, 2),
             mcap_react=mcap(C[i], code), mcap_now=mcap(C[-1], code),
+            val_now=round(sum(C[j] * V[j] for j in range(max(0, len(C) - 20), len(C))) / min(20, len(C)) / 1e8, 1),
         )
         if end is not None:
             r2 = C[end] / C[i] - 1
@@ -259,7 +261,7 @@ def build():
     codes = sorted(set(codes) | set(extra))
     rows = []
     for c in codes:
-        rows += judge_code(c, nm.get(c, c))
+        rows += judge_code(c, unicodedata.normalize("NFKC", nm.get(c, c)))  # 全角英数を半角に(本人の指示 2026-12-20)
     rows.sort(key=lambda r: (r["react"], r["code"]), reverse=True)
     return rows
 

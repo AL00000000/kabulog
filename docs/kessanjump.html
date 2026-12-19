@@ -73,15 +73,18 @@ a{color:inherit}
 .mats .kv{margin:2px 0 6px}
 .mats .kv b{color:var(--mute);font-weight:700}
 .rows{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
-.rowi{display:grid;grid-template-columns:minmax(10em,1.2fr) 2fr auto;gap:4px 16px;align-items:baseline;padding:9px 14px;border-bottom:1px solid var(--rule);cursor:zoom-in}
+.rowi{display:grid;grid-template-columns:minmax(9em,1.6fr) minmax(9em,1fr) 7.5em 6.5em minmax(9em,auto);gap:4px 16px;align-items:baseline;padding:9px 14px;border-bottom:1px solid var(--rule);cursor:zoom-in}
 .rowi:last-child{border-bottom:0}
 .rowi:hover,.rowi:focus-visible{background:var(--soft)}
 .rowi.recent{box-shadow:inset 4px 0 0 #e0a800}
 .rowi .rn{font-weight:700;font-size:15px}
-.rowi .rk{color:var(--mute);font-size:13px}
+.rowi .rk{color:var(--mute);font-size:13px;white-space:nowrap}
+.rowi .rm{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13.5px}
+.rowhd{display:grid;grid-template-columns:minmax(9em,1.6fr) minmax(9em,1fr) 7.5em 6.5em minmax(9em,auto);gap:4px 16px;padding:6px 14px;font-size:12px;color:var(--mute);background:var(--soft);border-bottom:1px solid var(--rule)}
+.rowhd span:nth-child(n+3){text-align:right}
 .rowi .rp{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
 .rowi .rp .lb{color:var(--mute);font-size:12px;font-weight:400}
-@media (max-width:640px){.rowi{grid-template-columns:1fr auto}.rowi .rk{grid-column:1/-1;grid-row:2}}
+@media (max-width:760px){.rowhd{display:none}.rowi{grid-template-columns:1fr auto auto}.rowi .rn{grid-column:1/3}.rowi .rp{grid-column:3;grid-row:1}.rowi .rk{grid-column:1;grid-row:2}.rowi .rm{grid-row:2;font-size:12px;color:var(--mute)}}
 .cards .card{cursor:zoom-in}
 .cards .card:hover{border-color:var(--mute)}
 body.fx-on{overflow:hidden}
@@ -194,6 +197,7 @@ body.fx-on{overflow:hidden}
     document.getElementById('cnt').textContent = xs.length + '件';
     const box = document.getElementById('list'); box.replaceChildren();
     LISTS.list = xs;
+    if (xs.length) box.append(rowHead());
     xs.forEach((r) => box.append(clickable(makeRow(r), 'list', r)));
   }
   function showLive() {
@@ -207,6 +211,7 @@ body.fx-on{overflow:hidden}
     else if (!(LIVE.hits || []).length) box.append(el('p', 'how', '該当なし'));
     const ls = (LIVE.hits || []).map((h) => Object.assign({ live: true }, h));
     LISTS.live = ls;
+    if (ls.length) box.append(rowHead());
     ls.forEach((r) => box.append(clickable(makeRow(r), 'live', r)));
   }
   function showProv() {
@@ -215,18 +220,23 @@ body.fx-on{overflow:hidden}
     document.getElementById('provhd').textContent = '暫定 +20%（まだ3か月たっていない銘柄・' + ps.length + '件）';
     const box = document.getElementById('prov'); box.replaceChildren();
     LISTS.prov = ps;
+    if (ps.length) box.append(rowHead());
     ps.forEach((r) => box.append(clickable(makeRow(r), 'prov', r)));
   }
   // 一覧は1銘柄1行（銘柄名・いつの決算・②の%）。押すと全画面で詳細
+  function rowHead() { const h = el('div', 'rowhd'); ['銘柄', '決算（発表日）', '時価総額（今）', '売買代金（今）', '騰落率'].forEach((t) => h.append(el('span', null, t))); h.lastChild.title = '判定日まで（反応日の終値→判定日の終値）。判定待ちは期間中の最高'; h.children[3].title = '直近20営業日の平均売買代金。11:00の暫定は反応日の前20営業日'; return h; }
   function makeRow(r) {
     const a = el('div', 'rowi' + (recent(r.react) ? ' recent' : ''));
     const nm = el('div', 'rn'); nm.append(link(r.name, 'https://kabutan.jp/stock/?code=' + r.code), el('span', 'cd', r.code)); a.append(nm);
-    const t = r.title.replace(/〔.*?〕|\[.*?\]|\(連結\)|（連結）|\(非連結\)/g, '').replace(/決算短信/, '').trim();
-    a.append(el('div', 'rk', t + '（' + md(r.ann.slice(0, 10)) + '発表）'));
+    const q = (r.title.match(/第([1-4１-４])四半期/) || [])[1];
+    const qt = q ? '第' + String.fromCharCode(q.charCodeAt(0) > 255 ? q.charCodeAt(0) - 0xFEE0 : q.charCodeAt(0)) + '四半期' : '通期';
+    a.append(el('div', 'rk', md(r.ann.slice(0, 10)) + ' ' + qt));
+    a.append(el('div', 'rm', oku(r.live ? r.mcap : r.mcap_now)));
+    a.append(el('div', 'rm', (r.live ? r.val : r.val_now).toFixed(0) + '億円'));
     const pv = el('div', 'rp');
-    if (r.live) pv.append(el('span', 'lb', '決算の反応・暫定 ' + r.time + ' '), num(r.r1));
-    else if (r.r2 != null) pv.append(el('span', 'lb', '判定日まで '), num(r.r2));
-    else pv.append(el('span', 'lb', '判定待ち・最高 '), num(r.maxr));
+    if (r.live) pv.append(el('span', 'lb', '決算の反応(暫定) '), num(r.r1));
+    else if (r.r2 != null) pv.append(num(r.r2));
+    else pv.append(el('span', 'lb', '判定前・最高 '), num(r.maxr));
     a.append(pv);
     return a;
   }

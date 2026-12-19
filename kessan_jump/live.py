@@ -12,6 +12,7 @@
 """
 import datetime as dt
 import json
+import unicodedata
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -112,7 +113,7 @@ def main():
         print(f"  {code} {r1:+.1f}% {hm} 売買代金{val:.0f}億円")
         if r1 >= build.R1 * 100 - 1e-9 and val * 1e8 >= build.VAL:
             name, when, title = cand[code]
-            hits.append(dict(code=code, name=name, ann=when, title=title, react=ds, prev=prev, price=price,
+            hits.append(dict(code=code, name=unicodedata.normalize("NFKC", name), ann=when, title=title, react=ds, prev=prev, price=price,
                              time=hm, r1=round(r1, 1), val=round(val, 1), mcap=build.mcap(price, code)))
     # 当たった銘柄の資料を集める
     mp = cm.CACHE / "materials.json"
