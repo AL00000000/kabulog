@@ -183,7 +183,8 @@ body.fx-on{overflow:hidden}
     else if (k === 'now') xs = xs.slice().sort((a, b) => b.now - a.now);
     document.getElementById('cnt').textContent = xs.length + '件';
     const box = document.getElementById('list'); box.replaceChildren();
-    xs.forEach((r, i) => box.append(clickable(makeCard(r), xs, i)));
+    LISTS.list = xs;
+    xs.forEach((r) => box.append(clickable(makeCard(r), 'list', r)));
   }
   function showLive() {
     const sec = document.getElementById('livesec');
@@ -195,14 +196,16 @@ body.fx-on{overflow:hidden}
     if (LIVE.error) box.append(el('p', 'how', '取得に失敗しました（' + LIVE.error + '）'));
     else if (!(LIVE.hits || []).length) box.append(el('p', 'how', '該当なし'));
     const ls = (LIVE.hits || []).map((h) => Object.assign({ live: true }, h));
-    ls.forEach((r, i) => box.append(clickable(makeCard(r), ls, i)));
+    LISTS.live = ls;
+    ls.forEach((r) => box.append(clickable(makeCard(r), 'live', r)));
   }
   function showProv() {
     const ps = rows.filter((r) => r.status === '判定待ち' && r.maxr >= 20).sort((a, b) => b.react.localeCompare(a.react)).map((r) => Object.assign({ prov: true }, r));
     const sec = document.getElementById('provsec'); sec.hidden = !ps.length;
     document.getElementById('provhd').textContent = '暫定 +20%（まだ3か月たっていない銘柄・' + ps.length + '件）';
     const box = document.getElementById('prov'); box.replaceChildren();
-    ps.forEach((r, i) => box.append(clickable(makeCard(r), ps, i)));
+    LISTS.prov = ps;
+    ps.forEach((r) => box.append(clickable(makeCard(r), 'prov', r)));
   }
   function makeCard(r) {
     {
@@ -225,7 +228,7 @@ body.fx-on{overflow:hidden}
       row('判定日', r.end ? md(r.end) + '（' + r.reason + '）' : '〜' + md(r.e3) + (r.next_ann ? '（次の決算 ' + md(r.next_ann.slice(0, 10)) + ' の前まで）' : ''));
       row('②判定日まで', num(r.r2));
       row('期間中の最高', num(r.maxr));
-      row('反応日→今', num(r.now));
+      row('反応日の終値で買っていたら今', num(r.now));
       row('　今の株価', r.last.toLocaleString('ja-JP') + '円（' + md(r.last_date) + '）');
       row('　今の時価総額', oku(r.mcap_now));
       }
@@ -270,11 +273,13 @@ body.fx-on{overflow:hidden}
   // ---- 1銘柄を全画面で見る（カードを押すと開く・←→で前後・×/Escで戻る） ----
   const fx = document.getElementById('fx'), fxb = document.getElementById('fxbody');
   let SEQ = [], POS = 0, backY = 0;
+  const LISTS = { live: [], prov: [], list: [] };
+  const allSeq = () => [].concat(document.getElementById('livesec').hidden ? [] : LISTS.live, document.getElementById('provsec').hidden ? [] : LISTS.prov, LISTS.list);
   const inFrame = window.parent !== window;
-  function clickable(card, seq, i) {
+  function clickable(card, kind, r) {
     card.tabIndex = 0;
-    card.addEventListener('click', (e) => { if (e.target.closest('a,button,select,input') || getSelection().toString()) return; openFx(seq, i); });
-    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === card) openFx(seq, i); });
+    card.addEventListener('click', (e) => { if (e.target.closest('a,button,select,input') || getSelection().toString()) return; openFx(r); });
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === card) openFx(r); });
     return card;
   }
   function showFx() {
@@ -289,8 +294,8 @@ body.fx-on{overflow:hidden}
   // 2列に入りきらない銘柄は、列が右へはみ出して見えなくなるので1列の縦スクロールに戻す
   function fitCols() { const m = fxb.querySelector('.mats'); if (!m) return; m.classList.remove('onecol'); if (m.scrollWidth > m.clientWidth + 2) m.classList.add('onecol'); }
   addEventListener('resize', () => { if (!fx.hidden) fitCols(); });
-  function openFx(seq, i) {
-    SEQ = seq; POS = i; backY = scrollY;
+  function openFx(r) {
+    SEQ = allSeq(); POS = Math.max(0, SEQ.indexOf(r)); backY = scrollY;
     fx.hidden = false; document.body.classList.add('fx-on');
     if (inFrame) parent.postMessage({ embedMax: true }, '*');
     showFx(); document.getElementById('fxclose').focus();
