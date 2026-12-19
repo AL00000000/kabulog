@@ -105,7 +105,12 @@ body.fx-on{overflow:hidden}
 #fxbody .nums{overflow:auto;font-size:14.5px}
 #fxbody .mats{overflow:auto}
 @media (min-width:1200px){#fxbody .mats{column-width:34em;column-gap:28px;column-rule:1px solid var(--rule)}
-#fxbody .mats.onecol{columns:auto}#fxbody .mats>*{break-inside:avoid}#fxbody .mats h3{break-after:avoid}}
+#fxbody .mats.onecol,#fxbody .mats.short{columns:auto}
+.mats .pts{margin:4px 0 10px;padding-left:1.3em;font-size:15px}
+.mats .pts li{margin:2px 0}
+.mats details.more{margin-top:14px;border-top:1px solid var(--rule);padding-top:8px}
+.mats details.more>summary{cursor:pointer;color:var(--mute);font-size:13px}
+#fxbody .mats.short{max-width:60em}#fxbody .mats>*{break-inside:avoid}#fxbody .mats h3{break-after:avoid}}
 @media (max-width:720px){#fxbody .cbody{display:block;overflow:auto}#fxbody .nums,#fxbody .mats{overflow:visible}}
 @media (max-width:720px){.cbody{grid-template-columns:1fr}.nums{border-right:0;border-bottom:1px solid var(--rule)}}
 </style></head>
@@ -267,37 +272,48 @@ body.fx-on{overflow:hidden}
       }
       nums.append(dl); body.append(nums);
       const mt = el('div', 'mats'); const m = MAT[r.code + '|' + r.react] || {};
-      if (m.why) {
-        mt.append(el('p', 'why', '💡 ' + m.why));
+      let D = mt;
+      if (m.good) {
+        // 最初は「好感された理由」だけ。数字・資料は畳んで、気になったら開く（本人の指示 2026-12-20）
+        mt.classList.add('short');
+        mt.append(el('p', 'why', '💡 ' + m.good));
+        if ((m.points || []).length) { const ul = el('ul', 'pts'); for (const t of m.points) ul.append(el('li', null, t)); mt.append(ul); }
+        const tg = el('div', 'tags'); if (m.conf) tg.append(el('span', 'tag', '確度：' + m.conf)); for (const t of (m.kind || [])) tg.append(el('span', 'tag', t)); mt.append(tg);
         if (m.prov) mt.append(el('p', 'nt', '暫定：11:00時点の資料で読んだもの。引け後に読み直します'));
-        const tg = el('div', 'tags');
+        D = el('details', 'more'); D.append(el('summary', null, '詳しく（業績予想の修正・数字・資料の文言・資料）')); mt.append(D);
+        if (m.why) D.append(el('p', 'kv', m.why));
+      }
+      if (m.why) {
+        if (!m.good) D.append(el('p', 'why', '💡 ' + m.why));
+        if (m.prov && !m.good) D.append(el('p', 'nt', '暫定：11:00時点の資料で読んだもの。引け後に読み直します'));
+        const tg = el('div', 'tags'); if (!m.good) {
         if (m.conf) tg.append(el('span', 'tag', '確度：' + m.conf));
         for (const t of (m.briefing || [])) tg.append(el('span', 'tag', '説明会：' + t));
         for (const t of (m.kind || [])) tg.append(el('span', 'tag', t));
-        mt.append(tg);
+        D.append(tg); }
         if (m.rev) {
-          mt.append(el('h3', null, '業績予想の修正'));
+          D.append(el('h3', null, '業績予想の修正'));
           const tb = el('table', 'rev'); const hr = el('tr');
           ['項目', '前回予想', '今回', '前回予想比', '前期比'].forEach((t) => hr.append(el('th', null, t))); tb.append(hr);
           for (const it of (m.rev.items || [])) { const tr = el('tr'); [it.what, it.before, it.after, it.vs_forecast, it.vs_last_year].forEach((t) => tr.append(el('td', null, t || '—'))); tb.append(tr); }
-          if ((m.rev.items || []).length) mt.append(tb);
-          if (m.rev.driver) { const p = el('p', 'kv'); p.append(el('b', null, '効いた要因：'), m.rev.driver); mt.append(p); }
-          if (m.rev.prev_view) { const p = el('p', 'kv'); p.append(el('b', null, '前回の決算の時点では：'), m.rev.prev_view); mt.append(p); }
+          if ((m.rev.items || []).length) D.append(tb);
+          if (m.rev.driver) { const p = el('p', 'kv'); p.append(el('b', null, '効いた要因：'), m.rev.driver); D.append(p); }
+          if (m.rev.prev_view) { const p = el('p', 'kv'); p.append(el('b', null, '前回の決算の時点では：'), m.rev.prev_view); D.append(p); }
         }
-        if (m.targets) { mt.append(el('h3', null, '会社の目標・予想（前回からの変化）')); mt.append(el('p', 'kv', m.targets)); }
-        if (m.ai_dc) { mt.append(el('h3', null, 'データセンター・AI関連')); mt.append(el('p', 'kv', m.ai_dc)); }
-        if (m.backlog) { mt.append(el('h3', null, '受注残・先行指標')); mt.append(el('p', 'kv', m.backlog)); }
-        if (m.evidence && m.evidence.length) { mt.append(el('h3', null, '資料の文言')); const ul = el('ul'); for (const e of m.evidence) ul.append(el('li', 'ev', '「' + e + '」')); mt.append(ul); }
-        if (m.note) mt.append(el('p', 'nt', '注意：' + m.note));
+        if (m.targets) { D.append(el('h3', null, '会社の目標・予想（前回からの変化）')); D.append(el('p', 'kv', m.targets)); }
+        if (m.ai_dc) { D.append(el('h3', null, 'データセンター・AI関連')); D.append(el('p', 'kv', m.ai_dc)); }
+        if (m.backlog) { D.append(el('h3', null, '受注残・先行指標')); D.append(el('p', 'kv', m.backlog)); }
+        if (m.evidence && m.evidence.length) { D.append(el('h3', null, '資料の文言')); const ul = el('ul'); for (const e of m.evidence) ul.append(el('li', 'ev', '「' + e + '」')); D.append(ul); }
+        if (m.note) D.append(el('p', 'nt', '注意：' + m.note));
       } else {
-        mt.append(el('p', 'why none', r.live || r.prov || r.status === '達成' || r.react === LAST ? 'きっかけはまだ読んでいません（毎日11:00ごろと17:00ごろに読みます）' : '（きっかけは+20%達成分と、2026年12月21日以降の+10%の回に付けています）'));
+        D.append(el('p', 'why none', r.live || r.prov || r.status === '達成' || r.react === LAST ? 'きっかけはまだ読んでいません（毎日11:00ごろと17:00ごろに読みます）' : '（きっかけは+20%達成分と、2026年12月21日以降の+10%の回に付けています）'));
       }
       if ((m.docs || []).length || (m.logmi || []).length) {
-        mt.append(el('h3', null, '決算の日の資料'));
+        D.append(el('h3', null, '決算の日の資料'));
         const ul = el('ul');
         for (const [t, u] of (m.docs || [])) { const li = el('li'); li.append(link('📄 ' + t, u)); ul.append(li); }
         for (const [t, u] of (m.logmi || [])) { const li = el('li'); li.append(link('🎤 ログミー：' + t, u)); ul.append(li); }
-        mt.append(ul);
+        D.append(ul);
       }
       body.append(mt); card.append(body); return card;
     }

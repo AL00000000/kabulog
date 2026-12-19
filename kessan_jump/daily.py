@@ -142,7 +142,7 @@ def write_latest(day: str, hits: list[dict], err: str | None, mats: dict | None 
                          f"・発表 {int(a[5:7])}/{int(a[8:10])} {a[11:16]}・{r['title']}・時価総額 {build.fmt_oku(r.get('mcap_react') or build.mcap(r['close'], r['code']))}・20日平均売買代金 {r['val']:.1f}億円")
             w = (mats or {}).get(f"{r['code']}|{r['react']}", {})
             if w.get("why"):
-                lines.append(f"　きっかけ（確度{w.get('conf') or '?'}）：{w['why']}")
+                lines.append(f"　きっかけ（確度{w.get('conf') or '?'}）：{w.get('good') or w['why']}")
         if mats is not None:
             lines.append("※きっかけは決算の資料をClaudeが前回の資料と読み比べたもの（推測を含む）")
         lines.append("定義：決算発表前の終値→反応日の終値が+10%以上（20営業日平均売買代金30億円以上）")

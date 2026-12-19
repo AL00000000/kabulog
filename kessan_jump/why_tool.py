@@ -87,7 +87,7 @@ def merge(path: str, mode: str):
     new = json.loads(Path(path).read_text(encoding="utf-8"))
     for k, v in new.items():
         e = mats.setdefault(k, {})
-        for f in ("why", "kind", "evidence", "rev", "targets", "ai_dc", "backlog", "note"):
+        for f in ("good", "points", "why", "kind", "evidence", "rev", "targets", "ai_dc", "backlog", "note"):
             e[f] = v.get(f)
         e["conf"] = v.get("confidence") or v.get("conf")
         if mode == "live":

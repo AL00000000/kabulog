@@ -151,7 +151,7 @@ def text_of(js: dict, mats: dict | None = None) -> str:
                      f"・発表 {int(a[5:7])}/{int(a[8:10])} {a[11:16]}・{h['title']}・時価総額 {build.fmt_oku(h.get('mcap'))}・20日平均売買代金 {h['val']:.1f}億円")
         w = (mats or {}).get(f"{h['code']}|{js['date']}", {})
         if w.get("why"):
-            lines.append(f"　きっかけ（暫定・確度{w.get('conf') or '?'}）：{w['why']}")
+            lines.append(f"　きっかけ（暫定・確度{w.get('conf') or '?'}）：{w.get('good') or w['why']}")
     lines.append(f"定義：前営業日の大引け以降の決算で、{js['at']}時点の株価が前営業日の終値から+10%以上（20営業日平均売買代金30億円以上）")
     lines.append("※場中の暫定。株価は株探の1分足。きっかけは決算の資料をClaudeが前回の資料と読み比べたもの（推測を含む）。16:30に終値で確定します")
     lines.append(PAGE)
