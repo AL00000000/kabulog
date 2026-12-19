@@ -113,7 +113,7 @@ def main():
         if r1 >= build.R1 * 100 - 1e-9 and val * 1e8 >= build.VAL:
             name, when, title = cand[code]
             hits.append(dict(code=code, name=name, ann=when, title=title, react=ds, prev=prev, price=price,
-                             time=hm, r1=round(r1, 1), val=round(val, 1)))
+                             time=hm, r1=round(r1, 1), val=round(val, 1), mcap=build.mcap(price, code)))
     # 当たった銘柄の資料を集める
     mp = cm.CACHE / "materials.json"
     mats = json.loads(mp.read_text(encoding="utf-8")) if mp.exists() else {}
@@ -147,7 +147,7 @@ def text_of(js: dict, mats: dict | None = None) -> str:
     for h in sorted(js["hits"], key=lambda r: -r["r1"]):
         a = h["ann"]
         lines.append(f"・{h['code']} {h['name']}　{h['r1']:+.1f}%（{daily.fmt_yen(h['prev'])}→{daily.fmt_yen(h['price'])} {h['time']}）"
-                     f"・発表 {int(a[5:7])}/{int(a[8:10])} {a[11:16]}・{h['title']}・20日平均売買代金 {h['val']:.1f}億円")
+                     f"・発表 {int(a[5:7])}/{int(a[8:10])} {a[11:16]}・{h['title']}・時価総額 {build.fmt_oku(h.get('mcap'))}・20日平均売買代金 {h['val']:.1f}億円")
         w = (mats or {}).get(f"{h['code']}|{js['date']}", {})
         if w.get("why"):
             lines.append(f"　きっかけ（暫定・確度{w.get('conf') or '?'}）：{w['why']}")

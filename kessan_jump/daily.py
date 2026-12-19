@@ -139,7 +139,7 @@ def write_latest(day: str, hits: list[dict], err: str | None, mats: dict | None 
         for r in sorted(hits, key=lambda r: -r["r1"]):
             a = r["ann"]
             lines.append(f"・{r['code']} {r['name']}　{r['r1']:+.1f}%（{fmt_yen(r['prev'])}→{fmt_yen(r['close'])}）"
-                         f"・発表 {int(a[5:7])}/{int(a[8:10])} {a[11:16]}・{r['title']}・20日平均売買代金 {r['val']:.1f}億円")
+                         f"・発表 {int(a[5:7])}/{int(a[8:10])} {a[11:16]}・{r['title']}・時価総額 {build.fmt_oku(r.get('mcap_react') or build.mcap(r['close'], r['code']))}・20日平均売買代金 {r['val']:.1f}億円")
             w = (mats or {}).get(f"{r['code']}|{r['react']}", {})
             if w.get("why"):
                 lines.append(f"　きっかけ（確度{w.get('conf') or '?'}）：{w['why']}")
@@ -152,7 +152,7 @@ def write_latest(day: str, hits: list[dict], err: str | None, mats: dict | None 
     OUTD.mkdir(parents=True, exist_ok=True)
     (OUTD / "latest.txt").write_text(text + "\n", encoding="utf-8")
     js = dict(date=day, generated=dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M"), error=err,
-              hits=[{k: r[k] for k in ("code", "name", "ann", "title", "react", "prev", "close", "r1", "val")} for r in hits],
+              hits=[{k: r.get(k) for k in ("code", "name", "ann", "title", "react", "prev", "close", "r1", "val", "mcap_react")} for r in hits],
               text=text, page=PAGE, why_done=mats is not None)
     (OUTD / "latest.json").write_text(json.dumps(js, ensure_ascii=False, indent=1), encoding="utf-8")
     print(text)

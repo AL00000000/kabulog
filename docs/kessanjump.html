@@ -144,6 +144,7 @@ body.fx-on{overflow:hidden}
 
 <p class="note">
 <b>①決算の反応</b>：決算発表の直前の終値 → 反応日の終値。反応日は、発表が東証の大引け前（2024年11月4日までは15:00、それ以降は15:30）なら当日、大引け以降なら翌営業日。決算は「決算短信」だけを数え、業績修正だけの日は入れていません。<br>
+<b>時価総額</b>：その日の終値（暫定は11:00の株価）×今の発行済株式数（株探）。分割は株価側で調整済みですが、自社株買い・増資・消却で株数が変わった銘柄は、昔の回ほどずれます。<br>
 <b>母集団</b>：反応日の前の20営業日の平均売買代金（終値×出来高）が30億円以上。<br>
 <b>②判定日まで</b>：反応日の終値 → 判定日の終値。判定日は「反応日のちょうど3か月後（休場なら次の営業日）」と「次の決算の反応日の前の営業日」の早いほう。<b>判定日の1日の終値だけ</b>で見るので、途中で+20%を超えても判定日に戻していれば未達です（期間中の最高は参考に表示）。<br>
 <b>取得元</b>：決算短信の提出日時は IRBANK の銘柄別の開示一覧（2013年11月より前は残っていないため、この一覧も2013年11月から）、毎日の分は株探の開示一覧。株価は Yahoo!ファイナンスの日足（株式分割は調整済み、配当は含まない）。<br>
@@ -162,6 +163,7 @@ body.fx-on{overflow:hidden}
   'use strict';
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const pc = (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  const oku = (v) => v == null ? '—' : v >= 10000 ? Math.floor(Math.round(v) / 10000) + '兆' + (Math.round(v) % 10000 ? (Math.round(v) % 10000).toLocaleString('ja-JP') + '億円' : '円') : Math.round(v).toLocaleString('ja-JP') + '億円';
   const md = (d) => d ? d.slice(0, 4) + '/' + (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : '—';
   const fst = document.getElementById('fst'), fy = document.getElementById('fy'), fs = document.getElementById('fs');
   let rows = [], MAT = {}, LIVE = null, LAST = null;
@@ -217,6 +219,7 @@ body.fx-on{overflow:hidden}
       row('発表', md(r.ann.slice(0, 10)) + ' ' + r.ann.slice(11, 16));
       row(r.live ? '①決算の反応（暫定）' : '①決算の反応', num(r.r1));
       row('　株価', r.prev.toLocaleString('ja-JP') + '円 → ' + (r.live ? r.price : r.close).toLocaleString('ja-JP') + '円' + (r.live ? '（' + r.time + '）' : ''));
+      row(r.live ? '時価総額（' + r.time + '）' : '時価総額（反応日）', oku(r.live ? r.mcap : r.mcap_react));
       row('20日平均売買代金', r.val.toFixed(1) + '億円');
       if (!r.live) {
       row('判定日', r.end ? md(r.end) + '（' + r.reason + '）' : '〜' + md(r.e3) + (r.next_ann ? '（次の決算 ' + md(r.next_ann.slice(0, 10)) + ' の前まで）' : ''));
@@ -224,6 +227,7 @@ body.fx-on{overflow:hidden}
       row('期間中の最高', num(r.maxr));
       row('反応日→今', num(r.now));
       row('　今の株価', r.last.toLocaleString('ja-JP') + '円（' + md(r.last_date) + '）');
+      row('　今の時価総額', oku(r.mcap_now));
       }
       nums.append(dl); body.append(nums);
       const mt = el('div', 'mats'); const m = MAT[r.code + '|' + r.react] || {};

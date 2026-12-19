@@ -21,6 +21,53 @@ from pathlib import Path
 HERE = Path(__file__).parent
 CACHE = HERE / "cache"
 OUT = HERE.parent / "docs" / "data_kessanjump"
+SHARES_MAIN = HERE.parent / "cache_period" / "shares.json"   # 期間騰落率タスクが毎日更新(株探の発行済株式数)
+SHARES_EXTRA = CACHE / "shares_extra.json"                   # そこに無い銘柄だけ株探から取って置く
+_SH = None
+
+
+def shares_of(code: str, fetch: bool = True):
+    """今の発行済株式数。時価総額＝株価×これ（自社株買い・増資の時期は反映しない）。"""
+    global _SH
+    if _SH is None:
+        _SH = {}
+        for p in (SHARES_EXTRA, SHARES_MAIN):
+            if p.exists():
+                for k, v in json.loads(p.read_text(encoding="utf-8")).items():
+                    _SH[k] = v["n"] if isinstance(v, dict) else v
+    n = _SH.get(code)
+    if n or not fetch:
+        return n
+    try:
+        import sys, time
+        sys.path.insert(0, str(HERE.parent))
+        import fetch_period as fp
+        time.sleep(1.5)
+        n = fp.fetch_shares(code)
+    except Exception as e:  # noqa
+        print("shares fetch failed", code, e)
+        n = None
+    if n:
+        ex = json.loads(SHARES_EXTRA.read_text(encoding="utf-8")) if SHARES_EXTRA.exists() else {}
+        ex[code] = {"n": n, "d": dt.date.today().isoformat()}
+        SHARES_EXTRA.write_text(json.dumps(ex, ensure_ascii=False, indent=1), encoding="utf-8")
+        _SH[code] = n
+    return n
+
+
+def mcap(price, code: str):
+    n = shares_of(code)
+    return round(price * n / 1e8, 1) if (n and price) else None
+
+
+def fmt_oku(v):
+    """億円の数を「1兆2,345億円」「987億円」に。"""
+    if v is None:
+        return "—"
+    if v >= 10000:
+        t, o = divmod(round(v), 10000)
+        return f"{t}兆{o:,}億円" if o else f"{t}兆円"
+    return f"{v:,.0f}億円"
 UNIV = HERE.parent / "kensho_size" / "data" / "universe.json"
 
 R1, R2, VAL = 0.10, 0.20, 3e9
@@ -180,6 +227,7 @@ def judge_code(code: str, name: str, today: str | None = None) -> list[dict]:
             next_ann=nxt[1] if nxt else None,
             last=round(C[-1], 2), last_date=days[-1],
             now=round((C[-1] / C[i] - 1) * 100, 2),
+            mcap_react=mcap(C[i], code), mcap_now=mcap(C[-1], code),
         )
         if end is not None:
             r2 = C[end] / C[i] - 1
