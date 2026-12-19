@@ -1,7 +1,7 @@
 """きっかけ(why)を毎日付けるための道具。アプリの定時タスク(Claude)が使う。
 
   python why_tool.py todo --live    11:00の暫定(live.json)で、まだ why が無い銘柄を local/why_todo.txt に書く
-  python why_tool.py todo --close   今日の確定分(反応日が今日の+10%)と、+20%達成なのに why が無い銘柄。
+  python why_tool.py todo --close   今日の確定分(反応日が今日の+10%)と、+20%達成(判定待ちで終値が一度でも+20%以上を含む)なのに why が無い銘柄。
                                     資料をまだ集めていなければ集める(今日の分は後から出た資料も拾うため取り直す)
   python why_tool.py merge FILE --live|--close
                                     Claudeが書いた JSON(キー code|YYYY-MM-DD、why_prompt.md の形)を cache/materials.json に入れ、
@@ -46,7 +46,7 @@ def todo(mode: str):
     else:
         data = load(OUTD / "data.json", {"rows": []})
         last = data.get("last_bar")
-        rows = [r for r in data["rows"] if (r["react"] == last) or (r["status"] == "達成" and not mats.get(f"{r['code']}|{r['react']}", {}).get("why"))]
+        rows = [r for r in data["rows"] if (r["react"] == last) or ((r["status"] == "達成" or (r["status"] == "判定待ち" and (r.get("maxr") or 0) >= 20)) and not mats.get(f"{r['code']}|{r['react']}", {}).get("why"))]
         for r in rows:
             k = f"{r['code']}|{r['react']}"
             m = mats.get(k, {})
@@ -87,7 +87,7 @@ def merge(path: str, mode: str):
     new = json.loads(Path(path).read_text(encoding="utf-8"))
     for k, v in new.items():
         e = mats.setdefault(k, {})
-        for f in ("why", "kind", "evidence", "rev", "targets", "backlog", "note"):
+        for f in ("why", "kind", "evidence", "rev", "targets", "ai_dc", "backlog", "note"):
             e[f] = v.get(f)
         e["conf"] = v.get("confidence") or v.get("conf")
         if mode == "live":
