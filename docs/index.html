@@ -538,6 +538,7 @@ body.land #view-period td.name { max-width: 110px; }
         </div>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">その他の検証</span>
+        <button class="tab" data-tab="kenshoma25" title="2026-12-20掲載・自動更新なし">上昇トレンド株は25日線で反発するか</button>
         <button class="tab" data-tab="kenshokessanstop" title="2026-12-20掲載・自動更新なし">決算でストップ高した株の2ヶ月後</button>
         <button class="tab" data-tab="kenshozouhai" title="2026-12-15掲載・自動更新なし">増配で上がった株の1ヶ月後</button>
         <button class="tab" data-tab="kenshoscore2" title="2026-12-15掲載・会社の実力と市場評価を分けて採点（作成中）">買いたい株の点数づけ v2</button>
@@ -1475,6 +1476,11 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-kenshofomc" hidden>
     <div class="embed-note">「FOMC前に利上げ確率が高かったときの直前数日の株価の動き」を、<b>1994〜2026年の定例FOMC 262回</b>で検証。事前確率は発表直前の金利先物から逆算。直前に本命が90%以上なら194回中193回がその通りで、「利上げ94%なのに据え置き」の型は統計にならない。直前5日に決まった型はなく、利上げ確率80%以上の15回は発表日にS&amp;Pが上がったのが3回だけ（2026-12-02掲載、自動更新なし） — <a href="./kensho_fomc.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="FOMC直前の株価と事前確率 — 仮説検証レポート" data-src="./kensho_fomc.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshoma25" hidden>
+    <div class="embed-note">パーフェクトオーダー（5日線＞25日線＞75日線）で25日線が上向き、売買代金30億円以上・時価総額500億円以上の<b>上昇トレンド株</b>が、安値で25日線の±2%まで下げた日を2005年から14,582件集計。<b>10営業日以内に直前高値を超えた（反発）のは28.4%、先に25日線を2%割った（失敗）のは50.7%</b>。タッチした日に買った10日後の成績はTOPIXとほぼ同じ（+0.03%）で、25日線から離れていた日と比べても良くない。上場廃止銘柄は入らない（2026-12-20掲載、自動更新なし） — <a href="./kensho_ma25bounce.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="上昇トレンド株は25日線で反発するか — 仮説検証レポート" data-src="./kensho_ma25bounce.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-kenshosemiday" hidden>
@@ -5552,7 +5558,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshokessanstop: "view-kenshokessanstop", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshoma25: "view-kenshoma25", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshokessanstop: "view-kenshokessanstop", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", miru: "view-miru", kobowari: "view-kobowari",
 };
 function switchTab(name) {
