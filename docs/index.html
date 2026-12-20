@@ -538,6 +538,7 @@ body.land #view-period td.name { max-width: 110px; }
         </div>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">その他の検証</span>
+        <button class="tab" data-tab="kenshokessanstop" title="2026-12-20掲載・自動更新なし">決算でストップ高した株の2ヶ月後</button>
         <button class="tab" data-tab="kenshozouhai" title="2026-12-15掲載・自動更新なし">増配で上がった株の1ヶ月後</button>
         <button class="tab" data-tab="kenshoscore2" title="2026-12-15掲載・会社の実力と市場評価を分けて採点（作成中）">買いたい株の点数づけ v2</button>
         <button class="tab" data-tab="kenshopbr">PBR要請とグロース株</button>
@@ -563,10 +564,6 @@ body.land #view-period td.name { max-width: 110px; }
           <button class="tab" data-tab="kensho">高配当上位50の25年</button>
           <button class="tab" data-tab="kenshopts" title="2026-12-14掲載・鍵付き">🔒決算の夜のPTS</button>
           <button class="tab" data-tab="kenshoshinshin3y" title="2026-12-17掲載・自動更新なし・2010〜2023年の新新高値(6か月以上)を3年後と比べる">新新高値を3年持ったら</button>
-        </div>
-        <div class="tabgroup-cat">
-          <span class="tabgroup-cat-label">個別株</span>
-          <button class="tab" data-tab="kenshogmo">GMO各社とアクティビスト</button>
         </div>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">取れたかもしれないトレード</span>
@@ -1520,6 +1517,11 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="新新高値を3年持ったら — 仮説検証レポート" data-src="./kensho_shinshin3y.html" loading="lazy"></iframe>
   </div>
 
+  <div id="view-kenshokessanstop" hidden>
+    <div class="embed-note">前日の引け後に決算短信か業績修正を出し、<b>翌日ストップ高で引けた株</b>を2013年9月〜2026年10月の3,510件で集計。S高の翌営業日以降で初めて値幅上限より下で寄った日の始値から<b>40営業日後</b>に上だったのは49.0%・下だったのは50.7%、平均+4.25%・中央値-0.48%でほぼ五分。短信と修正が同時の件はやや良く、寄るまで3営業日以上かかった件は悪い（2026-12-20掲載、自動更新なし） — <a href="./kensho_kessanstop.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="決算でストップ高した株の2ヶ月後 — 仮説検証レポート" data-src="./kensho_kessanstop.html" loading="lazy"></iframe>
+  </div>
+
   <div id="view-kenshozouhai" hidden>
     <div class="embed-note">増配を発表して<b>株価が上がった銘柄の1ヶ月後</b>を、2022年12月〜2026年11月の日本株2,202件で集計（株探の適時開示でタイトルに「増配」を含むもの）。発表翌営業日の終値から1ヶ月後に上だったのは57.0%・下だったのは42.1%だが、同じ期間にTOPIXが上がった割合は70.7%で、<b>TOPIXを上回ったのは48.9%</b>。増配を見てからの優位性はない（2026-12-15掲載、自動更新なし） — <a href="./kensho_zouhai.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="増配で上がった株の1ヶ月後 — 仮説検証レポート" data-src="./kensho_zouhai.html" loading="lazy"></iframe>
@@ -1565,10 +1567,6 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="JTのロシア事業一時管理 — 取れたかもしれないトレード" data-src="./missed_jt.html" loading="lazy"></iframe>
   </div>
 
-  <div id="view-kenshogmo" hidden>
-    <div class="embed-note">名前にGMOが入る上場12社の<b>株主構成</b>から、アクティビストファンドのつけ入る隙を考えたレポート（2026-11-03時点、自動更新なし）。票で勝てる会社はなく、隙は親子間取引と完全子会社化の価格。最も隙があるのは4784 GMOインターネット。実測と推論を分けて記載 — <a href="./kensho_gmo.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
-    <iframe class="embed" title="GMO各社とアクティビスト — 仮説検証レポート" data-src="./kensho_gmo.html" loading="lazy"></iframe>
-  </div>
 </div>
 
 <script>
@@ -5554,7 +5552,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshogmo: "view-kenshogmo", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshokessanstop: "view-kenshokessanstop", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", miru: "view-miru", kobowari: "view-kobowari",
 };
 function switchTab(name) {

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>決算でストップ高した株の2ヶ月後</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1c; --surface:#101830; --surface-2:#16203c; --line:#1e2a48; --line-soft:#17203a;
+  --ink:#dbe4f5; --ink-2:#9fb0cd; --ink-3:#7787a5;
+  --brass:#ffd166; --teal:#5fd3b4; --slate:#4da3ff;
+  --pos:#4da3ff; --neg:#ff5b6a; --band:#16203c;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px -12px rgba(0,0,0,.75);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.85; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:100%;margin:0 auto;padding:0 4px 48px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;text-wrap:balance;line-height:1.4;margin:0}
+header.top{border-bottom:1px solid var(--line);padding:20px 0 26px;margin-bottom:40px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:16px}
+h1{font-size:clamp(28px,5.2vw,42px);letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:15px;margin-top:16px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:34px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px 20px 18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:31px;font-weight:600;color:var(--c,var(--ink));letter-spacing:-.02em;margin-top:10px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+section{margin-top:56px}
+h2{font-size:22px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);font-weight:600;letter-spacing:.08em}
+h3{font-size:16px;margin:30px 0 10px}
+p{margin:14px 0}
+.lead{color:var(--ink-2)}
+.small{font-size:13px;color:var(--ink-3);line-height:1.7}
+.scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 13px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{background:var(--surface-2);font-weight:700;font-size:11.5px;letter-spacing:.04em;color:var(--ink-2);border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
+td.l,th.l{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tr.hl td{background:var(--band)}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:2px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.badge.m{color:var(--teal);border-color:var(--teal)}
+.badge.i{color:var(--brass);border-color:var(--brass)}
+.badge.a{color:var(--slate);border-color:var(--slate)}
+ul{padding-left:1.15em;margin:12px 0}
+li{margin:7px 0;color:var(--ink-2);font-size:14px}
+li strong{color:var(--ink)}
+a{color:var(--brass);text-underline-offset:3px}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8}
+.note{background:var(--band);border:1px solid var(--line);border-radius:3px;padding:14px 18px;font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:18px 0}
+.note strong{color:var(--ink)}
+.caveats{margin-top:22px;display:grid;gap:2px}
+.cv{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:0 3px 3px 0;padding:16px 20px}
+.cv h4{margin:0 0 6px;font-size:14.5px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+.cv p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+@media (max-width:620px){ td:first-child,th:first-child{min-width:140px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">仮説検証等 ／ 2026-12-15集計 ／ 自動更新なし</div>
+  <h1>決算でストップ高した株の2ヶ月後</h1>
+  <p class="sub">前日の引け後に決算短信か業績予想の修正を出し、翌日ストップ高で引けた株を、2013-09-04〜2026-10-14の3,510件で追いました。基準は<b>S高の翌営業日以降で初めて値幅上限より下で寄った日の始値</b>、比べるのは<b>その40営業日後の終値</b>。<b>上だったのは49.0%、下だったのは50.7%でほぼ半々。平均は+4.25%だが中央値は-0.48%で、平均は少数の大化けが押し上げている。</b></p>
+  <div class="cards">
+    <div class="card" style="--c:var(--brass)"><div class="lbl">40営業日後に<br>上だった割合</div><div class="big">49.0%</div><div class="foot">1,719件 ／ n=3,510</div></div>
+    <div class="card" style="--c:var(--neg)"><div class="lbl">40営業日後に<br>下だった割合</div><div class="big">50.7%</div><div class="foot">1,779件（同値12件）</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="lbl">平均騰落率</div><div class="big">+4.25%</div><div class="foot">上下1%除外で+2.46%</div></div>
+    <div class="card" style="--c:var(--teal)"><div class="lbl">騰落率の中央値</div><div class="big">-0.48%</div><div class="foot">半分はこれより下</div></div>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">01</span>問いと答え</h2>
+  <p class="small"><span class="badge m">原文ママ</span>2026-12-15</p>
+  <blockquote class="req">過去のストップ高について遡れるだけ遡り、それが前日の決算発表または業績修正によるものについてのみ、集計対象にしてください。<br>それらの銘柄について、その後寄りついて始めてついた誰でも買える値を基準に、2ヶ月後の株価が上だった割合と、下だった割合、平均の騰落率率をまとめてください。</blockquote>
+  <p class="lead">上だった割合は49.0%、下だった割合は50.7%、平均騰落率は+4.25%（中央値-0.48%）。決算でストップ高しても、寄った値で買って2ヶ月持つと勝ち負けは五分でした。</p>
+  <p class="small"><span class="badge m">本人が選んだ定義</span>ストップ高＝<b>引け張り付きのみ</b> ／ 開示の時間＝<b>前営業日の引け後〜当日寄り前</b> ／ 基準＝<b>S高日の翌営業日以降</b>で初めて上限より下で寄った日の始値 ／ 2ヶ月後＝<b>40営業日後の終値</b></p>
+  <p class="small"><span class="badge i">AIが決めた部分</span>「決算発表または業績修正」は、開示タイトルに「決算短信」か「業績予想（業績見通し）の修正」「上方修正／下方修正」を含むもの。上方・下方とも含め、配当予想だけの修正と訂正の開示は除外。他の材料（提携・自社株買いなど）が同時に出ていても含めた（下の表で分けて集計）。寄り値が値幅上限＝比例配分の日は「誰でも買える値」ではないとして飛ばした。</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>区分別の結果</h2>
+  <p class="lead">決算短信と業績修正が同時の件は上だった割合54.8%・中央値+2.38%とやや良く、短信なしの業績修正だけの件は41.5%・中央値-4.28%と悪い。</p>
+  <div class="scroll"><table><thead><tr><th>対象</th><th>件数</th><th>40営業日後に上</th><th>40営業日後に下</th><th>同値</th><th>平均騰落率</th><th>中央値</th></tr></thead><tbody><tr class=hl><td><b>全体</b></td><td class="n">3,510</td><td class="n">49.0%</td><td class="n">50.7%</td><td class="n">12</td><td class="n pos">+4.25%</td><td class="n neg">-0.48%</td></tr><tr><td>決算短信のみ</td><td class="n">2,090</td><td class="n">49.0%</td><td class="n">50.6%</td><td class="n">8</td><td class="n pos">+3.53%</td><td class="n neg">-0.31%</td></tr><tr><td>業績修正のみ（短信なし）</td><td class="n">631</td><td class="n">41.5%</td><td class="n">58.0%</td><td class="n">3</td><td class="n pos">+4.59%</td><td class="n neg">-4.28%</td></tr><tr><td>決算短信と業績修正が同時</td><td class="n">789</td><td class="n">54.8%</td><td class="n">45.1%</td><td class="n">1</td><td class="n pos">+5.85%</td><td class="n pos">+2.38%</td></tr><tr><td>開示が決算関連だけ</td><td class="n">1,952</td><td class="n">48.9%</td><td class="n">50.7%</td><td class="n">7</td><td class="n pos">+4.28%</td><td class="n neg">-0.65%</td></tr><tr><td>他の材料の開示も同時</td><td class="n">1,558</td><td class="n">49.0%</td><td class="n">50.6%</td><td class="n">5</td><td class="n pos">+4.20%</td><td class="n neg">-0.36%</td></tr><tr><td>参考：公開買付の開示も同時</td><td class="n">36</td><td class="n">22.2%</td><td class="n">75.0%</td><td class="n">1</td><td class="n neg">-7.57%</td><td class="n neg">-6.23%</td></tr></tbody></table></div>
+  <p class="small">「開示が決算関連だけ」は、同じ時間帯の開示タイトルがすべて決算・業績・配当・自己株式などの語を含むもの。<span class="badge i">AIの解釈</span>区分間の差が偶然かどうかは検定していません。</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>寄るまでの日数</h2>
+  <p class="lead">S高の翌日もストップ高で寄らず、上限より下で寄るまで日数がかかった件ほど、その後は悪い。3営業日目以降に寄った件は中央値が大きくマイナス。</p>
+  <div class="scroll"><table><thead><tr><th>対象</th><th>件数</th><th>40営業日後に上</th><th>40営業日後に下</th><th>同値</th><th>平均騰落率</th><th>中央値</th></tr></thead><tbody><tr><td>S高の翌営業日に上限未満で寄った</td><td class="n">3,155</td><td class="n">49.9%</td><td class="n">49.7%</td><td class="n">12</td><td class="n pos">+4.16%</td><td class="n ">+0.00%</td></tr><tr><td>2営業日目に寄った</td><td class="n">271</td><td class="n">43.5%</td><td class="n">56.5%</td><td class="n">0</td><td class="n pos">+7.35%</td><td class="n neg">-2.96%</td></tr><tr><td>3営業日目以降に寄った</td><td class="n">84</td><td class="n">32.1%</td><td class="n">67.9%</td><td class="n">0</td><td class="n neg">-2.50%</td><td class="n neg">-14.13%</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>年別：年によって大きく違う</h2>
+  <figure><svg viewBox="0 0 680 250" width="100%" role="img" aria-label="年別の上だった割合"><line x1="44" x2="670" y1="216.0" y2="216.0" stroke="var(--line)" stroke-width="0.7" /><text x="38" y="220.0" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">0%</text><line x1="44" x2="670" y1="166.5" y2="166.5" stroke="var(--line)" stroke-width="0.7" /><text x="38" y="170.5" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">25%</text><line x1="44" x2="670" y1="117.0" y2="117.0" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="3 3"/><text x="38" y="121.0" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">50%</text><line x1="44" x2="670" y1="67.5" y2="67.5" stroke="var(--line)" stroke-width="0.7" /><text x="38" y="71.5" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">75%</text><line x1="44" x2="670" y1="18.0" y2="18.0" stroke="var(--line)" stroke-width="0.7" /><text x="38" y="22.0" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="IBM Plex Mono,monospace">100%</text><rect x="52.9" y="112.4" width="26.8" height="103.6" fill="var(--brass)"/><text x="66.4" y="108.4" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">52%</text><text x="66.4" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">13</text><rect x="97.7" y="133.0" width="26.8" height="83.0" fill="var(--brass)"/><text x="111.1" y="129.0" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">42%</text><text x="111.1" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">14</text><rect x="142.4" y="142.9" width="26.8" height="73.1" fill="var(--brass)"/><text x="155.8" y="138.9" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">37%</text><text x="155.8" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">15</text><rect x="187.1" y="109.6" width="26.8" height="106.4" fill="var(--brass)"/><text x="200.5" y="105.6" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">54%</text><text x="200.5" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">16</text><rect x="231.8" y="91.6" width="26.8" height="124.4" fill="var(--brass)"/><text x="245.2" y="87.6" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">63%</text><text x="245.2" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">17</text><rect x="276.5" y="137.3" width="26.8" height="78.7" fill="var(--brass)"/><text x="289.9" y="133.3" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">40%</text><text x="289.9" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">18</text><rect x="321.2" y="117.0" width="26.8" height="99.0" fill="var(--brass)"/><text x="334.6" y="113.0" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">50%</text><text x="334.6" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">19</text><rect x="365.9" y="107.4" width="26.8" height="108.6" fill="var(--brass)"/><text x="379.4" y="103.4" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">55%</text><text x="379.4" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">20</text><rect x="410.7" y="136.3" width="26.8" height="79.7" fill="var(--brass)"/><text x="424.1" y="132.3" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">40%</text><text x="424.1" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">21</text><rect x="455.4" y="127.5" width="26.8" height="88.5" fill="var(--brass)"/><text x="468.8" y="123.5" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">45%</text><text x="468.8" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">22</text><rect x="500.1" y="100.8" width="26.8" height="115.2" fill="var(--brass)"/><text x="513.5" y="96.8" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">58%</text><text x="513.5" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">23</text><rect x="544.8" y="110.2" width="26.8" height="105.8" fill="var(--brass)"/><text x="558.2" y="106.2" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">53%</text><text x="558.2" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">24</text><rect x="589.5" y="117.0" width="26.8" height="99.0" fill="var(--brass)"/><text x="602.9" y="113.0" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">50%</text><text x="602.9" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">25</text><rect x="634.2" y="133.0" width="26.8" height="83.0" fill="var(--brass)"/><text x="647.6" y="129.0" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">42%</text><text x="647.6" y="232" text-anchor="middle" font-size="11" fill="var(--ink-2)">26</text></svg>
+  <figcaption><span class="tag" style="background:var(--brass)"></span>40営業日後に上だった割合（年はS高日の年。2013年は9月から）</figcaption></figure>
+  <div class="scroll"><table><thead><tr><th>対象</th><th>件数</th><th>40営業日後に上</th><th>40営業日後に下</th><th>同値</th><th>平均騰落率</th><th>中央値</th></tr></thead><tbody><tr><td>2013年</td><td class="n">65</td><td class="n">52.3%</td><td class="n">47.7%</td><td class="n">0</td><td class="n pos">+23.07%</td><td class="n pos">+0.61%</td></tr><tr><td>2014年</td><td class="n">155</td><td class="n">41.9%</td><td class="n">58.1%</td><td class="n">0</td><td class="n neg">-2.35%</td><td class="n neg">-6.79%</td></tr><tr><td>2015年</td><td class="n">187</td><td class="n">36.9%</td><td class="n">63.1%</td><td class="n">0</td><td class="n neg">-2.28%</td><td class="n neg">-8.08%</td></tr><tr><td>2016年</td><td class="n">160</td><td class="n">53.8%</td><td class="n">45.6%</td><td class="n">1</td><td class="n pos">+11.53%</td><td class="n pos">+2.00%</td></tr><tr><td>2017年</td><td class="n">218</td><td class="n">62.8%</td><td class="n">36.7%</td><td class="n">1</td><td class="n pos">+12.54%</td><td class="n pos">+6.99%</td></tr><tr><td>2018年</td><td class="n">234</td><td class="n">39.7%</td><td class="n">59.8%</td><td class="n">1</td><td class="n pos">+1.62%</td><td class="n neg">-4.14%</td></tr><tr><td>2019年</td><td class="n">234</td><td class="n">50.0%</td><td class="n">49.1%</td><td class="n">2</td><td class="n pos">+8.28%</td><td class="n pos">+0.36%</td></tr><tr><td>2020年</td><td class="n">339</td><td class="n">54.9%</td><td class="n">44.8%</td><td class="n">1</td><td class="n pos">+7.19%</td><td class="n pos">+3.57%</td></tr><tr><td>2021年</td><td class="n">303</td><td class="n">40.3%</td><td class="n">59.7%</td><td class="n">0</td><td class="n pos">+1.48%</td><td class="n neg">-5.54%</td></tr><tr><td>2022年</td><td class="n">273</td><td class="n">44.7%</td><td class="n">54.2%</td><td class="n">3</td><td class="n neg">-0.48%</td><td class="n neg">-2.60%</td></tr><tr><td>2023年</td><td class="n">337</td><td class="n">58.2%</td><td class="n">41.8%</td><td class="n">0</td><td class="n pos">+8.47%</td><td class="n pos">+5.06%</td></tr><tr><td>2024年</td><td class="n">380</td><td class="n">53.4%</td><td class="n">46.6%</td><td class="n">0</td><td class="n pos">+1.78%</td><td class="n pos">+1.40%</td></tr><tr><td>2025年</td><td class="n">334</td><td class="n">50.0%</td><td class="n">49.7%</td><td class="n">1</td><td class="n pos">+2.50%</td><td class="n pos">+0.01%</td></tr><tr><td>2026年</td><td class="n">291</td><td class="n">41.9%</td><td class="n">57.4%</td><td class="n">2</td><td class="n pos">+0.61%</td><td class="n neg">-2.79%</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2><span class="n">05</span>騰落率の散らばり</h2>
+  <p class="lead">10%点 -25.33% ／ 25%点 -13.17% ／ 中央値 -0.48% ／ 75%点 +14.23% ／ 90%点 +34.33%。最大 +790.14%、最小 -74.91%。</p>
+  <h3>上昇の大きかった10件</h3>
+  <div class="scroll"><table><thead><tr><th>コード</th><th>名称（Yahoo表記）</th><th>S高日</th><th>基準日</th><th>騰落率</th><th>前日引け後〜当日寄り前の開示</th></tr></thead><tbody><tr><td><a href="https://kabutan.jp/stock/?code=3936" target="_blank" rel="noopener">3936</a></td><td>GLOBALWAY INC</td><td class="n">2021-07-26</td><td class="n">2021-07-27</td><td class="n pos">+790.14%</td><td class="small">通期連結業績予想の修正に関するお知らせ</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=3936" target="_blank" rel="noopener">3936</a></td><td>GLOBALWAY INC</td><td class="n">2021-08-30</td><td class="n">2021-09-01</td><td class="n pos">+692.59%</td><td class="small">通期連結業績予想の修正に関するお知らせ / (開示事項の経過)株式会社Emotion Tech（エモーションテック）との資本・業務提携の解消及び特別利益計上に関するお知らせ</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=6871" target="_blank" rel="noopener">6871</a></td><td>MICRONICS JAPAN CO</td><td class="n">2013-10-28</td><td class="n">2013-10-29</td><td class="n pos">+612.12%</td><td class="small">業績予想の修正および配当予想の修正に関するお知らせ</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=6871" target="_blank" rel="noopener">6871</a></td><td>MICRONICS JAPAN CO</td><td class="n">2013-11-20</td><td class="n">2013-11-21</td><td class="n pos">+459.74%</td><td class="small">量子技術に基づく二次電池batteniceの量産化技術の開発に関するお知らせ / 平成25年9月期 決算短信〔日本基準〕（連結）</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=9867" target="_blank" rel="noopener">9867</a></td><td>SOLEKIA LIMITED</td><td class="n">2019-11-11</td><td class="n">2019-11-12</td><td class="n pos">+418.15%</td><td class="small">Summary of Financial Results for the second quarter 2020 / 業績予想の修正に関するお知らせ / 2020年3月期　第2四半期決算短信〔日本基準〕（連結）</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=7271" target="_blank" rel="noopener">7271</a></td><td>YASUNAGA CORP</td><td class="n">2016-10-20</td><td class="n">2016-10-21</td><td class="n pos">+280.89%</td><td class="small">業績予想の修正に関するお知らせ</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=3914" target="_blank" rel="noopener">3914</a></td><td>JIG-SAW INC</td><td class="n">2016-02-15</td><td class="n">2016-02-16</td><td class="n pos">+272.73%</td><td class="small">当社の成長性についての資料2016(2/2) / 当社の成長性についての資料2016(1/2) / 平成27年12月期　通期決算補足資料 / 平成27年12月期　決算短信〔日本基準〕(連結)</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=278A" target="_blank" rel="noopener">278A</a></td><td>TERRA DRONE CORPORATION</td><td class="n">2026-03-17</td><td class="n">2026-03-18</td><td class="n pos">+272.48%</td><td class="small">資本準備金の額の減少及び定款一部変更に関するお知らせ / （開示事項の経過）持分法適用関連会社Aloft Technologies Inc.の異動（株式譲渡）および特別損失の計上に関するお知らせ / 業績予想値と決算値との差異及び特別損失（減損損失）の計上に関するお知らせ / 2</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=6574" target="_blank" rel="noopener">6574</a></td><td>CONVANO INC</td><td class="n">2025-06-20</td><td class="n">2025-06-24</td><td class="n pos">+246.20%</td><td class="small">中期経営計画の修正に関するお知らせ / 業績予想の上方修正に関するお知らせ</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=4011" target="_blank" rel="noopener">4011</a></td><td>HEADWATERS CO LTD</td><td class="n">2023-02-15</td><td class="n">2023-02-16</td><td class="n pos">+242.04%</td><td class="small">2022年12月期　決算短信〔日本基準〕（連結）補足資料 / 譲渡制限付株式報酬制度の導入に関するお知らせ / 業績予想数値と実績値の差異に関するお知らせ / 2022年12月期　決算短信〔日本基準〕（連結） / NICEアライアンス参画のお知らせ</td></tr></tbody></table></div>
+  <h3>下落の大きかった10件</h3>
+  <div class="scroll"><table><thead><tr><th>コード</th><th>名称（Yahoo表記）</th><th>S高日</th><th>基準日</th><th>騰落率</th><th>前日引け後〜当日寄り前の開示</th></tr></thead><tbody><tr><td><a href="https://kabutan.jp/stock/?code=8105" target="_blank" rel="noopener">8105</a></td><td>BITCOIN JPN CORP</td><td class="n">2025-11-11</td><td class="n">2025-11-12</td><td class="n neg">-74.91%</td><td class="small">営業外費用、特別損失（減損損失）の計上及び通期業績予想の修正に関するお知らせ / 2026年3月期 第2四半期（中間期）決算短信〔日本基準〕（連結）</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=4169" target="_blank" rel="noopener">4169</a></td><td>ENECHANGE LTD</td><td class="n">2024-02-13</td><td class="n">2024-02-14</td><td class="n neg">-64.19%</td><td class="small">Notice Concerning the Determination of the Management Structure for the 10th Fiscal Year / 第10期経営体制の内定に関するお知らせ / Notice Regarding Issuance o</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=9519" target="_blank" rel="noopener">9519</a></td><td>RENOVA INC</td><td class="n">2021-11-05</td><td class="n">2021-11-08</td><td class="n neg">-64.15%</td><td class="small">Supplementary Material on Financial Results for 2Q, the Fiscal Year Ending March 2022 / 2022年3月期　第2四半期決算補足資料 / Consolidated Financial Result</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=4576" target="_blank" rel="noopener">4576</a></td><td>D.WESTERN THERAPEUTICS INST INC</td><td class="n">2014-08-13</td><td class="n">2014-08-14</td><td class="n neg">-63.49%</td><td class="small">平成26年12月期　第２四半期決算説明資料 / 平成26年12月期　第２四半期決算短信〔日本基準〕（非連結）</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=4169" target="_blank" rel="noopener">4169</a></td><td>ENECHANGE LTD</td><td class="n">2021-11-15</td><td class="n">2021-11-17</td><td class="n neg">-62.35%</td><td class="small">Notice Concerning the Stock Split and Partial Amendment of the Articles of Incorporation / FY2021 3rd Quarter Financial Results / Consolidat</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=6574" target="_blank" rel="noopener">6574</a></td><td>CONVANO INC</td><td class="n">2025-09-08</td><td class="n">2025-09-10</td><td class="n neg">-61.98%</td><td class="small">業績予想の上方修正に関するお知らせ / SBI VCトレード株式会社との連携に関するお知らせ</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=4970" target="_blank" rel="noopener">4970</a></td><td>TOYO GOSEI CO LTD</td><td class="n">2014-11-10</td><td class="n">2014-11-11</td><td class="n neg">-57.55%</td><td class="small">平成27年3月期　第2四半期決算短信〔日本基準〕(非連結) / 第２四半期累計期間の業績予想値と実績値との差異及び通期業績予想値の修正に関するお知らせ</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=9246" target="_blank" rel="noopener">9246</a></td><td>PROJECTHOLDINGS INC</td><td class="n">2021-11-16</td><td class="n">2021-11-18</td><td class="n neg">-56.66%</td><td class="small">Summary of Financial Results for the third quarter 2021 / 新市場区分「グロース市場」選択申請に関するお知らせ / 2021年12月期業績予想の修正に関するお知らせ / 2021年12月期 第3四半期決算説明資料 / 202</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=6195" target="_blank" rel="noopener">6195</a></td><td>HOPE INC</td><td class="n">2020-11-10</td><td class="n">2020-11-11</td><td class="n neg">-55.96%</td><td class="small">Summary of Financial Results for the first quarter 2021 / 第２四半期累計期間の業績予想の修正に関するお知らせ / 2021年６月期　第１四半期決算補足説明資料 / 2021年６月期　第１四半期決算短信〔日本基準〕（非連結）</td></tr><tr><td><a href="https://kabutan.jp/stock/?code=4371" target="_blank" rel="noopener">4371</a></td><td>CORE CONCEPT TECHNOLOGIES INC</td><td class="n">2021-11-15</td><td class="n">2021-11-18</td><td class="n neg">-55.77%</td><td class="small">2021年12月期　第３四半期決算説明資料 / 通期業績予想の修正に関するお知らせ / 2021年12月期　第3四半期決算短信〔日本基準〕（非連結）</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2><span class="n">06</span>数え方</h2>
+  <ol>
+    <li>ストップ高：Yahoo Finance 日足を分割前の値段に戻し、終値＝高値で、前日終値からの上げ幅が制限値幅（またはその2倍＝値幅拡大）に一致した日。東証の個別株（ETF等を除く）。株探の時系列で8件を無作為に照合し、8件とも一致。</li>
+    <li>決算・業績修正：<a href="https://kabutan.jp/" target="_blank" rel="noopener">株探</a>の銘柄別の開示一覧（2013年9月から）で、前営業日の大引け（2024-11-04までは15:00、2024-11-05以降は15:30）からS高当日9:00前までに出た開示。土日祝の開示も含む。</li>
+    <li>基準：S高日の翌営業日から順に見て、始値がその日の値幅上限より下だった最初の日の始値。</li>
+    <li>2ヶ月後：基準日から40営業日後の終値（その日に売買がなければ直前の終値）。騰落率は分割調整後の値で計算し、配当は含めない。</li>
+    <li>40営業日がまだ経っていない66件と、開示を取得できなかった11件は除外。最後の比較日は2026-12-14。</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">07</span>限界</h2>
+  <ul>
+    <li><b>上場廃止になった銘柄は入っていない</b>（Yahooに日足が無い）。その後に破綻・廃止した銘柄が抜けるので、結果は実際より良く出ている可能性がある。大きさは未測定。</li>
+    <li><b>市場全体（TOPIX等）との比較はしていない。</b>年ごとの差の多くは相場全体の動きかもしれないが、この表からは分からない。</li>
+    <li>「決算によるS高」は開示のタイミングで判定しており、本当の原因が決算だったかは判定していない。</li>
+    <li>Yahooの分割記録が実際と合わない銘柄は、値幅の判定から漏れている可能性がある。</li>
+  </ul>
+</section>
+
+<footer>
+  集計：Claude（2026-12-15、掲載 2026-12-20）。開示：株探 銘柄別ニュース（開示）。株価：Yahoo Finance 日足。スクリプトとデータはリポジトリの <code>kensho_kessanstop/</code>（results.json が1件ごとの結果。生データの data/ はリポジトリに含めない）。
+</footer>
+</div>
+</body>
+</html>
