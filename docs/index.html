@@ -227,6 +227,7 @@ body.land .athlegend { display: none; }
 .wkSmallNote { color: var(--muted); font-size: .8rem; }
 /* 更新終了は破線で「止まっている」ことを形でも示す */
 .tab.is-ended { border-style: dashed; opacity: .72; }
+.tab-link { display: inline-block; text-decoration: none; }
 .tab.is-ended:hover, .tab.is-ended.active { opacity: 1; }
 @media (max-width: 620px) {
   .tabgroup { flex-direction: column; gap: 5px; }
@@ -250,13 +251,13 @@ body.land .athlegend { display: none; }
 .subtab:hover { color: var(--text); border-color: var(--accent); }
 .subtab.active { color: #04121a; background: var(--accent); border-color: var(--accent); }
 .subnav-note { color: var(--muted); font-size: .74rem; margin-left: 8px; }
-.tab {
+.tab, .tab-link {
   background: var(--panel2); color: var(--muted);
   border: 1px solid var(--border); border-radius: 9px;
   padding: 9px 18px; font-size: .9rem; font-weight: 600;
   cursor: pointer; letter-spacing: .02em;
 }
-.tab:hover { color: var(--text); border-color: var(--accent); }
+.tab:hover, .tab-link:hover { color: var(--text); border-color: var(--accent); }
 .tab.active {
   color: #04121a; border-color: var(--accent);
   background: linear-gradient(135deg, #1d8f98, #39c5cf);
@@ -513,6 +514,11 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab is-ended" data-tab="karauri5" title="松井アプリから手動読み取り・自動更新なし">空売り5日集計</button>
         <button class="tab is-ended" data-tab="uchu">宇宙銘柄</button>
         <button class="tab is-ended" data-tab="topix">TOPIX入替確定(推定)</button>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">クイズ（別サイト）</span>
+          <a class="tab-link" href="https://al00000000.github.io/easy-hayaoshi-quiz/stock/" target="_blank" rel="noopener" title="早押しクイズの株式版">早押しクイズ 株式版 ↗</a>
+          <a class="tab-link" href="https://al00000000.github.io/shikiho-quiz/" target="_blank" rel="noopener" title="四季報の特色欄から会社名を当てる早押しクイズ・パスワード付き">四季報の特色早押しクイズ ↗</a>
+          </div>
           <div class="tabgroup-cat">
             <span class="tabgroup-cat-label">歴史的出来事</span>
           <button class="tab" data-tab="soxhistory">SOX指数と半導体史</button>
