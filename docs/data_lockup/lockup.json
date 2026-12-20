@@ -1,8 +1,25 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "source": "https://www.ipokiso.com/company/",
  "note": "期限は上場日+期間の目安。正式な日は目論見書による。releaseは公開価格の何倍で解除か",
  "stocks": {
+  "249A": {
+   "code": "249A",
+   "name": "ヒューマンアジャスト",
+   "listed": "2026-12-21",
+   "offer": 660,
+   "url": "https://www.ipokiso.com/company/2026/human-adjust.html",
+   "terms": [
+    {
+     "holder": "根岸 靖（社長）",
+     "pct": "99.93％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    }
+   ]
+  },
   "275A": {
    "code": "275A",
    "name": "ハンワホームズ",
@@ -5916,6 +5933,87 @@
      "text": "180日",
      "fund": false,
      "end": "2027-06-16",
+     "release": null
+    }
+   ]
+  },
+  "687A": {
+   "code": "687A",
+   "name": "コスモルート",
+   "listed": "2026-12-21",
+   "offer": 660,
+   "url": "https://www.ipokiso.com/company/2026/cosmoroot.html",
+   "terms": [
+    {
+     "holder": "前田 直己",
+     "pct": "18.82％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    },
+    {
+     "holder": "前田 真里",
+     "pct": "15.27％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    },
+    {
+     "holder": "前田 恭兵",
+     "pct": "15.1％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    },
+    {
+     "holder": "安藤 智美",
+     "pct": "15.1％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    },
+    {
+     "holder": "島本 鉄弥（社長）",
+     "pct": "6.88％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    },
+    {
+     "holder": "袴田 勝宏",
+     "pct": "6.21％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    },
+    {
+     "holder": "高橋 洋一",
+     "pct": "5.8％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    },
+    {
+     "holder": "代表取締役社長の血族",
+     "pct": "2.1％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
+     "release": null
+    },
+    {
+     "holder": "代表取締役社長の血族",
+     "pct": "2.1％",
+     "text": "180日間",
+     "fund": false,
+     "end": "2027-06-19",
      "release": null
     }
    ]
