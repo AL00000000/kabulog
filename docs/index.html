@@ -24,14 +24,26 @@ body {
   font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
   min-height: 100vh;
 }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
-header.site {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 20px;
-  padding: 8px 4px 20px;
-}
-header.site h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: .02em; }
+.wrap { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 16px 8px; }
+/* 上は細い1行だけ。タブの一覧と説明文は、押したときだけ出す(本人の指示 2026-12-21「常に表示されている必要がない」) */
+header.site { position: sticky; top: 0; z-index: 41; display: flex; align-items: center; gap: 10px; height: 50px; background: var(--bg); }
+header.site h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
 header.site h1 .dot { color: var(--accent); }
-header.site .sub { color: var(--muted); font-size: .85rem; }
+.barBtn { font: inherit; font-size: .82rem; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: 8px; white-space: nowrap;
+  color: var(--muted); background: transparent; border: 1px solid var(--border); cursor: pointer; }
+.barBtn:hover, .barBtn[aria-expanded="true"], .barBtn[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+.barBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#navBtn { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .95rem; color: var(--text); background: var(--panel2); }
+#navCur { overflow: hidden; text-overflow: ellipsis; }
+#newChip { color: #04121a; background: var(--new); border-color: var(--new); }
+#noteBtn { margin-left: auto; }
+.barBtn[hidden], .landBtn[hidden] { display: none !important; }
+.navFoot { display: flex; padding-top: 4px; }
+#navShade { position: fixed; inset: 0; z-index: 39; background: rgba(4,8,18,.6); }
+body.land #navShade { display: none; }
+body:not(.notes) :is(.embed-note, .athlegend, .subnav-note, .expl) { display: none; }
+body:not(.notes) .hintRow:not(:has(> :not(.expl))) { display: none; }
+@media (max-width: 720px) { .wrap { padding: 0 8px 8px; } header.site { gap: 6px; } header.site h1 { font-size: .95rem; } .barBtn { padding: 0 9px; } }
 a.srcbtn {
   margin-left: auto; align-self: center;
   color: var(--accent); text-decoration: none;
@@ -184,8 +196,12 @@ footer a { color: var(--accent); }
 }
 /* ---- タブ ---- */
 .tabs {
-  display: flex; flex-direction: column; gap: 9px; padding: 0 4px 14px;
+  display: flex; flex-direction: column; gap: 9px; padding: 14px;
+  position: absolute; top: 50px; left: 16px; right: 16px; z-index: 40; max-height: calc(100svh - 62px); overflow: auto; overscroll-behavior: contain;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.6);
 }
+.tabs[hidden] { display: none; }
+@media (max-width: 720px) { .tabs { left: 8px; right: 8px; padding: 10px; } }
 /* 更新頻度でタブを3グループに分ける */
 .tabgroup { display: flex; align-items: flex-start; gap: 12px; }
 .tabgroup-label {
@@ -310,7 +326,7 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
 /* ---- 外部サイト埋め込み ---- */
 .embed {
   display: block; width: 100%;
-  height: calc(100vh - 190px); min-height: 520px;
+  height: calc(100vh - 60px); height: calc(100svh - 60px); min-height: 320px;
   border: 1px solid var(--border); border-radius: 12px;
   background: var(--panel2);
 }
@@ -323,14 +339,11 @@ body.embed-max-on { overflow: hidden; }
 .embed-note a { color: var(--accent); }
 .enote-short { display: none; }
 @media (max-width: 720px) {
-  .embed { height: calc(100vh - 210px); }
   /* 注目銘柄はスマホでは画面いっぱいの高さにして、表の中だけで縦横スクロールできるようにする */
-  #view-bottomup .embed { height: calc(100svh - 12px); min-height: 480px; border-radius: 8px; }
   #view-bottomup .embed-note { font-size: .72rem; padding-bottom: 6px; }
   /* 損切り・再in：説明はページ冒頭と同じなので短くし、ページを画面いっぱいに */
   #view-kenshostoploss .enote-long { display: none; }
   #view-kenshostoploss .enote-short { display: inline; }
-  #view-kenshostoploss .embed { height: calc(100svh - 40px); min-height: 480px; border-radius: 8px; }
 }
 #g6Tbl tr.late td, #pdTbl tr.late td { background: #2a230f66; }
 .ipo-badge { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: .68rem; color: var(--new); border: 1px solid var(--new); white-space: nowrap; }
@@ -423,11 +436,14 @@ body.land #view-period td.name { max-width: 110px; }
 <div class="wrap">
   <header class="site">
     <h1>株ログ<span class="dot">.</span></h1>
-    <span class="sub">東証の各種ランキング・チャートを1ページに集約 / 更新頻度ごとにタブを分類 / 各タブにカーソルを合わせると最終更新日</span>
-    <a class="srcbtn" href="https://github.com/AL00000000/kabulog/archive/refs/heads/main.zip">⬇ ソースコード</a>
+    <button type="button" class="barBtn" id="navBtn" aria-expanded="false" aria-controls="tabNav" title="タブの一覧を開く"><span id="navCur"></span><span aria-hidden="true">▾</span></button>
+    <button type="button" class="barBtn" id="newChip" title="更新のあったタブを見る" hidden></button>
+    <button type="button" class="barBtn" id="noteBtn" aria-pressed="false" title="このタブの説明文を出す・隠す">説明</button>
+    <button type="button" class="landBtn" id="barLand" data-land="bottomup" hidden>⤢ 横画面</button>
   </header>
+  <div id="navShade" hidden></div>
 
-  <nav class="tabs">
+  <nav class="tabs" id="tabNav" aria-label="タブの一覧" hidden>
     <div class="tabgroup tabgroup-new" id="newGroup" hidden>
       <span class="tabgroup-label">NEW</span>
       <div class="tabgroup-items" id="newTabs"></div>
@@ -588,6 +604,7 @@ body.land #view-period td.name { max-width: 110px; }
       </div>
     </div>
     </div>
+    <div class="navFoot"><a class="srcbtn" href="https://github.com/AL00000000/kabulog/archive/refs/heads/main.zip">⬇ ソースコード</a></div>
   </nav>
   <p class="athlegend"><i class="g"></i>金＝上場来高値を更新してから5営業日以内　<i class="s"></i>銀＝終値が上場来高値の−10%以内<span id="athAsof"></span></p>
 
@@ -1467,7 +1484,7 @@ body.land #view-period td.name { max-width: 110px; }
   </div>
 
   <div id="view-bottomup">
-    <div class="embed-note"><button type="button" class="landBtn" data-land="bottomup">⤢ 横画面で見る</button>個人的メモ — 個別企業から注目銘柄を整理する手動更新のリスト。本人のメモと事実・仮説を区別して記録。<a href="./personal-bottom-up.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <div class="embed-note">個人的メモ — 個別企業から注目銘柄を整理する手動更新のリスト。本人のメモと事実・仮説を区別して記録。<a href="./personal-bottom-up.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="注目銘柄" data-src="./personal-bottom-up.html" loading="lazy"></iframe>
   </div>
 
@@ -5614,9 +5631,50 @@ function switchTab(name) {
   clearBadge(name);   // 開いたら既読にしてNEWを消す
   if (typeof returnReadTabs === "function") returnReadTabs(name);
   kenshoToggleSync();
+  barSync(name);
   // F5で更新しても同じタブを開けるよう、開いているタブをURLの#に残す(履歴は増やさない・本人の依頼 2026-12-18)
   if (decodeURIComponent(location.hash.slice(1)) !== name) history.replaceState(null, "", "#" + name);
 }
+/* 上の1行：タブの一覧・NEWの件数・説明文の出し入れ(本人の指示 2026-12-21) */
+const NAV = { btn: document.getElementById("navBtn"), box: document.getElementById("tabNav"), shade: document.getElementById("navShade") };
+function navOpen(on) {
+  NAV.box.hidden = NAV.shade.hidden = !on;
+  NAV.btn.setAttribute("aria-expanded", on);
+  if (on) NAV.box.scrollTop = 0;
+}
+function barSync(name) {
+  const t = document.querySelector(`.tab[data-tab="${name}"]`);
+  document.getElementById("navCur").textContent = t ? [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join("").trim() : "タブ一覧";
+  document.getElementById("barLand").hidden = name !== "bottomup";
+}
+NAV.btn.onclick = () => navOpen(NAV.box.hidden);
+NAV.shade.onclick = () => navOpen(false);
+NAV.box.addEventListener("click", e => { if (e.target.closest(".tab, a")) navOpen(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !NAV.box.hidden) { navOpen(false); NAV.btn.focus(); } });
+{
+  const chip = document.getElementById("newChip"), row = document.getElementById("newTabs");
+  const sync = () => { const n = row.querySelectorAll(".newbadge").length; chip.hidden = !n; chip.textContent = "NEW " + n; };
+  new MutationObserver(sync).observe(row, { childList: true, subtree: true });
+  chip.onclick = () => navOpen(NAV.box.hidden);
+  // 短い見出し(銘柄ごとの登場回数 など)は残し、長い説明だけを隠す
+  document.querySelectorAll(".hint").forEach(h => { if (h.textContent.trim().length > 45) h.classList.add("expl"); });
+  const nb = document.getElementById("noteBtn"), KEY = "kabulogNotes";
+  const set = on => { document.body.classList.toggle("notes", on); nb.setAttribute("aria-pressed", on); };
+  try { set(localStorage.getItem(KEY) === "1"); } catch (e) { /* 既定は隠す */ }
+  nb.onclick = () => { const on = !document.body.classList.contains("notes"); set(on); scrollTo(0, 0); try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) { /* 保存できなくても動く */ } };
+}
+/* 埋め込みページの大見出しがタブ名と同じなら、上の1行と重なるので隠して帯を細くする */
+document.querySelectorAll("iframe.embed").forEach(f => f.addEventListener("load", () => {
+  try {
+    const d = f.contentDocument, h = d.querySelector("header.top h1"), v = f.closest("[id^=view-]");
+    const name = Object.keys(VIEW_ID).find(k => VIEW_ID[k] === v.id), t = document.querySelector(`.tab[data-tab="${name}"]`);
+    const norm = x => x.replace(/NEW$/, "").replace(/[\s、・。]/g, "");
+    if (!h || !t || norm(h.textContent) !== norm(t.textContent)) return;
+    const st = d.createElement("style");
+    st.textContent = "header.top h1{display:none!important}header.top{padding-top:6px!important;padding-bottom:6px!important}header.top p{margin-top:0!important}";
+    d.head.append(st);
+  } catch (e) { /* 別サイトの埋め込みは触れない */ }
+}));
 /* 仮説検証・毎日更新の後半・更新終了は普段は畳んでおく。畳んだ中のタブを開いているときはボタンを強調して、見失わないようにする */
 const TAB_TOGGLES = [["dailyToggle", "dailyTabs"], ["weeklyToggle", "weeklyTabs"], ["endedToggle", "endedTabs"], ["kenshoToggle", "kenshoTabs"]];
 function kenshoToggleSync() {
