@@ -594,6 +594,22 @@
       "checked_at": "2026-12-21",
       "listed_from": "",
       "listing_source_url": ""
+    },
+    {
+      "name": "カウリス",
+      "code": "153A",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "株探で カウリス【153A】と確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=153A",
+      "source_note": "本人の指示（2026-12-21・「カウリスも入れて。」）",
+      "recorded_at": "2026-12-21",
+      "checked_at": "2026-12-21",
+      "listed_from": "",
+      "listing_source_url": ""
     }
   ],
   "timeseries_order": [
