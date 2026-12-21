@@ -574,6 +574,7 @@ body.land #view-period td.name { max-width: 110px; }
         </div>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">その他の検証</span>
+        <button class="tab" data-tab="kenshoipo3m" title="2026-12-21掲載・自動更新なし・同じ期間のグロース250と並べて表示">ここ3ヶ月のIPO 初値からの騰落率</button>
         <button class="tab" data-tab="kenshoma25" title="2026-12-20掲載・自動更新なし">上昇トレンド株は25日線で反発するか</button>
         <button class="tab" data-tab="kenshoma25x" title="2026-12-20掲載・自動更新なし">25日線に近づいた株は抜けるか跳ね返るか</button>
         <button class="tab" data-tab="kenshokessanstop" title="2026-12-20掲載・自動更新なし">決算でストップ高した株の2ヶ月後</button>
@@ -1569,6 +1570,11 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-kenshoshinshin3y" hidden>
     <div class="embed-note">新新高値（前回の上場来高値から6か月以上）をつけた銘柄を<b>ぴったり3年後</b>まで持ったら、2010〜2023年の388件で単純平均+22.4%・中央値+9.3%。同じ3年のTOPIXは平均+29.3%・中央値+24.1%で、<b>TOPIXを上回ったのは36%</b>（差の中央値−15.5ポイント）。今も上場している銘柄だけの再現なので実際より良く出る側（2026-12-17掲載、自動更新なし） — <a href="./kensho_shinshin3y.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="新新高値を3年持ったら — 仮説検証レポート" data-src="./kensho_shinshin3y.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshoipo3m" hidden>
+    <div class="embed-note">2026年9月21日〜12月21日に上場した24社を、<b>初値で買って</b>1週間・2週間・1ヶ月・2ヶ月・3ヶ月後（5・10・20・40・60営業日後の終値）まで集計し、<b>同じ期間のグロース250</b>と並べた。1ヶ月後まで来た10社は平均-12.5%（中央値-20.6%）、同じ期間のグロース250は平均-6.7%で、上回ったのは2社。3ヶ月後はまだ来ていないので、9月前半上場の8社を参考に載せた（2026-12-21掲載、自動更新なし） — <a href="./kensho_ipo3m.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="ここ3ヶ月のIPO 初値からの騰落率 — 仮説検証レポート" data-src="./kensho_ipo3m.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-kenshokessanstop" hidden>
@@ -5611,7 +5617,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshoma25: "view-kenshoma25", kenshoma25x: "view-kenshoma25x", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshostophighall: "view-kenshostophighall", kenshokessanstop: "view-kenshokessanstop", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshoma25: "view-kenshoma25", kenshoma25x: "view-kenshoma25x", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshostophighall: "view-kenshostophighall", kenshokessanstop: "view-kenshokessanstop", kenshoipo3m: "view-kenshoipo3m", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", miru: "view-miru", mirustock: "view-mirustock", kobowari: "view-kobowari",
 };
 // 埋め込みページはブラウザに古い版が残りやすい(本人の画面で直す前のページが出ていた 2026-12-21)ので、10分ごとに変わる印を付けて取り直す
