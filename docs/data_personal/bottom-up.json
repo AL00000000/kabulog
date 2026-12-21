@@ -578,6 +578,22 @@
       "checked_at": "2026-12-20",
       "listed_from": "2026-12-18",
       "listing_source_url": ""
+    },
+    {
+      "name": "エレコム",
+      "code": "6750",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "株探で エレコム【6750】と確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=6750",
+      "source_note": "本人の指示（2026-12-21・「注目銘柄にエレコも入れて。」→「エレコム」）",
+      "recorded_at": "2026-12-21",
+      "checked_at": "2026-12-21",
+      "listed_from": "",
+      "listing_source_url": ""
     }
   ],
   "timeseries_order": [
