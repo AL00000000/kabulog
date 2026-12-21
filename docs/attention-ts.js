@@ -333,6 +333,10 @@
   // (本人の指示 2026-12-19「画面一覧に収まるように」。前は開いた構成銘柄を数えず、1ページ目が16列になってはみ出していた)
   const PER = 10;
   let per = PER;
+  // 開いたまとめ列がある画面だけは、幅に収まるなら10列を超えてよい(次のページへ送ると、開いた瞬間に列ごと消えて見える。本人の指摘 2026-12-21)
+  const CAP = 18;
+  let cap = CAP;
+  let follow = null;         // 今押したまとめ列。別のページに移っても、そのページを表示する
   let page = 0, pages = 1;   // 開くたびに1ページ目から
   const pager = el('div', 'ts-pager');
   const prevB = el('button', 'pg-prev', '◀'), nextB = el('button', 'pg-next', ''), info = el('span', 'pg-info', '');
@@ -352,7 +356,7 @@
     pager.hidden = pages < 2;
     if (pages < 2) return;
     info.textContent = `${page + 1} / ${pages}ページ`;
-    info.title = `1ページ最大${per}列（開いたまとめ列の構成銘柄も1列と数える。画面に収まる列数まで減らす）`;
+    info.title = `1ページ最大${per}列（開いたまとめ列の構成銘柄も1列と数える。開いたまとめ列は画面に収まるなら超えてよい。収まらなければ列を減らす）`;
     nextB.textContent = page + 1 < pages ? '次へ ▶' : '最初へ ▶';
     nextB.setAttribute('aria-label', page + 1 < pages ? '次のページ' : '1ページ目に戻る');
   }
@@ -436,18 +440,25 @@
     // 並べ替え中はページをまたいで動かせるよう全部出す
     // まとめ列と開いた構成銘柄はひとかたまりにして、ページをまたがせない(1ページに収まらないほど大きいときだけ分ける)
     const pageOf = [];
-    let pg = 0, used = 0;
+    let pg = 0, used = 0, whole = false;
     for (let i = 0; i < allCols.length; i++) {
       if (!allCols[i].member) {
         let n = 1;
         while (allCols[i + n] && allCols[i + n].member) n++;
-        if (used > 0 && n <= per && used + n > per) { pg++; used = 0; }
+        const most = Math.max(per, cap);
+        if (used > 0 && n <= most && used + n > most) { pg++; used = 0; }
+        else if (used >= per && n === 1) { pg++; used = 0; }
+        whole = n > 1 && used + n <= most;
       }
-      if (used >= per) { pg++; used = 0; }
+      if (!whole && used >= per) { pg++; used = 0; }
       used++;
       pageOf.push(pg);
     }
     pages = editing ? 1 : Math.max(1, (pageOf[pageOf.length - 1] ?? 0) + 1);
+    if (follow != null && !editing) {
+      const at = allCols.findIndex((c) => c.kind === 'group' && c.theme === follow);
+      if (at >= 0) page = pageOf[at];
+    }
     if (page >= pages) page = pages - 1;
     const cols = editing ? allCols : allCols.filter((c, i) => pageOf[i] === page);
     syncPager();
@@ -508,7 +519,9 @@
           const def = openByDefault(c.theme, d.groups), set = def ? closed : open;
           if (set.has(c.theme)) set.delete(c.theme); else set.add(c.theme);
           try { localStorage.setItem(def ? CLOSED_KEY : OPEN_KEY, JSON.stringify([...set])); } catch (e) { /* 保存できない環境 */ }
+          follow = c.theme;
           render(...last);
+          follow = null;
         });
         th.append(btn);
         markName(th, topHits(c.m));
@@ -577,7 +590,7 @@
     wrap.scrollLeft = sl; wrap.scrollTop = st;
     // 画面からはみ出したら1列ずつ減らして描き直す(非表示のタブでは幅が0なので測らない)
     if (!editing && wrap.clientWidth > 0 && table.scrollWidth > wrap.clientWidth + 1 && per > 3) {
-      per--;
+      if (cols.length > per) cap = cols.length - 1; else per--;
       render(d, live);
       return;
     }
@@ -597,7 +610,7 @@
       t = setTimeout(() => {
         const w = wrap.clientWidth;
         if (!last || !w || w === lastW) return;
-        lastW = w; per = PER;   // ページをめくるたびに測り直すと列が飛ぶので、測り直すのは幅が変わったときだけ
+        lastW = w; per = PER; cap = CAP;   // ページをめくるたびに測り直すと列が飛ぶので、測り直すのは幅が変わったときだけ
         render(...last);
       }, 150);
     }).observe(wrap);
