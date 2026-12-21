@@ -437,8 +437,6 @@ body.land #view-period td.name { max-width: 110px; }
       <div class="tabgroup-items">
         <button class="tab active" data-tab="bottomup" title="騰落率は毎営業日更新・メモは手動更新">注目銘柄</button>
         <button class="tab" data-tab="period">期間騰落率</button>
-        <button class="tab" data-tab="po" title="パーフェクトオーダー銘柄・毎営業日16:20更新">パーフェクトオーダー</button>
-        <button class="tab" data-tab="shinshin" title="1か月以上ぶり(3か月・6か月も選べる)に上場来高値を更新した銘柄(20日平均売買代金30億円以上)・平日10:50速報/16:20確定">新新高値</button>
         <button class="tab" data-tab="mirustock" title="日本・米国・アジアの株価指数とVIX・金利の、今日の騰落率と2週間〜1年前からの騰落率・場中は15分おき">見るべき株式指数</button>
         <button class="tab" data-tab="miru" title="AI関連企業のCDS(DTCC公開約定データ)・金・原油・ビットコイン・日米10年の実質金利の日足・毎朝9:30更新">見るべきその他指数</button>
         <button class="tabgroup-toggle" id="dailyToggle" type="button" aria-expanded="false" aria-controls="dailyTabs"></button>
@@ -462,6 +460,8 @@ body.land #view-period td.name { max-width: 110px; }
           <button class="tab" data-tab="pts">PTS株価</button>
           <button class="tab" data-tab="stop">ストップ高・安</button>
           <button class="tab" data-tab="newhigh">新高値</button>
+          <button class="tab" data-tab="shinshin" title="1か月以上ぶり(3か月・6か月も選べる)に上場来高値を更新した銘柄(20日平均売買代金30億円以上)・平日10:50速報/16:20確定">新新高値</button>
+          <button class="tab" data-tab="po" title="パーフェクトオーダー銘柄・毎営業日16:20更新">パーフェクトオーダー</button>
           <button class="tab" data-tab="lowvolume">出来高52週最低</button>
           <button class="tab" data-tab="stoplow">ストップ安→追証決済時検証</button>
           <button class="tab" data-tab="minute">分足チャート記録</button>
@@ -5680,7 +5680,7 @@ const FEEDS = {
   activist: { kind: "field", url: "./data_activist/data.json", field: "updated", freq: "daily" },
   po: { kind: "field", url: "./data_po/data.json", field: "updated", freq: "daily" },
   ret500: { kind: "field", url: "./data_ret500/index.json", field: "updated", freq: "daily" },
-  shinshin: { kind: "field", url: "./data_shinshin/data.json", field: "updated", freq: "daily" },
+  shinshin: { kind: "field", url: "./data_shinshin/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // 新しい銘柄が載ったときだけNEW(本人の指示 2026-12-21)。new_at は銘柄が増えたときだけ進む
   mirustock: { kind: "field", url: "./data_miru/stock.json", field: "updated", freq: "daily" },
   miru: { kind: "field", url: "./data_miru/data.json", field: "updated", freq: "daily" },
   kobowari: { kind: "field", url: "./data_kobowari/data.json", field: "updated", freq: "daily", badge: true },
@@ -5782,6 +5782,7 @@ async function latestFor(cfg) {
   const r = await fetch(cfg.url, { cache: "no-cache" });
   if (!r.ok) return null;
   const j = await r.json();
+  if (cfg.badgeField) cfg.mark = j[cfg.badgeField] || "";   // NEWの判定だけ、更新日とは別の印で行う
   if (cfg.kind === "field") return j[cfg.field] || null;
   if (j.updated) return j.updated;              // 反映日が別途記録されていればそちらを優先
   return Array.isArray(j.dates) && j.dates.length ? j.dates.slice().sort().at(-1) : null;
@@ -5800,15 +5801,16 @@ async function markUpdates() {
     btn.title = cfg.freq === "ended"
       ? `更新終了（最終更新: ${ymd}）`
       : `最終更新: ${ymd}（${when}）`;
-    btn.dataset.latest = ymd;
+    const mark = cfg.badgeField ? cfg.mark : ymd;
+    btn.dataset.latest = mark;
 
     if (cfg.badge === false || (cfg.freq !== "weekly" && !cfg.badge)) return; // バッジは週次更新のタブと badge 指定のタブのみ(badge:false は週次でも出さない)
-    if ((readSeen()[tab] || "") >= ymd) return;      // 前回開いた時点から進んでいなければ出さない
+    if (!mark || (readSeen()[tab] || "") >= mark) return;      // 前回開いた時点から進んでいなければ出さない
 
     const b = document.createElement("span");
     b.className = "newbadge";
     b.textContent = "NEW";
-    b.setAttribute("aria-label", `${ymd}に更新されました（未読）`);
+    b.setAttribute("aria-label", `${mark}に更新されました（未読）`);
     btn.appendChild(b);
     if (!btn.classList.contains("active")) moveToNew(btn);
   }));

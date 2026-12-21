@@ -37,6 +37,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 NH = BASE / "docs" / "data_newhigh"
 OUT = BASE / "docs" / "data_shinshin" / "data.json"
+NEW = OUT.parent / "new.json"        # タブのNEW判定用の小さいファイル
 LONG = BASE / "cache_bars_long"
 MONTHS = 6                 # 通知(latest.txt / latest.json)に使う条件
 TIERS = (6, 3, 1)          # 画面で選べる条件(か月)。1か月・3か月は本人の指示で追加(2026-12-16)。行には一番長く満たす条件を tier に入れる
@@ -262,8 +263,24 @@ def add_since(days: dict):
         r["since_pct"] = round((bars[-1][2] / base - 1) * 100, 2)
 
 
+def mark_new(days, updated):
+    """タブのNEW用。前回の保存より後に新しい銘柄が載ったときだけ new_at を進める(本人の指示 2026-12-21)。
+
+    条件は画面の既定と同じ1か月以上。速報(10:50)で出た銘柄が確定版(16:20)に残っても、もう一度NEWにはしない。
+    """
+    prev = load(NEW) or {}
+    since, seen = prev.get("updated") or updated, set(prev.get("keys") or [])
+    keys = {f"{d} {r['code']}" for d, v in days.items() if d >= since for r in v.get("rows", [])}
+    new_at = prev.get("new_at") or ""
+    if keys - seen:
+        new_at = f"{updated} {dt.datetime.now():%H:%M}"
+    keep = sorted(k for k in keys | seen if k.startswith(updated))
+    NEW.write_text(json.dumps({"updated": updated, "new_at": new_at, "keys": keep}, ensure_ascii=False), encoding="utf-8")
+
+
 def save(days, updated, recon, live=None):
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    mark_new(days, updated)
     OUT.write_text(json.dumps({"updated": updated, "live": live, "months": MONTHS, "tiers": list(TIERS), "min_avg": MIN_AVG,
                                "reconstructed": recon, "days": days},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
