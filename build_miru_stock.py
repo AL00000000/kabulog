@@ -1,0 +1,167 @@
+# -*- coding: utf-8 -*-
+"""「見るべき株式指数」タブのデータを作る(本人の依頼 2026-12-21)。
+
+  py build_miru_stock.py          … 取得して書き出す(値が前回と同じなら書かない=コミットを増やさない)
+  py build_miru_stock.py --force  … 値が同じでも書く
+
+出力 docs/data_miru/stock.json。中身は指数ごとに
+  今日の騰落率 = 最新の値 ÷ その前の営業日の終値(開いている間は場中の値。「場中も動く速報」は本人の選択)
+  ◯前騰落率   = 最新の値 ÷ 「今の日付から暦日で◯前」以前で最後の営業日の終値
+金利(米10年・日10年)だけは比率ではなく**利回りの差(%ポイント)**で持つ(2.0%→2.2%を「+10%」と書くと誤読するため)。
+
+場中の値はページから直接は取れない(Yahoo・株探とも CORS で不可、corsproxy.io は2026-12時点でAPIキー必須)。
+そのため PC のタスク miru-stock が場中に15分おきに回す(作業フォルダのgitと競合しないよう、専用の複製 C:/Users/yt/automation/kabulog-live で動く)。ページには取得した時刻を出す。
+取得関数は fetch_streaks.py と共用。TOPIX・グロース250は株探(当日行が場中の値と時刻を持つ)。
+日経VIは配布元が転載を禁じているので水準を書かず、騰落率だけ(fetch_streaks.HIDE_CLOSE と同じ扱い)。
+"""
+import datetime as dt
+import json
+import sys
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+BASE = Path(__file__).parent
+sys.path.insert(0, str(BASE))
+import fetch_streaks as fs  # noqa: E402
+
+OUT = BASE / "docs" / "data_miru" / "stock.json"
+JST = dt.timezone(dt.timedelta(hours=9))
+
+ITEMS = [  # key, 表示名, 区分, 取得元, 記号, 小数
+    ("n225", "日経平均", "日本", "yahoo", "^N225", 2),
+    ("topix", "TOPIX", "日本", "kabutan", "0010", 2),
+    ("growth", "グロース250", "日本", "kabutan", "0012", 2),
+    ("gspc", "S&P500", "米国", "yahoo", "^GSPC", 2),
+    ("ixic", "NASDAQ総合", "米国", "yahoo", "^IXIC", 2),
+    ("dji", "NYダウ", "米国", "yahoo", "^DJI", 2),
+    ("sox", "SOX（半導体）", "米国", "yahoo", "^SOX", 2),
+    ("rut", "ラッセル2000", "米国", "yahoo", "^RUT", 2),
+    ("ks11", "KOSPI（韓国）", "アジア", "yahoo", "^KS11", 2),
+    ("twii", "台湾加権", "アジア", "yahoo", "^TWII", 2),
+    ("hsi", "ハンセン（香港）", "アジア", "yahoo", "^HSI", 2),
+    ("ssec", "上海総合", "アジア", "yahoo", "000001.SS", 2),
+    ("vix", "VIX（恐怖指数）", "変動率・金利", "yahoo", "^VIX", 2),
+    ("nkvi", "日経VI", "変動率・金利", "nkvi", "", 2),
+    ("tnx", "米10年債利回り", "変動率・金利", "yahoo", "^TNX", 3),
+    ("jgb10", "日10年債利回り", "変動率・金利", "mof", "10年", 3),
+]
+RATE = {"tnx", "jgb10"}          # 差(%ポイント)で見せる
+PERIODS = [("2w", "2週間前", 14, 0), ("1m", "1か月前", 0, 1), ("3m", "3か月前", 0, 3),
+           ("6m", "半年前", 0, 6), ("1y", "1年前", 0, 12)]
+
+
+def yahoo(ticker):
+    """[(日付, 終値)], 最新値の時刻(JST ISO), 場中か"""
+    u = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+         f"{urllib.parse.quote(ticker)}?range=2y&interval=1d")
+    r = json.loads(fs.http_get(u))["chart"]["result"][0]
+    m = r["meta"]
+    off = m.get("gmtoffset", 0)
+    day = lambda t: dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat()  # noqa: E731
+    ser = {day(t): float(c) for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if c is not None}
+    t, px = m.get("regularMarketTime"), m.get("regularMarketPrice")
+    live, at = False, None
+    if t and px:
+        ser[day(t)] = float(px)          # 当日の足が欠けていても最新値を入れる
+        at = dt.datetime.fromtimestamp(t, JST).isoformat(timespec="minutes")
+        # 寄り付き前は最新値が前の営業日のもの(=今日の取引時間より前)なので場中にしない
+        reg = (m.get("currentTradingPeriod") or {}).get("regular") or {}
+        now = dt.datetime.now(dt.timezone.utc).timestamp()
+        live = bool(reg.get("end") and reg["start"] <= t < reg["end"] - 60 and now < reg["end"] + 1200)
+    return sorted(ser.items()), at, live
+
+
+def kabutan(code):
+    text = fs.http_get(fs.KABUTAN.format(code=code), "utf-8")
+    at, live = None, False
+    for ln in text.split("\n"):
+        d = ln.split(",")[0]
+        if "#" in d:                     # 当日行 "20261221#13:05"
+            ymd, hm = d.split("#")[:2]
+            at = f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:8]}T{hm}+09:00"
+            live = hm < "15:30"
+    return fs.from_kabutan(code), at, live
+
+
+def fetch(kind, sym):
+    if kind == "yahoo":
+        return yahoo(sym)
+    if kind == "kabutan":
+        return kabutan(sym)
+    return (fs.from_nkvi(sym) if kind == "nkvi" else fs.from_mof(sym)), None, False
+
+
+def back(d, days, months):
+    if days:
+        return (d - dt.timedelta(days=days)).isoformat()
+    y, m = divmod(d.year * 12 + d.month - 1 - months, 12)
+    last = (dt.date(y + (m == 11), (m + 1) % 12 + 1, 1) - dt.timedelta(days=1)).day
+    return dt.date(y, m + 1, min(d.day, last)).isoformat()
+
+
+def build(it, today):
+    key, name, group, kind, sym, dec = it
+    ser, at, live = fetch(kind, sym)
+    if len(ser) < 30:
+        raise RuntimeError(f"日足が {len(ser)} 本しか無い")
+    d1, v1 = ser[-1]
+    d0, v0 = ser[-2]
+    diff = (lambda a: round(v1 - a, 4)) if key in RATE else (lambda a: round((v1 / a - 1) * 100, 3))
+    hide = key in fs.HIDE_CLOSE
+    t3 = back(today, 0, 12)
+    i0 = max(0, next(i for i, (d, _) in enumerate(ser) if d >= t3) - 1)   # 1年前の起点の足から
+    sp = [v for _, v in ser[i0:]]
+    lo, hi = min(sp), max(sp)
+    pos = {d: i - i0 for i, (d, _) in enumerate(ser)}
+    chg = {}
+    for pk, _, days, months in PERIODS:
+        t = back(today, days, months)
+        b = next(((d, v) for d, v in reversed(ser) if d <= t), None)
+        chg[pk] = None if b is None else {"c": diff(b[1]), "d": b[0], "v": None if hide else round(b[1], dec), "i": pos[b[0]]}
+    return {"key": key, "name": name, "group": group, "rate": key in RATE, "dec": dec,
+            "last": None if hide else round(v1, dec), "date": d1, "at": at, "live": live,
+            "prev": d0, "today": diff(v0), "chg": chg,
+            # 1年ぶんの形だけ(0〜100に直した値)。水準は入れない。chg[..]["i"] が起点の位置
+            "spark": [round((v - lo) / (hi - lo or 1) * 100) for v in sp]}
+
+
+def main():
+    today = dt.datetime.now(JST).date()
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    prev = {x["key"]: x for x in old.get("items", [])}
+
+    def one(it):
+        try:
+            return build(it, today), None
+        except Exception as e:           # noqa: BLE001
+            return None, f"{it[0]}: {type(e).__name__} {e}"
+    with ThreadPoolExecutor(5) as ex:
+        res = list(ex.map(one, ITEMS))
+    items, failed = [], []
+    for it, (x, err) in zip(ITEMS, res):
+        if err:
+            print("!", err, file=sys.stderr)
+            failed.append(it[0])
+            x = prev.get(it[0])          # 取れなかった指数は前回の値のまま(日付も前回のまま出る)
+        if x:
+            items.append(x)
+    if len(failed) > len(ITEMS) // 2:
+        print("半分以上取れなかったので書かない", file=sys.stderr)
+        return 1
+    if items == old.get("items") and "--force" not in sys.argv:
+        print("前回と同じなので書かない")
+        return 0
+    now = dt.datetime.now(JST)
+    OUT.write_text(json.dumps({
+        "updated": max(x["date"] for x in items), "generated": now.isoformat(timespec="minutes"),
+        "periods": [{"k": k, "label": lb} for k, lb, _, _ in PERIODS],
+        "failed": failed, "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for x in items:
+        print(f"{x['name']:14} {x['date']} {x['at'] or '':22} live={x['live']!s:5} {x['last']} 今日{x['today']:+} "
+              + " ".join(f"{k}:{(v or {}).get('c')}({(v or {}).get('d')})" for k, v in x["chg"].items()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

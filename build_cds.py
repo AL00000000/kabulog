@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""「見るべき指数」タブの CDS(5年)を作る。AI関連企業の個別CDSと、北米の投資適格/ハイイールドの指数CDS。
+"""「見るべきその他指数」タブの CDS(5年)を作る。AI関連企業の個別CDSと、北米の投資適格/ハイイールドの指数CDS。
 
 取得元: DTCC の公開約定データ(米国の規制で公開が義務づけられている、スワップの約定の速報)
   個別企業CDS = SEC 側  https://pddata.dtcc.com/ppd/api/report/cumulative/sec/SEC_CUMULATIVE_CREDITS_YYYY_MM_DD.zip

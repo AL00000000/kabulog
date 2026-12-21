@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""「見るべき指数」タブのデータ(金・原油・ビットコイン・日米10年の実質金利の日足 1年分)を作り、最後に build_cds.py(AI関連企業のCDS)を呼ぶ。
+"""「見るべきその他指数」タブのデータ(金・原油・ビットコイン・日米10年の実質金利の日足 1年分)を作り、最後に build_cds.py(AI関連企業のCDS)を呼ぶ。
 
 出力: docs/data_miru/data.json
       {"updated": 最新の日付, "fetched": 取得時刻, "series": {key: {"name", "unit", "group", "d": [日付], "c": [終値]}}}

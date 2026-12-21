@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>見るべき株式指数</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--head:light-dark(#1d3a5c,#16304d);--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--grp:light-dark(#f1f4f8,#18222e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,12px);padding-right:max(4vw,12px)}
+.top{background:var(--band);color:#fff;padding-top:18px;padding-bottom:14px}
+.top h1{margin:0;font-weight:900;font-size:clamp(22px,4vw,34px);line-height:1.15}
+.top p{margin:6px 0 0;color:#c9d6e4;font-size:13px}
+.wrap{max-width:900px;margin:0 auto}
+.main{padding-block:0 40px}
+.sw{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 0 10px}
+.sw button{font:inherit;font-size:20px;line-height:1;width:52px;height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.sw button:hover:not(:disabled){border-color:var(--ink)}
+.sw button:disabled{opacity:.3;cursor:default}
+.sw button:focus-visible{outline:2px solid var(--down);outline-offset:2px}
+.sw output{min-width:11.5em;text-align:center;font-weight:900;font-size:18px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;font-weight:700;color:var(--mute);text-align:right;padding:6px 8px;border-bottom:2px solid var(--rule);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td:first-child{white-space:normal}
+tr.g td{background:var(--grp);font-size:12.5px;font-weight:700;padding:4px 8px}
+.nm{font-weight:700}
+.at{display:block;font-size:11.5px;color:var(--mute)}
+.at b{color:var(--up);font-weight:700}
+.big{font-size:17px;font-weight:700}
+.up{color:var(--up)}.dn{color:var(--down)}
+.sp{width:130px}
+.sp svg{display:block;width:114px;height:28px;margin-left:auto}
+.note{font-size:12.5px;color:var(--mute);line-height:1.7;margin:16px 0 0}
+.note b{color:var(--ink)}
+@media(max-width:620px){.sp{display:none}th,td{padding-left:4px;padding-right:4px}.big{font-size:15.5px}td.lv{font-size:13px}.sw output{font-size:16px;min-width:10.5em}}
+</style></head>
+<body>
+<header class="top band"><div class="wrap">
+<h1>見るべき株式指数</h1>
+<p id="upd">読み込み中…</p>
+</div></header>
+<main class="main band"><div class="wrap">
+<div class="sw" role="group" aria-label="騰落率の期間">
+  <button type="button" id="prev" aria-label="短い期間へ">◀</button>
+  <output id="lab" aria-live="polite"></output>
+  <button type="button" id="next" aria-label="長い期間へ">▶</button>
+</div>
+<table>
+<thead><tr><th>指数</th><th>値</th><th>今日</th><th id="thp"></th><th class="sp">推移</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+<p class="note">
+<b>今日</b>：最新の値 ÷ その前の営業日の終値。取引時間中は場中の値（「場中」と出ます）、それ以外は直近の取引日の終値。米国は、日本の昼間は前夜の取引の結果です。<br>
+<b>◯前から</b>：最新の値 ÷「今日から暦日で◯前」以前で最後の営業日の終値。どちらも配当は含みません。推移の線は、選んだ期間の起点から今まで。<br>
+<b>金利（米10年・日10年）</b>は騰落率ではなく、利回りが何ポイント動いたか（2.00%→2.20% なら +0.200pt）。<b>日経VI</b>は配布元が転載を禁じているため、値は載せず騰落率だけ。<br>
+<b>更新</b>：平日の 9:03〜16:03 と 23:33〜翌7:03 に15分おき（PCが起動している間だけ）。日本の指数は取得元が15〜20分遅れです。日経VIと日10年は1日1回の公表で、場中の値はありません。取得元：Yahoo Finance、株探（TOPIX・グロース250）、日本経済新聞社（日経VI）、財務省（日10年）。
+</p>
+</div></main>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const DEF = '3m';                       // 既定は3か月前(本人の指定 2026-12-21)。開くたびにここから始まる
+  let data = null, cur = DEF;
+  const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
+  const fmt = (v, rate) => { const s = v.toFixed(rate ? 3 : 2); return (Number(s) > 0 ? '+' : '') + s + (rate ? 'pt' : '%'); };
+  const md = (d) => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+
+  function spark(a, color) {
+    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 114 28'); s.setAttribute('aria-hidden', 'true');
+    if (a.length < 2) return s;
+    const lo = Math.min(...a), hi = Math.max(...a), p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', a.map((v, i) => (i ? 'L' : 'M') + (i / (a.length - 1) * 112 + 1).toFixed(1) + ',' + (26 - (v - lo) / (hi - lo || 1) * 24).toFixed(1)).join(''));
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', color); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-linejoin', 'round');
+    s.append(p); return s;
+  }
+  function render() {
+    const ps = data.periods, k = Math.max(0, ps.findIndex((p) => p.k === cur)), p = ps[k];
+    $('lab').textContent = p.label + 'からの騰落率';
+    $('thp').textContent = p.label + 'から';
+    $('prev').disabled = k === 0; $('next').disabled = k === ps.length - 1;
+    $('prev').title = k ? ps[k - 1].label : ''; $('next').title = k < ps.length - 1 ? ps[k + 1].label : '';
+    $('upd').textContent = '最終更新 ' + md(data.generated) + ' ' + data.generated.slice(11, 16) + (data.failed.length ? '（一部の指数は取得できず前回の値）' : '');
+    const tb = $('tb'); tb.replaceChildren();
+    let g = null;
+    for (const x of data.items) {
+      if (x.group !== g) { g = x.group; const tr = el('tr', 'g'), td = el('td', '', g); td.colSpan = 5; tr.append(td); tb.append(tr); }
+      const tr = el('tr'), n = el('td'), c = x.chg[p.k];
+      n.append(el('span', 'nm', x.name));
+      const at = el('span', 'at');
+      if (x.live) { at.append(el('b', '', '場中 '), md(x.at) + ' ' + x.at.slice(11, 16)); } else at.textContent = md(x.date) + ' 終値';
+      n.append(at);
+      const lv = el('td', 'lv', x.last == null ? '非公開' : x.last.toLocaleString('ja-JP', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec }) + (x.rate ? '%' : ''));
+      const t = el('td', 'big ' + cls(x.today), fmt(x.today, x.rate)); t.title = md(x.prev) + ' の終値と比べて';
+      const q = el('td', 'big ' + (c ? cls(c.c) : ''), c ? fmt(c.c, x.rate) : '-');
+      if (c) q.title = c.d + ' の終値' + (c.v == null ? '' : ' ' + c.v.toLocaleString('ja-JP')) + ' と比べて';
+      const s = el('td', 'sp'); if (c) s.append(spark(x.spark.slice(c.i), c.c >= 0 ? 'var(--up)' : 'var(--down)'));
+      tr.append(n, lv, t, q, s); tb.append(tr);
+    }
+  }
+  const step = (d) => { const ps = data && data.periods; if (!ps) return; const k = ps.findIndex((p) => p.k === cur) + d; if (ps[k]) { cur = ps[k].k; render(); } };
+  $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+  addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+  const load = () => fetch('./data_miru/stock.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((j) => { data = j; render(); }).catch((e) => { if (!data) $('upd').textContent = '読み込めませんでした（' + e.message + '）'; });
+  load(); setInterval(load, 5 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+})();
+</script>
+</body></html>
