@@ -77,6 +77,8 @@ details b{color:var(--ink)}
   const DEF = '3m';                       // 既定は3か月前(本人の指定 2026-12-21)。開くたびにここから始まる
   // 1ページ目に出す指数と順番(本人の指定 2026-12-21：日本・S&P500・SOX・ナスダック・KOSPI)。残りは2ページ目
   const FIRST = ['n225', 'topix', 'growth', 'gspc', 'sox', 'ixic', 'ks11'];
+  // 2ページ目の一番下の「その他」に置く指数(本人の指定 2026-12-21)
+  const LAST = ['rut', 'dji', 'twii'];
   let data = null, cur = DEF, page = 0;
   const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
   const fmt = (v, rate) => { const s = v.toFixed(rate ? 3 : 2); return (Number(s) > 0 ? '+' : '') + s + (rate ? 'pt' : '%'); };
@@ -104,7 +106,8 @@ details b{color:var(--ink)}
     $('prev').title = k ? ps[k - 1].label : ''; $('next').title = k < ps.length - 1 ? ps[k + 1].label : '';
     $('upd').textContent = '更新 ' + md(data.generated) + ' ' + data.generated.slice(11, 16) + (data.failed.length ? '（一部は前回の値）' : '');
     document.querySelectorAll('.pg button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.p) === page)));
-    const list = page ? data.items.filter((x) => !FIRST.includes(x.key)) : FIRST.map((i) => data.items.find((x) => x.key === i)).filter(Boolean);
+    const pick = (ks) => ks.map((i) => data.items.find((x) => x.key === i)).filter(Boolean);
+    const list = page ? data.items.filter((x) => !FIRST.includes(x.key) && !LAST.includes(x.key)).concat(pick(LAST).map((x) => ({ ...x, group: 'その他' }))) : pick(FIRST);
     const tb = $('tb'); tb.replaceChildren();
     list.forEach((x, i) => {
       const tr = el('tr'), n = el('td', 'n'), c = x.chg[p.k];
