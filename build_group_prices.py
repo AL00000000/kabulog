@@ -319,6 +319,11 @@ def main():
             fetch_us_prices.main()
         except Exception as e:                              # noqa: BLE001
             print(f"us_prices.json の取得に失敗: {e}", flush=True)
+        try:
+            import fetch_attention_long                     # 見出しの年初来・◯か月前比(本人の依頼 2026-12-21)
+            fetch_attention_long.main()
+        except Exception as e:                              # noqa: BLE001
+            print(f"attention_long.json の取得に失敗: {e}", flush=True)
     try:
         import build_attention_ts
         build_attention_ts.build()

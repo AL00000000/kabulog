@@ -400,6 +400,27 @@
     th.title = (th.title ? th.title + ' / ' : '') + '開くまで表示：上場来高値を更新 ' + fresh.map((x) => x[1]).join('、');
   }
 
+  // 見出しの3段目:3か月前比/6か月前比/年初来/2年前比/3年前比を ◀ ▶ で切り替える(本人の依頼 2026-12-21)。
+  // 基準日の終値は data_groups/attention_long.json(fetch_attention_long.py が毎日書く)。比べる相手は表の株価(直近の終値)
+  const RET = [['m3', '3か月前比'], ['m6', '6か月前比'], ['ytd', '年初来'], ['y2', '2年前比'], ['y3', '3年前比']];
+  const RET_KEY = 'attention-ts-ret';
+  let retKey = ls.get(RET_KEY) || 'ytd';
+  if (!RET.some((r) => r[0] === retKey)) retKey = 'ytd';
+  let longBase = {};
+  const retOf = (s) => {
+    const b = (longBase[s.code] || {})[retKey];
+    return b && b[1] && s.close ? Math.round((s.close / b[1] - 1) * 1000) / 10 : null;
+  };
+  const retText = (v) => v == null ? '—' : (v > 0 ? '+' : '') + (Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(1)) + '%';
+  const retTint = (v) => v == null ? '' : tint(v / 8);     // ±48%で最大の濃さ(前日比の±6%と同じ色の段階)
+  function retCell(v, cls, title) {
+    const th = el('th', cls, retText(v));
+    const bg = retTint(v);
+    if (bg) th.style.backgroundImage = `linear-gradient(${bg},${bg})`;
+    if (title) th.title = title;
+    return th;
+  }
+
   function render(d, live) {
     last = [d, live];
     const liveRow = live && live.date > d.dates[d.dates.length - 1];
@@ -432,9 +453,10 @@
     syncPager();
     const table = el('table', 'ts-table');
     const thead = table.createTHead();
-    const r1 = thead.insertRow(), rp = thead.insertRow(), head = thead.insertRow();
+    const r1 = thead.insertRow(), rp = thead.insertRow(), rr = thead.insertRow(), head = thead.insertRow();
     r1.className = 'tvrow';
     rp.className = 'pxrow';
+    rr.className = 'retrow';
     head.className = 'nmrow';
     const tv0 = el('th', 'ts-date tvl');
     tv0.append(el('span', '', '売買代金'), el('small', '', '20日平均'));
@@ -447,6 +469,14 @@
       : liveRow ? `日本株は ${d.dates[d.dates.length - 1]} の終値、米国株は最新の終値（取得 ${live.as_of}）`
       : `${d.dates[d.dates.length - 1]} の終値`;
     rp.append(px0);
+    const rl = el('th', 'ts-date tvl retl'), ri = RET.findIndex((r) => r[0] === retKey);
+    const step = (dir) => { retKey = RET[(ri + dir + RET.length) % RET.length][0]; ls.set(RET_KEY, retKey); render(...last); };
+    const rbtn = (t, lab, dir) => { const b = el('button', 'retbtn', t); b.type = 'button'; b.setAttribute('aria-label', lab); b.addEventListener('click', (e) => { e.stopPropagation(); step(dir); }); return b; };
+    rl.append(rbtn('◀', '前の期間', -1), el('span', 'retlab', RET[ri][1]), rbtn('▶', '次の期間', 1));
+    rl.title = `${RET[ri][1]}：直近の終値 ÷ 基準日の終値 − 1（分割補正済み・配当なし）。` +
+      (retKey === 'ytd' ? '基準日は前年最後の取引日。' : '基準日は暦でさかのぼった日（その日が休みなら直前の取引日）。') +
+      '基準日に上場前の銘柄は —。前引け・始値の行が出ていても、ここは直近の終値で計算。◀ ▶ で 3か月・6か月・年初来・2年・3年 を切り替え';
+    rr.append(rl);
     head.append(el('th', 'ts-date', '日付'));
     // 列を動かすボタン(並べ替え中だけ)
     const keys = editing ? keyOrder(d) : [];
@@ -466,6 +496,7 @@
       if (c.kind === 'group') {
         r1.append(el('th', 'tv grp', ''));          // まとめ列の売買代金は出さない(本人の指示 2026-12-17「合計する必要はない」)
         rp.append(el('th', 'grp', '—'));
+        rr.append(retCell(mean(c.m.map(retOf)), 'grp', `${RET.find((r) => r[0] === retKey)[1]}（${c.m.length}銘柄の単純平均）`));
         const th = el('th', 'ts-name grp' + (c.isOpen ? ' open' : ''));
         if (editing) th.append(mover('g:' + c.theme));
         const btn = el('button', 'gbtn');
@@ -488,6 +519,8 @@
         const s = c.s;
         r1.append(el('th', 'tv' + (c.member ? ' mem' : ''), yen(s.tv)));
         rp.append(el('th', c.member ? 'mem' : '', price(s, midday ? live : null)));
+        { const b = (longBase[s.code] || {})[retKey];
+          rr.append(retCell(retOf(s), c.member ? 'mem' : '', b ? `基準 ${b[0]} の終値 ${b[1].toLocaleString('ja-JP', { maximumFractionDigits: 2 })}` : '基準日に上場前、または基準日の株価が無い')); }
         const th = el('th', 'ts-name' + (c.member ? ' mem' : ''));
         if (editing && !c.member) th.append(mover(s.code));
         // 銘柄名を押すと株探のチャートタブを別タブで開く
@@ -608,8 +641,10 @@
     get('./data_groups/attention_live.json').catch(() => null),
     get('./data_ath/events.json').catch(() => null),
     get('./data_groups/us_morning.json').catch(() => null),
-  ]).then(([list, idx, ts, live, ath, mo]) => {
+    get('./data_groups/attention_long.json').catch(() => null),
+  ]).then(([list, idx, ts, live, ath, mo, lg]) => {
     setAth(ath);
+    longBase = (lg && lg.stocks) || {};
     listOrder = (list.timeseries_order || []).map((c) => String(c).toUpperCase());
     const codes = new Set((list.items || []).map((x) => String(x.code || '').toUpperCase()));
     const fresh = ts && (!idx || ts.updated >= idx.updated) &&
