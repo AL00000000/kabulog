@@ -1,0 +1,175 @@
+{
+ "date": "2026-12-21",
+ "as_of": "2026-12-21 20:30",
+ "counts": {
+  "all": 180,
+  "hit": 7,
+  "weak": 1
+ },
+ "items": [
+  {
+   "id": "1302268",
+   "time": "16:31",
+   "code": "9449",
+   "name": "ＧＭＯ",
+   "title": "（開示事項の変更） 当社孫会社（タイにおけるデジタルアセット事業）の異動（株式譲渡）に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221500240.pdf",
+   "market": "東",
+   "cats": [
+    "事業譲渡・撤退"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": "軽微",
+    "excerpt": "当社の連結子会社である GMO インターネット株式会社（証券コード 4784：東証プライム）は、当社孫会社であるGMO-",
+    "chars": 2459
+   },
+   "conf": "高",
+   "repeat": 6
+  },
+  {
+   "id": "1302266",
+   "time": "16:31",
+   "code": "4784",
+   "name": "ＧＭＯインターネット",
+   "title": "（開示事項の変更）連結子会社（タイにおけるデジタルアセット事業）の異動（株式譲渡）に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221599937.pdf",
+   "market": "東",
+   "cats": [
+    "事業譲渡・撤退"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": "軽微",
+    "excerpt": "GMO-Z.com Cryptonomics (Thailand) Co., Ltd.の株式譲渡にあたり、今般、譲渡先である BTGT Management",
+    "chars": 2327
+   },
+   "conf": "高",
+   "repeat": 5
+  },
+  {
+   "id": "1302267",
+   "time": "16:31",
+   "code": "4784",
+   "name": "ＧＭＯインターネット",
+   "title": "特別損失の計上並びに通期連結業績予想及び期末配当予想の修正に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221500256.pdf",
+   "market": "東",
+   "cats": [
+    "損失計上"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [
+     {
+      "k": "当期純利益",
+      "v": "82,000百万円"
+     }
+    ],
+    "impact": "精査中",
+    "excerpt": "当社は、2026年 10月 23日「当社の提供サービスへの不正アクセスに関するお知らせ」をはじめとする一連の開示",
+    "chars": 1620
+   },
+   "conf": "低",
+   "repeat": 5
+  },
+  {
+   "id": "1302256",
+   "time": "16:00",
+   "code": "8894",
+   "name": "ＲＥＶＯＬＵＴＩＯＮ",
+   "title": "連結子会社の異動（株式譲渡及び連結除外）に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221500125.pdf",
+   "market": "東",
+   "cats": [
+    "子会社整理"
+   ],
+   "pdf": {
+    "amounts": [
+     {
+      "k": "売却益",
+      "v": "４億円"
+     }
+    ],
+    "scale": [],
+    "impact": "精査中",
+    "excerpt": "当社は、2024年12月 25日付開示資料「株式取得（子会社化）及び資金借入れに関するお知ら",
+    "chars": 4112
+   },
+   "conf": "高",
+   "repeat": 2
+  },
+  {
+   "id": "1302247",
+   "time": "16:00",
+   "code": "4563",
+   "name": "Ｇ－アンジェス",
+   "title": "会社分割（簡易吸収分割)による事業の承継及び特別利益発生の見込みに関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221599878.pdf",
+   "market": "東",
+   "cats": [
+    "事業譲渡・撤退",
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": null,
+    "excerpt": "当社は、ACRLにおいて、希少遺伝性疾患の早期発見・早期治療への貢献を目指し、拡大新生児",
+    "chars": 4888
+   },
+   "conf": "高",
+   "repeat": 2
+  },
+  {
+   "id": "1302243",
+   "time": "16:00",
+   "code": "3175",
+   "name": "ＡＰＨＤ",
+   "title": "Ｍ＆Ａ・事業承継戦略に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221500033.pdf",
+   "market": "東",
+   "cats": [
+    "事業譲渡・撤退"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": "軽微",
+    "excerpt": null,
+    "chars": 1486
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1302172",
+   "time": "15:00",
+   "code": "3143",
+   "name": "オーウイル",
+   "title": "連結子会社の異動（株式譲渡）及び特別損失の計上に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261218599635.pdf",
+   "market": "東",
+   "cats": [
+    "子会社整理",
+    "損失計上"
+   ],
+   "pdf": {
+    "amounts": [
+     {
+      "k": "売却損",
+      "v": "約250百万円"
+     }
+    ],
+    "scale": [],
+    "impact": null,
+    "excerpt": "当社グループは、商社として食を中心に事業を展開しており、主に食品原材料の国内販売及び輸出",
+    "chars": 2807
+   },
+   "conf": "高",
+   "repeat": 1
+  }
+ ]
+}
