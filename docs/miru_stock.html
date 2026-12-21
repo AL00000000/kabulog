@@ -11,21 +11,22 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1160px;margin:0 auto;padding:0 clamp(8px,2vw,24px)}
-.bar{display:flex;align-items:center;gap:8px 18px;height:56px}
-.bar button{font:inherit;cursor:pointer;color:var(--ink);background:transparent;border:1px solid var(--rule);height:40px}
-.bar button:hover:not(:disabled){border-color:var(--mute)}
-.bar button:focus-visible,summary:focus-visible{outline:2px solid var(--down);outline-offset:2px}
-.bar button:disabled{opacity:.3;cursor:default}
+.bar{display:flex;align-items:center;gap:8px 18px;height:50px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:transparent;border:1px solid var(--rule);height:36px}
+button:hover:not(:disabled){border-color:var(--mute)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--down);outline-offset:2px}
+button:disabled{opacity:.3;cursor:default}
 .pg{display:flex}
 .pg button{padding:0 16px;font-weight:700;font-size:14px;white-space:nowrap}
 .pg button:first-child{border-radius:8px 0 0 8px}.pg button:last-child{border-radius:0 8px 8px 0;border-left:0}
 .pg button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
-.sw{display:flex;align-items:center;gap:4px}
-.sw button{width:44px;border-radius:8px}
-.sw output{min-width:5.4em;text-align:center;font-weight:700}
+/* 期間の切り替えは列の見出しの中(本人の指示 2026-12-21)。文字の長さが変わってもボタンが動かないよう幅を固定 */
+.sw{display:inline-flex;align-items:center;gap:2px}
+.sw button{width:38px;padding:0;border-radius:8px;font-size:13px}
+.sw output{width:6em;text-align:center;font-weight:700;font-size:14px;color:var(--ink)}
 #upd{margin-left:auto;color:var(--mute);font-size:12.5px;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{height:28px;font-size:12.5px;font-weight:500;color:var(--mute);text-align:right;padding:0 10px;border-bottom:1px solid var(--strong);white-space:nowrap}
+th{height:46px;font-size:12.5px;font-weight:500;color:var(--mute);text-align:right;padding:0 10px;border-bottom:1px solid var(--strong);white-space:nowrap}
 tbody tr{height:var(--row)}
 td{padding:0 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
 tr.end td,td.g{border-bottom-color:var(--strong)}
@@ -44,10 +45,10 @@ details{margin:14px 0 24px;font-size:12.5px;color:var(--mute);line-height:1.7}
 summary{cursor:pointer;width:max-content}
 details b{color:var(--ink)}
 @media(max-width:760px){
-.bar{flex-wrap:wrap;height:auto;padding:8px 0;justify-content:space-between}.pg button{padding:0 11px;font-size:13px}.sw{gap:0}.sw button{width:40px}.sw output{min-width:4.9em;font-size:14px}
+.bar{flex-wrap:wrap;height:auto;padding:8px 0;justify-content:space-between}.pg button{padding:0 11px;font-size:13px}.sw{gap:0}.sw button{width:30px}.sw output{width:3.8em;font-size:12.5px}
 #upd{order:3;width:100%;font-size:11.5px;line-height:1}
-.sp,.nm .sub{display:none}th,td{padding:0 4px}td.g{width:22px}td.g.one{font-size:9px}
-.nm{font-size:14.5px}.at{display:block;margin:0;font-size:11px}td.lv{font-size:13px}.big{font-size:16px}}
+.sp,.nm .sub,.sw .sub{display:none}th.p{position:relative}.sw{position:absolute;right:0;top:4px}th.t{text-align:left}th,td{padding:0 4px}td.g{width:22px}td.g.one{font-size:9px}
+.nm{font-size:14px;letter-spacing:-.02em}.at{display:block;margin:0;font-size:11px}td.lv{font-size:12.5px}.big{font-size:15px}}
 </style></head>
 <body>
 <main class="wrap">
@@ -55,15 +56,10 @@ details b{color:var(--ink)}
   <div class="pg" role="group" aria-label="ページ">
     <button type="button" data-p="0">主要</button><button type="button" data-p="1">その他・金利</button>
   </div>
-  <div class="sw" role="group" aria-label="騰落率の期間">
-    <button type="button" id="prev" aria-label="短い期間へ">◀</button>
-    <output id="lab" aria-live="polite"></output>
-    <button type="button" id="next" aria-label="長い期間へ">▶</button>
-  </div>
   <span id="upd">読み込み中…</span>
 </div>
 <table>
-<thead><tr><th></th><th class="n">指数</th><th>値</th><th>今日</th><th id="thp"></th><th class="sp">推移</th></tr></thead>
+<thead><tr><th></th><th class="n">指数</th><th>値</th><th class="t">今日</th><th class="p"><div class="sw" role="group" aria-label="騰落率の期間"><button type="button" id="prev" aria-label="短い期間へ">◀</button><output id="lab" aria-live="polite"></output><button type="button" id="next" aria-label="長い期間へ">▶</button></div></th><th class="sp">推移</th></tr></thead>
 <tbody id="tb"></tbody>
 </table>
 <details><summary>数字の決め方と更新時刻</summary>
@@ -98,12 +94,12 @@ details b{color:var(--ink)}
   // 行の高さ＝(画面の高さ−上の部品)÷行数。低すぎ・高すぎにはしない
   function fit() {
     const n = $('tb').rows.length; if (!n) return;
-    const h = (innerHeight - $('bar').offsetHeight - 28 - 60) / n;
+    const h = (innerHeight - $('bar').offsetHeight - 46 - 60) / n;
     document.documentElement.style.setProperty('--row', Math.floor(Math.max(36, Math.min(78, h))) + 'px');
   }
   function render() {
     const ps = data.periods, k = Math.max(0, ps.findIndex((p) => p.k === cur)), p = ps[k];
-    $('lab').textContent = $('thp').textContent = p.label + 'から';
+    $('lab').replaceChildren(p.label, el('span', 'sub', 'から'));
     $('prev').disabled = k === 0; $('next').disabled = k === ps.length - 1;
     $('prev').title = k ? ps[k - 1].label : ''; $('next').title = k < ps.length - 1 ? ps[k + 1].label : '';
     $('upd').textContent = '更新 ' + md(data.generated) + ' ' + data.generated.slice(11, 16) + (data.failed.length ? '（一部は前回の値）' : '');

@@ -5601,6 +5601,8 @@ const VIEW_ID = {
   kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshoma25: "view-kenshoma25", kenshoma25x: "view-kenshoma25x", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshostophighall: "view-kenshostophighall", kenshokessanstop: "view-kenshokessanstop", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", miru: "view-miru", mirustock: "view-mirustock", kobowari: "view-kobowari",
 };
+// 埋め込みページはブラウザに古い版が残りやすい(本人の画面で直す前のページが出ていた 2026-12-21)ので、10分ごとに変わる印を付けて取り直す
+const freshSrc = u => { const [p, h] = u.split("#"); return /^https?:/.test(p) ? u : p + (p.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 6e5) + (h ? "#" + h : ""); };
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   for (const id of Object.values(VIEW_ID)) {
@@ -5627,7 +5629,7 @@ function switchTab(name) {
   // 外部サイトのiframeは初回表示時に遅延読み込み
   const view = document.getElementById(VIEW_ID[name]);
   const ifr = view.querySelector("iframe[data-src]");
-  if (ifr && !ifr.src) ifr.src = ifr.dataset.src;
+  if (ifr && !ifr.src) ifr.src = freshSrc(ifr.dataset.src);
   clearBadge(name);   // 開いたら既読にしてNEWを消す
   if (typeof returnReadTabs === "function") returnReadTabs(name);
   kenshoToggleSync();
@@ -5703,7 +5705,7 @@ document.querySelectorAll("#view-gainersyearly .subtab").forEach(btn => btn.addE
   document.querySelectorAll("#view-gainersyearly [data-ysub-view]").forEach(v => {
     v.hidden = v.dataset.ysubView !== sub;
     const f = v.querySelector("iframe[data-src]");
-    if (!v.hidden && f && !f.src) f.src = f.dataset.src;
+    if (!v.hidden && f && !f.src) f.src = freshSrc(f.dataset.src);
   });
 }));
 /* 開くタブはURLの#で決める(F5で同じタブに戻る)。畳んだ中のタブなら、その畳みを開いておく */
