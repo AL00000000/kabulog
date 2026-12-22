@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>テーマ指数</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--strong:light-dark(#aab5c0,#46566a);--sel:light-dark(#1d3a5c,#dbe6f2);--selink:light-dark(#fff,#0f1620);--row:light-dark(#eef3f8,#182230);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--line:light-dark(#2a78d6,#3987e5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(8px,2vw,24px) 32px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 0}
+button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);height:36px;border-radius:8px}
+button{cursor:pointer}
+select{padding:0 6px;font-size:13.5px}
+button:hover,select:hover{border-color:var(--mute)}
+:is(button,select,summary,input):focus-visible{outline:2px solid var(--down);outline-offset:2px}
+.pg{display:flex}
+.pg button{padding:0 11px;font-weight:700;font-size:13.5px;white-space:nowrap;border-radius:0;margin-left:-1px}
+.pg button:first-child{border-radius:8px 0 0 8px;margin:0}.pg button:last-child{border-radius:0 8px 8px 0}
+.pg button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+label{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+#upd{margin-left:auto;color:var(--mute);font-size:12.5px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;font-weight:500;color:var(--mute);text-align:right;padding:8px 10px;border-bottom:1px solid var(--strong);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th.n,td.n{text-align:left}
+#tb tr{cursor:pointer}
+#tb tr:hover td,#tb tr[aria-selected=true] td{background:var(--row)}
+#tb tr[aria-selected=true] td:first-child{box-shadow:inset 3px 0 0 var(--line)}
+.nm{all:unset;cursor:pointer;font-weight:700;font-size:16px}
+.nm:focus-visible{outline:2px solid var(--down);outline-offset:2px}
+.tag{font-size:11.5px;color:var(--mute);margin-left:8px;font-weight:400}
+.big{font-size:18px;font-weight:700}
+td.o.n{white-space:normal}#tb td.o.n{max-width:330px;line-height:1.45}
+.up{color:var(--up)}.dn{color:var(--down)}
+td.sp{width:22%}td.sp svg{display:block;width:100%;height:34px}
+h2{font-size:20px;margin:28px 0 0;scroll-margin-top:8px}
+.desc{margin:2px 0 8px;color:var(--mute);font-size:13.5px}
+.key{display:flex;gap:16px;font-size:12.5px;color:var(--mute)}
+.key i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:6px;background:var(--line)}.key i.t{background:var(--mute)}
+#ch{position:relative;touch-action:pan-y}#ch svg{display:block;width:100%;height:260px}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--strong);border-radius:8px;padding:5px 9px;font-size:12.5px;line-height:1.5;white-space:nowrap}
+.g{font-size:12px;color:var(--mute)}
+.note{display:block;font-size:12px;color:var(--mute);white-space:normal;max-width:34em}
+details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary{cursor:pointer;width:max-content}details b{color:var(--ink)}
+@media(max-width:760px){.o{display:none}th,td{padding:7px 5px}.nm{font-size:14.5px}.big{font-size:15px}.tag{display:block;margin:0}.pg button{padding:0 8px;font-size:12.5px}#upd{margin:0;width:100%}#ch svg{height:210px}td.n{white-space:normal}}
+</style></head>
+<body><main class="wrap">
+<div class="bar">
+  <div class="pg" id="per" role="group" aria-label="騰落率の期間"></div>
+  <label>重み <select id="mode"><option value="sqrt">√時価総額 × テーマ比率</option><option value="std">時価総額 × テーマ比率</option><option value="ratio">テーマ比率だけ</option><option value="eq">均等</option><option value="cap">時価総額だけ</option></select></label>
+  <label>1銘柄の上限 <select id="lim"><option value="25">25%</option><option value="15">15%</option><option value="100">なし</option></select></label>
+  <label><input type="checkbox" id="noest"> 比率がAI推定の銘柄を外す</label>
+  <span id="upd">読み込み中…</span>
+</div>
+<div class="sc"><table><thead><tr><th class="n">テーマ</th><th>前日比</th><th id="ph"></th><th>対TOPIX</th><th class="o">銘柄数</th><th class="o n">重みの大きい銘柄</th><th class="o">推移</th></tr></thead><tbody id="tb"></tbody></table></div>
+<section id="det"></section>
+<details><summary>指数の決め方</summary>
+<b>重み</b>：はじめの設定は「時価総額の平方根 × 売上に占めるテーマの比率」。時価総額が100倍の会社でも重みは10倍にとどまり、テーマの比率が高い会社ほど効きます。上の「重み」で、時価総額をそのまま使う方式、比率だけ、均等にも切り替えられます。比率が10%未満の会社は入れていません。<br>
+<b>感応度</b>：その銘柄が今日+10%動いたとき、指数が何%動くか。いまの重みの10分の1です。<br>
+<b>テーマ比率の根拠</b>：<b>開示</b>＝会社の事業区分がほぼテーマそのもの。<b>広め</b>＝区分にテーマ以外も混ざるので、本当の比率はこれより低い。<b>推定</b>＝テーマだけの売上が区分から分からず、AI（Claude）が置いた数字で、実測ではありません。<br>
+<b>飲食の2指数</b>：日本の消費税が効くのは国内売上だけなので、海外売上比率の分を引いています（海外比率が事業によらず同じとみなした概算）。海外比率の記載が無い会社は全部国内として計算。持ち帰りは減税対象ですが、外食各社の持ち帰り比率は分からないため、外食はまるごと非対象に入れています。<br>
+<b>入れ替え</b>：毎月末に重みを決め直し、月の途中は株価なりに動かします。上場した銘柄はその月末から入ります。配当は含みません。<br>
+<b>過去の数字の注意</b>：銘柄と比率は2026年12月に選んだものを過去にも当てはめています。上がった後に選んだ銘柄が混ざるため、過去の成績は実際より良く見えます（IPOは当時の上場日で入れ替えていますが、上場廃止になった会社は入っていません）。株式数もいまの数で計算しています。<br>
+<b>データ</b>：株価はYahoo Finance、事業構成と海外比率はYahoo!ファイナンスの企業情報、上場日はIPO基礎知識。毎営業日の夕方に更新。
+</details>
+</main>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const PER = [['1w', '1週間'], ['1m', '1か月'], ['3m', '3か月'], ['6m', '6か月'], ['ytd', '年初来']];
+  const S = { per: '3m', mode: 'sqrt', lim: 25, noest: false, id: null };
+  const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
+  const pct = (v, n = 1) => { if (v == null) return '—'; const s = v.toFixed(n); return (Number(s) > 0 ? '+' : '') + (Number(s) === 0 ? (0).toFixed(n) : s) + '%'; };
+  const oku = (v) => v >= 10000 ? (v / 10000).toFixed(v >= 1e5 ? 1 : 2) + '兆円' : Math.round(v).toLocaleString() + '億円';
+  let D, P, calc = {};
+
+  // 上限を超えた分を、残りの銘柄に重みの比で配り直す
+  function capW(w, lim) {
+    const n = w.filter((x) => x > 0).length, L = Math.max(lim / 100, n ? 1 / n : 1);
+    let s = w.reduce((a, b) => a + b, 0); if (!s) return w;
+    w = w.map((x) => x / s);
+    const fix = new Set();
+    for (;;) {
+      const over = w.findIndex((x, i) => !fix.has(i) && x > L + 1e-12);
+      if (over < 0) return w;
+      w.forEach((x, i) => { if (!fix.has(i) && x > L) fix.add(i); });
+      const rest = w.reduce((a, x, i) => a + (fix.has(i) ? 0 : x), 0), room = 1 - L * fix.size;
+      w = w.map((x, i) => fix.has(i) ? L : rest ? x * room / rest : 0);
+    }
+  }
+  function build(t) {
+    const N = D.dates.length, ms = t.m.filter((m) => !(S.noest && m[2] === '推定'));
+    const px = ms.map((m) => P[m[0]]), sh = ms.map((m) => D.stocks[m[0]].mc / P[m[0]][N - 1]);
+    const idx = Array(N).fill(null); let q = null, lv = 100;
+    const inTerm = (m, i) => t.id !== 'ipo' || (D.dates[i] >= m[5] && D.dates[i] <= m[6]);
+    const set = (i) => {
+      const w = capW(ms.map((m, k) => { const p = px[k][i]; if (!p || !inTerm(m, i)) return 0; const c = p * sh[k], r = m[1] / 100; return { sqrt: Math.sqrt(c) * r, std: c * r, ratio: r, eq: 1, cap: c }[S.mode]; }), S.lim);
+      q = w.some((x) => x > 0) ? w.map((x, k) => x ? lv * x / px[k][i] : 0) : null;
+      if (q && idx[i] == null) idx[i] = lv;
+    };
+    set(0);
+    for (let i = 1; i < N; i++) {
+      if (q) idx[i] = lv = q.reduce((a, u, k) => a + (u ? u * px[k][i] : 0), 0);
+      if (i === N - 1 || D.dates[i].slice(0, 7) !== D.dates[i + 1].slice(0, 7)) if (i < N - 1 || !q) set(i);
+    }
+    const w = q ? q.map((u, k) => u * px[k][N - 1] / lv) : ms.map(() => 0);
+    const con = q ? q.map((u, k) => u ? u * (px[k][N - 1] - px[k][N - 2]) / idx[N - 2] * 100 : 0) : ms.map(() => 0);
+    return { idx, ms, w, con };
+  }
+  function from(per) {
+    const e = D.updated, d = new Date(e + 'T00:00:00Z');
+    let s;
+    if (per === 'ytd') s = (Number(e.slice(0, 4)) - 1) + '-12-31';
+    else if (per === '1w') { d.setUTCDate(d.getUTCDate() - 7); s = d.toISOString().slice(0, 10); }
+    else { const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - Number(per[0])); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); s = d.toISOString().slice(0, 10); }
+    let i = D.dates.length - 1; while (i > 0 && D.dates[i] > s) i--; return i;
+  }
+  const chg = (a, i) => a[i] ? (a[a.length - 1] / a[i] - 1) * 100 : null;
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const path = (a, x, y) => a.map((v, i) => v == null ? '' : (i && a[i - 1] != null ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  function spark(a) {
+    const s = sv('svg', { viewBox: '0 0 200 34', preserveAspectRatio: 'none', 'aria-hidden': 'true' }), v = a.filter((x) => x != null), lo = Math.min(...v), hi = Math.max(...v);
+    s.append(sv('path', { d: path(a, (i) => i * 200 / (a.length - 1), (q) => 31 - (q - lo) / ((hi - lo) || 1) * 28), fill: 'none', stroke: 'var(--line)', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }));
+    return s;
+  }
+  function draw() {
+    const i0 = from(S.per), lab = PER.find((p) => p[0] === S.per)[1], tp = chg(D.topix, i0), N = D.dates.length;
+    $('ph').textContent = lab;
+    [...$('per').children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === S.per));
+    calc = {}; D.themes.forEach((t) => { calc[t.id] = build(t); });
+    const rows = D.themes.map((t) => ({ t, c: calc[t.id], r: chg(calc[t.id].idx, i0) })).sort((a, b) => (b.r ?? -1e9) - (a.r ?? -1e9));
+    if (!S.id) S.id = rows[0].t.id;
+    $('tb').replaceChildren(...rows.map(({ t, c, r }) => {
+      const tr = el('tr'); tr.setAttribute('aria-selected', t.id === S.id);
+      const n = el('td', 'n'), b = el('button', 'nm', t.n); n.append(b); if (t.by === 'c') n.append(el('span', 'tag', 'AI提案'));
+      const d1 = chg(c.idx, N - 2), ex = r == null ? null : r - tp;
+      const top = c.w.map((w, k) => [w, k]).filter((x) => x[0] > 0).sort((x, y) => y[0] - x[0]);
+      const sp = el('td', 'sp o'); sp.append(spark(c.idx.slice(i0)));
+      tr.append(n, el('td', cls(d1), pct(d1)), el('td', 'big ' + cls(r), pct(r)), el('td', cls(ex), ex == null ? '—' : pct(ex).replace('%', 'pt')), el('td', 'o', top.length), el('td', 'o n g', top.slice(0, 3).map(([w, k]) => D.stocks[c.ms[k][0]].n + ' ' + Math.round(w * 100) + '%').join('、')), sp);
+      tr.onclick = () => { S.id = t.id; draw(); $('det').querySelector('h2').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+      return tr;
+    }), (() => { const tr = el('tr'); tr.style.cursor = 'default'; const d1 = chg(D.topix, N - 2); const sp = el('td', 'sp o'); sp.append(spark(D.topix.slice(i0))); tr.append(el('td', 'n', 'TOPIX'), el('td', cls(d1), pct(d1)), el('td', 'big ' + cls(tp), pct(tp)), el('td'), el('td', 'o'), el('td', 'o'), sp); return tr; })());
+    detail(i0);
+  }
+  function detail(i0) {
+    const t = D.themes.find((x) => x.id === S.id), c = calc[t.id], N = D.dates.length, box = $('det');
+    const ds = D.dates.slice(i0), st = c.idx.findIndex((v, i) => i >= i0 && v != null) - i0;
+    const a = c.idx.slice(i0).map((v) => v == null ? null : v / c.idx[i0 + st] * 100), b = D.topix.slice(i0).map((v) => v / D.topix[i0 + st] * 100);
+    const key = el('div', 'key'), k1 = el('span'), k2 = el('span'); k1.append(el('i'), t.n); k2.append(el('i', 't'), 'TOPIX'); key.append(k1, k2, el('span', '', D.dates[i0 + st].replaceAll('-', '/') + ' = 100'));
+    const ch = el('div'); ch.id = 'ch';
+    const tb = el('table'), hd = el('tr');
+    [['銘柄', 'n'], ['前日比', ''], ['重み', ''], ['感応度', 'o'], ['今日の寄与', 'o'], ['テーマ比率', ''], ['時価総額', 'o'], ['比率の根拠', 'o n']].forEach(([x, k]) => hd.append(el('th', k, x)));
+    const th = el('thead'); th.append(hd); const bd = el('tbody');
+    c.ms.map((m, k) => ({ m, w: c.w[k], con: c.con[k] })).filter((x) => x.w > 0).sort((x, y) => y.w - x.w).forEach(({ m, w, con }) => {
+      const s = D.stocks[m[0]], p = P[m[0]], d1 = chg(p, N - 2), tr = el('tr'), n = el('td', 'n', s.n); n.append(el('span', 'tag', m[0]));
+      const g = el('td', 'n o g', m[2] + (m[3] ? '：' + m[3] : '')); if (m[4]) g.append(el('span', 'note', m[4])); if (t.id === 'ipo') g.textContent = m[4];
+      tr.append(n, el('td', cls(d1), pct(d1)), el('td', '', (w * 100).toFixed(1) + '%'), el('td', 'o', '+' + (w * 10).toFixed(2) + '%'), el('td', 'o ' + cls(con), pct(con, 2)), el('td', '', Math.round(m[1]) + '%'), el('td', 'o', oku(s.mc)), g); bd.append(tr);
+    });
+    tb.append(th, bd); const sc = el('div', 'sc'); sc.append(tb);
+    box.replaceChildren(el('h2', '', t.n), el('p', 'desc', t.d), key, ch, sc);
+    chart(ch, ds, a, b, t.n);
+  }
+  function chart(box, ds, a, b, name) {
+    const W = box.clientWidth || 600, H = innerWidth < 760 ? 210 : 260, L = 40, R = 8, T = 10, B = 24, n = ds.length;
+    const v = [...a, ...b].filter((x) => x != null); let lo = Math.min(...v), hi = Math.max(...v); const pad = (hi - lo) * .06 || 1; lo -= pad; hi += pad;
+    const x = (i) => L + i * (W - L - R) / Math.max(1, n - 1), y = (q) => T + (hi - q) / (hi - lo) * (H - T - B);
+    const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': name + 'とTOPIXの推移' });
+    const raw = (hi - lo) / 4, m = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * m).find((k) => k >= raw);
+    const txt = (q, X, Y, an) => { const e = sv('text', { x: X, y: Y, 'text-anchor': an, 'font-size': 11.5, fill: 'var(--mute)' }); e.textContent = q; s.append(e); };
+    for (let q = Math.ceil(lo / step) * step; q <= hi; q += step) { s.append(sv('line', { x1: L, x2: W - R, y1: y(q), y2: y(q), stroke: Math.abs(q - 100) < 1e-6 ? 'var(--strong)' : 'var(--rule)' })); txt(+q.toFixed(1), L - 6, y(q) + 4, 'end'); }
+    const k = Math.min(n - 1, W < 500 ? 3 : 5); for (let j = 0; j <= k; j++) { const i = Math.round(j * (n - 1) / k); txt(Number(ds[i].slice(5, 7)) + '/' + Number(ds[i].slice(8)), x(i), H - 6, j === 0 ? 'start' : j === k ? 'end' : 'middle'); }
+    s.append(sv('path', { d: path(b, x, y), fill: 'none', stroke: 'var(--mute)', 'stroke-width': 1.5 }), sv('path', { d: path(a, x, y), fill: 'none', stroke: 'var(--line)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+    const cr = sv('line', { y1: T, y2: H - B, stroke: 'var(--strong)', visibility: 'hidden' }), dot = sv('circle', { r: 4, fill: 'var(--line)', stroke: 'var(--bg)', 'stroke-width': 2, visibility: 'hidden' }); s.append(cr, dot);
+    const tip = el('div'); tip.id = 'tip'; tip.hidden = true; box.replaceChildren(s, tip);
+    const off = () => { tip.hidden = true; cr.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); };
+    box.onpointermove = (e) => {
+      const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - box.getBoundingClientRect().left - L) / (W - L - R) * (n - 1)))); if (a[i] == null) return off();
+      cr.setAttribute('x1', x(i)); cr.setAttribute('x2', x(i)); cr.setAttribute('visibility', 'visible'); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(a[i])); dot.setAttribute('visibility', 'visible');
+      tip.replaceChildren(el('div', '', ds[i].replaceAll('-', '/')), el('div', '', name + ' ' + a[i].toFixed(1)), el('div', '', 'TOPIX ' + b[i].toFixed(1))); tip.hidden = false;
+      const w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - w, x(i) > W / 2 ? x(i) - w - 12 : x(i) + 12)) + 'px';
+    };
+    box.onpointerleave = off;
+  }
+  PER.forEach(([p, l]) => { const b = el('button', '', l); b.type = 'button'; b.dataset.p = p; b.onclick = () => { S.per = p; draw(); }; $('per').append(b); });
+  $('mode').onchange = (e) => { S.mode = e.target.value; draw(); };
+  $('lim').onchange = (e) => { S.lim = Number(e.target.value); draw(); };
+  $('noest').onchange = (e) => { S.noest = e.target.checked; draw(); };
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => D && detail(from(S.per)), 150); });
+  fetch('./data_theme/data.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+    D = d; P = {};
+    // 値の付かない日は前日の値を引き継ぐ。上場前は空のまま
+    for (const c in d.stocks) { let l = null; P[c] = d.stocks[c].c.map((v) => (l = v ?? l)); }
+    let l = null; D.topix = D.topix.map((v) => (l = v ?? l));
+    $('upd').textContent = d.updated.replaceAll('-', '/') + ' 終値';
+    draw(); window.__theme = { S, calc: () => calc, draw };
+  }).catch(() => { $('upd').textContent = 'データを読み込めませんでした。再読み込みしてください。'; });
+})();
+</script>
+</body></html>
