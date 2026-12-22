@@ -1,0 +1,361 @@
+{
+ "date": "2026-12-22",
+ "as_of": "2026-12-22 20:30",
+ "counts": {
+  "all": 241,
+  "hit": 14,
+  "weak": 2
+ },
+ "items": [
+  {
+   "id": "1302534",
+   "time": "17:20",
+   "code": "3068",
+   "name": "ＷＤＩ",
+   "title": "当社連結子会社の異動(持分譲渡)に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222501066.pdf",
+   "market": "東",
+   "cats": [
+    "子会社整理"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": "精査中",
+    "excerpt": "「WDI-NQ, LLC」は、米国テキサス州において「添好運（Tim Ho Wan） 」の運営及び管理を行ってまいりまし",
+    "chars": 1378
+   },
+   "conf": "高",
+   "repeat": 4
+  },
+  {
+   "id": "1302527",
+   "time": "17:00",
+   "code": "549A",
+   "name": "ヒトトヒトＨＤ",
+   "title": "完全子会社間の吸収合併に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222500480.pdf",
+   "market": "東",
+   "cats": [
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [
+     {
+      "k": "純資産",
+      "v": "789,079千円"
+     },
+     {
+      "k": "総資産",
+      "v": "237,760千円"
+     },
+     {
+      "k": "売上高",
+      "v": "7,609円"
+     }
+    ],
+    "impact": "軽微",
+    "excerpt": "本合併は、持株会社である SPD＆Company の機能を当社に集約し、グループ内の資本関係及び",
+    "chars": 2056
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1302521",
+   "time": "17:00",
+   "code": "2653",
+   "name": "イオン九州",
+   "title": "「令和8年熊本地震」に伴う特別損失の計上に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222500743.pdf",
+   "market": "東",
+   "cats": [
+    "損失計上"
+   ],
+   "pdf": {
+    "amounts": [
+     {
+      "k": "特別損失",
+      "v": "45百万円"
+     }
+    ],
+    "scale": [],
+    "impact": "精査中",
+    "excerpt": null,
+    "chars": 1103
+   },
+   "conf": "低",
+   "repeat": 2
+  },
+  {
+   "id": "1302511",
+   "time": "16:30",
+   "code": "4880",
+   "name": "セルソース",
+   "title": "特別利益（事業譲渡益）の計上見込みに関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222501007.pdf",
+   "market": "東",
+   "cats": [
+    "事業譲渡・撤退"
+   ],
+   "pdf": {
+    "amounts": [
+     {
+      "k": "譲渡益",
+      "v": "約30百万円"
+     },
+     {
+      "k": "特別利益",
+      "v": "約30百万円"
+     }
+    ],
+    "scale": [],
+    "impact": null,
+    "excerpt": null,
+    "chars": 838
+   },
+   "conf": "高",
+   "repeat": 4
+  },
+  {
+   "id": "1302454",
+   "time": "15:30",
+   "code": "8944",
+   "name": "ランビジネス",
+   "title": "完全子会社3社の吸収合併（簡易合併・略式合併）及び債権放棄に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222500598.pdf",
+   "market": "東",
+   "cats": [
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [
+     {
+      "k": "純資産",
+      "v": "16,602百万円"
+     },
+     {
+      "k": "総資産",
+      "v": "△127百万円"
+     },
+     {
+      "k": "売上高",
+      "v": "836.57円"
+     },
+     {
+      "k": "営業利益",
+      "v": "△25,583.41円"
+     }
+    ],
+    "impact": "軽微",
+    "excerpt": "当社グループ経営の最適化、経営資源の効率化の観点 から、事業基盤の強化を図ると共に、",
+    "chars": 2710
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1302449",
+   "time": "15:30",
+   "code": "7516",
+   "name": "コーナン商",
+   "title": "イオン九州株式会社との会社分割（簡易吸収分割）による事業承継に向けた基本合意書の締結に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222500597.pdf",
+   "market": "東",
+   "cats": [
+    "事業譲渡・撤退",
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": null,
+    "excerpt": "当社グループは、誰からも愛される存在となるとともに、「日本を代表する住まいと暮らしの総合",
+    "chars": 3080
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1302442",
+   "time": "15:30",
+   "code": "7090",
+   "name": "Ｇ－リグア",
+   "title": "支払解決金（特別損失）の計上に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222500655.pdf",
+   "market": "東",
+   "cats": [
+    "損失計上"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": "精査中",
+    "excerpt": null,
+    "chars": 926
+   },
+   "conf": "低",
+   "repeat": 1
+  },
+  {
+   "id": "1302418",
+   "time": "15:30",
+   "code": "4043",
+   "name": "トクヤマ",
+   "title": "（開示事項の変更）完全子会社の吸収合併に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261215597034.pdf",
+   "market": "東",
+   "cats": [
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": null,
+    "excerpt": null,
+    "chars": 376
+   },
+   "conf": "高",
+   "repeat": 2
+  },
+  {
+   "id": "1302417",
+   "time": "15:30",
+   "code": "3964",
+   "name": "オークネット",
+   "title": "連結子会社の一部事業撤退に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221500389.pdf",
+   "market": "東",
+   "cats": [
+    "事業譲渡・撤退"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": "精査中",
+    "excerpt": "当社は、ブランド品の二次流通における BtoB オンラインオークションを 2008 年に開始して以降、主",
+    "chars": 1675
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1302407",
+   "time": "15:30",
+   "code": "3038",
+   "name": "神戸物産",
+   "title": "連結子会社間の合併（簡易合併・略式合併）及び商号変更に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221599902.pdf",
+   "market": "東",
+   "cats": [
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": "軽微",
+    "excerpt": "今回合併を行う連結子会社はともに日本酒など当社商品の製造を行っている会社でありますが、経営資",
+    "chars": 1507
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1302405",
+   "time": "15:30",
+   "code": "3036",
+   "name": "アルコニックス",
+   "title": "（開示事項の経過） 連結子会社間の合併（簡易合併）及び新会社の概要決定に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261221500178.pdf",
+   "market": "東",
+   "cats": [
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": "軽微",
+    "excerpt": null,
+    "chars": 2083
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1302402",
+   "time": "15:30",
+   "code": "2653",
+   "name": "イオン九州",
+   "title": "コーナン商事株式会社との会社分割（簡易吸収分割）による事業承継に向けた基本合意書の締結に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222500664.pdf",
+   "market": "東",
+   "cats": [
+    "事業譲渡・撤退",
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": null,
+    "excerpt": "当社は、中期経営計画において、 「食」の領域を成長の柱と位置づけ、自力成長に加えてM&Aに",
+    "chars": 3723
+   },
+   "conf": "高",
+   "repeat": 2
+  },
+  {
+   "id": "1302327",
+   "time": "09:25",
+   "code": "3905",
+   "name": "Ｇ－データセクション",
+   "title": "会社分割（簡易吸収分割）による国内Follow UP事業のフォローアップジャパン株式会社への承継に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222500469.pdf",
+   "market": "東",
+   "cats": [
+    "分割・再編"
+   ],
+   "pdf": {
+    "amounts": [],
+    "scale": [],
+    "impact": null,
+    "excerpt": "当社グループは、AI データセンター事業を含む AI インフラ事業を戦略的コア事業と位置付けておりま",
+    "chars": 3567
+   },
+   "conf": "高",
+   "repeat": 1
+  },
+  {
+   "id": "1302302",
+   "time": "08:15",
+   "code": "186A",
+   "name": "Ｇ－アストロスケール",
+   "title": "当社米国連結子会社のイスラエル子会社による事業資産の譲渡完了に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261222500422.pdf",
+   "market": "東",
+   "cats": [
+    "子会社整理",
+    "事業譲渡・撤退"
+   ],
+   "pdf": {
+    "amounts": [
+     {
+      "k": "簿価",
+      "v": "86百万円"
+     },
+     {
+      "k": "譲渡価額",
+      "v": "768百万円"
+     }
+    ],
+    "scale": [],
+    "impact": "精査中",
+    "excerpt": "事業資産譲渡の理由については、2026年11 月19 日付の開示のとおりです。",
+    "chars": 2367
+   },
+   "conf": "高",
+   "repeat": 2
+  }
+ ]
+}
