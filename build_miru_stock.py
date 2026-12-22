@@ -4,7 +4,7 @@
   py build_miru_stock.py          … 取得して書き出す(値が前回と同じなら書かない=コミットを増やさない)
   py build_miru_stock.py --force  … 値が同じでも書く
 
-出力 docs/data_miru/stock.json。中身は指数ごとに
+出力 docs/data_miru/stock.json(＋日経平均の半導体/それ以外の内訳 n225_semi.json は n225_semi.py)。中身は指数ごとに
   今日の騰落率 = 最新の値 ÷ その前の営業日の終値(開いている間は場中の値。「場中も動く速報」は本人の選択)
   ◯前騰落率   = 最新の値 ÷ 「今の日付から暦日で◯前」以前で最後の営業日の終値
 金利(米10年・日10年)だけは比率ではなく**利回りの差(%ポイント)**で持つ(2.0%→2.2%を「+10%」と書くと誤読するため)。
@@ -126,6 +126,22 @@ def build(it, today):
             "spark": [round((v - lo) / (hi - lo or 1) * 100) for v in sp]}
 
 
+SEMI_RES = {}
+
+
+def semi_rows(today, prev, failed):
+    """日経平均の前日比を半導体とそれ以外に分けた2行(n225_semi.py)。取れなければ前回の行"""
+    try:
+        import n225_semi
+        res = n225_semi.compute(yahoo)
+        SEMI_RES["res"] = res
+        return n225_semi.items(res, today, back, PERIODS)
+    except Exception as e:               # noqa: BLE001
+        print("! n225semi:", type(e).__name__, e, file=sys.stderr)
+        failed.append("n225semi")
+        return [prev[k] for k in ("n225semi", "n225other") if k in prev]
+
+
 def main():
     today = dt.datetime.now(JST).date()
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
@@ -146,7 +162,9 @@ def main():
             x = prev.get(it[0])          # 取れなかった指数は前回の値のまま(日付も前回のまま出る)
         if x:
             items.append(x)
-    if len(failed) > len(ITEMS) // 2:
+        if it[0] == "n225":              # 日経平均のすぐ下に「半導体」「半導体以外」(本人の指定 2026-12-23)
+            items.extend(semi_rows(today, prev, failed))
+    if len([f for f in failed if f != "n225semi"]) > len(ITEMS) // 2:
         print("半分以上取れなかったので書かない", file=sys.stderr)
         return 1
     if items == old.get("items") and "--force" not in sys.argv:
@@ -157,6 +175,9 @@ def main():
         "updated": max(x["date"] for x in items), "generated": now.isoformat(timespec="minutes"),
         "periods": [{"k": k, "label": lb} for k, lb, _, _ in PERIODS],
         "failed": failed, "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if "res" in SEMI_RES:
+        import n225_semi
+        n225_semi.write(SEMI_RES["res"])
     for x in items:
         print(f"{x['name']:14} {x['date']} {x['at'] or '':22} live={x['live']!s:5} {x['last']} 今日{x['today']:+} "
               + " ".join(f"{k}:{(v or {}).get('c')}({(v or {}).get('d')})" for k, v in x["chg"].items()))

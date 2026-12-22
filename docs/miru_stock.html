@@ -44,6 +44,21 @@ td.lv{font-size:16px}
 details{margin:14px 0 24px;font-size:12.5px;color:var(--mute);line-height:1.7}
 summary{cursor:pointer;width:max-content}
 details b{color:var(--ink)}
+/* 日経平均の半導体／それ以外：行を押すと1年分の推移(本人の指定 2026-12-23) */
+tr.cl{cursor:pointer}tr.cl:hover td{background:light-dark(#f4f7fa,#16212d)}tr.cl:focus-visible{outline:2px solid var(--down);outline-offset:-2px}
+.go{color:var(--mute);font-weight:500;font-size:13px}
+dialog{width:min(1000px,100vw - 16px);max-height:calc(100vh - 16px);padding:0;border:1px solid var(--strong);border-radius:12px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.dh h2{margin:0;font-size:16px}.dh button{margin-left:auto;padding:0 14px;border-radius:8px;white-space:nowrap}
+.db{padding:10px 14px 16px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin:2px 0 6px}.lg i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle}
+#ch svg{display:block;width:100%;height:220px}
+#ch text{font-size:11px;fill:var(--mute)}
+#dt{margin-top:10px}#dt th{height:34px;position:sticky;top:57px;background:var(--bg)}#dt tbody tr{height:auto}#dt td{height:30px;font-size:14px}
+#dt td.s{color:var(--mute);font-size:12px;text-align:left;white-space:normal}
+.nt{font-size:12px;color:var(--mute);line-height:1.7;margin:10px 0 0}
+@media(max-width:760px){.go{display:none}.dh h2{font-size:14px}#dt .w{display:none}#dt td{font-size:12.5px}#ch svg{height:180px}.db{padding:8px 6px 14px}}
 @media(max-width:760px){
 .bar{flex-wrap:wrap;height:auto;padding:8px 0;justify-content:space-between}.pg button{padding:0 11px;font-size:13px}.sw{gap:0}.sw button{width:30px}.sw output{width:3.8em;font-size:12.5px}
 #upd{order:3;width:100%;font-size:11.5px;line-height:1}
@@ -65,23 +80,35 @@ details b{color:var(--ink)}
 <details><summary>数字の決め方と更新時刻</summary>
 <b>今日</b>：最新の値 ÷ その前の営業日の終値。取引時間中は場中の値（「場中」と出ます）、それ以外は直近の取引日の終値。米国は、日本の昼間は前夜の取引の結果です。<br>
 <b>◯前から</b>：最新の値 ÷「今日から暦日で◯前」以前で最後の営業日の終値。どちらも配当は含みません。推移の線は、選んだ期間の起点から今まで。<br>
+<b>日経平均半導体／半導体以外</b>：日経平均の前日比を、半導体関連の銘柄の寄与度（円）とそれ以外に分けたもの。値と今日はその日の円、◯前からはその期間の合計の円。行を押すと1年分の推移。<br>
 <b>金利（米10年・日10年）</b>は騰落率ではなく、利回りが何ポイント動いたか（2.00%→2.20% なら +0.200pt）。<b>日経VI</b>は配布元が転載を禁じているため、値は載せず騰落率だけ。<br>
 <b>更新</b>：平日の 9:03〜16:03 と 23:33〜翌7:03 に15分おき（PCが起動している間だけ）。日本の指数は取得元が15〜20分遅れです。日経VIと日10年は1日1回の公表で、場中の値はありません。取得元：Yahoo Finance、株探（TOPIX・グロース250）、日本経済新聞社（日経VI）、財務省（日10年）。
 </details>
 </main>
+<dialog id="semi" aria-labelledby="semiT">
+<div class="dh"><h2 id="semiT">日経平均の前日比の内訳（半導体／それ以外）</h2><button type="button" id="semiX">閉じる</button></div>
+<div class="db">
+<div class="lg"><span><i style="background:var(--ink)"></i>日経平均</span><span><i style="background:#d9822b"></i>半導体</span><span><i style="background:#3a9a6a"></i>それ以外</span><span id="semiR"></span></div>
+<div id="ch"></div>
+<table id="dt"><thead><tr><th class="n">日付</th><th class="w">日経平均</th><th>前日比</th><th>半導体</th><th>それ以外</th><th class="n w">半導体で大きく動いた銘柄</th></tr></thead><tbody></tbody></table>
+<p class="nt">グラフは期間の初めからの累計（円）。<b>半導体</b>＝日経225の採用銘柄のうち 東京エレクトロン・アドバンテスト・ディスコ・レーザーテック・SCREEN・ソシオネクスト・ルネサス・キオクシア・イビデン・ローム・SUMCO・信越化学・KOKUSAI ELECTRIC・ソフトバンクG の寄与度の合計（その日に日経225に入っていた銘柄だけ）。<b>それ以外</b>＝日経平均の前日比−半導体。寄与度は日経が毎月末に出す構成比から換算係数と除数を逆算して計算（全225銘柄で照合し、日経平均の前日比とほぼ0円の差で一致）。取引時間中の今日の分は場中の値です。</p>
+</div>
+</dialog>
 <script>
 (function () {
   'use strict';
   const $ = (i) => document.getElementById(i);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const DEF = '3m';                       // 既定は3か月前(本人の指定 2026-12-21)。開くたびにここから始まる
+  // 日経平均のすぐ下に「半導体」「半導体以外」(本人の指定 2026-12-23)。値と今日＝当日の寄与度の円、◯前から＝その期間の円の合計
   // 1ページ目に出す指数と順番(本人の指定 2026-12-21：日本・S&P500・SOX・ナスダック・KOSPI)。残りは2ページ目
-  const FIRST = ['n225', 'topix', 'growth', 'gspc', 'sox', 'ixic', 'ks11'];
+  const FIRST = ['n225', 'n225semi', 'n225other', 'topix', 'growth', 'gspc', 'sox', 'ixic', 'ks11'];
   // 2ページ目の一番下の「その他」に置く指数(本人の指定 2026-12-21)
   const LAST = ['rut', 'dji', 'twii'];
   let data = null, cur = DEF, page = 0;
   const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
-  const fmt = (v, rate) => { const s = v.toFixed(rate ? 3 : 2); return (Number(s) > 0 ? '+' : '') + s + (rate ? 'pt' : '%'); };
+  const yen = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(Math.round(v)).toLocaleString('ja-JP') + '円';
+  const fmt = (v, rate, pt) => { if (pt) return yen(v); const s = v.toFixed(rate ? 3 : 2); return (Number(s) > 0 ? '+' : '') + s + (rate ? 'pt' : '%'); };
   const md = (d) => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
 
   function spark(a, color) {
@@ -116,23 +143,71 @@ details b{color:var(--ink)}
         g.rowSpan = m; tr.append(g);
       }
       if (!list[i + 1] || list[i + 1].group !== x.group) tr.className = 'end';
-      const nm = el('span', 'nm'), m2 = x.name.match(/^(.+?)(（.+）)$/); nm.append(m2 ? m2[1] : x.name); if (m2) nm.append(el('span', 'sub', m2[2])); n.append(nm);   // かっこ書きはスマホでは省く
+      const nm = el('span', 'nm'), m2 = x.name.match(/^(.+?)(（.+）)$/); if (x.pt) nm.append('日経', el('span', 'sub', '平均'), x.name.slice(4)); else { nm.append(m2 ? m2[1] : x.name); if (m2) nm.append(el('span', 'sub', m2[2])); } n.append(nm);   // かっこ書きはスマホでは省く
       const at = el('span', 'at');
       if (x.live) { at.append(el('b', '', '場中 '), x.at.slice(11, 16)); at.title = md(x.at) + ' ' + x.at.slice(11, 16) + ' 時点'; } else at.textContent = md(x.date) + ' 終値';
       n.append(at);
-      const lv = el('td', 'lv', x.last == null ? '非公開' : x.last.toLocaleString('ja-JP', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec }) + (x.rate ? '%' : ''));
-      const t = el('td', 'big ' + cls(x.today), fmt(x.today, x.rate)); t.title = md(x.prev) + ' の終値と比べて';
-      const q = el('td', 'big ' + (c ? cls(c.c) : ''), c ? fmt(c.c, x.rate) : '-');
-      if (c) q.title = c.d + ' の終値' + (c.v == null ? '' : ' ' + c.v.toLocaleString('ja-JP')) + ' と比べて';
+      if (x.pt) { tr.className = (tr.className + ' cl').trim(); tr.tabIndex = 0; tr.title = 'クリックで1年分の推移'; tr.onclick = openSemi; tr.onkeydown = (e) => { if (e.key === 'Enter') openSemi(); }; n.querySelector('.nm').append(el('span', 'go', ' ▸')); }
+      const lv = el('td', 'lv', x.pt ? yen(x.last) : x.last == null ? '非公開' : x.last.toLocaleString('ja-JP', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec }) + (x.rate ? '%' : ''));
+      const t = el('td', 'big ' + cls(x.today), fmt(x.today, x.rate, x.pt)); t.title = md(x.prev) + ' の終値と比べて';
+      const q = el('td', 'big ' + (c ? cls(c.c) : ''), c ? fmt(c.c, x.rate, x.pt) : '-');
+      if (c) q.title = x.pt ? md(c.d) + ' の翌営業日から ' + md(x.date) + ' までの寄与度の合計' : c.d + ' の終値' + (c.v == null ? '' : ' ' + c.v.toLocaleString('ja-JP')) + ' と比べて';
+      if (x.pt) t.title = md(x.date) + ' の日経平均の前日比のうちの寄与度';
       const s = el('td', 'sp'); if (c) s.append(spark(x.spark.slice(c.i), c.c >= 0 ? 'var(--up)' : 'var(--down)'));
       tr.append(n, lv, t, q, s); tb.append(tr);
     });
     fit();
   }
+  // ---- 日経平均の半導体／それ以外の1年分(行を押すと開く)
+  let semi = null;
+  const ys = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(Math.round(v)).toLocaleString('ja-JP');
+  function chart(rows) {
+    const NS = 'http://www.w3.org/2000/svg', W = Math.max(300, $('ch').clientWidth || 960), H = innerWidth <= 760 ? 180 : 220, L = 52, R = 8, T = 8, B = 22;
+    const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('preserveAspectRatio', 'none');
+    const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const ser = { dn: [], semi: [], other: [] }; let a = { dn: 0, semi: 0, other: 0 };
+    rows.forEach((r) => { for (const k in ser) { a[k] += r[k]; ser[k].push(a[k]); } });
+    const all = [0, ...ser.dn, ...ser.semi, ...ser.other], lo = Math.min(...all), hi = Math.max(...all);
+    const X = (i) => L + i / Math.max(1, rows.length - 1) * (W - L - R), Y = (v) => T + (hi - v) / (hi - lo || 1) * (H - T - B);
+    const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4 || 1))), g = [1, 2, 5, 10].map((m) => m * step).find((x) => (hi - lo) / x <= 6);
+    for (let v = Math.ceil(lo / g) * g; v <= hi; v += g) {
+      s.append(mk('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v === 0 ? 'var(--strong)' : 'var(--rule)', 'vector-effect': 'non-scaling-stroke' }));
+      const t = mk('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }); t.textContent = ys(v); s.append(t);
+    }
+    let pm = '';
+    rows.forEach((r, i) => { const m = r.d.slice(0, 7); if (m !== pm) { if (pm && (W >= 600 || Number(r.d.slice(5, 7)) % 2)) { const t = mk('text', { x: X(i), y: H - 6, 'text-anchor': 'middle' }); t.textContent = Number(r.d.slice(5, 7)) + '月'; s.append(t); } pm = m; } });
+    [['dn', 'var(--ink)'], ['semi', '#d9822b'], ['other', '#3a9a6a']].forEach(([k, c]) => {
+      s.append(mk('path', { d: ser[k].map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(''), fill: 'none', stroke: c, 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }));
+    });
+    return s;
+  }
+  function drawSemi() {
+    const rows = semi.rows, nm = semi.names || {};
+    const ymd = (d) => d.slice(0, 4) + '/' + md(d);
+    $('semiR').textContent = ymd(rows[0].d) + '〜' + ymd(rows[rows.length - 1].d) + '：日経平均 ' + ys(rows.reduce((a, r) => a + r.dn, 0)) + '円 ＝ 半導体 ' + ys(rows.reduce((a, r) => a + r.semi, 0)) + '円 ＋ それ以外 ' + ys(rows.reduce((a, r) => a + r.other, 0)) + '円';
+    $('ch').replaceChildren(chart(rows));
+    const tb = $('dt').tBodies[0]; tb.replaceChildren();
+    const wd = '日月火水木金土';
+    rows.slice().reverse().forEach((r, i) => {
+      const tr = el('tr'), d = new Date(r.d + 'T00:00:00+09:00');
+      const top = Object.entries(r.by || {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2).map(([c, v]) => (nm[c] || c).replace('ホールディングス', 'HD') + ' ' + ys(v)).join('、');
+      tr.append(el('td', 'n', (r.d.slice(0, 4) !== rows[rows.length - 1].d.slice(0, 4) ? r.d.slice(0, 4) + '/' : '') + md(r.d) + '(' + wd[d.getDay()] + ')' + (!i && semi.live ? ' 場中' : '')),
+        el('td', 'w', r.nk.toLocaleString('ja-JP', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
+        el('td', cls(r.dn), ys(r.dn)), el('td', cls(r.semi), ys(r.semi)), el('td', cls(r.other), ys(r.other)), el('td', 's w', top));
+      tb.append(tr);
+    });
+  }
+  function openSemi() {
+    $('semi').showModal();
+    fetch('./data_miru/n225_semi.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((j) => { semi = j; drawSemi(); }).catch((e) => { if (!semi) $('semiR').textContent = '読み込めませんでした（' + e.message + '）'; });
+  }
+  $('semiX').onclick = () => $('semi').close();
+  $('semi').addEventListener('click', (e) => { if (e.target === $('semi')) $('semi').close(); });
   const step = (d) => { const ps = data && data.periods; if (!ps) return; const k = ps.findIndex((p) => p.k === cur) + d; if (ps[k]) { cur = ps[k].k; render(); } };
   $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
   document.querySelectorAll('.pg button').forEach((b) => { b.onclick = () => { page = Number(b.dataset.p); if (data) render(); scrollTo(0, 0); }; });
-  addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+  addEventListener('keydown', (e) => { if ($('semi').open) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
   addEventListener('resize', fit);
   const load = () => fetch('./data_miru/stock.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((j) => { data = j; render(); }).catch((e) => { if (!data) $('upd').textContent = '読み込めませんでした（' + e.message + '）'; });

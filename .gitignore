@@ -64,3 +64,6 @@ kessan_jump/cache/ir_raw/
 kessan_jump/local/
 kessan_jump/cache/*.log
 cache_theme/
+
+# 日経の構成比ファイル(n225_semi.py)。配布元の著作物なので公開しない
+nk_weights/
