@@ -467,7 +467,7 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab active" data-tab="bottomup" title="騰落率は毎営業日更新・メモは手動更新">注目銘柄</button>
         <button class="tab" data-tab="period">期間騰落率</button>
         <button class="tab" data-tab="mirustock" title="日本・米国・アジアの株価指数とVIX・金利の、今日の騰落率と2週間〜1年前からの騰落率・場中は15分おき">見るべき株式指数</button>
-        <button class="tab" data-tab="theme" title="フィジカルAI・SPE・防衛・飲食など18テーマの独自指数。テーマの売上比率で重みを調整・毎営業日の夕方に更新">テーマ指数</button>
+        <button class="tab" data-tab="theme" title="フィジカルAI・SPE・メモリー・防衛・飲食など19テーマの独自指数。単純平均と時価総額加重を切り替え・毎営業日の夕方に更新">テーマ指数</button>
         <button class="tab" data-tab="miru" title="AI関連企業のCDS(DTCC公開約定データ)・金・原油・ビットコイン・日米10年の実質金利の日足・毎朝9:30更新">見るべきその他指数</button>
         <button class="tabgroup-toggle" id="dailyToggle" type="button" aria-expanded="false" aria-controls="dailyTabs"></button>
         <div class="tabgroup-sub" id="dailyTabs" hidden>
@@ -1419,7 +1419,7 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="見るべき株式指数" data-src="./miru_stock.html" loading="lazy"></iframe>
   </div>
   <div id="view-theme" hidden>
-    <div class="embed-note">テーマ指数：フィジカルAI・SPE・防衛・飲食など18テーマの独自指数。売上に占めるテーマの比率で重みを調整 — <a href="./theme.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <div class="embed-note">テーマ指数：フィジカルAI・SPE・メモリー・防衛・飲食など19テーマの独自指数。単純平均と時価総額加重を切り替えられます — <a href="./theme.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="テーマ指数" data-src="./theme.html" loading="lazy"></iframe>
   </div>
   <div id="view-miru" hidden>

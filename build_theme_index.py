@@ -5,21 +5,24 @@
   theme_index.csv の列
     テーマ,コード,区分,掛け目,国内,根拠,メモ
     区分   … 【連結事業】の区分名に含まれる語を | でつなぐ(部分一致した区分の売上%を足す)。* は会社全体=100
-    掛け目 … 区分のうちテーマに当たる割合。1 以外は必ず根拠を「推定」にする
+    掛け目 … 区分のうちテーマに当たる割合。1 以外は必ず根拠を「推定」にする(海外株だけは決算発表の数字を直接書いて「開示」でよい)
     国内   … 1 なら (100-海外売上比率)% を掛ける(日本の消費税が効くのは国内売上だけのため)
     根拠   … 開示(区分がほぼテーマそのもの) / 広め(区分にテーマ以外も混ざる) / 推定(AIの推定)
   テーマの一覧と説明は THEMES。比率 MIN_RATIO% 未満の銘柄は載せない。
-指数の計算そのもの(月末入れ替え・上限・加重の切り替え)は docs/theme.html 側で行う。
+海外株は theme_foreign.csv に書く。株価はYahoo Finance、時価総額=株式数×株価×いまの為替。株式数の日付より後の分割は自動で掛ける。
+  米国株は日本の終値の時点でまだ開いていないので、日本の日付より前の最新の終値を使う(あとから値が変わらない)。
+指数の計算そのもの(単純平均/時価総額加重・上限)は docs/theme.html 側で行う。
 入力の株価: docs/data_sector33 と docs/data_groups(毎営業日 17:10 の period-returns が更新)。その後に走らせる。
 出力: docs/data_theme/data.json(原文の事業構成は出さず、計算後の比率と使った区分名だけ)
 """
 import csv
 import json
 import sys
-from datetime import date, timedelta
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from fetch_theme_profile import parse
+from fetch_theme_profile import UA, parse
 
 BASE = Path(__file__).parent
 DOCS = BASE / "docs"
@@ -35,7 +38,8 @@ THEMES = [  # (id, 名前, 誰が挙げたか, 説明)
     ("wafer", "ウエハー", "u", "半導体ウエハーと、その材料・研磨材"),
     ("space", "宇宙", "u", "衛星・ロケット・衛星データ"),
     ("defense", "防衛", "u", "防衛装備とその部品"),
-    ("ipo", "IPO", "u", "直近1年に公募価格つきで上場した銘柄。毎月末に入れ替え"),
+    ("ipo", "IPO", "u", "上場から1年以内の、公募価格つきで上場した銘柄"),
+    ("memory", "メモリー", "u", "DRAM・NAND・HDD。海外株は現地通貨の値動きで、米国株は日本の前日夜の終値"),
     ("autodrive", "自動運転", "u", "自動運転のソフト・地図・センサー・配車"),
     ("ent", "エンタメ", "u", "ゲーム・アニメ・映画・音楽・玩具"),
     ("construction", "建設", "u", "ゼネコン・土木・住宅・通信工事"),
@@ -70,6 +74,49 @@ def ratio(row, prof):
     return round(base * k * dom, 1), used, fy
 
 
+def yahoo(sym):
+    """({現地の日付: 終値}, [(分割日, 倍率)])。引けていない当日の足は入れない。"""
+    req = urllib.request.Request(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=2y&interval=1d&events=split",
+                                 headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=30) as f:
+        r = json.load(f)["chart"]["result"][0]
+    off, reg = r["meta"]["gmtoffset"], r["meta"]["currentTradingPeriod"]["regular"]
+    now = datetime.now(timezone.utc).timestamp()
+    day = lambda t: datetime.fromtimestamp(int(t) + off, timezone.utc).date().isoformat()
+    px = {day(t): c for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"])
+          if c and not (t >= reg["start"] and now < reg["end"])}
+    return px, [(day(v["date"]), v["numerator"] / v["denominator"]) for v in (r.get("events") or {}).get("splits", {}).values()]
+
+
+def foreign(dates, old, warn):
+    """海外株 {コード: {n, mc(億円), c}}。取れなかった銘柄は前回の値を使う。"""
+    out, fx = {}, {}
+    for r in csv.DictReader((BASE / "theme_foreign.csv").open(encoding="utf-8-sig")):
+        code = r["コード"]
+        try:
+            px, sp = yahoo(r["Yahoo"])
+            if r["通貨"] not in fx:
+                q = yahoo("JPY=X" if r["通貨"] == "USD" else r["通貨"] + "JPY=X")[0]
+                fx[r["通貨"]] = q[max(q)]
+            ks, c, j = sorted(px), [], 0
+            for d in dates:
+                while j < len(ks) and (ks[j] < d if r["通貨"] == "USD" else ks[j] <= d):
+                    j += 1
+                c.append(float(f"{px[ks[j - 1]]:.6g}") if j else None)
+            sh = float(r["株式数"])
+            for d, k in sp:
+                if d > r["株式数の日付"]:
+                    sh *= k
+            out[code] = {"n": r["名前"], "mc": round(sh * c[-1] * fx[r["通貨"]] / 1e8, 1), "c": c, "cur": r["通貨"]}
+        except Exception as e:                              # noqa: BLE001
+            o = old.get("stocks", {}).get(code)
+            warn.append(f"海外株 {code}: {e!r} → {'前回の値を使用' if o else '載せられない'}")
+            if o:
+                m = dict(zip(old["dates"], o["c"]))
+                out[code] = {**o, "c": [m.get(d) for d in dates]}
+    return out
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     prof = load(BASE / "cache_theme" / "profile.json", {})
@@ -80,9 +127,11 @@ def main():
     alld = lsec["dates"] + sec["dates"]
     s0 = next(i for i, d in enumerate(alld) if d >= START)
     dates = alld[s0:]
-    old = {(t["id"], m[0]): m for t in (load(DOCS / "data_theme/data.json", {}) or {}).get("themes", []) for m in t["m"]}
-
-    stocks = {}
+    prev = load(DOCS / "data_theme/data.json", {}) or {}
+    old = {(t["id"], m[0]): m for t in prev.get("themes", []) for m in t["m"]}
+    warn = []
+    stocks = foreign(dates, prev, warn)
+    abroad = set(stocks)
 
     def use(code):
         if code in stocks:
@@ -103,7 +152,7 @@ def main():
     if unknown:
         raise SystemExit(f"THEMES に無いテーマ名: {unknown}")
 
-    themes, warn = [], []
+    themes = []
     for tid, name, who, desc in THEMES:
         ms = []
         if tid == "ipo":
@@ -113,7 +162,7 @@ def main():
                     ms.append([r["code"], 100, "開示", "", f"{r['date']} 上場", r["date"], (first + timedelta(days=IPO_DAYS)).isoformat()])
         for r in by.get(name, []):
             code = r["コード"]
-            if r["根拠"] not in ("開示", "広め", "推定") or (float(r["掛け目"] or 1) != 1 and r["根拠"] != "推定"):
+            if r["根拠"] not in ("開示", "広め", "推定") or (float(r["掛け目"] or 1) != 1 and r["根拠"] != "推定" and code not in abroad):
                 raise SystemExit(f"根拠の書き方が決まりと違う: {r}")
             if not use(code):
                 warn.append(f"{name} {code}: 株価か時価総額が無い")
