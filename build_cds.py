@@ -311,6 +311,11 @@ def main():
     for x in names:
         print(f"  {x['name']}: {len(x['d'])}日 最新 {x['d'][-1]} {x['v'][-1]}bp ({x['n'][-1]}件)", flush=True)
     print(f"cds.json: {len(names)}本 / {got}日分", flush=True)
+    try:
+        import cds_notice                       # CoreWeave の新しい値を muse に通知させる(本人の依頼 2026-12-22)
+        cds_notice.main()
+    except Exception as e:                      # noqa: BLE001
+        print(f"cds_crwv_latest の作成に失敗: {e}", flush=True)
 
 
 if __name__ == "__main__":
