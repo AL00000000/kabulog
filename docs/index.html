@@ -231,6 +231,7 @@ body.land .athlegend { display: none; }
 .tabgroup-sub[hidden] { display: none; }
 /* グループ内の小分類。行を分けて見出しを付ける */
 .tabgroup-cat { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tabgroup-cat:not(:has(.tab, a)) { display: none; }   /* 中のタブが全部NEW欄に出ているときは見出しだけ残さない */
 .tabgroup-cat-label { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; margin-right: 4px; }
 /* 重要な気づき：金色の枠で囲い、他の検証と一目で分ける(本人の指示 2026-12-18) */
 .tabgroup-cat.is-key { border: 1px solid #ffd34d; background: rgba(255,196,0,.08); border-radius: 10px; padding: 8px 10px; margin-bottom: 4px; }
@@ -472,6 +473,10 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tabgroup-toggle" id="dailyToggle" type="button" aria-expanded="false" aria-controls="dailyTabs"></button>
         <div class="tabgroup-sub" id="dailyTabs" hidden>
           <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">決算</span>
+          <button class="tab" data-tab="kessanjump" title="決算で+10%以上上げ、3か月後(次の決算の前まで)にさらに+20%以上の銘柄(2013年11月〜・20日平均売買代金30億円以上)・平日16:30更新">決算で上げてその後も上げた株</button>
+          </div>
+          <div class="tabgroup-cat">
             <span class="tabgroup-cat-label">市場全体・指数</span>
           <button class="tab" data-tab="ranking">売買代金ランキング</button>
           <button class="tab" data-tab="baibai">売買代金</button>
@@ -503,7 +508,6 @@ body.land #view-period td.name { max-width: 110px; }
           <button class="tab" data-tab="ichioshi">イチオシ決算カレンダー</button>
           <button class="tab" data-tab="event">金融イベント</button>
           <button class="tab" data-tab="kobowari" title="IPOの初値が公募価格を下回った銘柄の履歴(2001年〜)・毎日19:30に確認">公募割れ</button>
-          <button class="tab" data-tab="kessanjump" title="決算で+10%以上上げ、3か月後(次の決算の前まで)にさらに+20%以上の銘柄(2013年11月〜・20日平均売買代金30億円以上)・平日16:30更新">決算で上げてその後も上げた株</button>
           <button class="tab" data-tab="consensus" title="アナリスト予想の平均・毎日21:30に取得・鍵付き">🔒コンセンサス</button>
           <button class="tab" data-tab="activist">アクティビスト動向</button>
           </div>
@@ -5769,7 +5773,7 @@ const FEEDS = {
   theme: { kind: "field", url: "./data_theme/index.json", field: "updated", freq: "daily" },
   miru: { kind: "field", url: "./data_miru/data.json", field: "updated", freq: "daily" },
   kobowari: { kind: "field", url: "./data_kobowari/data.json", field: "updated", freq: "daily", badge: true },
-  kessanjump: { kind: "field", url: "./data_kessanjump/data.json", field: "updated", freq: "daily", badge: true },   // updated は決算で+10%以上の銘柄が新しく入った日だけ進む   // updated は公募割れが新しく出た日だけ進む。出たらNEW(本人の指示 2026-12-10)
+  kessanjump: { kind: "field", url: "./data_kessanjump/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // 新しい「決算で+10%」が出たらNEW。11:00の暫定で見つかった時点でも付く(本人の指示 2026-12-22)。   // updated は決算で+10%以上の銘柄が新しく入った日だけ進む   // updated は公募割れが新しく出た日だけ進む。出たらNEW(本人の指示 2026-12-10)
   turnover: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
   baibai: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
   selran: { kind: "field", url: "./data_selran/data.json", field: "updated", freq: "daily" },

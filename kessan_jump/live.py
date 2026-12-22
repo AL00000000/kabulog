@@ -166,6 +166,8 @@ def write(ds, at, as_of, hits, err):
     (OUTD / "live_latest.txt").write_text(text + "\n", encoding="utf-8")
     (OUTD / "live_latest.json").write_text(json.dumps(dict(js, text=text, page=PAGE, why_done=False), ensure_ascii=False, indent=1), encoding="utf-8")
     print(text)
+    if hits:
+        build.mark_new([f"{h['code']}:{ds}" for h in hits])   # 暫定で見つかった時点でNEWにする(本人の指示 2026-12-22)
 
 
 if __name__ == "__main__":

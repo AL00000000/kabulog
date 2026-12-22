@@ -282,9 +282,27 @@ def main():
     if new_keys or not old:
         data["updated"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
     p.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    mark_new([f"{r['code']}:{r['react']}" for r in rows], seed=not (OUT / "new.json").exists())
     from collections import Counter
     print(len(rows), Counter(r["status"] for r in rows), "new", len(new_keys))
     return rows, new_keys
+
+
+def mark_new(keys, seed=False):
+    """株ログのNEW用(本人の指示 2026-12-22「昨日決算のやつが今日10%上げた場合…ニュータブで表示」)。
+    new.json の new_at は、見たことのない「銘柄:反応日」が出たときだけ進める。11:00の暫定(live.py)と
+    16:30の確定(build.main)の両方から呼ぶので、暫定でNEWにした銘柄は確定のときにもう一度NEWにはしない。"""
+    p = OUT / "new.json"
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
+    old = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    seen = set(old.get("keys", []))
+    add = set(keys) - seen
+    new_at = old.get("new_at") or now
+    if add and not seed:
+        new_at = now
+    p.write_text(json.dumps({"updated": now, "new_at": new_at, "added": sorted(add) if add and not seed else old.get("added", []),
+                             "keys": sorted(seen | set(keys))}, ensure_ascii=False), encoding="utf-8")
+    return add
 
 
 if __name__ == "__main__":
