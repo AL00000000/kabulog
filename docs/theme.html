@@ -51,7 +51,7 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
 <body><main class="wrap">
 <div class="bar">
   <div class="pg" id="per" role="group" aria-label="騰落率の期間"></div>
-  <label>重み <select id="mode"><option value="sqrt">√時価総額 × テーマ比率</option><option value="std">時価総額 × テーマ比率</option><option value="ratio">テーマ比率だけ</option><option value="eq">均等</option><option value="cap">時価総額だけ</option></select></label>
+  <label>重み <select id="mode"><option value="ratio">テーマ比率だけ</option><option value="sqrt">√時価総額 × テーマ比率</option><option value="std">時価総額 × テーマ比率</option><option value="eq">均等</option><option value="cap">時価総額だけ</option></select></label>
   <label>1銘柄の上限 <select id="lim"><option value="25">25%</option><option value="15">15%</option><option value="100">なし</option></select></label>
   <label><input type="checkbox" id="noest"> 比率がAI推定の銘柄を外す</label>
   <span id="upd">読み込み中…</span>
@@ -59,7 +59,7 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
 <div class="sc"><table><thead><tr><th class="n">テーマ</th><th>前日比</th><th id="ph"></th><th>対TOPIX</th><th class="o">銘柄数</th><th class="o n">重みの大きい銘柄</th><th class="o">推移</th></tr></thead><tbody id="tb"></tbody></table></div>
 <section id="det"></section>
 <details><summary>指数の決め方</summary>
-<b>重み</b>：はじめの設定は「時価総額の平方根 × 売上に占めるテーマの比率」。時価総額が100倍の会社でも重みは10倍にとどまり、テーマの比率が高い会社ほど効きます。上の「重み」で、時価総額をそのまま使う方式、比率だけ、均等にも切り替えられます。比率が10%未満の会社は入れていません。<br>
+<b>重み</b>：はじめの設定は「売上に占めるテーマの比率だけ」。会社の規模は見ないので、10%上がったときの効き方は数兆円の会社も100億円の会社も同じで、テーマの売上が多い会社ほど大きく効きます。銘柄が少ないテーマ（自動運転・宇宙・リユースなど）は、1社の急騰急落で大きく動きます。上の「重み」で、時価総額を使う方式や均等にも切り替えられます。比率が10%未満の会社は入れていません。<br>
 <b>感応度</b>：その銘柄が今日+10%動いたとき、指数が何%動くか。いまの重みの10分の1です。<br>
 <b>テーマ比率の根拠</b>：<b>開示</b>＝会社の事業区分がほぼテーマそのもの。<b>広め</b>＝区分にテーマ以外も混ざるので、本当の比率はこれより低い。<b>推定</b>＝テーマだけの売上が区分から分からず、AI（Claude）が置いた数字で、実測ではありません。<br>
 <b>飲食の2指数</b>：日本の消費税が効くのは国内売上だけなので、海外売上比率の分を引いています（海外比率が事業によらず同じとみなした概算）。海外比率の記載が無い会社は全部国内として計算。持ち帰りは減税対象ですが、外食各社の持ち帰り比率は分からないため、外食はまるごと非対象に入れています。<br>
@@ -74,7 +74,7 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
   const $ = (i) => document.getElementById(i);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const PER = [['1w', '1週間'], ['1m', '1か月'], ['3m', '3か月'], ['6m', '6か月'], ['ytd', '年初来']];
-  const S = { per: '3m', mode: 'sqrt', lim: 25, noest: false, id: null };
+  const S = { per: '3m', mode: 'ratio', lim: 25, noest: false, id: null };
   const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
   const pct = (v, n = 1) => { if (v == null) return '—'; const s = v.toFixed(n); return (Number(s) > 0 ? '+' : '') + (Number(s) === 0 ? (0).toFixed(n) : s) + '%'; };
   const oku = (v) => v >= 10000 ? (v / 10000).toFixed(v >= 1e5 ? 1 : 2) + '兆円' : Math.round(v).toLocaleString() + '億円';

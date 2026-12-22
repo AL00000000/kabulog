@@ -135,6 +135,12 @@ def chain_back(recent, proxy):
     out = {d: c for d, c, _ in recent}
     first = min(out)
     px = {d: c for d, c, _ in proxy if c}
+    # Yahooの1306は 2026-03-30〜31 だけ 1/10 の値が入っている。前日の約1/10に落ちた日は10倍に戻す
+    prev = None
+    for d in sorted(px):
+        if prev and 0.07 < px[d] / prev < 0.14:
+            px[d] *= 10
+        prev = px[d]
     if first not in px:
         return out
     days = sorted(d for d in px if d < first)
