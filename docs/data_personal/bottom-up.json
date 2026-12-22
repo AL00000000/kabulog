@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-22",
   "items": [
     {
       "name": "トグルHD",
@@ -608,6 +608,38 @@
       "source_note": "本人の指示（2026-12-21・「カウリスも入れて。」）",
       "recorded_at": "2026-12-21",
       "checked_at": "2026-12-21",
+      "listed_from": "",
+      "listing_source_url": ""
+    },
+    {
+      "name": "ノースサンド",
+      "code": "446A",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "株探で ノースサンド【446A】東証プライム・サービス業と確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=446A",
+      "source_note": "本人の指示（2026-12-22・「ノースサンドとベイカレントを追加。」）",
+      "recorded_at": "2026-12-22",
+      "checked_at": "2026-12-22",
+      "listed_from": "",
+      "listing_source_url": ""
+    },
+    {
+      "name": "ベイカレント",
+      "code": "6532",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "株探で ベイカレント【6532】東証プライム・サービス業と確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=6532",
+      "source_note": "本人の指示（2026-12-22・「ノースサンドとベイカレントを追加。」）",
+      "recorded_at": "2026-12-22",
+      "checked_at": "2026-12-22",
       "listed_from": "",
       "listing_source_url": ""
     }
