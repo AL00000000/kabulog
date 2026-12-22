@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-22",
+ "generated": "2026-12-22T21:54+09:00",
+ "notify_today": [],
+ "events": [
+  {
+   "key": "2027-01-07 メトロイド ラヴェナス Direct",
+   "name": "メトロイド ラヴェナス Direct",
+   "broadcast_jst": "2027-01-07T23:00+09:00",
+   "broadcast_us_date": null,
+   "day0": "2027-01-07",
+   "notify_date": "2027-01-06",
+   "found_at": "2026-12-22T21:54+09:00",
+   "late": false,
+   "src": "https://www.nintendo.com/jp/topics/article/ed75bdca-4b30-48c8-a20b-e56c517b8246"
+  }
+ ],
+ "text": "【任天堂ダイレクト】今日は通知なし",
+ "errors": []
+}
