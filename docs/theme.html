@@ -21,6 +21,7 @@ button:hover,select:hover{border-color:var(--mute)}
 .pg button:first-child{border-radius:8px 0 0 8px;margin:0}.pg button:last-child{border-radius:0 8px 8px 0}
 .pg button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
 [hidden]{display:none!important}
+.d1 :is(th,td):nth-child(2){display:none}
 label{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
 #upd{margin-left:auto;color:var(--mute);font-size:12.5px}
 .sc{overflow-x:auto}
@@ -77,7 +78,7 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
   'use strict';
   const $ = (i) => document.getElementById(i);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const PER = [['1w', '1週間'], ['1m', '1か月'], ['3m', '3か月'], ['6m', '6か月'], ['ytd', '年初来']];
+  const PER = [['1d', '1日'], ['1w', '1週間'], ['1m', '1か月'], ['3m', '3か月'], ['6m', '6か月'], ['ytd', '年初来']];
   const S = { per: '3m', mode: 'eq', lim: 25, noest: false, id: null };
   const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
   const pct = (v, n = 1) => { if (v == null) return '—'; const s = v.toFixed(n); return (Number(s) > 0 ? '+' : '') + (Number(s) === 0 ? (0).toFixed(n) : s) + '%'; };
@@ -120,11 +121,13 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
   function from(per) {
     const e = D.updated, d = new Date(e + 'T00:00:00Z');
     let s;
+    if (per === '1d') return D.dates.length - 2;
     if (per === 'ytd') s = (Number(e.slice(0, 4)) - 1) + '-12-31';
     else if (per === '1w') { d.setUTCDate(d.getUTCDate() - 7); s = d.toISOString().slice(0, 10); }
     else { const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - Number(per[0])); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); s = d.toISOString().slice(0, 10); }
     let i = D.dates.length - 1; while (i > 0 && D.dates[i] > s) i--; return i;
   }
+  const chartFrom = () => from(S.per === '1d' ? '1w' : S.per); // 1日だけでは線にならないので、グラフは1週間分を出す
   const chg = (a, i) => a[i] ? (a[a.length - 1] / a[i] - 1) * 100 : null;
   const NS = 'http://www.w3.org/2000/svg';
   const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
@@ -135,8 +138,8 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
     return s;
   }
   function draw() {
-    const i0 = from(S.per), lab = PER.find((p) => p[0] === S.per)[1], tp = chg(D.topix, i0), N = D.dates.length;
-    $('ph').textContent = lab; $('th3').textContent = S.mode === 'eq' ? '前日比で大きく動いた銘柄' : '重みの大きい銘柄';
+    const i0 = from(S.per), ic = chartFrom(), lab = S.per === '1d' ? D.updated.slice(5).split('-').map(Number).join('/') + 'の騰落率' : PER.find((p) => p[0] === S.per)[1], tp = chg(D.topix, i0), N = D.dates.length;
+    $('ph').textContent = lab; $('tb').parentNode.classList.toggle('d1', S.per === '1d'); $('th3').textContent = S.mode === 'eq' ? '前日比で大きく動いた銘柄' : '重みの大きい銘柄';
     document.querySelectorAll('#mode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === S.mode));
     document.querySelectorAll('label.cap').forEach((e) => { e.hidden = S.mode === 'eq'; });
     [...$('per').children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === S.per));
@@ -148,12 +151,12 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
       const n = el('td', 'n'), b = el('button', 'nm', t.n); n.append(b); if (t.by === 'c') n.append(el('span', 'tag', 'AI提案'));
       const d1 = chg(c.idx, N - 2), ex = r == null ? null : r - tp;
       const top = c.w.map((w, k) => [w, k]).filter((x) => x[0] > 0).sort((x, y) => y[0] - x[0]);
-      const sp = el('td', 'sp o'); sp.append(spark(c.idx.slice(i0)));
+      const sp = el('td', 'sp o'); sp.append(spark(c.idx.slice(ic)));
       tr.append(n, el('td', cls(d1), pct(d1)), el('td', 'big ' + cls(r), pct(r)), el('td', cls(ex), ex == null ? '—' : pct(ex).replace('%', 'pt')), el('td', 'o', top.length), el('td', 'o n g', (S.mode === 'eq' ? top.map(([, k]) => [chg(P[c.ms[k][0]], N - 2), k]).filter((x) => x[0]).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).slice(0, 3).map(([v, k]) => D.stocks[c.ms[k][0]].n + ' ' + pct(v)) : top.slice(0, 3).map(([w, k]) => D.stocks[c.ms[k][0]].n + ' ' + Math.round(w * 100) + '%')).join('、')), sp);
       tr.onclick = () => { S.id = t.id; draw(); $('det').querySelector('h2').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
       return tr;
-    }), (() => { const tr = el('tr'); tr.style.cursor = 'default'; const d1 = chg(D.topix, N - 2); const sp = el('td', 'sp o'); sp.append(spark(D.topix.slice(i0))); tr.append(el('td', 'n', 'TOPIX'), el('td', cls(d1), pct(d1)), el('td', 'big ' + cls(tp), pct(tp)), el('td'), el('td', 'o'), el('td', 'o'), sp); return tr; })());
-    detail(i0);
+    }), (() => { const tr = el('tr'); tr.style.cursor = 'default'; const d1 = chg(D.topix, N - 2); const sp = el('td', 'sp o'); sp.append(spark(D.topix.slice(ic))); tr.append(el('td', 'n', 'TOPIX'), el('td', cls(d1), pct(d1)), el('td', 'big ' + cls(tp), pct(tp)), el('td'), el('td', 'o'), el('td', 'o'), sp); return tr; })());
+    detail(ic);
   }
   function detail(i0) {
     const t = D.themes.find((x) => x.id === S.id), c = calc[t.id], N = D.dates.length, box = $('det');
@@ -198,7 +201,7 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
   document.querySelectorAll('#mode button').forEach((b) => { b.onclick = () => { S.mode = b.dataset.m; draw(); }; });
   $('lim').onchange = (e) => { S.lim = Number(e.target.value); draw(); };
   $('noest').onchange = (e) => { S.noest = e.target.checked; draw(); };
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => D && detail(from(S.per)), 150); });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => D && detail(chartFrom()), 150); });
   fetch('./data_theme/data.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
     D = d; P = {};
     // 値の付かない日は前日の値を引き継ぐ。上場前は空のまま
