@@ -60,10 +60,17 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 .range i{{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}}
 .rk{{font-size:13px;font-variant-numeric:tabular-nums}}
 .folds{{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}}
-.plans{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0 6px}}
+.plans{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0 6px;align-items:start}}
 .plan{{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:3px;padding:10px 14px}}
 .plan .pn{{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--c);font-size:14px}}
 .plan .pt{{font-weight:700;color:var(--ink);font-size:14px;margin:4px 0 6px;line-height:1.5}}
+.plan .more{{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}}
+.plan .more>summary{{cursor:pointer;list-style:none;font-size:12.5px;color:var(--brass);padding:2px 0}}
+.plan .more>summary::-webkit-details-marker{{display:none}}
+.plan .more>summary::after{{content:" ▸"}} .plan .more[open]>summary::after{{content:" ▾"}}
+.plan .more ul{{margin:6px 0 0 1.1em;padding:0;font-size:12.5px;color:var(--ink-2);line-height:1.7}}
+.plan .more li{{margin:4px 0}}
+@media (max-width:620px){{.plans{{grid-template-columns:1fr 1fr;gap:8px}} .plan-pad{{display:none}} .plan{{padding:10px 10px}} .plan .pt{{font-size:13px}} .plan .pd,.plan .more ul{{font-size:12px}}}}
 .plan .pd{{font-size:12.5px;color:var(--ink-2);line-height:1.7}}
 .fold{{flex:1 1 100%}}
 .fold>summary{{display:inline-block;cursor:pointer;list-style:none;font-size:13px;color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:5px 12px;background:var(--surface)}}
@@ -107,11 +114,41 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </div>
 <div class="plans">
 <div class="plan" style="--c:var(--s1)"><div class="pn">C-2</div><div class="pt">急落したら優良株へ乗り換え、相場が戻ったら全部TOPIXに戻す</div>
-<div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。TOPIXが高値から−10%以内に戻った日に全部売ってTOPIXへ。</div></div>
+<div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。TOPIXが高値から−10%以内に戻った日に全部売ってTOPIXへ。</div>
+<details class="more"><summary>詳しいルール</summary><ul>
+<li><b>買う日</b>：TOPIXが高値から<b>−15%以下</b>の日だけ。</li>
+<li><b>TOPIXの高値からの下げ</b>：TOPIX連動ETF（1306）の終値が、直近250営業日の終値の最高値から何%下にあるか。毎日の終値で判定する。</li>
+<li><b>優良株</b> <span class="badge i">AIが決めた</span>：財務は見ていない。次の3つを全部満たす銘柄。①直近20営業日の平均売買代金（終値×出来高、前日まで）が<b>50億円以上</b>、②データが<b>750営業日以上</b>ある、③終値が<b>750営業日前（約3年前）より高い</b>。</li>
+<li><b>大きく下げた</b>：その銘柄の終値が、直近250営業日の終値の最高値から<b>−25%以下</b>（高値の75%以下）。</li>
+<li><b>買い方</b>：上の3つ（TOPIXが−15%以下・優良株・大きく下げた）がそろった日の終値で、1銘柄につき総資産の<b>10%</b>を買う。同じ日に何銘柄も当てはまったら、売買代金の大きい順。すでに持っている銘柄は買い増さない。</li>
+<li><b>TOPIXの割合</b>：毎日の終値で、TOPIXを「総資産の100% − 個別株の時価」にそろえる（個別株が100%を超えたらTOPIXは0%）。</li>
+<li><b>上限とお金</b>：個別株とTOPIXの合計は総資産の<b>130%</b>まで（買うときに確かめる）。100%を超えた分は信用で、金利は年2.8%を毎日かける。手数料0、配当なし。</li>
+<li><b>売り</b>：TOPIXが高値から<b>−10%以内</b>（高値の90%以上）に戻った日の終値で、個別株を<b>全部</b>売る。−15%〜−10%の間は、持っている株はそのままで、新しくは買わない。銘柄ごとの利確・損切り・期限はない。</li>
+</ul></details></div>
 <div class="plan" style="--c:var(--s3)"><div class="pn">C-1</div><div class="pt">急落したら優良株の押し目を買い、銘柄ごとに利益が出たら売る</div>
-<div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。買値から+30%か、250営業日たったら、その銘柄を売ってTOPIXへ。</div></div>
+<div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。買値から+30%か、250営業日たったら、その銘柄を売ってTOPIXへ。</div>
+<details class="more"><summary>詳しいルール</summary><ul>
+<li><b>買う日</b>：TOPIXが高値から<b>−15%以下</b>の日だけ。</li>
+<li><b>TOPIXの高値からの下げ</b>：TOPIX連動ETF（1306）の終値が、直近250営業日の終値の最高値から何%下にあるか。毎日の終値で判定する。</li>
+<li><b>優良株</b> <span class="badge i">AIが決めた</span>：財務は見ていない。次の3つを全部満たす銘柄。①直近20営業日の平均売買代金（終値×出来高、前日まで）が<b>50億円以上</b>、②データが<b>750営業日以上</b>ある、③終値が<b>750営業日前（約3年前）より高い</b>。</li>
+<li><b>大きく下げた</b>：その銘柄の終値が、直近250営業日の終値の最高値から<b>−25%以下</b>（高値の75%以下）。</li>
+<li><b>買い方</b>：上の3つ（TOPIXが−15%以下・優良株・大きく下げた）がそろった日の終値で、1銘柄につき総資産の<b>10%</b>を買う。同じ日に何銘柄も当てはまったら、売買代金の大きい順。すでに持っている銘柄は買い増さない。</li>
+<li><b>TOPIXの割合</b>：毎日の終値で、TOPIXを「総資産の100% − 個別株の時価」にそろえる（個別株が100%を超えたらTOPIXは0%）。</li>
+<li><b>上限とお金</b>：個別株とTOPIXの合計は総資産の<b>130%</b>まで（買うときに確かめる）。100%を超えた分は信用で、金利は年2.8%を毎日かける。手数料0、配当なし。</li>
+<li><b>売り</b>：銘柄ごとに、終値が買値の<b>+30%以上</b>になった日、または買ってから<b>250営業日</b>たった日の終値で全部売る。損切りはない。売ったお金はその日のうちにTOPIXへ。</li>
+</ul></details></div>
 <div class="plan" style="--c:var(--s2)"><div class="pn">A-1</div><div class="pt">上場来高値を更新した大型株を、少しずつ買い増して持ち続ける</div>
-<div class="pd">上場来高値を更新した日に総資産の1%を買い、更新するたびに1%ずつ買い増す。TOPIXが200日線の下の日は買わない。売りは高値から−50%まで待つ。</div></div>
+<div class="pd">上場来高値を更新した日に総資産の1%を買い、更新するたびに1%ずつ買い増す。TOPIXが200日線の下の日は買わない。売りは高値から−50%まで待つ。</div>
+<details class="more"><summary>詳しいルール</summary><ul>
+<li><b>上場来高値の更新</b>：その日のザラ場の高値が、前日までの高値の最高値を超えた日（本人の指定）。<span class="badge i">注意</span>使ったデータが2009年1月からなので、それより前に上場した銘柄は「2009年以降の最高値」で見ている。前日の終値より+50%以上の高値はデータの誤りとみなして除いた。</li>
+<li><b>大型株</b> <span class="badge i">AIが足した</span>：直近20営業日の平均売買代金（終値×出来高、前日まで）が<b>50億円以上</b>で、データが<b>60営業日以上</b>ある銘柄。</li>
+<li><b>買い方</b>：更新した日の終値で総資産の<b>1%</b>を買う。持っている銘柄が更新したら、また1%買い増す。同じ日に何銘柄もあれば、持っている銘柄を先に、その中では売買代金の大きい順。</li>
+<li><b>上限</b>：合計は総資産の<b>130%</b>まで、1銘柄は<b>50%</b>まで（AIが足した）。100%を超えた分は信用で、金利は年2.8%。</li>
+<li><b>相場が弱い日</b> <span class="badge i">AIが足した</span>：TOPIXの終値が200営業日の平均より下の日は、新しく買わない（持っている株はそのまま）。</li>
+<li><b>売り</b> <span class="badge i">AIが変えた</span>：持っている間の終値の最高値から<b>−50%</b>を割った日に1/3を売り、次に割った日に残りの半分、3回目で全部売る。途中で高値を更新したら数え直す。本人の元のルール（抜けた水準を割ったら1/3ずつ）より、ずっと遅い。</li>
+<li><b>TOPIXは持たない</b>：個別株を持っていないお金は現金のまま。</li>
+</ul></details></div>
+<div class="plan-pad" aria-hidden="true"></div>
 </div>
 <p class="small" style="margin-top:6px">pt＝戦略の騰落率（％）−TOPIXの騰落率（％）。詳しくは下の「※「+○pt」の読み方」を押すと開く。</p>
 </header>
