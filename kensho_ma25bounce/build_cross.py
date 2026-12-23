@@ -27,8 +27,13 @@ BRK = {"above": "breakdown", "below": "breakup"}
 
 HEAD = ('<tr><th class="l">近づき方</th><th>件数</th><th title="来た側へ3%以上戻った">反発</th>'
         '<th title="上から来たら下抜け(-3%未満)、下から来たら上抜け(+3%超)">抜けた</th><th>どちら<br>でもない</th>'
-        '<th title="近づいた日の終値→10営業日後">10日後</th><th title="同じ日数のTOPIXとの差。勝ち=上回った割合">対TOPIX</th>'
-        '<th class="c" title="同じ銘柄条件で、終値が25日線から5%以上離れていた日の10日後の対TOPIX">比較の<br>対TOPIX</th></tr>')
+        '<th title="近づいた日の終値→10営業日後">10日後</th><th title="同じ日から同じ日数のTOPIXの騰落率の平均。勝ち=上回った割合">TOPIX</th>'
+        '<th class="c" title="同じ銘柄条件で、終値が25日線から5%以上離れていた日の、10日後の騰落率と同じ期間のTOPIX">比較の<br>10日後</th></tr>')
+
+
+def tp(s, k):
+    """同じ期間のTOPIXの平均 = 銘柄の平均 - 差の平均"""
+    return None if s[f"r{k}_mean"] is None or s[f"x{k}_mean"] is None else round(s[f"r{k}_mean"] - s[f"x{k}_mean"], 2)
 
 
 def main_rows(p):
@@ -38,7 +43,7 @@ def main_rows(p):
         side = key.split("_")[0]
         rows.append(f'<tr><td class="l">{lab}</td><td><span class="num">{e["n"]:,}</span></td><td>{pct(e["bounce"])}</td>'
                     f'<td>{pct(e[BRK[side]])}</td><td>{pct(e["none"])}</td><td>{sg(e["r10_mean"])}<br><small>中央 {sg(e["r10_med"])}</small></td>'
-                    f'<td>{sg(e["x10_mean"])}<br><small>勝ち {pct(e["x10_beat"])}</small></td><td class="c">{sg(c["x10_mean"])}<br><small>{c["n"]:,}件</small></td></tr>')
+                    f'<td>{sg(tp(e, 10))}<br><small>勝ち {pct(e["x10_beat"])}</small></td><td class="c">{sg(c["r10_mean"])}<br><small>TOPIX {sg(tp(c, 10))}・{c["n"]:,}件</small></td></tr>')
     return "".join(rows)
 
 
@@ -52,7 +57,7 @@ def res_rows(p):
         for r in ("bounce", BRK[side], "none"):
             s = p[key]["by_res"][r]
             rows.append(f'<tr><td class="l">{lab}</td><td class="l">{RLAB[r]}</td><td><span class="num">{s["n"]:,}</span></td>'
-                        f'<td>{sg(s["r10_mean"])}</td><td>{sg(s["x10_mean"])}</td><td>{sg(s["r20_mean"])}</td><td>{sg(s["x20_mean"])}</td></tr>')
+                        f'<td>{sg(s["r10_mean"])}</td><td>{sg(tp(s, 10))}</td><td>{sg(s["r20_mean"])}</td><td>{sg(tp(s, 20))}</td></tr>')
     return "".join(rows)
 
 
@@ -111,14 +116,14 @@ td small{{color:var(--ink-3);font-size:11px}}
 <li><b>どちら側から</b>：前日の終値が帯より上なら「上から」、帯より下なら「下から」</li>
 <li><b>判定</b>（翌日から10営業日以内に、終値で先に起きたもの）：上から来た → 25日線の+3%超＝反発、-3%未満＝下抜け。下から来た → -3%未満＝反発、+3%超＝上抜け。どれも無し＝どちらでもない</li>
 <li><b>銘柄</b>：前20営業日の平均売買代金30億円以上・前日の時価総額500億円以上の全銘柄。前日の25日線が20営業日前より上なら「上向き」</li>
-<li><b>比較</b>：同じ銘柄条件で、終値が25日線から5%以上離れていた日（上側・下側、上向き・下向き別）の10日後の対TOPIX。TOPIXは1305（2008年より前は日経平均）</li>
+<li><b>比較</b>：同じ銘柄条件で、終値が25日線から5%以上離れていた日（上側・下側、上向き・下向き別）の10日後の騰落率と、同じ期間のTOPIX。TOPIXは1305（2008年より前は日経平均）</li>
 <li>期間：近づいた日 2005-01-04〜2026-11-30 と 2023-01-04〜。25日線は値のある日だけで計算。1日45%超の動きが前75日〜後20日にある件は除外</li>
 </ul></div>
 <p class="note">注意：日足は今も上場している銘柄だけ（生き残りバイアス）。騰落率は近づいた日の終値から、手数料・税なし。</p>
 
 <h2>結果</h2>
 <div class="key">{"<ul>" + "".join(f"<li>{k}</li>" for k in kp) + "</ul>" if kp else ""}</div>
-<p class="note mob">スマホ幅では「比較の対TOPIX」の列を省略しています。</p>
+<p class="note mob">スマホ幅では「比較の10日後」の列を省略しています。</p>
 <h3 class="sub">2005〜2026</h3>
 <table><thead>{HEAD}</thead><tbody>{main_rows(P5)}</tbody></table>
 <h3 class="sub">2023〜2026</h3>
@@ -131,7 +136,7 @@ td small{{color:var(--ink-3);font-size:11px}}
 
 <h2>判定ごとのその後（2005〜）</h2>
 <p class="note">結果が分かってから分けた数字なので、売買には使えない（後知恵）。「抜けた・反発したあと、さらに続いたか」を見るためのもの。</p>
-<table><thead><tr><th class="l">近づき方</th><th class="l">判定</th><th>件数</th><th>10日後</th><th>10日後<br>対TOPIX</th><th>20日後</th><th>20日後<br>対TOPIX</th></tr></thead><tbody>{res_rows(P5)}</tbody></table>
+<table><thead><tr><th class="l">近づき方</th><th class="l">判定</th><th>件数</th><th>10日後</th><th>10日後<br>TOPIX</th><th>20日後</th><th>20日後<br>TOPIX</th></tr></thead><tbody>{res_rows(P5)}</tbody></table>
 
 <h2>年ごと</h2>
 <table><thead><tr><th class="l">年</th><th>上から<br>件数</th><th>反発</th><th>下抜け</th><th>下から<br>件数</th><th>反発</th><th>上抜け</th></tr></thead><tbody>{year_rows()}</tbody></table>

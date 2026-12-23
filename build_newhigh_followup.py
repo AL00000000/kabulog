@@ -162,7 +162,8 @@ def main():
         for n, label in HORIZONS:
             vals = [x[f"r{n}"] for x in rows if sel(x) and f"r{n}" in x]
             ex = [x[f"e{n}"] for x in rows if sel(x) and f"e{n}" in x]
-            out[str(n)] = {"label": label, "raw": stats(vals), "excess": stats(ex)}
+            tp = [x[f"r{n}"] - x[f"e{n}"] for x in rows if sel(x) and f"e{n}" in x]      # 同じ期間のTOPIX。画面はこちらを出す(本人の指示 2026-12-23)
+            out[str(n)] = {"label": label, "raw": stats(vals), "excess": stats(ex), "topix": stats(tp)}
         return out
 
     payload = {

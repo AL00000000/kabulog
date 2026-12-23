@@ -26,15 +26,15 @@ def row(label, s, cls=""):
     return (f'<tr class="{cls}"><td class="l">{label}</td><td>{n(s["n"])}</td>'
             f'<td>{f(s["win"])}</td><td>{f(s["lose"])}</td><td>{f(s["none"])}</td>'
             f'<td>{f(s["r10_mean"], sign=True)}<br><small>中央 {f(s["r10_med"], sign=True)}</small></td>'
-            f'<td>{f(s["x10_mean"], sign=True)}<br><small>勝ち {f(s["x10_beat"])}</small></td>'
+            f'<td>{f(s["b10_mean"], sign=True)}<br><small>勝ち {f(s["x10_beat"])}</small></td>'
             f'<td>{f(s["r20_mean"], sign=True)}<br><small>中央 {f(s["r20_med"], sign=True)}</small></td>'
-            f'<td>{f(s["x20_mean"], sign=True)}<br><small>勝ち {f(s["x20_beat"])}</small></td></tr>')
+            f'<td>{f(s["b20_mean"], sign=True)}<br><small>勝ち {f(s["x20_beat"])}</small></td></tr>')
 
 
 HEAD = ('<tr><th class="l">区分</th><th>件数</th><th title="10営業日以内にタッチ前20日の高値を終値で上回った">反発<br>成功</th>'
         '<th title="先に終値が25日線の98%を下回った">失敗</th><th title="10営業日のうちにどちらも起きなかった">どちら<br>でもない</th>'
-        '<th title="タッチ日の終値→10営業日後の終値">10日後</th><th title="同じ日数のTOPIXとの差。勝ち=TOPIXを上回った割合">10日後<br>対TOPIX</th>'
-        '<th>20日後</th><th>20日後<br>対TOPIX</th></tr>')
+        '<th title="タッチ日の終値→10営業日後の終値">10日後</th><th title="同じ日から同じ日数のTOPIXの騰落率の平均。勝ち=TOPIXを上回った割合">10日後<br>TOPIX</th>'
+        '<th>20日後</th><th>20日後<br>TOPIX</th></tr>')
 
 
 def table(rows):
@@ -57,7 +57,7 @@ for e in reversed(S["recent"]):
     rec.append(f'<tr><td class="l num">{e["day"]}</td><td class="l"><a href="https://kabutan.jp/stock/chart?code={e["code"]}" target="_blank" rel="noopener">{e["code"]} {nm}</a></td>'
                f'<td>{e["n"]}回目</td><td>{f(e["gap"], sign=True)}</td><td class="r-{e["res"]}">{res_lab[e["res"]]}{"（" + str(e["days"]) + "日目）" if e.get("days") else ""}</td>'
                f'<td>{f(round(e["r10"]*100,2), sign=True) if e.get("r10") is not None else "—"}</td>'
-               f'<td>{f(round((e["r10"]-e["b10"])*100,2), sign=True) if e.get("r10") is not None and e.get("b10") is not None else "—"}</td></tr>')
+               f'<td>{f(round(e["b10"]*100,2), sign=True) if e.get("r10") is not None and e.get("b10") is not None else "—"}</td></tr>')
 
 html = f"""<!doctype html>
 <html lang="ja" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -120,7 +120,7 @@ a{{color:var(--ink)}}
 
 <h2>直近のタッチ300件</h2>
 <p class="note">25日線との差＝タッチした日の終値が25日線から何%離れているか。10日後の欄はタッチ日の終値からの騰落率。</p>
-<div class="tw"><table><thead><tr><th class="l">日付</th><th class="l">銘柄</th><th>回数</th><th>終値と<br>25日線の差</th><th>判定</th><th>10日後</th><th>対<br>TOPIX</th></tr></thead><tbody>{"".join(rec)}</tbody></table></div>
+<div class="tw"><table><thead><tr><th class="l">日付</th><th class="l">銘柄</th><th>回数</th><th>終値と<br>25日線の差</th><th>判定</th><th>10日後</th><th>TOPIX</th></tr></thead><tbody>{"".join(rec)}</tbody></table></div>
 <p class="note">作成 {S["generated"]}・自動更新なし</p>
 </div></body></html>"""
 

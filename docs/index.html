@@ -767,7 +767,7 @@ body.land #view-period td.name { max-width: 110px; }
     <div class="banner" id="spBanner">読み込み中…</div>
     <div class="cards" id="spCards"></div>
     <div class="hintRow">
-      <div class="hint"><b>2025年1月以降に効力が発生した株式分割</b>のうち、本日時点の売買代金ランキング上位500位以内(auカブコム証券の分割銘柄一覧と突合)に入っている銘柄について、<b>分割効力発生日の前営業日終値(分割調整後)→ 効力発生日から1ヶ月後の終値</b>の騰落率をまとめた一度きりの調査データです(2026-07-08作成、毎日更新はされません)。TOPIXとの比較は、同一期間の<b>1308(上場インデックスファンドTOPIX)</b>の終値騰落率で代用し、「超過」= 銘柄騰落率 − TOPIX騰落率です。効力発生から1ヶ月経っていない銘柄は「進行中」(現時点までの騰落率を表示)として平均・中央値などの集計から除外しています。ETF(1306・1329・1365・1629)も対象外です。株価はYahoo Financeの分割調整済み終値。列見出しクリックで並び替えできます。</div>
+      <div class="hint"><b>2025年1月以降に効力が発生した株式分割</b>のうち、本日時点の売買代金ランキング上位500位以内(auカブコム証券の分割銘柄一覧と突合)に入っている銘柄について、<b>分割効力発生日の前営業日終値(分割調整後)→ 効力発生日から1ヶ月後の終値</b>の騰落率をまとめた一度きりの調査データです(2026-07-08作成、毎日更新はされません)。「TOPIX」は、同一期間の<b>1308(上場インデックスファンドTOPIX)</b>の終値騰落率で代用しています。効力発生から1ヶ月経っていない銘柄は「進行中」(現時点までの騰落率を表示)として平均・中央値などの集計から除外しています。ETF(1306・1329・1365・1629)も対象外です。株価はYahoo Financeの分割調整済み終値。列見出しクリックで並び替えできます。</div>
     </div>
     <div class="tablecard">
       <table id="spTbl">
@@ -1045,7 +1045,7 @@ body.land #view-period td.name { max-width: 110px; }
       </div>
       <div class="hintRow hintBelow">
         <div class="hint">売買代金ランキング(上位500位)に<b>一度でも登場した銘柄</b>を母集団に、<b>開始日の終値を100として</b>終了日の終値までの騰落率を並べたものです。<b>銘柄名が金色で「上場来」の印が付いた銘柄は、終了日に上場来高値を更新</b>したもの（その日の高値が、それより前の全期間の高値を超えた。Yahoo Financeの日足が2000年前後からしか無いので、それより前の高値は判定に入りません）。前回の高値から半年以上たっての更新は「上場来・半年超」と濃い印になり、終了日が最新日なら点滅します。株価はYahoo Financeの終値で、<b>株式分割・併合だけを遡って調整</b>してあります(配当は調整していません。指数と同じ価格ベースにそろえるため)。<br>
-        「対TOPIX」= 同じ期間の<b>TOPIX(指数そのもの)</b>の騰落率を引いた超過リターン。<b>株価も指数も配当を含まない価格ベース</b>なので、3月末・9月末の権利落ちは両方が同じように下がって相殺されます。地合いぶんを除いてどれだけ強かったかを見るための列です。「期間高値」は開始日〜終了日の終値ベースの最高値、「高値比」は終値がそこからどれだけ下がったか(0%なら期間の最高値で引けている)、「最大上昇率」は開始日から期間高値までの上昇率です。<b>高値比が大きくマイナスの銘柄は、期間中に急騰したあと大きく戻している</b>ことを意味します。<br>
+        「TOPIX」= 同じ期間の<b>TOPIX(指数そのもの)</b>の騰落率。途中で上場した銘柄は、その銘柄の起点の日から数えます。<b>株価も指数も配当を含まない価格ベース</b>です。「期間高値」は開始日〜終了日の終値ベースの最高値、「高値比」は終値がそこからどれだけ下がったか(0%なら期間の最高値で引けている)、「最大上昇率」は開始日から期間高値までの上昇率です。<b>高値比が大きくマイナスの銘柄は、期間中に急騰したあと大きく戻している</b>ことを意味します。<br>
         「平均売買代金」は直近20営業日の平均(終値×出来高)。小型株のノイズを外すため<b>既定で30億円以上に絞っています</b>(「すべて」で全銘柄、「100億円以上」でさらに絞り込み。同じボタンをもう一度押すと30億円に戻ります)。「代金順位」は最新営業日の売買代金ランキング順位で、空欄は現在500位圏外の銘柄です。<br>
         「1週間騰落率」〜「1年騰落率」は<b>終了日の終値</b>を、その1週間・1か月・3か月・6か月・1年前(休場日ならその前の営業日)の終値と比べたものです。開始日には関係しません。その時点で上場していない銘柄は「-」です。<br>
         <b>2024年6月19日より前は月末の終値だけ</b>を持っています（開始日の一覧に「（月末）」と付く日）。日足は2024年6月19日以降だけです。期間の「1月1日・7月1日から」は、その前の営業日（12月末・6月末）の終値を起点にした騰落率です。銘柄はYahoo Financeの月足で、1999年5月が最古です（それより前に上場した銘柄も1999年5月から）。<b>今ある銘柄だけ</b>なので、途中で上場廃止になった銘柄は入っていません（生き残った銘柄だけの成績になり、古い起点ほど平均は良く見えます）。<b>開始日より後に上場した銘柄</b>は、<b>上場初日の終値</b>を起点にして表にもカードの集計にも含め、行を<span class="lateNote">黄色</span>にして「○年○月上場」と付けています（上場日はYahoo!ファイナンスの上場年月日。株価が上場日から残っていない銘柄は起点が分からないので除外のまま）。指数は、日経平均は指数そのもの、<b>TOPIXは2008年1月から</b>ダイワ上場投信TOPIX（1305）、<b>グロース250は2018年1月から</b>マザーズETF（2516）の値動きで代用しています（2024年6月19日の指数値に水準をそろえた値。信託報酬ぶん年0.1%前後低めに出ます）。それより前は「-」です。月末ぶんにかかる期間では、期間高値・高値比・最大上昇率・グラフは月末の終値だけで計算します。<br>
@@ -2570,7 +2570,6 @@ const SP_COLS = [
   { key: "end_close",     label: "1ヶ月後終値", num: s => s.end_close ?? -Infinity, fmt: fmtPrice },
   { key: "ret_pct",       label: "騰落率",   num: s => s.ret_pct ?? -Infinity, color: true, fmt: fmtPct },
   { key: "topix_ret_pct", label: "TOPIX",   num: s => s.topix_ret_pct ?? -Infinity, color: true, fmt: fmtPct },
-  { key: "excess_pct",    label: "超過",     num: s => s.excess_pct ?? -Infinity, color: true, fmt: fmtPct },
   { key: "status",        label: "状態",     left: true, cls: "tl", fmt: v => v === "complete" ? "集計済" : "進行中" },
 ];
 let spData = null, spSortKey = "rank", spSortAsc = true, spInited = false, spScope = 500;
@@ -2579,6 +2578,9 @@ function spRenderCards() {
   if (!spData) return;
   const cards = [];
   const s = spData.summary[spScope <= 200 ? "top200" : "top500"];
+  const tpv = spData.stocks.filter(x => x.status === "complete" && x.topix_ret_pct != null && x.rank <= (spScope <= 200 ? 200 : 500)).map(x => x.topix_ret_pct).sort((a, b) => a - b);
+  const tpMean = tpv.length ? tpv.reduce((a, b) => a + b, 0) / tpv.length : null;
+  const tpMed = tpv.length ? (tpv[(tpv.length - 1) >> 1] + tpv[tpv.length >> 1]) / 2 : null;
   cards.push(
     '<div class="card overall"><div class="ttl">分割後1ヶ月 騰落率(上位' + spScope + '位以内・' + s.count + '銘柄)</div>' +
     '<div class="big ' + signCls(s.mean) + '">' + fmtPct(s.mean) + '</div>' +
@@ -2586,9 +2588,9 @@ function spRenderCards() {
     '上昇 <span class="u">' + s.up + '</span> / 下落 <span class="d">' + s.down + '</span> / 変わらず ' + s.flat + '</div></div>'
   );
   cards.push(
-    '<div class="card"><div class="ttl">対TOPIX 超過リターン(同・' + s.count + '銘柄)</div>' +
-    '<div class="big ' + signCls(s.mean_excess) + '">' + fmtPct(s.mean_excess) + '</div>' +
-    '<div class="sub">平均。中央値 <b>' + fmtPct(s.median_excess) + '</b><br>' +
+    '<div class="card"><div class="ttl">同じ期間のTOPIX 騰落率(同・' + s.count + '銘柄分)</div>' +
+    '<div class="big ' + signCls(tpMean) + '">' + fmtPct(tpMean) + '</div>' +
+    '<div class="sub">平均。中央値 <b>' + fmtPct(tpMed) + '</b><br>' +
     'TOPIX超え <span class="u">' + s.beat_topix + '</span> / TOPIX未満 <span class="d">' + s.lose_topix + '</span></div></div>'
   );
   cards.push(
@@ -3101,8 +3103,8 @@ function nhRenderFollow() {
       + brow("中央値", a => a.raw && a.raw.median, "pct")
       + brow("上位20%の平均", a => a.raw && a.raw.top20, "pct")
       + brow("下位20%の平均", a => a.raw && a.raw.bot20, "pct")
-      + brow("対TOPIX 平均", a => a.excess && a.excess.mean, "pct")
-      + brow("対TOPIX 中央値", a => a.excess && a.excess.median, "pct")
+      + brow("同じ期間のTOPIX 平均", a => a.topix && a.topix.mean, "pct")
+      + brow("同じ期間のTOPIX 中央値", a => a.topix && a.topix.median, "pct")
       + brow("勝率（上昇した割合）", a => a.raw && a.raw.win, "rate")
       + brow("標本数", a => a.raw && a.raw.n, "num")
       + (nhBackfill.base ? '<tr><td colspan="' + (hs.length + 1)
@@ -3120,7 +3122,7 @@ function nhRenderFollow() {
     + '<div class="note">記録日の終値を起点にした騰落率です（' + nhFollowData.from
     + "〜" + nhFollowData.to + " の " + nhFollowData.days + "営業日ぶん・延べ "
     + (nhFollowData.counts || {})[seg] + "件が母数）。"
-    + "「対TOPIX」は同じ期間のTOPIX(1306)の騰落率を引いた超過リターンです。"
+    + "「同じ期間のTOPIX」は、1件ずつ同じ起点・同じ日数で測ったTOPIX(1306)の騰落率です。"
     + "「上位20%の平均」は騰落率の良かった方から2割だけを平均した値で、「下位20%の平均」がその裏返しです。<b>この2つがほぼ対称なら、上振れは同じだけの下振れとセット</b>という意味になります。"
     + (thin ? '<br><span class="thin">⚠ 1か月後はまだ標本が少なく、参考値です（日が経つほど信頼できる数字になります）。</span>' : "")
     + "</div><table><thead>" + head + "</thead><tbody>"
@@ -3128,8 +3130,8 @@ function nhRenderFollow() {
     + row("中央値", a => a.raw && a.raw.median, "pct")
     + row("上位20%の平均", a => a.raw && a.raw.top20, "pct")
     + row("下位20%の平均", a => a.raw && a.raw.bot20, "pct")
-    + row("対TOPIX 平均", a => a.excess && a.excess.mean, "pct")
-    + row("対TOPIX 中央値", a => a.excess && a.excess.median, "pct")
+    + row("同じ期間のTOPIX 平均", a => a.topix && a.topix.mean, "pct")
+    + row("同じ期間のTOPIX 中央値", a => a.topix && a.topix.median, "pct")
     + row("勝率（上昇した割合）", a => a.raw && a.raw.win, "rate")
     + row("標本数", a => a.raw && a.raw.n, "num")
     + "</tbody></table>" + bf;
@@ -4158,7 +4160,7 @@ const PD_COLS = [
   { key: "from",   label: "開始値",   num: s => s.from, fmt: fmtPrice },
   { key: "to",     label: "終値",     num: s => s.to, fmt: fmtPrice },
   { key: "chg",    label: "騰落率",   num: s => s.chg, color: true, fmt: fmtPct },
-  { key: "excess", label: "対TOPIX",  num: s => s.excess ?? -Infinity, color: true, fmt: fmtPct },
+  { key: "tpx", label: "TOPIX",  num: s => s.tpx ?? -Infinity, color: true, fmt: fmtPct },
   { key: "hi",     label: "期間高値", num: s => s.hi, fmt: fmtPrice },
   { key: "maxUp",  label: "最大上昇率", num: s => s.maxUp, color: true, fmt: fmtPct },
   { key: "fromHi", label: "高値比",   num: s => s.fromHi, color: true, fmt: fmtPct },
@@ -4179,6 +4181,13 @@ function pdBenchChg(si, ei) {
     out[code] = { name: b.n, us: !!b.us, chg: (a && z) ? (z / a - 1) * 100 : null };
   }
   return out;
+}
+
+// 途中で上場した銘柄は、その起点の日からのTOPIXにそろえる
+function pdTopixFrom(day, ei) {
+  const b = (pdData.bench || {})["0010"], i = PD_AXIS.findIndex(d => d >= day);
+  const a = b && i >= 0 ? pdAt(b.c, i) : null, z = b ? pdAt(b.c, ei) : null;
+  return a && z ? (z / a - 1) * 100 : null;
 }
 
 let PD_IPO = {};   // {code: [上場日, 上場初日の終値 or null(日足の最初の値)]}
@@ -4219,7 +4228,7 @@ function pdCompute() {
     rows.push({
       code, n: s.n, m: s.m, r: s.r ?? null, tv: s.tv ?? null,
       from, to, hi, chg, ipo,
-      excess: topix == null ? null : chg - topix,
+      tpx: ipo ? pdTopixFrom(ipo, ei) : topix,
       maxUp: (hi / from - 1) * 100,
       fromHi: (to / hi - 1) * 100,
       spark: pdSpark(c, si, ei),
@@ -4600,7 +4609,7 @@ const PG_COLS = [
   { key: "code", label: "コード",   left: true, code: true, num: null },
   { key: "n",    label: "銘柄名",   left: true, cls: "name tl", num: null },
   { key: "chg",  label: "騰落率",   num: r => r.chg, color: true, fmt: v => fmtPct2(v) },
-  { key: "ex",   label: "対TOPIX",  num: r => (r.ex == null ? -Infinity : r.ex), color: true, fmt: v => fmtPct2(v) },
+  { key: "tpx",   label: "TOPIX",  num: r => (r.tpx == null ? -Infinity : r.tpx), color: true, fmt: v => fmtPct2(v) },
   { key: "tv",   label: "平均売買代金", num: r => r.tv, fmt: v => fmtOku(v) },
   // 株価は時価総額とそろえて常に最新の終値(終了日を変えても動かない)
   { key: "px",   label: "株価",     num: r => (r.px == null ? -Infinity : r.px), fmt: fmtPrice },
@@ -4637,7 +4646,7 @@ function pgCompute(si, ei) {
     const b0 = bc ? pdAt(bc, i0) : null, b1 = bc ? pdAt(bc, ei) : null;
     const base = {
       code, n: s.n, tv: s.tv ?? 0, px: pdAt(s.c, s.c.length - 1), mc: s.mc ?? null, chg,
-      ex: (b0 && b1) ? chg - (b1 / b0 - 1) * 100 : null,
+      tpx: (b0 && b1) ? (b1 / b0 - 1) * 100 : null,
       late: (i0 - si) > 3, from: fromDate,
       ...pdTrailVals(s.c, ei, to),
     };

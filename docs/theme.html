@@ -70,7 +70,8 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
 <b>重みの見直し</b>：単純平均は毎日、時価総額加重は毎月末にそろえ直します。上場した銘柄は、単純平均なら上場初日の終値から、時価総額加重ならその月末から入ります。配当は含みません。<br>
 <b>海外株（メモリー）</b>：現地通貨の値動きで、為替は含みません。米国株は日本の取引時間に開いていないため、前日夜の終値を使います。時価総額はいまの為替で円に直しています。<br>
 <b>過去の数字の注意</b>：銘柄と比率は2026年12月に選んだものを過去にも当てはめています。上がった後に選んだ銘柄が混ざるため、過去の成績は実際より良く見えます（IPOは当時の上場日で入れ替えていますが、上場廃止になった会社は入っていません）。株式数もいまの数で計算しています。<br>
-<b>データ</b>：株価はYahoo Finance、事業構成と海外比率はYahoo!ファイナンスの企業情報、上場日はIPO基礎知識。毎営業日の夕方に更新。
+<b>データ</b>：株価はYahoo Finance、事業構成と海外比率はYahoo!ファイナンスの企業情報、上場日はIPO基礎知識。毎営業日の夕方に確定。<br>
+<b>朝の暫定値</b>：営業日の9:31ごろと9:47ごろに、その日の途中の値を入れます。株価は約15分遅れなので、2回目が9:30時点の値です。夕方の確定までそのまま表示します。TOPIXは連動ETF（1306）の前日比で代用しています。
 </details>
 </main>
 <script>
@@ -202,12 +203,20 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
   $('lim').onchange = (e) => { S.lim = Number(e.target.value); draw(); };
   $('noest').onchange = (e) => { S.noest = e.target.checked; draw(); };
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => D && detail(chartFrom()), 150); });
-  fetch('./data_theme/data.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+  // 場中の暫定値(live.json)は、確定値より新しい日付のときだけ1日ぶん足す
+  function addLive(d, v) {
+    if (!v || !v.date || v.date <= d.updated) return null;
+    d.dates.push(v.date); d.topix.push(v.topix); d.updated = v.date;
+    for (const c in d.stocks) { const s = d.stocks[c], q = v.p[c] ?? null, l = s.c.findLast((x) => x != null); if (q && l) s.mc *= q / l; s.c.push(q); }
+    return v;
+  }
+  Promise.all([fetch('./data_theme/data.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch('./data_theme/live.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).catch(() => null)]).then(([d, lv]) => {
+    const live = addLive(d, lv);
     D = d; P = {};
     // 値の付かない日は前日の値を引き継ぐ。上場前は空のまま
     for (const c in d.stocks) { let l = null; P[c] = d.stocks[c].c.map((v) => (l = v ?? l)); }
     let l = null; D.topix = D.topix.map((v) => (l = v ?? l));
-    $('upd').textContent = d.updated.replaceAll('-', '/') + ' 終値';
+    $('upd').textContent = d.updated.replaceAll('-', '/') + (live ? ' ' + live.as_of + '時点の暫定' + (live.waiting.length ? '（まだ寄っていない' + live.waiting.length + '銘柄は前日比0%）' : '') : ' 終値');
     draw(); window.__theme = { S, calc: () => calc, draw };
   }).catch(() => { $('upd').textContent = 'データを読み込めませんでした。再読み込みしてください。'; });
 })();

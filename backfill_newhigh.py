@@ -314,6 +314,7 @@ def main():
                 "label": label,
                 "raw": stats([x[f"r{k}"] for x in sub]),
                 "excess": stats([x[f"e{k}"] for x in sub if f"e{k}" in x]),
+                "topix": stats([x[f"r{k}"] - x[f"e{k}"] for x in sub if f"e{k}" in x]),   # 画面はこちらを出す(本人の指示 2026-12-23)
             }
         return out
 
@@ -328,6 +329,7 @@ def main():
                 "label": label,
                 "raw": stats([x[ri] for x in sub]),
                 "excess": stats([x[ei] for x in sub if x[ei] is not None]),
+                "topix": stats([x[ri] - x[ei] for x in sub if x[ei] is not None]),
             }
         return out
 

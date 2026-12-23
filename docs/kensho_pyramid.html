@@ -228,10 +228,10 @@ function render(){
   $('nNote').innerHTML=['Am','Ac','Bm','Bc'].map(k=>`${LAB[k]}：最大 <b>${R[k].max_pos}銘柄</b>（${R[k].max_pos_day}）`).join('<br>')+'<br>線は A信用あり（黄）・B信用あり（緑）・B信用なし（緑の破線）。';
   // 単独
   const S=D.single[V], st=a=>{const v=a.slice().sort((x,y)=>x-y);return {n:v.length,mean:v.reduce((x,y)=>x+y,0)/v.length,med:v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2,win:v.filter(x=>x>0).length/v.length*100}};
-  const rowS=(lab,rs)=>{const a=st(rs.map(r=>r.ret)), t=rs.filter(r=>r.tpx!=null), b=st(t.map(r=>r.tpx)), bt=st(t.map(r=>r.ret)), n=st(rs.map(r=>r.nk)), ex=st(t.map(r=>r.ret-r.tpx));
-    return `<tr><td><b>${lab}</b></td><td class="r">${a.n}</td><td class="r">${sg(a.mean,2)}</td><td class="r">${sg(a.med,2)}</td><td class="r">${a.win.toFixed(0)}%</td><td class="r">${sg(n.mean,2)}</td><td class="r">${sg(n.med,2)}</td><td class="r">${t.length}</td><td class="r">${sg(bt.mean,2)}</td><td class="r">${sg(bt.med,2)}</td><td class="r">${sg(b.mean,2)}</td><td class="r">${sg(b.med,2)}</td><td class="r">${sg(ex.med,2,'pt')}</td></tr>`};
+  const rowS=(lab,rs)=>{const a=st(rs.map(r=>r.ret)), t=rs.filter(r=>r.tpx!=null), b=st(t.map(r=>r.tpx)), bt=st(t.map(r=>r.ret)), n=st(rs.map(r=>r.nk));
+    return `<tr><td><b>${lab}</b></td><td class="r">${a.n}</td><td class="r">${sg(a.mean,2)}</td><td class="r">${sg(a.med,2)}</td><td class="r">${a.win.toFixed(0)}%</td><td class="r">${sg(n.mean,2)}</td><td class="r">${sg(n.med,2)}</td><td class="r">${t.length}</td><td class="r">${sg(bt.mean,2)}</td><td class="r">${sg(bt.med,2)}</td><td class="r">${sg(b.mean,2)}</td><td class="r">${sg(b.med,2)}</td></tr>`};
   const per=`${S.m.map(r=>r.entry).sort()[0]}〜${S.m.map(r=>r.entry).sort().at(-1)}`;
-  $('sgT').innerHTML=`<thead><tr><th>単独運用（シグナル ${per}）</th><th class="r">件数</th><th class="r">平均</th><th class="r">中央値</th><th class="r">勝率</th><th class="r">日経<br>平均</th><th class="r">日経<br>中央値</th><th class="r">うち2008年〜</th><th class="r">2008年〜<br>平均</th><th class="r">2008年〜<br>中央値</th><th class="r">TOPIX<br>平均</th><th class="r">TOPIX<br>中央値</th><th class="r">対TOPIXの差<br>中央値</th></tr></thead><tbody>`+rowS('信用あり',S.m)+rowS('信用なし',S.c)+'</tbody>';
+  $('sgT').innerHTML=`<thead><tr><th>単独運用（シグナル ${per}）</th><th class="r">件数</th><th class="r">平均</th><th class="r">中央値</th><th class="r">勝率</th><th class="r">日経<br>平均</th><th class="r">日経<br>中央値</th><th class="r">うち2008年〜</th><th class="r">2008年〜<br>平均</th><th class="r">2008年〜<br>中央値</th><th class="r">TOPIX<br>平均</th><th class="r">TOPIX<br>中央値</th></tr></thead><tbody>`+rowS('信用あり',S.m)+rowS('信用なし',S.c)+'</tbody>';
   renderList();
   // 例
   $('examples').innerHTML=D.examples[V].map((e,i)=>`<h3>${i+1}. ${esc(D.names[e.code]||e.code)}（${e.code}） ${e.entry} → ${e.exit}（${e.days}営業日）</h3>

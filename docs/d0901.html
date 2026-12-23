@@ -84,7 +84,7 @@ a.code:hover{text-decoration:underline}
     比較対象は<b>指数そのもの（TOPIX / 日経平均 / グロース250、株探の指数終値）</b>です。
     株価・指数とも<b>配当を含まない価格ベースでそろえて</b>あります（株価はYahooの終値で、
     <b>分割・併合だけ遡って調整</b>し配当は調整していません）。9月末の権利落ち日には銘柄も指数も
-    配当ぶん下がるので、「対TOPIX」ではその分が相殺されます。
+    配当ぶん下がるので、TOPIXの騰落率と見比べるときも条件はそろっています。「TOPIX」の列は同じ期間のTOPIXの騰落率です。
   </div>
 
   <div class="cards" id="cards"></div>
@@ -120,7 +120,7 @@ a.code:hover{text-decoration:underline}
         <th class="l" data-k="1">銘柄名</th>
         <th class="l" data-k="2">業種</th>
         <th data-k="3">騰落率</th>
-        <th data-k="7">対TOPIX</th>
+        <th>TOPIX</th>
         <th data-k="5">売日数</th>
         <th data-k="4">margin</th>
         <th data-k="6">売買代金</th>
@@ -179,6 +179,7 @@ function cards(rs) {
 
 function render() {
   const rs = rows();
+  const tp = ((DATA.benchmarks || []).find(b => b.name === "TOPIX") || {}).ret ?? null;   // 差ではなくTOPIXそのもの(本人の指示 2026-12-23)
   const k = SORT.k, sgn = SORT.asc ? 1 : -1;
   rs.sort((a, b) => {
     const x = a[k], y = b[k];
@@ -192,7 +193,7 @@ function render() {
     `<td class="l">${r[1]}${r[8] ? '<span class="tag f">有名</span>' : ""}</td>` +
     `<td class="l">${r[2] || ""}</td>` +
     `<td class="num ${cls(r[3])}">${pct(r[3])}</td>` +
-    `<td class="num ${cls(r[7])}">${pct(r[7])}</td>` +
+    `<td class="num ${cls(tp)}">${pct(tp)}</td>` +
     `<td class="num">${r[5] == null ? "–" : r[5].toFixed(1) + "日"}</td>` +
     `<td class="num">${r[4] == null ? "–" : r[4].toFixed(2)}</td>` +
     `<td class="num">${r[6] == null ? "–" : r[6].toFixed(0)}百万</td></tr>`).join("");
@@ -232,8 +233,8 @@ async function init() {
   document.getElementById("q").oninput = e => { F.q = e.target.value; render(); };
   document.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
     const k = +th.dataset.k;
-    // 騰落率・対TOPIX・margin は「小さい順」から、それ以外は「大きい順」から
-    SORT = SORT.k === k ? { k, asc: !SORT.asc } : { k, asc: k === 3 || k === 7 || k === 4 || k === 0 || k === 1 || k === 2 };
+    // 騰落率・margin は「小さい順」から、それ以外は「大きい順」から
+    SORT = SORT.k === k ? { k, asc: !SORT.asc } : { k, asc: k === 3 || k === 4 || k === 0 || k === 1 || k === 2 };
     render();
   });
   render();

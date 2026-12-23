@@ -92,7 +92,7 @@ def main():
         return med, sum(s) / n
 
     med, avg = stats([r[3] for r in d["stocks"] if r[3] is not None])
-    emed, eavg = stats([r[7] for r in d["stocks"] if r[7] is not None])
+    tpx = next((b["ret"] for b in (d.get("benchmarks") or []) if b["name"] == "TOPIX"), None)   # 差ではなくTOPIXそのもの(本人の指示 2026-12-23)
     # ベンチマークは連動ETF1本の騰落率。単一系列なので中央値/平均の区別は無い
     bench = "　".join(f"{b['name']}連動ETF({b.get('code', '')}) {b['ret']:+.2f}%"
                       for b in (d.get("benchmarks") or []))
@@ -109,8 +109,8 @@ def main():
             "fields": [
                 {"name": f"騰落率（対象{d.get('count')}銘柄）", "inline": True,
                  "value": f"中央値 **{med:+.2f}%**\n平均値 **{avg:+.2f}%**"},
-                {"name": "対TOPIX（超過リターン）", "inline": True,
-                 "value": f"中央値 **{emed:+.2f}%**\n平均値 **{eavg:+.2f}%**"},
+                {"name": "TOPIX（同じ期間）", "inline": True,
+                 "value": "—" if tpx is None else f"**{tpx:+.2f}%**"},
             ],
             "footer": {"text": f"比較対象は連動ETFの騰落率（ETF1本なので中央値/平均の区別なし）"
                                f"　|　{bench}"},

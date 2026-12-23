@@ -85,6 +85,10 @@ def yahoo(sym):
     day = lambda t: datetime.fromtimestamp(int(t) + off, timezone.utc).date().isoformat()
     px = {day(t): c for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"])
           if c and not (t >= reg["start"] and now < reg["end"])}
+    # 日足の最新日だけ終値が空のことがある(2026-12-22 の米国株)。引けていれば meta の値がその日の終値
+    mt, mp = r["meta"].get("regularMarketTime"), r["meta"].get("regularMarketPrice")
+    if mt and mp and not (mt >= reg["start"] and now < reg["end"]):
+        px.setdefault(day(mt), mp)
     return px, [(day(v["date"]), v["numerator"] / v["denominator"]) for v in (r.get("events") or {}).get("splits", {}).values()]
 
 

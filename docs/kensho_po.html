@@ -74,7 +74,7 @@ ul{padding-left:1.3em;margin:6px 0}li{margin:3px 0}
 
 <section>
   <h2><span class="n">01</span>平均すると</h2>
-  <p>各期の騰落率（銘柄の等金額平均）を、期の数で単純平均したもの。「対TOPIX」「対日経」は期ごとの差の平均。「勝った期」は差がプラスだった期の数。<b>TOPIXは2008年1月4日より前の値が無いので、TOPIXとの比較はTOPIXがある期だけ</b>で計算した。銘柄が1つも無かった期は除いた。</p>
+  <p>各期の騰落率（銘柄の等金額平均）を、期の数で単純平均したもの。「TOPIX」「日経平均」は同じ期の騰落率の平均、「対日経」は期ごとの差の平均。「勝った期」は銘柄の平均が指数を上回った期の数。<b>TOPIXは2008年1月4日より前の値が無いので、TOPIXとの比較はTOPIXがある期だけ</b>で計算した。銘柄が1つも無かった期は除いた。</p>
   <div class="scroll"><table id="sumT"></table></div>
   <p class="note">「累積」＝各期を順につないだもの（半年ごとに全部売って、次の時点の銘柄を買い直した場合）。「全銘柄」＝同じ時点で時価総額300億円超の全銘柄の等金額平均（同じ生き残りバイアスを持つ物差し）。銘柄が1つも無かった期（2008年前半・2009年前半）は、平均にも累積にも入れていない（TOPIX・日経もその期を除いて同じ期だけでつないだ）。</p>
 </section>
@@ -107,19 +107,19 @@ let S,P='days';
 function render(){
   const rows=S.patterns[P].rows, done=rows.filter(r=>!r.partial&&r.n>0);
   const groups=[['2001年から（全期間）',r=>true],['2008年から（TOPIXがある期間）',r=>r.tpx!=null],['2023年7月から（業績条件まで判定できている期間）',r=>r.from>='2023-07']];
-  $('sumT').innerHTML='<thead><tr><th>期間</th><th class="r">期の数</th><th class="r">PO銘柄<br>平均</th><th class="r">TOPIX<br>平均</th><th class="r">対TOPIX</th><th class="r">勝った期</th><th class="r">日経平均<br>平均</th><th class="r">対日経</th><th class="r">勝った期</th><th class="r">全銘柄<br>平均</th><th class="r">累積<br>PO銘柄</th><th class="r">累積<br>TOPIX</th><th class="r">累積<br>日経</th></tr></thead><tbody>'+
+  $('sumT').innerHTML='<thead><tr><th>期間</th><th class="r">期の数</th><th class="r">PO銘柄<br>平均</th><th class="r">TOPIX<br>平均</th><th class="r">勝った期</th><th class="r">日経平均<br>平均</th><th class="r">対日経</th><th class="r">勝った期</th><th class="r">全銘柄<br>平均</th><th class="r">累積<br>PO銘柄</th><th class="r">累積<br>TOPIX</th><th class="r">累積<br>日経</th></tr></thead><tbody>'+
     groups.map(([l,f])=>{const g=done.filter(f),t=g.filter(r=>r.tpx!=null);
       const p0=g[0].from,p1=g[g.length-1].to;
       return `<tr><td><b>${l}</b><br><span class="mute num">${p0} → ${p1}</span></td><td class="r">${g.length}${t.length<g.length?'<br><span class="mute">TOPIXは'+t.length+'</span>':''}</td>
       <td class="r">${sg(mean(g.map(r=>r.avg)),2)}</td>
-      <td class="r">${sg(mean(t.map(r=>r.tpx)),2)}</td><td class="r">${sg(mean(t.map(r=>r.avg-r.tpx)),2,'pt')}</td><td class="r">${t.filter(r=>r.avg>r.tpx).length}/${t.length}</td>
+      <td class="r">${sg(mean(t.map(r=>r.tpx)),2)}</td><td class="r">${t.filter(r=>r.avg>r.tpx).length}/${t.length}</td>
       <td class="r">${sg(mean(g.map(r=>r.nk)),2)}</td><td class="r">${sg(mean(g.map(r=>r.avg-r.nk)),2,'pt')}</td><td class="r">${g.filter(r=>r.avg>r.nk).length}/${g.length}</td>
       <td class="r">${sg(mean(g.map(r=>r.univ)),2)}</td>
       <td class="r">${sg(chain(g.map(r=>r.avg)),0)}</td><td class="r">${t.length===g.length?sg(chain(t.map(r=>r.tpx)),0):'<span class="mute">—</span>'}</td><td class="r">${sg(chain(g.map(r=>r.nk)),0)}</td></tr>`}).join('')+'</tbody>';
   const nm=a=>a.map(([c,n,v])=>`${esc(n)}<span class="mute">(${esc(c)})</span> ${sg(v,0)}`).join('<br>');
-  $('rowT').innerHTML='<thead><tr><th>買った日 → 売った日</th><th class="r">銘柄数</th><th class="r">うち業績<br>未判定</th><th class="r">PO銘柄<br>平均</th><th class="r">中央値</th><th class="r">TOPIX</th><th class="r">対TOPIX</th><th class="r">日経平均</th><th class="r">対日経</th><th class="r">全銘柄</th><th class="r">TOPIXに<br>勝った銘柄</th><th>上位3</th><th>下位3</th></tr></thead><tbody>'+
+  $('rowT').innerHTML='<thead><tr><th>買った日 → 売った日</th><th class="r">銘柄数</th><th class="r">うち業績<br>未判定</th><th class="r">PO銘柄<br>平均</th><th class="r">中央値</th><th class="r">TOPIX</th><th class="r">日経平均</th><th class="r">対日経</th><th class="r">全銘柄</th><th class="r">TOPIXに<br>勝った銘柄</th><th>上位3</th><th>下位3</th></tr></thead><tbody>'+
     rows.map(r=>`<tr${r.partial?' style="opacity:.6"':''}><td class="num" style="white-space:nowrap">${r.from} → ${r.to}${r.partial?'<br><span class="mute">途中経過</span>':''}</td><td class="r">${r.n}</td><td class="r mute">${r.unj||'—'}</td>
-      <td class="r">${sg(r.avg)}</td><td class="r">${sg(r.med)}</td><td class="r">${sg(r.tpx)}</td><td class="r">${r.avg==null||r.tpx==null?'<span class="mute">—</span>':sg(r.avg-r.tpx,1,'pt')}</td>
+      <td class="r">${sg(r.avg)}</td><td class="r">${sg(r.med)}</td><td class="r">${sg(r.tpx)}</td>
       <td class="r">${sg(r.nk)}</td><td class="r">${r.avg==null?'<span class="mute">—</span>':sg(r.avg-r.nk,1,'pt')}</td><td class="r">${sg(r.univ)}</td><td class="r">${r.win_tpx==null?'—':r.win_tpx+'%'}</td>
       <td style="font-size:12px;white-space:nowrap">${nm(r.top)}</td><td style="font-size:12px;white-space:nowrap">${nm(r.bot)}</td></tr>`).join('')+'</tbody>';
 }
