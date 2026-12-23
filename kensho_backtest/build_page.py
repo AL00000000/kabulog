@@ -9,6 +9,22 @@ D = json.load(open(B/'tab_data.json'))
 css = re.search(r'<style>(.*?)</style>', open(B.parent/'docs'/'kensho_stoploss.html', encoding='utf-8').read(), re.S).group(1)
 css = css.split('/* ---- 持ち続けとの比で塗り分け')[0] + css[css.find('/* ---- 表：左端'):] if '/* ---- 表：左端' in css else css
 rows = D['rows']
+TL = json.load(open(B/'timeline.json'))   # timeline.py：2010〜2026年の通しで、いつ何を持っていたか
+def md(d): return d[:7].replace('-', '/')
+def tl_c(key):
+    h = f'<details class="more"><summary>いつ何を持っていたか（2010〜2026年の通し）</summary><p class="tl-n">個別株を持っていた日は全体の{TL[key]["share_days"]}%。それ以外の日はTOPIXを100%持っていた。下は個別株を持っていた期間ごとの中身。「割合」は総資産に対する割合で、100%を超えた分は信用。</p><ol class="tl">'
+    for e in TL[key]['eps']:
+        span = md(e['a']) if md(e['a']) == md(e['b']) else f'{md(e["a"])}〜{md(e["b"])}'
+        h += (f'<li><b>{span}</b>（{e["days"]}営業日）<br>個別株 平均{e["avg"]}%（最大{e["mx"]}%）・TOPIX 平均{e["tpx"]}%<br>'
+              f'買った銘柄{e["n"]}（うち利益{e["win"]}、平均{e["ret"]:+.0f}%）：{"、".join(e["names"])}など<br>'
+              f'この間の資産 {e["navchg"]:+.0f}%（TOPIX {e["tchg"]:+.0f}%）</li>')
+    return h + '</ol></details>'
+def tl_a():
+    h = '<details class="more"><summary>いつ何を持っていたか（2010〜2026年の通し）</summary><p class="tl-n">年ごとの、個別株の割合の平均（総資産に対する%、100%を超えた分は信用）と、平均して多く持っていた4銘柄（カッコ内はその年の平均の割合）。残りは現金（借入）。TOPIXは持たない。</p><ol class="tl">'
+    for r in TL['A1']:
+        h += (f'<li><b>{r["y"]}年</b>：個別株 平均{r["avg"]}%（{r["mn"]}〜{r["mx"]}%）・約{r["n"]}銘柄・資産 {r["ret"]:+.0f}%<br>'
+              + '、'.join(f'{n}（{w}%）' for n, w in r['top']) + '</li>')
+    return h + '</ol></details>'
 def pct(x): return f'{x*100:+.0f}%'
 def pt(x):
     v = x*100; cls = 'pos' if v > 0.5 else ('neg' if v < -0.5 else '')
@@ -70,6 +86,10 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 .plan .more>summary::after{{content:" ▸"}} .plan .more[open]>summary::after{{content:" ▾"}}
 .plan .more ul{{margin:6px 0 0 1.1em;padding:0;font-size:12.5px;color:var(--ink-2);line-height:1.7}}
 .plan .more li{{margin:4px 0}}
+.plan .tl-n{{font-size:12px;color:var(--ink-3);margin:6px 0 4px;line-height:1.6}}
+.plan ol.tl{{list-style:none;margin:4px 0 0;padding:0}}
+.plan ol.tl li{{border-top:1px dashed var(--line);padding:6px 0;font-size:12px;line-height:1.65;color:var(--ink-2)}}
+.plan ol.tl b{{color:var(--ink)}}
 @media (max-width:620px){{.plans{{grid-template-columns:1fr 1fr;gap:8px}} .plan-pad{{display:none}} .plan{{padding:10px 10px}} .plan .pt{{font-size:13px}} .plan .pd,.plan .more ul{{font-size:12px}}}}
 .plan .pd{{font-size:12.5px;color:var(--ink-2);line-height:1.7}}
 .fold{{flex:1 1 100%}}
@@ -124,7 +144,8 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <li><b>TOPIXの割合</b>：毎日の終値で、TOPIXを「総資産の100% − 個別株の時価」にそろえる（個別株が100%を超えたらTOPIXは0%）。</li>
 <li><b>上限とお金</b>：個別株とTOPIXの合計は総資産の<b>130%</b>まで（買うときに確かめる）。100%を超えた分は信用で、金利は年2.8%を毎日かける。手数料0、配当なし。</li>
 <li><b>売り</b>：TOPIXが高値から<b>−10%以内</b>（高値の90%以上）に戻った日の終値で、個別株を<b>全部</b>売る。−15%〜−10%の間は、持っている株はそのままで、新しくは買わない。銘柄ごとの利確・損切り・期限はない。</li>
-</ul></details></div>
+</ul></details>
+{tl_c("C2")}</div>
 <div class="plan" style="--c:var(--s3)"><div class="pn">C-1</div><div class="pt">急落したら優良株の押し目を買い、銘柄ごとに利益が出たら売る</div>
 <div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。買値から+30%か、250営業日たったら、その銘柄を売ってTOPIXへ。</div>
 <details class="more"><summary>詳しいルール</summary><ul>
@@ -136,7 +157,8 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <li><b>TOPIXの割合</b>：毎日の終値で、TOPIXを「総資産の100% − 個別株の時価」にそろえる（個別株が100%を超えたらTOPIXは0%）。</li>
 <li><b>上限とお金</b>：個別株とTOPIXの合計は総資産の<b>130%</b>まで（買うときに確かめる）。100%を超えた分は信用で、金利は年2.8%を毎日かける。手数料0、配当なし。</li>
 <li><b>売り</b>：銘柄ごとに、終値が買値の<b>+30%以上</b>になった日、または買ってから<b>250営業日</b>たった日の終値で全部売る。損切りはない。売ったお金はその日のうちにTOPIXへ。</li>
-</ul></details></div>
+</ul></details>
+{tl_c("C1")}</div>
 <div class="plan" style="--c:var(--s2)"><div class="pn">A-1</div><div class="pt">上場来高値を更新した大型株を、少しずつ買い増して持ち続ける</div>
 <div class="pd">上場来高値を更新した日に総資産の1%を買い、更新するたびに1%ずつ買い増す。TOPIXが200日線の下の日は買わない。売りは高値から−50%まで待つ。</div>
 <details class="more"><summary>詳しいルール</summary><ul>
@@ -147,7 +169,8 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <li><b>相場が弱い日</b> <span class="badge i">AIが足した</span>：TOPIXの終値が200営業日の平均より下の日は、新しく買わない（持っている株はそのまま）。</li>
 <li><b>売り</b> <span class="badge i">AIが変えた</span>：持っている間の終値の最高値から<b>−50%</b>を割った日に1/3を売り、次に割った日に残りの半分、3回目で全部売る。途中で高値を更新したら数え直す。本人の元のルール（抜けた水準を割ったら1/3ずつ）より、ずっと遅い。</li>
 <li><b>TOPIXは持たない</b>：個別株を持っていないお金は現金のまま。</li>
-</ul></details></div>
+</ul></details>
+{tl_a()}</div>
 <div class="plan-pad" aria-hidden="true"></div>
 </div>
 <p class="small" style="margin-top:6px">pt＝戦略の騰落率（％）−TOPIXの騰落率（％）。詳しくは下の「※「+○pt」の読み方」を押すと開く。</p>
