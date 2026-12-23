@@ -58,7 +58,7 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
   <label class="cap"><input type="checkbox" id="noest"> 比率がAI推定の銘柄を外す</label>
   <span id="upd">読み込み中…</span>
 </div>
-<div class="sc"><table><thead><tr><th class="n">テーマ</th><th>前日比</th><th id="ph"></th><th>対TOPIX</th><th class="o">銘柄数</th><th class="o n" id="th3"></th><th class="o">推移</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="sc"><table><thead><tr><th class="n">テーマ</th><th>前日比</th><th id="ph"></th><th>TOPIX</th><th class="o">銘柄数</th><th class="o n" id="th3"></th><th class="o">推移</th></tr></thead><tbody id="tb"></tbody></table></div>
 <section id="det"></section>
 <details><summary>指数の決め方</summary>
 <b>単純平均</b>：会社の規模もテーマの比率も見ず、全銘柄を同じ重みで平均します。指数の前日比は、構成銘柄の前日比の平均そのものです。銘柄が少ないテーマは、1社の急騰急落で大きく動きます。<br>
@@ -149,10 +149,10 @@ details{margin:20px 0 0;font-size:13px;color:var(--mute);line-height:1.8}summary
     $('tb').replaceChildren(...rows.map(({ t, c, r }) => {
       const tr = el('tr'); tr.setAttribute('aria-selected', t.id === S.id);
       const n = el('td', 'n'), b = el('button', 'nm', t.n); n.append(b); if (t.by === 'c') n.append(el('span', 'tag', 'AI提案'));
-      const d1 = chg(c.idx, N - 2), ex = r == null ? null : r - tp;
+      const d1 = chg(c.idx, N - 2);
       const top = c.w.map((w, k) => [w, k]).filter((x) => x[0] > 0).sort((x, y) => y[0] - x[0]);
       const sp = el('td', 'sp o'); sp.append(spark(c.idx.slice(ic)));
-      tr.append(n, el('td', cls(d1), pct(d1)), el('td', 'big ' + cls(r), pct(r)), el('td', cls(ex), ex == null ? '—' : pct(ex).replace('%', 'pt')), el('td', 'o', top.length), el('td', 'o n g', (S.mode === 'eq' ? top.map(([, k]) => [chg(P[c.ms[k][0]], N - 2), k]).filter((x) => x[0]).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).slice(0, 3).map(([v, k]) => D.stocks[c.ms[k][0]].n + ' ' + pct(v)) : top.slice(0, 3).map(([w, k]) => D.stocks[c.ms[k][0]].n + ' ' + Math.round(w * 100) + '%')).join('、')), sp);
+      tr.append(n, el('td', cls(d1), pct(d1)), el('td', 'big ' + cls(r), pct(r)), el('td', cls(tp), pct(tp)), el('td', 'o', top.length), el('td', 'o n g', (S.mode === 'eq' ? top.map(([, k]) => [chg(P[c.ms[k][0]], N - 2), k]).filter((x) => x[0]).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).slice(0, 3).map(([v, k]) => D.stocks[c.ms[k][0]].n + ' ' + pct(v)) : top.slice(0, 3).map(([w, k]) => D.stocks[c.ms[k][0]].n + ' ' + Math.round(w * 100) + '%')).join('、')), sp);
       tr.onclick = () => { S.id = t.id; draw(); $('det').querySelector('h2').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
       return tr;
     }), (() => { const tr = el('tr'); tr.style.cursor = 'default'; const d1 = chg(D.topix, N - 2); const sp = el('td', 'sp o'); sp.append(spark(D.topix.slice(ic))); tr.append(el('td', 'n', 'TOPIX'), el('td', cls(d1), pct(d1)), el('td', 'big ' + cls(tp), pct(tp)), el('td'), el('td', 'o'), el('td', 'o'), sp); return tr; })());
