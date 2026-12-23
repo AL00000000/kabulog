@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "items": [
     {
       "name": "トグルHD",
@@ -656,6 +656,22 @@
       "source_note": "本人の指示（2026-12-22・「ニットク追加　日東紡績のとなり」）。「となり」は日東紡の右と解釈（左は堀場製作所）。",
       "recorded_at": "2026-12-22",
       "checked_at": "2026-12-22",
+      "listed_from": "",
+      "listing_source_url": ""
+    },
+    {
+      "name": "インテグラル",
+      "code": "5842",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "株探で インテグラル・グループ（インテグラル）【5842】東証グロースと確認。",
+      "next_check": "",
+      "source_url": "https://kabutan.jp/stock/?code=5842",
+      "source_note": "本人の指示（2026-12-23・「インテグラルグループを注目株に追加。」）。位置の指定なし→itemsの末尾に追加（AIが決めた）。",
+      "recorded_at": "2026-12-23",
+      "checked_at": "2026-12-23",
       "listed_from": "",
       "listing_source_url": ""
     }
