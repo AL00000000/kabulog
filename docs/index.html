@@ -51,6 +51,21 @@ header.site h1 .dot { color: var(--accent); }
 #tabHits button small { flex: none; color: var(--muted); font-size: .74rem; font-weight: 400; }
 #tabHits button:hover, #tabHits button.on { background: var(--panel2); box-shadow: inset 0 0 0 1px var(--accent); }
 .navFoot { display: flex; padding-top: 4px; }
+/* 更新順(recent.js・本人の依頼 2026-12-23) */
+.navRecent { display: none; }
+.tabs.recent > :not(.navRecent) { display: none !important; }
+.tabs.recent > .navRecent { display: block; }
+#recentBtn { flex: none; }
+.nrHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.nrChips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.nrChips .barBtn { min-height: 32px; font-size: .78rem; }
+#recentList button { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: baseline; gap: 10px; width: 100%; min-height: 42px; padding: 8px 12px; font: inherit; font-size: .95rem; font-weight: 600;
+  text-align: left; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+#recentList button:hover, #recentList button.on { background: var(--panel2); box-shadow: inset 0 0 0 1px var(--accent); }
+#recentList .nrDate { color: var(--muted); font-size: .8rem; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#recentList small { color: var(--muted); font-size: .74rem; font-weight: 400; text-align: right; }
+.nrSep { margin: 14px 2px 4px; color: var(--muted); font-size: .8rem; }
+@media (max-width: 720px) { #recentList button { grid-template-columns: 6.2em 1fr; } #recentList small { grid-column: 2; text-align: left; } }
 #navShade { position: fixed; inset: 0; z-index: 39; background: rgba(4,8,18,.6); }
 body.land #navShade { display: none; }
 body:not(.notes) :is(.embed-note, .athlegend, .subnav-note, .expl) { display: none; }
@@ -451,6 +466,7 @@ body.land #view-period td.name { max-width: 110px; }
     <h1>株ログ<span class="dot">.</span></h1>
     <button type="button" class="barBtn" id="navBtn" aria-expanded="false" aria-controls="tabNav" title="タブの一覧を開く"><span id="navCur"></span><span aria-hidden="true">▾</span></button>
     <button type="button" class="barBtn" id="searchBtn" title="タブを検索（/ キーでも開く）" aria-label="タブを検索"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>検索</span></button>
+    <button type="button" class="barBtn" id="recentBtn" aria-pressed="false" title="タブを更新の新しい順に並べて見る">更新順</button>
     <button type="button" class="barBtn" id="newChip" title="更新のあったタブを見る" hidden></button>
     <button type="button" class="barBtn" id="noteBtn" aria-pressed="false" title="このタブの説明文を出す・隠す">説明</button>
     <button type="button" class="landBtn" id="barLand" data-land="bottomup" aria-label="横画面で見る" hidden>⤢<span> 横画面</span></button>
@@ -6000,5 +6016,6 @@ window.addEventListener('message', function (e) {
 });
 </script>
 <script src="./tabsearch.js?v=20261221b"></script>
+<script src="./recent.js?v=20261223a"></script>
 </body>
 </html>
