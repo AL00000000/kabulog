@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """バックテスト試行錯誤（A案・B案・C案）のまとめページを作る。
+C-2（2026-12-23追加）は c2_export.py の結果を tab_data.json の rows（c2・c2_t・c2_mdd）・curve.C2・c2w に入れたもの。
 tab_data.json は export_tab.py 相当の計算結果（起点ごとの成績と、2010年からの週次の資産推移）。"""
 import json, re
 from pathlib import Path
@@ -20,9 +21,10 @@ def table(key, tkey, mdd):
 def summary(key, tkey):
     x = [r[key]-r[tkey] for r in rows]
     return sum(x)/len(x)*100, sum(v > 0 for v in x), min(x)*100
-sa, sc, sb = summary('a','a_t'), summary('c','t'), summary('b','b_t')
+sa, sc, sb, s2 = summary('a','a_t'), summary('c','t'), summary('b','b_t'), summary('c2','c2_t')
 cur = D['curve']
-last = {k: cur[k][-1] for k in ['A1','C1','B','TOPIX','N225']}
+last = {k: cur[k][-1] for k in ['A1','C1','C2','B','TOPIX','N225']}
+d21 = sum((r['c2']-r['c'])*100 for r in rows)/len(rows)
 
 html = f'''<!doctype html>
 <html lang="ja" data-theme="dark">
@@ -35,8 +37,17 @@ html = f'''<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>{css}
 td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
-:root{{--s1:#257de0;--s2:#f47230;--ctx:#8a8f98}}
-:root[data-theme="dark"]{{--s1:#338ced;--s2:#e76624;--ctx:#7787a5}}
+:root{{--s1:#257de0;--s2:#f47230;--s3:#00b894;--ctx:#8a8f98}}
+:root[data-theme="dark"]{{--s1:#338ced;--s2:#e76624;--s3:#00a888;--ctx:#7787a5}}
+.chart svg{{touch-action:pan-y}}
+.chart .hd{{cursor:ew-resize}} .chart .hd:focus{{outline:none}} .chart .hd:focus-visible .knob{{stroke:var(--ink);stroke-width:2}}
+.range{{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:10px 14px;margin:10px 0 4px}}
+.range .rh{{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;font-size:13px;color:var(--ink-2)}}
+.range .rh b{{color:var(--ink);font-family:"IBM Plex Mono",monospace}}
+.range button{{font:inherit;font-size:12px;color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:3px;padding:2px 10px;cursor:pointer}}
+.range button:hover{{color:var(--ink);border-color:var(--brass)}}
+.range table{{margin-top:6px}} .range td:first-child,.range th:first-child{{min-width:90px}}
+.range i{{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}}
 .chart{{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px 8px 6px;margin:18px 0}}
 .chart svg{{display:block;width:100%;height:auto}}
 .chart .grid line{{stroke:var(--line-soft);stroke-width:1}}
@@ -56,10 +67,10 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <h1>バックテスト試行錯誤</h1>
 <p class="sub">TOPIXと日経平均にはっきり勝つ売買ルールを、A案（上場来高値の買い上がり）・B案（強い業種を持つ）・C案（優良株の逆張り）から試行錯誤した。そのうち<b>2010〜2025年の16起点で平均してTOPIXに勝ったもの</b>をまとめた。売買手数料0・信用の買方金利年2.8%（SBI）で計算。</p>
 <div class="cards">
- <div class="card" style="--c:var(--s1)"><div class="lbl">C-1 急落時だけ優良株の押し目を買う<br>16起点の平均（対TOPIX）</div><div class="big">+{sc[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {sc[1]}/16・最悪 {sc[2]:+.0f}pt</div></div>
+ <div class="card" style="--c:var(--s1)"><div class="lbl">C-2 急落で個別株へ、戻ったら全部TOPIXへ<br>16起点の平均（対TOPIX）</div><div class="big">+{s2[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {s2[1]}/16・最悪 {s2[2]:+.0f}pt</div></div>
+ <div class="card" style="--c:var(--s3)"><div class="lbl">C-1 急落時だけ優良株の押し目を買う<br>16起点の平均（対TOPIX）</div><div class="big">+{sc[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {sc[1]}/16・最悪 {sc[2]:+.0f}pt</div></div>
  <div class="card" style="--c:var(--s2)"><div class="lbl">A-1 上場来高値の大型株を買い増す<br>16起点の平均（対TOPIX）</div><div class="big">+{sa[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {sa[1]}/16・最悪 {sa[2]:+.0f}pt</div></div>
- <div class="card"><div class="lbl">A-1を3割・C-1を7割<br>16起点の平均（対TOPIX）</div><div class="big">+{sb[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {sb[1]}/16・最悪 {sb[2]:+.0f}pt</div></div>
- <div class="card" style="--c:var(--brass)"><div class="lbl">2010年1月から通しで持った場合<br>C-1 ／ TOPIX ／ 日経平均</div><div class="big">{(last["C1"]-1)*100:+.0f}<span style="font-size:16px">%</span></div><div class="foot">TOPIX {(last["TOPIX"]-1)*100:+.0f}% ・日経 {(last["N225"]-1)*100:+.0f}%</div></div>
+ <div class="card" style="--c:var(--brass)"><div class="lbl">2010年1月から通しで持った場合<br>C-2 ／ TOPIX ／ 日経平均</div><div class="big">{(last["C2"]-1)*100:+.0f}<span style="font-size:16px">%</span></div><div class="foot">C-1 {(last["C1"]-1)*100:+.0f}% ・TOPIX {(last["TOPIX"]-1)*100:+.0f}% ・日経 {(last["N225"]-1)*100:+.0f}%</div></div>
 </div>
 </header>
 
@@ -76,14 +87,33 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 
 <section>
 <h2><span class="n">01</span>2010年から通しで持った場合</h2>
-<p class="lead">週末ごとの資産（2010年1月=1）。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。</p>
+<p class="lead">週末ごとの資産（2010年1月=1）。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）を左右に動かすと</b>、その期間の倍率が下の表に出る（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
-<div class="keys"><span><i style="background:var(--s1)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:var(--ctx)"></i>TOPIX</span><span><i style="background:var(--ctx);opacity:.55;border-top:1px dashed var(--ctx);height:0"></i>日経平均（点線）</span></div>
-<p class="small">年末の値：C-1 {last["C1"]:.2f}倍、A-1 {last["A1"]:.2f}倍、A-1を3割・C-1を7割 {last["B"]:.2f}倍、TOPIX {last["TOPIX"]:.2f}倍、日経平均 {last["N225"]:.2f}倍。</p>
+<div class="range" id="range"></div>
+<div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:var(--ctx)"></i>TOPIX</span><span><i style="background:var(--ctx);opacity:.55;border-top:1px dashed var(--ctx);height:0"></i>日経平均（点線）</span></div>
+<p class="small">年末の値：C-2 {last["C2"]:.2f}倍、C-1 {last["C1"]:.2f}倍、A-1 {last["A1"]:.2f}倍、A-1を3割・C-1を7割 {last["B"]:.2f}倍、TOPIX {last["TOPIX"]:.2f}倍、日経平均 {last["N225"]:.2f}倍。</p>
 </section>
 
 <section>
-<h2><span class="n">02</span>C-1：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
+<h2><span class="n">02</span>C-2：急落で個別株へ入れ替え、TOPIXが戻ったら全部TOPIXへ戻す</h2>
+<blockquote class="req">本人の言葉（原文ママ）：「売りについて、買い値から 30% 上がるという条件を外し、250営業日経ったら売るという条件も外したいです」「新しい買いが入ってきたときに、古いものから順に売っていくっていうルールで、一旦試してみてほしい」</blockquote>
+<div class="rule"><ul>
+<li><strong>普段・買い</strong>：C-1（03）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
+<li><strong>売り</strong>：TOPIXが250日高値から<b>−10%以内に戻った日</b>に、個別株を<b>全部</b>終値で売ってTOPIXに戻す。<span class="badge i">AIが試した</span>戻りの基準は0%・−5%・−10%で、−10%が一番良かった（0%：平均+19.1pt、−5%：+19.3pt）。</li>
+</ul></div>
+{table('c2','c2_t','c2_mdd')}
+<ul class="small">
+<li>C-1との差は16起点の平均で{d21:+.1f}pt。2010年からの通しは{(last["C2"]-1)*100:+.0f}%（C-1 {(last["C1"]-1)*100:+.0f}%、TOPIX {(last["TOPIX"]-1)*100:+.0f}%）。</li>
+<li>個別株を持つのは急落の最中だけで、持っていた日は全体の17%（平均の個別株の割合は22%）。C-1に大きく勝ったのは、下げが長かった起点（2012年+29pt、2019年+23pt、2018年+15pt）。2024年8月・2025年4月のようにすぐ戻った急落では、ほとんど持たないうちに全部売るので、2024年・2025年の起点はC-1に4〜7pt負けた。</li>
+<li>本人の案「新しい買いが来たら古いものから順に売る」だけにすると、最初の急落で買った株を持ち続けてTOPIXに戻らず、通しは+135〜+355%に落ちた（全期間の88%の日でTOPIXが0%）。ほかに試した売り：銘柄が買った日の250日高値に戻ったら売る（平均+18.9pt、通し+496%）、買ってからTOPIXに20pt負けたら売る（+22.8pt、最悪−21pt、通し+614%）。</li>
+</ul>
+<h3>総資産に対するTOPIXと個別株の割合（毎日）</h3>
+<div class="chart" id="wchart"><div class="tip" id="wtip"></div></div>
+<div class="keys"><span><i style="background:var(--s1);height:10px;width:12px"></i>TOPIX</span><span><i style="background:var(--s2);height:10px;width:12px"></i>個別株</span><span><i style="background:var(--brass)"></i>下の段：TOPIXの250日高値からの下落率（点線が−15%で買い始め、−10%で全部売り）</span></div>
+</section>
+
+<section>
+<h2><span class="n">03</span>C-1：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「優良株の逆張りみたいな方針でC案の試行錯誤もして」</blockquote>
 <div class="rule"><ul>
 <li><strong>普段</strong>：TOPIXを100%持つ。</li>
@@ -103,7 +133,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">03</span>A-1：上場来高値の大型株を1%ずつ買い増す</h2>
+<h2><span class="n">04</span>A-1：上場来高値の大型株を1%ずつ買い増す</h2>
 <blockquote class="req">本人の元のルール（要約）：上場来高値を更新した日に1%買い、更新が続く限り毎日1%ずつ買い増す。直近の上場来高値の水準を割ったら1/3ずつ売る。レバレッジは130%まで。</blockquote>
 <div class="rule"><ul>
 <li><strong>買う銘柄</strong>：ザラ場の高値が上場来高値を超えた銘柄（本人の指定）。<span class="badge i">AIが足した</span>20日平均の売買代金50億円以上、上場から60営業日以上。</li>
@@ -121,14 +151,14 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">04</span>A-1とC-1を組み合わせる</h2>
+<h2><span class="n">05</span>A-1とC-1を組み合わせる</h2>
 <p class="lead">毎月、A-1を3割・C-1を7割に戻す形で、16起点の平均+{sb[0]:.1f}pt（{sb[1]}/16勝、最悪{sb[2]:+.0f}pt）。半々だと+16.0pt（13/16勝、最悪−19pt）、A-1を7割にすると+14.8pt（10/16勝）。A-1が負けた2018年・2021年の起点をC-1が補うが、C-1だけ（最悪−5pt）より安定はしない。</p>
 {table('b','b_t','b_mdd')}
-<p class="small">この表のA-1は起点の日から測っている（02・03の表とは測り始めが違う）。</p>
+<p class="small">この表のA-1は起点の日から測っている（03・04の表とは測り始めが違う）。</p>
 </section>
 
 <section>
-<h2><span class="n">05</span>小さいが安定して効いたもの（TOPIXの比率を上げ下げする形）</h2>
+<h2><span class="n">06</span>小さいが安定して効いたもの（TOPIXの比率を上げ下げする形）</h2>
 <div class="scroll"><table><thead><tr><th>ルール</th><th>16起点の平均（対TOPIX）</th><th>勝ち</th><th>最悪</th></tr></thead><tbody>
 <tr><td>TOPIXが250日高値から−15%以上なら130%、25日線を上回ったら100%に戻す</td><td class="n pos">+4.2</td><td class="n">15/16</td><td class="n">−0.4</td></tr>
 <tr><td>株メモ「暴落時のリバウンドが3日続いたらイケイケで買う」：TOPIXが−10%下げた後に3日続伸したら20日間130%</td><td class="n pos">+3.7</td><td class="n">13/16</td><td class="n"></td></tr>
@@ -137,7 +167,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">06</span>効かなかったもの</h2>
+<h2><span class="n">07</span>効かなかったもの</h2>
 <ul>
 <li><strong>B案（強い業種を持つ）</strong>：33業種の騰落率上位を月1回入れ替える形。2021〜25年の起点では勝ったが、2010〜19年の起点ではほぼ全形で負けた。200日線・100日線・120日騰落率で現金にする条件を足しても直らなかった。</li>
 <li><strong>株メモ「ジワ下げのときは買わない」「全面安の日は逃げる」「方向感のないボラ相場はポジションを落とす」</strong>：TOPIXの比率の上げ下げとして試して−1.5〜+1.4pt。</li>
@@ -153,29 +183,80 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </div>
 <script>
 const C={json.dumps(cur)};
+const WD={json.dumps(D['c2w'])};
 (function(){{
-  const box=document.getElementById('chart'), tip=document.getElementById('tip');
+  const box=document.getElementById('chart'), tip=document.getElementById('tip'), rg=document.getElementById('range');
   const W=900,H=380,L=52,R=74,T=12,Bm=28;
-  const n=C.d.length, keys=[['C1','var(--s1)','C-1',''],['A1','var(--s2)','A-1',''],['TOPIX','var(--ctx)','TOPIX',''],['N225','var(--ctx)','日経','4 4']];
+  const n=C.d.length, keys=[['C2','var(--s1)','C-2',''],['C1','var(--s3)','C-1',''],['A1','var(--s2)','A-1',''],['TOPIX','var(--ctx)','TOPIX',''],['N225','var(--ctx)','日経','4 4']];
   let mx=0,mn=1e9; keys.forEach(k=>C[k[0]].forEach(v=>{{if(v>0){{mx=Math.max(mx,v);mn=Math.min(mn,v)}}}}));
   const lmin=Math.log(Math.min(mn,0.8)), lmax=Math.log(mx*1.05);
   const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-Bm)*(1-(Math.log(v)-lmin)/(lmax-lmin));
   let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="2010年からの資産の推移"><g class="grid ax">`;
-  [0.8,1,2,4,8,12].forEach(v=>{{if(Math.log(v)<lmin||Math.log(v)>lmax)return;s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y(v)}}" y2="${{y(v)}}"/><text x="${{L-8}}" y="${{y(v)+4}}" text-anchor="end">${{v}}倍</text>`}});
+  [0.8,1,2,4,8,16].forEach(v=>{{if(Math.log(v)<lmin||Math.log(v)>lmax)return;s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y(v)}}" y2="${{y(v)}}"/><text x="${{L-8}}" y="${{y(v)+4}}" text-anchor="end">${{v}}倍</text>`}});
   let py=null; C.d.forEach((d,i)=>{{const yr=d.slice(0,4); if(yr!==py&&(+yr)%2===0){{s+=`<text x="${{x(i)}}" y="${{H-8}}" text-anchor="middle">${{yr}}</text>`}} py=yr}});
   s+='</g>';
   keys.slice().reverse().forEach(k=>{{const p=C[k[0]].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
     s+=`<path d="${{p}}" fill="none" stroke="${{k[1]}}" stroke-width="2" stroke-dasharray="${{k[3]}}" stroke-linejoin="round" opacity="${{k[3]?0.75:1}}"/>`}});
   const ends=keys.map(k=>[k,y(C[k[0]][n-1])]).sort((a,b)=>a[1]-b[1]); for(let i=1;i<ends.length;i++) if(ends[i][1]-ends[i-1][1]<14) ends[i][1]=ends[i-1][1]+14;
   ends.forEach(([k,yy])=>{{s+=`<text class="lab" x="${{W-R+6}}" y="${{yy+4}}">${{k[2]}}</text>`}});
-  s+=`<line id="cx" y1="${{T}}" y2="${{H-Bm}}" stroke="var(--ink-3)" stroke-width="1" visibility="hidden"/><rect x="${{L}}" y="${{T}}" width="${{W-L-R}}" height="${{H-T-Bm}}" fill="transparent" id="hit"/></svg>`;
+  // 期間の外側を暗くする帯と、動かせる2本のバー
+  s+=`<rect id="shL" y="${{T}}" height="${{H-T-Bm}}" fill="var(--bg)" opacity=".6" pointer-events="none"/><rect id="shR" y="${{T}}" height="${{H-T-Bm}}" fill="var(--bg)" opacity=".6" pointer-events="none"/>`;
+  s+=`<line id="cx" y1="${{T}}" y2="${{H-Bm}}" stroke="var(--ink-3)" stroke-width="1" visibility="hidden"/><rect x="${{L}}" y="${{T}}" width="${{W-L-R}}" height="${{H-T-Bm}}" fill="transparent" id="hit"/>`;
+  ['a','b'].forEach(k=>{{s+=`<g class="hd" id="hd_${{k}}" tabindex="0" role="slider" aria-label="${{k==='a'?'期間の始め':'期間の終わり'}}"><rect x="-14" y="${{T}}" width="28" height="${{H-T-Bm}}" fill="transparent"/><line y1="${{T}}" y2="${{H-Bm}}" stroke="var(--brass)" stroke-width="2"/><rect class="knob" x="-7" y="${{T+(H-T-Bm)/2-16}}" width="14" height="32" rx="4" fill="var(--brass)" stroke="var(--surface)" stroke-width="2"/><text y="${{H-Bm+14}}" text-anchor="middle" style="fill:var(--brass);font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600"></text></g>`}});
+  s+='</svg>';
   box.insertAdjacentHTML('afterbegin',s);
   const svg=box.querySelector('svg'), cx=svg.querySelector('#cx');
-  function mv(ev){{const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)*W/r.width; let i=Math.round((px-L)/(W-L-R)*(n-1)); i=Math.max(0,Math.min(n-1,i));
+  const idxAt=ev=>{{const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)*W/r.width; return Math.max(0,Math.min(n-1,Math.round((px-L)/(W-L-R)*(n-1))))}};
+  let ia=0, ib=n-1, drag=null;
+  const yrs=(i,j)=>(Date.parse(C.d[j])-Date.parse(C.d[i]))/(365.25*864e5);
+  function paint(){{
+    [['a',ia],['b',ib]].forEach(([k,i])=>{{const g=svg.querySelector('#hd_'+k); g.setAttribute('transform',`translate(${{x(i)}},0)`); g.querySelector('text').textContent=C.d[i].slice(0,7).replace('-','/'); g.setAttribute('aria-valuetext',C.d[i])}});
+    const sl=svg.querySelector('#shL'), sr=svg.querySelector('#shR');
+    sl.setAttribute('x',L); sl.setAttribute('width',Math.max(0,x(ia)-L)); sr.setAttribute('x',x(ib)); sr.setAttribute('width',Math.max(0,W-R-x(ib)));
+    const yy=yrs(ia,ib), t=C.TOPIX[ib]/C.TOPIX[ia];
+    let h=`<div class="rh"><span>期間 <b>${{C.d[ia]}}</b> → <b>${{C.d[ib]}}</b>（${{yy.toFixed(1)}}年）</span><button type="button" id="rgAll">全期間に戻す</button></div>`;
+    h+='<div class="scroll"><table><thead><tr><th>戦略</th><th>倍率</th><th>騰落率</th><th>年率</th><th>TOPIXとの差（pt）</th></tr></thead><tbody>';
+    keys.forEach(k=>{{const m=C[k[0]][ib]/C[k[0]][ia], ann=yy>0.05?(Math.pow(m,1/yy)-1)*100:NaN, dif=(m-t)*100;
+      h+=`<tr><td><i style="background:${{k[1]}}"></i>${{k[2]}}</td><td class="n">${{m.toFixed(2)}}倍</td><td class="n">${{((m-1)*100).toFixed(0)}}%</td><td class="n">${{isNaN(ann)?'—':ann.toFixed(1)+'%'}}</td><td class="n ${{k[0]==='TOPIX'?'':(dif>0.5?'pos':dif<-0.5?'neg':'')}}">${{k[0]==='TOPIX'?'—':(dif>=0?'+':'')+dif.toFixed(0)}}</td></tr>`}});
+    rg.innerHTML=h+'</tbody></table></div>';
+    rg.querySelector('#rgAll').onclick=()=>{{ia=0;ib=n-1;paint()}};
+  }}
+  ['a','b'].forEach(k=>{{const g=svg.querySelector('#hd_'+k);
+    g.addEventListener('pointerdown',ev=>{{drag=k; g.setPointerCapture(ev.pointerId); ev.preventDefault(); tip.style.display='none'; cx.setAttribute('visibility','hidden')}});
+    g.addEventListener('pointermove',ev=>{{if(drag!==k)return; const i=idxAt(ev); if(k==='a') ia=Math.min(i,ib-1); else ib=Math.max(i,ia+1); paint()}});
+    g.addEventListener('pointerup',()=>{{drag=null}}); g.addEventListener('pointercancel',()=>{{drag=null}});
+    g.addEventListener('keydown',ev=>{{const st=ev.shiftKey?52:4; let d=ev.key==='ArrowLeft'?-st:ev.key==='ArrowRight'?st:0; if(!d)return; ev.preventDefault();
+      if(k==='a') ia=Math.max(0,Math.min(ia+d,ib-1)); else ib=Math.min(n-1,Math.max(ib+d,ia+1)); paint()}});
+  }});
+  const hit=svg.querySelector('#hit');
+  hit.addEventListener('pointermove',ev=>{{if(drag)return; const i=idxAt(ev);
     cx.setAttribute('x1',x(i)); cx.setAttribute('x2',x(i)); cx.setAttribute('visibility','visible');
     tip.innerHTML='<b>'+C.d[i]+'</b><br>'+keys.map(k=>`<i style="background:${{k[1]}}"></i>${{k[2]}} ${{C[k[0]][i].toFixed(2)}}倍`).join('<br>');
-    tip.style.display='block'; const bx=box.getBoundingClientRect(); let lx=ev.clientX-bx.left+14; if(lx>bx.width-150) lx-=170; tip.style.left=lx+'px'; tip.style.top='18px';}}
-  svg.addEventListener('pointermove',mv); svg.addEventListener('pointerleave',()=>{{tip.style.display='none';cx.setAttribute('visibility','hidden')}});
+    tip.style.display='block'; const bx=box.getBoundingClientRect(); let lx=ev.clientX-bx.left+14; if(lx>bx.width-150) lx-=170; tip.style.left=lx+'px'; tip.style.top='18px';}});
+  hit.addEventListener('pointerleave',()=>{{tip.style.display='none';cx.setAttribute('visibility','hidden')}});
+  paint();
+}})();
+(function(){{
+  const box=document.getElementById('wchart'), tip=document.getElementById('wtip'), D=WD, n=D.d.length;
+  const W=900,L=48,R=14,H=420,T1=10,H1=260,G=24,H2=96,B=24;
+  const x=i=>L+(W-L-R)*i/(n-1), y1=v=>T1+H1*(1-v/1.4), y2=v=>T1+H1+G+H2*(-v/0.30);
+  let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="C-2のTOPIXと個別株の割合"><g class="grid ax">`;
+  [0,0.5,1,1.3].forEach(v=>{{s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y1(v)}}" y2="${{y1(v)}}"/><text x="${{L-6}}" y="${{y1(v)+4}}" text-anchor="end">${{Math.round(v*100)}}%</text>`}});
+  [0,-0.10,-0.15,-0.3].forEach(v=>{{s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y2(v)}}" y2="${{y2(v)}}" ${{(v===-0.15||v===-0.10)?'stroke-dasharray="4 4" style="stroke:var(--brass);opacity:.6"':''}}/><text x="${{L-6}}" y="${{y2(v)+4}}" text-anchor="end">${{Math.round(v*100)}}%</text>`}});
+  let py=null; D.d.forEach((d,i)=>{{const yr=d.slice(0,4); if(yr!==py){{if(+yr%2===0)s+=`<text x="${{x(i)}}" y="${{H-6}}" text-anchor="middle">${{yr}}</text>`; py=yr}}}});
+  s+='</g>';
+  const top=D.topix.map((v,i)=>v+D.stock[i]);
+  const area=(lo,hi)=>'M'+hi.map((v,i)=>x(i).toFixed(1)+' '+y1(v).toFixed(1)).join('L')+'L'+lo.map((v,i)=>x(n-1-i).toFixed(1)+' '+y1(lo[n-1-i]).toFixed(1)).join('L')+'Z';
+  s+=`<path d="${{area(D.topix.map(()=>0),D.topix)}}" fill="var(--s1)" opacity=".85"/><path d="${{area(D.topix,top)}}" fill="var(--s2)" opacity=".9"/>`;
+  s+=`<path d="M${{D.dd.map((v,i)=>x(i).toFixed(1)+' '+y2(v==null?0:Math.max(v,-0.3)).toFixed(1)).join('L')}}" fill="none" stroke="var(--brass)" stroke-width="1.5"/>`;
+  s+=`<line id="wcx" y1="${{T1}}" y2="${{H-B}}" stroke="var(--ink-3)" visibility="hidden"/><rect x="${{L}}" y="${{T1}}" width="${{W-L-R}}" height="${{H-T1-B}}" fill="transparent"/></svg>`;
+  box.insertAdjacentHTML('afterbegin',s);
+  const svg=box.querySelector('svg'), cx=svg.querySelector('#wcx');
+  svg.addEventListener('pointermove',e=>{{const r=svg.getBoundingClientRect(); let i=Math.round(((e.clientX-r.left)*W/r.width-L)/(W-L-R)*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    cx.setAttribute('x1',x(i)); cx.setAttribute('x2',x(i)); cx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${{D.d[i]}}</b><br><i style="background:var(--s1)"></i>TOPIX ${{(D.topix[i]*100).toFixed(0)}}%<br><i style="background:var(--s2)"></i>個別株 ${{(D.stock[i]*100).toFixed(0)}}%<br><i style="background:var(--brass)"></i>TOPIXの高値から ${{D.dd[i]==null?'—':(D.dd[i]*100).toFixed(1)+'%'}}`;
+    tip.style.display='block'; const b=box.getBoundingClientRect(); let lx=e.clientX-b.left+14; if(lx>b.width-170) lx-=190; tip.style.left=lx+'px'; tip.style.top='14px'}});
+  svg.addEventListener('pointerleave',()=>{{tip.style.display='none'; cx.setAttribute('visibility','hidden')}});
 }})();
 </script>
 </body>

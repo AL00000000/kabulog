@@ -42,11 +42,14 @@ def entry(kind='ma25', d=0.10):
 
 
 def run(start, end, sig, unit=0.05, cap=1.30, exit_kind='ma25', tp=0.10, max_hold=60, stop=None,
-        rate=0.028, cost=0.0, regime=None, allow_add=False, base=False, base_cap=1.0):
+        rate=0.028, cost=0.0, regime=None, allow_add=False, base=False, base_cap=1.0, fifo=False, protect=0, x=0.0):
     ti = cal.get_indexer(cal[(cal >= start) & (cal <= end)])
     Cv = Cf.values; Craw = C.values; Sv = sig.values; Tv = turn20.values
     M25 = MA[25].values
     Tp = TPX.values
+    Hv = HI250.values
+    TDD = (TPX / TPX.rolling(250, min_periods=200).max() - 1).values
+    STOCKW.clear()
     cash = 1.0; pos = {}; tq = 0.0  # j -> [shares, entry_px, entry_t, cost]
     navs = []; gr = []; trades = []
     for t in ti:
@@ -66,6 +69,13 @@ def run(start, end, sig, unit=0.05, cap=1.30, exit_kind='ma25', tp=0.10, max_hol
                 out = True
             if exit_kind == 'tp' and r >= tp:
                 out = True
+            # C-2用（本人の依頼 2026-12-23）
+            if exit_kind == 'tpxrec' and TDD[t] >= -x:              # TOPIXが250日高値から-x以内に戻ったら全部売る
+                out = True
+            if exit_kind == 'hi' and px[j] >= Hv[et, j] * (1 - x):    # 買った日の250日高値の(1-x)まで戻ったら売る
+                out = True
+            if exit_kind == 'rel' and (px[j] / ep) - (Tp[t] / Tp[et]) <= -x:   # 買ってからTOPIXにxポイント負けたら売る
+                out = True
             if t - et >= max_hold:
                 out = True
             if stop is not None and r <= -stop:
@@ -80,6 +90,16 @@ def run(start, end, sig, unit=0.05, cap=1.30, exit_kind='ma25', tp=0.10, max_hol
             cand = []
         cand = sorted([j for j in cand if (j not in pos or allow_add)], key=lambda j: -Tv[t, j])
         for j in cand:
+            if fifo and cap * nav - mv < unit * nav:
+                # 枠が足りなければ、古く買ったものから売って空ける（protect営業日以内に買ったものは売らない）
+                for k in sorted(pos, key=lambda k: pos[k][2]):
+                    if cap * nav - mv >= unit * nav - 1e-12:
+                        break
+                    if k == j or np.isnan(Craw[t, k]) or t - pos[k][2] < protect:
+                        continue
+                    q, ep, et, cb = pos.pop(k)
+                    cash += q * px[k] * (1 - cost); mv -= q * px[k]
+                    trades.append((stocks[k], cal[et], cal[t], q * px[k] * (1 - cost) / cb - 1))
             amt = min(unit * nav, cap * nav - mv)
             if amt <= 0:
                 break
@@ -89,12 +109,16 @@ def run(start, end, sig, unit=0.05, cap=1.30, exit_kind='ma25', tp=0.10, max_hol
                 pos[j] = [amt / px[j], px[j], t, amt * (1 + cost)]
             cash -= amt * (1 + cost); mv += amt
         mv = sum(v[0] * px[j] for j, v in pos.items()); nav = cash + mv
+        STOCKW.append(mv / nav if nav > 0 else np.nan)
         if base:
             b = max(0.0, base_cap * nav - mv)
             tq = b / Tp[t]; cash -= b; mv += b
         navs.append(nav); gr.append(mv / nav)
     idx = cal[ti]
     return pd.Series(navs, idx), pd.Series(gr, idx), trades
+
+
+STOCKW = []
 
 
 def measure_from_start(nav, gross):
