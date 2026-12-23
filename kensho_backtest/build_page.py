@@ -112,7 +112,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 
 <section>
 <h2><span class="n">02</span>2010年から通しで持った場合</h2>
-<p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置までの騰落率を、グラフの右端と下の表に出す。表は騰落率の高い順に並び、順位が変わると行が動いて入れ替わる。縦の目盛りも、2本のバーの間に合わせて変わる（キーボードでは、バーを選んで←→キー）。</p>
+<p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置までの騰落率を、グラフの右端と下の表に出す。表は騰落率の高い順に並び、順位が変わると行が動いて入れ替わる。縦の目盛りも、2本のバーの間に合わせて変わるグラフのどこを押しても、近い方のバーがそこへ動く（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 <div class="range" id="range"></div>
 <div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:var(--ctx)"></i>TOPIX</span><span><i style="background:var(--ctx);opacity:.55;border-top:1px dashed var(--ctx);height:0"></i>日経平均（点線）</span></div>
@@ -277,7 +277,12 @@ const WD={json.dumps(D['c2w'])};
       if(k==='a') ia=Math.max(0,Math.min(ia+d,ib-1)); else ib=Math.min(n-1,Math.max(ib+d,ia+1)); paint()}});
   }});
   const hit=svg.querySelector('#hit');
-  hit.addEventListener('pointermove',ev=>{{if(drag)return; const i=idxAt(ev);
+  // グラフのどこを押しても、近い方のバーがそこへ来て、そのまま動かせる（スマホでつかみやすく）
+  hit.addEventListener('pointerdown',ev=>{{const i=idxAt(ev); drag=Math.abs(i-ia)<=Math.abs(i-ib)?'a':'b';
+    hit.setPointerCapture(ev.pointerId); ev.preventDefault(); tip.style.display='none'; cx.setAttribute('visibility','hidden');
+    if(drag==='a') ia=Math.min(i,ib-1); else ib=Math.max(i,ia+1); later()}});
+  hit.addEventListener('pointerup',()=>{{drag=null}}); hit.addEventListener('pointercancel',()=>{{drag=null}});
+  hit.addEventListener('pointermove',ev=>{{if(drag){{const i=idxAt(ev); if(drag==='a') ia=Math.min(i,ib-1); else ib=Math.max(i,ia+1); later(); return}} const i=idxAt(ev);
     cx.setAttribute('x1',x(i)); cx.setAttribute('x2',x(i)); cx.setAttribute('visibility','visible');
     tip.innerHTML='<b>'+C.d[i]+'</b>（'+C.d[ia]+'＝1倍）<br>'+keys.map(k=>`<i style="background:${{k[1]}}"></i>${{k[2]}} ${{v(k[0],i).toFixed(2)}}倍`).join('<br>');
     tip.style.display='block'; const bx=box.getBoundingClientRect(); let lx=ev.clientX-bx.left+14; if(lx>bx.width-190) lx-=210; tip.style.left=lx+'px'; tip.style.top='18px';}});
