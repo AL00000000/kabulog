@@ -67,3 +67,6 @@ cache_theme/
 
 # 日経の構成比ファイル(n225_semi.py)。配布元の著作物なので公開しない
 nk_weights/
+
+# NISA最速日の検証(kensho_nisa)の株価・信用残。再取得可能なので追跡しない
+kensho_nisa/data/
