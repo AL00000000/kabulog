@@ -59,6 +59,15 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 .range table{{margin-top:6px}} .range td:first-child,.range th:first-child{{min-width:90px}}
 .range i{{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}}
 .rk{{font-size:13px;font-variant-numeric:tabular-nums}}
+.folds{{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}}
+.fold{{flex:1 1 100%}}
+.fold>summary{{display:inline-block;cursor:pointer;list-style:none;font-size:13px;color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:5px 12px;background:var(--surface)}}
+.fold>summary::-webkit-details-marker{{display:none}}
+.fold>summary::after{{content:" ▸";color:var(--brass)}}
+.fold[open]>summary::after{{content:" ▾"}}
+.fold>summary:hover{{color:var(--ink);border-color:var(--brass)}}
+.fold>summary:focus-visible{{outline:2px solid var(--brass);outline-offset:2px}}
+.fold[open]>.rule{{margin-top:8px}}
 .rk .rkh,.rk .rkr{{display:grid;grid-template-columns:3.2em minmax(5em,1.4fr) 1fr 1fr 1.3fr;align-items:center;gap:8px;padding:0 10px}}
 .rk .rkh{{font-size:11.5px;color:var(--ink-3);border-bottom:1px solid var(--line);padding-bottom:6px}}
 .rk .rkh span:nth-child(n+3),.rk .rkr span:nth-child(n+3){{text-align:right}}
@@ -91,11 +100,11 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
  <div class="card" style="--c:var(--s2)"><div class="lbl">A-1 上場来高値の大型株を買い増す<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+{sa[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {sa[1]}/16・最悪 {sa[2]:+.0f}pt</div></div>
  <div class="card" style="--c:var(--brass)"><div class="lbl">2010年1月から通しで持った場合<br>C-2 ／ TOPIX ／ 日経平均</div><div class="big">{(last["C2"]-1)*100:+.0f}<span style="font-size:16px">%</span></div><div class="foot">C-1 {(last["C1"]-1)*100:+.0f}% ・TOPIX {(last["TOPIX"]-1)*100:+.0f}% ・日経 {(last["N225"]-1)*100:+.0f}%</div></div>
 </div>
-<p class="small" style="margin-top:6px">pt＝戦略の騰落率（％）−TOPIXの騰落率（％）。詳しくは「00」。</p>
+<p class="small" style="margin-top:6px">pt＝戦略の騰落率（％）−TOPIXの騰落率（％）。詳しくは下の「※「+○pt」の読み方」を押すと開く。</p>
 </header>
 
-<section>
-<h2><span class="n">00</span>「+○pt」の読み方</h2>
+<div class="folds">
+<details class="fold"><summary>※「+○pt」の読み方</summary>
 <div class="rule"><ul>
 <li><strong>pt（ポイント）は、騰落率の％どうしの引き算</strong>。戦略の騰落率（％）から、同じ期間のTOPIXの騰落率（％）を引いた差。</li>
 <li><strong>例（C-2の2012年起点）</strong>：2012年1月の最初の営業日から2年間で、C-2は{ex_s*100:+.0f}%、同じ2年間のTOPIXは{ex_t*100:+.0f}%。差は {ex_s*100:.0f} − {ex_t*100:.0f} = <b>{(ex_s-ex_t)*100:+.0f}pt</b>。100万円で始めたなら、C-2は{(1+ex_s)*100:.0f}万円、TOPIXは{(1+ex_t)*100:.0f}万円になり、差の{(ex_s-ex_t)*100:.0f}万円が{(ex_s-ex_t)*100:.0f}ptにあたる（始めた金額に対する差）。</li>
@@ -103,23 +112,22 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <li><strong>年率ではない</strong>：起点ごとの数字は<b>2年間まるごと</b>の騰落率の差。1年あたりではない。</li>
 <li><strong>カードの「16起点の平均（対TOPIX）」</strong>：2010〜2025年の各年の初めから2年ずつ、16回分の「対TOPIX（pt）」を足して16で割ったもの。たとえば「+{s2[0]:.1f}pt」は、<b>2年持つと、TOPIXを持つより平均で始めた金額の{s2[0]:.1f}%ぶん多く増えた</b>という意味。</li>
 <li><strong>「勝ち ○/16」</strong>は対TOPIXがプラスだった起点の数、<strong>「最悪」</strong>は16起点のうち一番負けた起点の対TOPIX（pt）。<strong>「最大の下落」</strong>は、その2年の途中で資産が一番高かった時から一番下がった割合（％）。</li>
-<li><strong>A-1だけ測り始めが違う</strong>：A-1の表（06）は、株の比率が初めて70%以上になった日から2年後までを測り、TOPIXも同じ日からの騰落率で比べている（本人の指定）。</li>
+<li><strong>A-1だけ測り始めが違う</strong>：A-1の表（04）は、株の比率が初めて70%以上になった日から2年後までを測り、TOPIXも同じ日からの騰落率で比べている（本人の指定）。</li>
 </ul></div>
-</section>
-
-<section>
-<h2><span class="n">01</span>測り方</h2>
-<ul>
+</details>
+<details class="fold"><summary>※ 測り方（データ・起点・コスト）</summary>
+<div class="rule"><ul>
 <li><strong>データ</strong>：Yahooの日足（東証の約3,900銘柄、分割調整済み）。<b>上場廃止した銘柄は入っていない</b>（結果は良く出る方向にずれる）。配当は入れていない。</li>
 <li><strong>起点</strong>：2010〜2025年の各年の最初の営業日から2年間（2025年起点は2026-12-22まで）。2010年代の10起点と2020年代の6起点の両方で勝つかを見た。</li>
 <li><strong>コスト</strong>：売買手数料0、信用の買方金利は年2.8%を、総資産の100%を超えて持っている分にかける（本人の指示）。</li>
 <li><strong>比べる相手</strong>：TOPIXは1306（ETF）の終値。「TOPIXを1.3倍で持つだけ」（金利込み）でも16起点の平均+2.2pt・9/16勝になるなので、これを大きく上回るかで判定した。</li>
 <li><strong>約定</strong>：合図の出た日の終値で売買（B案は翌日の寄り）。</li>
 </ul>
-</section>
+</div></details>
+</div>
 
 <section>
-<h2><span class="n">02</span>2010年から通しで持った場合</h2>
+<h2><span class="n">00</span>2010年から通しで持った場合</h2>
 <p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置までの騰落率を、グラフの右端と下の表に出す。表は騰落率の高い順に並び、順位が変わると行が動いて入れ替わる。縦の目盛りも、2本のバーの間に合わせて変わるグラフのどこを押しても、近い方のバーがそこへ動く（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 <div class="range" id="range"></div>
@@ -128,10 +136,10 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">03</span>C-2：急落で個別株へ入れ替え、TOPIXが戻ったら全部TOPIXへ戻す</h2>
+<h2><span class="n">01</span>C-2：急落で個別株へ入れ替え、TOPIXが戻ったら全部TOPIXへ戻す</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「売りについて、買い値から 30% 上がるという条件を外し、250営業日経ったら売るという条件も外したいです」「新しい買いが入ってきたときに、古いものから順に売っていくっていうルールで、一旦試してみてほしい」</blockquote>
 <div class="rule"><ul>
-<li><strong>普段・買い</strong>：C-1（05）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
+<li><strong>普段・買い</strong>：C-1（03）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
 <li><strong>売り</strong>：TOPIXが250日高値から<b>−10%以内に戻った日</b>に、個別株を<b>全部</b>終値で売ってTOPIXに戻す。<span class="badge i">AIが試した</span>戻りの基準は0%・−5%・−10%で、−10%が一番良かった（0%：平均+19.1pt、−5%：+19.3pt）。</li>
 </ul></div>
 {table('c2','c2_t','c2_mdd')}
@@ -146,7 +154,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">04</span>レバレッジを150%・200%にした場合と、追証の確認</h2>
+<h2><span class="n">02</span>レバレッジを150%・200%にした場合と、追証の確認</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「C1、C2 のレバー 150% とレバー 200% を作ってみてください。また、それに対して維持率の計算とか、お衣装になってないかっていうのも、できれば確認しといて。」（「お衣装」は追証のこと）</blockquote>
 <div class="rule"><ul>
 <li><strong>変えたところ</strong>：株とTOPIXの合計の上限を130%から<b>150%・200%</b>にした。普段のTOPIXは100%のままで、急落のときに個別株を上限まで買う。下の4行は、普段のTOPIXも150%・200%で持つ形。</li>
@@ -166,7 +174,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">05</span>C-1：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
+<h2><span class="n">03</span>C-1：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「優良株の逆張りみたいな方針でC案の試行錯誤もして」</blockquote>
 <div class="rule"><ul>
 <li><strong>普段</strong>：TOPIXを100%持つ。</li>
@@ -186,7 +194,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">06</span>A-1：上場来高値の大型株を1%ずつ買い増す</h2>
+<h2><span class="n">04</span>A-1：上場来高値の大型株を1%ずつ買い増す</h2>
 <blockquote class="req">本人の元のルール（要約）：上場来高値を更新した日に1%買い、更新が続く限り毎日1%ずつ買い増す。直近の上場来高値の水準を割ったら1/3ずつ売る。レバレッジは130%まで。</blockquote>
 <div class="rule"><ul>
 <li><strong>買う銘柄</strong>：ザラ場の高値が上場来高値を超えた銘柄（本人の指定）。<span class="badge i">AIが足した</span>20日平均の売買代金50億円以上、上場から60営業日以上。</li>
@@ -204,14 +212,14 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">07</span>A-1とC-1を組み合わせる</h2>
+<h2><span class="n">05</span>A-1とC-1を組み合わせる</h2>
 <p class="lead">毎月、A-1を3割・C-1を7割に戻す形で、16起点の平均+{sb[0]:.1f}pt（{sb[1]}/16勝、最悪{sb[2]:+.0f}pt）。半々だと+16.0pt（13/16勝、最悪−19pt）、A-1を7割にすると+14.8pt（10/16勝）。A-1が負けた2018年・2021年の起点をC-1が補うが、C-1だけ（最悪−5pt）より安定はしない。</p>
 {table('b','b_t','b_mdd')}
-<p class="small">この表のA-1は起点の日から測っている（05・06の表とは測り始めが違う）。</p>
+<p class="small">この表のA-1は起点の日から測っている（03・04の表とは測り始めが違う）。</p>
 </section>
 
 <section>
-<h2><span class="n">08</span>小さいが安定して効いたもの（TOPIXの比率を上げ下げする形）</h2>
+<h2><span class="n">06</span>小さいが安定して効いたもの（TOPIXの比率を上げ下げする形）</h2>
 <div class="scroll"><table><thead><tr><th>ルール</th><th>16起点の平均（対TOPIX）</th><th>勝ち</th><th>最悪</th></tr></thead><tbody>
 <tr><td>TOPIXが250日高値から−15%以上なら130%、25日線を上回ったら100%に戻す</td><td class="n pos">+4.2</td><td class="n">15/16</td><td class="n">−0.4</td></tr>
 <tr><td>株メモ「暴落時のリバウンドが3日続いたらイケイケで買う」：TOPIXが−10%下げた後に3日続伸したら20日間130%</td><td class="n pos">+3.7</td><td class="n">13/16</td><td class="n"></td></tr>
@@ -220,7 +228,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">09</span>効かなかったもの</h2>
+<h2><span class="n">07</span>効かなかったもの</h2>
 <ul>
 <li><strong>B案（強い業種を持つ）</strong>：33業種の騰落率上位を月1回入れ替える形。2021〜25年の起点では勝ったが、2010〜19年の起点ではほぼ全形で負けた。200日線・100日線・120日騰落率で現金にする条件を足しても直らなかった。</li>
 <li><strong>株メモ「ジワ下げのときは買わない」「全面安の日は逃げる」「方向感のないボラ相場はポジションを落とす」</strong>：TOPIXの比率の上げ下げとして試して−1.5〜+1.4pt。</li>
