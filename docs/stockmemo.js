@@ -31,6 +31,8 @@
   let lockups = {};                       // IPOのロックアップ(build_lockup.py)。期限の31日前〜期限日に「!」を付ける
   const GAP_URL = new URL("data_athgap/gap.json", scriptSrc).href;
   let gaps = {};                          // 上場来高値との差(build_ath_gap.py)。銘柄名を金色・銀色に光らせる
+  const PAGES_URL = new URL("data_memo/pages.json", scriptSrc).href;
+  let pages = {};                         // 銘柄ごとの個別ページ(data_memo/pages.json)。メモ画面にリンクを出し、●を赤にする
   let repo = { lists: {}, stocks: {} };   // memos.json の中身
   let loaded = false;
   const listeners = [];
@@ -47,6 +49,7 @@
   }
   function get(code) { return stocks()[code] || null; }
   function hasMemo(code) {
+    if ((pages[code] || []).length) return true;
     const s = get(code);
     return !!(s && ((s.notes && s.notes.length) || s.list || (s.reason && s.reason.trim()) || (s.doc && s.doc.trim())));
   }
@@ -449,6 +452,8 @@ a.smemo-klink:hover{opacity:.75}
 #smemo-modal .box{background:#111d2c;color:#e2ebf5;border:1px solid #2c3c50;width:min(640px,100%);border-radius:10px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;line-height:1.6}
 #smemo-modal h3{margin:0 0 6px;font-size:17px}
 #smemo-modal .sub{color:#888;font-size:12px}
+#smemo-modal .pages{margin:8px 0;padding:6px 10px;border:1px solid #2c3c50;border-radius:8px;font-size:14px;line-height:1.7}
+#smemo-modal .pages a{color:#ffca89;font-weight:bold}
 #smemo-modal .lists{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0}
 #smemo-modal .note{border-left:3px solid #e5484d;padding:4px 8px;margin:8px 0;background:rgba(127,127,127,.07);border-radius:0 6px 6px 0;white-space:pre-wrap;word-break:break-all}
 #smemo-modal .note .meta{color:#888;font-size:12px;display:flex;gap:8px;align-items:center}
@@ -504,6 +509,9 @@ a.smemo-klink:hover{opacity:.75}
       '<button class="x" title="閉じる">×</button>' +
       "<h3>" + esc(name) + ' <span class="sub">' + esc(cur.code) + "</span></h3>" +
       '<div class="sub"><a href="' + stockUrl(cur.code) + '" target="_blank" rel="noopener">株探で開く ↗</a></div>' +
+      ((pages[cur.code] || []).length ? '<div class="pages">' + pages[cur.code].map(pg =>
+        '<a href="' + esc(new URL(pg.url, PAGES_URL.replace(/data_memo\/pages\.json$/, "")).href) + '" target="_blank" rel="noopener">📄 ' + esc(pg.title) + ' ↗</a>' +
+        (pg.date ? ' <span class="sub">' + esc(pg.date) + "</span>" : "")).join("<br>") + "</div>" : "") +
       '<div class="lists">' + ["", "avoid", "buy"].map(k =>
         '<label><input type="radio" name="smemo-list" value="' + k + '"' + ((s.list || "") === k ? " checked" : "") + "> " + LIST_LABEL[k] + "</label>").join("") + "</div>" +
       '<div class="reasonbox"' + (s.list === "buy" ? "" : " hidden") + '><div class="sub">買う理由</div><textarea class="reason" placeholder="不誠実さをしのぐ買う理由">' + esc(s.reason || "") + "</textarea></div>" +
@@ -583,6 +591,8 @@ a.smemo-klink:hover{opacity:.75}
       const a = document.getElementById("athAsof");
       if (a) a.textContent = "（" + j.updated + " の終値時点・金" + j.gold + "／銀" + j.silver + "銘柄）";
     }).catch(() => {});
-  const start = () => { attach(document); load(); loadLocks(); loadGaps(); };
+  const loadPages = () => fetch(PAGES_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null).then(j => { if (j && j.stocks) { pages = j.stocks; for (const d of docs) refreshDots(d); } }).catch(() => {});
+  const start = () => { attach(document); load(); loadLocks(); loadGaps(); loadPages(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
