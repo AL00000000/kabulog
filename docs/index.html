@@ -57,6 +57,8 @@ header.site h1 .dot { color: var(--accent); }
 .tabs.recent > .navRecent { display: block; }
 #recentBtn { flex: none; }
 .nrHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.nrMode { display: flex; gap: 6px; }
+.nrMode .barBtn[aria-pressed="true"] { color: #04121a; background: var(--accent); border-color: var(--accent); }
 .nrChips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .nrChips .barBtn { min-height: 32px; font-size: .78rem; }
 #recentList button { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: baseline; gap: 10px; width: 100%; min-height: 42px; padding: 8px 12px; font: inherit; font-size: .95rem; font-weight: 600;
@@ -466,7 +468,7 @@ body.land #view-period td.name { max-width: 110px; }
     <h1>株ログ<span class="dot">.</span></h1>
     <button type="button" class="barBtn" id="navBtn" aria-expanded="false" aria-controls="tabNav" title="タブの一覧を開く"><span id="navCur"></span><span aria-hidden="true">▾</span></button>
     <button type="button" class="barBtn" id="searchBtn" title="タブを検索（/ キーでも開く）" aria-label="タブを検索"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>検索</span></button>
-    <button type="button" class="barBtn" id="recentBtn" aria-pressed="false" title="タブを更新の新しい順に並べて見る">更新順</button>
+    <button type="button" class="barBtn" id="recentBtn" aria-pressed="false" title="タブを新しい順に並べて見る（更新順・作成順）">新しい順</button>
     <button type="button" class="barBtn" id="newChip" title="更新のあったタブを見る" hidden></button>
     <button type="button" class="barBtn" id="noteBtn" aria-pressed="false" title="このタブの説明文を出す・隠す">説明</button>
     <button type="button" class="landBtn" id="barLand" data-land="bottomup" aria-label="横画面で見る" hidden>⤢<span> 横画面</span></button>
@@ -6016,6 +6018,6 @@ window.addEventListener('message', function (e) {
 });
 </script>
 <script src="./tabsearch.js?v=20261221b"></script>
-<script src="./recent.js?v=20261223a"></script>
+<script src="./recent.js?v=20261223b"></script>
 </body>
 </html>
