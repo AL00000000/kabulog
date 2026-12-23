@@ -138,6 +138,15 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 .range button:hover{color:var(--ink);border-color:var(--brass)}
 .range table{margin-top:6px} .range td:first-child,.range th:first-child{min-width:90px}
 .range i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.rk{font-size:13px;font-variant-numeric:tabular-nums}
+.rk .rkh,.rk .rkr{display:grid;grid-template-columns:3.2em minmax(5em,1.4fr) 1fr 1fr 1.3fr;align-items:center;gap:8px;padding:0 10px}
+.rk .rkh{font-size:11.5px;color:var(--ink-3);border-bottom:1px solid var(--line);padding-bottom:6px}
+.rk .rkh span:nth-child(n+3),.rk .rkr span:nth-child(n+3){text-align:right}
+.rk .rkb{position:relative}
+.rk .rkr{position:absolute;left:0;right:0;top:0;height:34px;border-bottom:1px solid var(--line);transition:transform .35s ease}
+.rk .rkn{color:var(--ink-3);font-family:"IBM Plex Mono",monospace}
+.rk .pos{color:var(--pos,#338ced)} .rk .neg{color:var(--neg,#e5484d)}
+@media (prefers-reduced-motion:reduce){.rk .rkr{transition:none}}
 .chart{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px 8px 6px;margin:18px 0}
 .chart svg{display:block;width:100%;height:auto}
 .chart .grid line{stroke:var(--line-soft);stroke-width:1}
@@ -191,7 +200,7 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 
 <section>
 <h2><span class="n">02</span>2010年から通しで持った場合</h2>
-<p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置で何倍になったかを、グラフの右端と下の表に出す。縦の目盛りも、2本のバーの間に合わせて変わる（キーボードでは、バーを選んで←→キー）。</p>
+<p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置までの騰落率を、グラフの右端と下の表に出す。表は騰落率の高い順に並び、順位が変わると行が動いて入れ替わる。縦の目盛りも、2本のバーの間に合わせて変わる（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 <div class="range" id="range"></div>
 <div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:var(--ctx)"></i>TOPIX</span><span><i style="background:var(--ctx);opacity:.55;border-top:1px dashed var(--ctx);height:0"></i>日経平均（点線）</span></div>
@@ -320,7 +329,7 @@ const WD={"d": ["2010-01-04", "2010-01-05", "2010-01-06", "2010-01-07", "2010-01
       h+=`<path d="${p}" fill="none" stroke="${k[1]}" stroke-width="2" stroke-dasharray="${k[3]}" stroke-linejoin="round" opacity="${k[3]?0.75:1}"/>`});
     svg.querySelector('#lines').innerHTML=h;
     const ends=keys.map(k=>[k,y(v(k[0],ib))]).sort((a,b)=>a[1]-b[1]); for(let i=1;i<ends.length;i++) if(ends[i][1]-ends[i-1][1]<14) ends[i][1]=ends[i-1][1]+14;
-    svg.querySelector('#labs').innerHTML=ends.map(([k,yy])=>`<text class="lab" x="${W-R+6}" y="${yy+4}">${k[2]} ${v(k[0],ib).toFixed(2)}倍</text>`).join('');
+    svg.querySelector('#labs').innerHTML=ends.map(([k,yy])=>`<text class="lab" x="${W-R+6}" y="${yy+4}">${k[2]} ${((v(k[0],ib)-1)*100>=0?'+':'')+((v(k[0],ib)-1)*100).toFixed(0)}%</text>`).join('');
   }
   function paint(){
     drawLines();
@@ -328,12 +337,24 @@ const WD={"d": ["2010-01-04", "2010-01-05", "2010-01-06", "2010-01-07", "2010-01
     const sl=svg.querySelector('#shL'), sr=svg.querySelector('#shR');
     sl.setAttribute('x',L); sl.setAttribute('width',Math.max(0,x(ia)-L)); sr.setAttribute('x',x(ib)); sr.setAttribute('width',Math.max(0,W-R-x(ib)));
     const yy=yrs(ia,ib), t=C.TOPIX[ib]/C.TOPIX[ia];
-    let h=`<div class="rh"><span>左のバー <b>${C.d[ia]}</b> を1倍として、右のバー <b>${C.d[ib]}</b> で何倍か（${yy.toFixed(1)}年）</span><button type="button" id="rgAll">全期間に戻す</button></div>`;
-    h+='<p class="small" style="margin:4px 0 0">「TOPIXとの差」は、この期間の騰落率（％）からTOPIXの騰落率（％）を引いたもの（年率ではない）。</p><div class="scroll"><table><thead><tr><th>戦略</th><th>倍率</th><th>騰落率</th><th>年率</th><th>TOPIXとの差（pt）<br><span style="font-weight:400">騰落率−TOPIXの騰落率</span></th></tr></thead><tbody>';
-    keys.forEach(k=>{const m=C[k[0]][ib]/C[k[0]][ia], ann=yy>0.05?(Math.pow(m,1/yy)-1)*100:NaN, dif=(m-t)*100;
-      h+=`<tr><td><i style="background:${k[1]}"></i>${k[2]}</td><td class="n">${m.toFixed(2)}倍</td><td class="n">${((m-1)*100).toFixed(0)}%</td><td class="n">${isNaN(ann)?'—':ann.toFixed(1)+'%'}</td><td class="n ${k[0]==='TOPIX'?'':(dif>0.5?'pos':dif<-0.5?'neg':'')}">${k[0]==='TOPIX'?'—':(dif>=0?'+':'')+dif.toFixed(0)}</td></tr>`});
-    rg.innerHTML=h+'</tbody></table></div>';
-    rg.querySelector('#rgAll').onclick=()=>{ia=0;ib=n-1;paint()};
+    if(!rg.dataset.built){
+      let h=`<div class="rh"><span id="rgTxt"></span><button type="button" id="rgAll">全期間に戻す</button></div>`;
+      h+='<p class="small" style="margin:4px 0 6px">騰落率の高い順に並ぶ。バーを動かして順位が変わると、行が動いて入れ替わる。「TOPIXとの差」は、この期間の騰落率（％）からTOPIXの騰落率（％）を引いたもの（年率ではない）。</p>';
+      h+='<div class="rk"><div class="rkh"><span>順位</span><span>戦略</span><span>騰落率</span><span>年率</span><span>TOPIXとの差（pt）</span></div><div class="rkb" style="height:'+(keys.length*34)+'px">';
+      keys.forEach(k=>{h+=`<div class="rkr" data-k="${k[0]}"><span class="rkn"></span><span><i style="background:${k[1]}"></i>${k[2]}</span><span class="n rr"></span><span class="n ra"></span><span class="n rd"></span></div>`});
+      rg.innerHTML=h+'</div></div>'; rg.dataset.built=1;
+      rg.querySelector('#rgAll').onclick=()=>{ia=0;ib=n-1;paint()};
+    }
+    rg.querySelector('#rgTxt').innerHTML=`左のバー <b>${C.d[ia]}</b> を0%として、右のバー <b>${C.d[ib]}</b> までの騰落率（${yy.toFixed(1)}年）`;
+    const res=keys.map(k=>{const m=C[k[0]][ib]/C[k[0]][ia]; return {k:k[0], r:(m-1)*100, ann:yy>0.05?(Math.pow(m,1/yy)-1)*100:NaN, dif:(m-t)*100}}).sort((p,q)=>q.r-p.r);
+    res.forEach((o,rank)=>{const row=rg.querySelector(`.rkr[data-k="${o.k}"]`);
+      row.style.transform=`translateY(${rank*34}px)`;
+      row.querySelector('.rkn').textContent=(rank+1)+'位';
+      row.querySelector('.rr').textContent=(o.r>=0?'+':'')+o.r.toFixed(0)+'%';
+      row.querySelector('.ra').textContent=isNaN(o.ann)?'—':(o.ann>=0?'+':'')+o.ann.toFixed(1)+'%';
+      const d=row.querySelector('.rd'); d.textContent=o.k==='TOPIX'?'—':(o.dif>=0?'+':'')+o.dif.toFixed(0);
+      d.className='n rd '+(o.k==='TOPIX'?'':(o.dif>0.5?'pos':o.dif<-0.5?'neg':''));
+    });
   }
   const later=()=>{if(!raf) raf=requestAnimationFrame(()=>{raf=0;paint()})};
   ['a','b'].forEach(k=>{const g=svg.querySelector('#hd_'+k);
