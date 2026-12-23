@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>インテグラルの検証</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1c; --surface:#101830; --surface-2:#16203c; --line:#1e2a48; --line-soft:#17203a;
+  --ink:#dbe4f5; --ink-2:#9fb0cd; --ink-3:#7787a5;
+  --brass:#ffd166; --teal:#5fd3b4; --slate:#4da3ff;
+  --pos:#4da3ff; --neg:#ff5b6a; --band:#16203c;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px -12px rgba(0,0,0,.75);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.85; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:100%;margin:0 auto;padding:0 4px 48px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;text-wrap:balance;line-height:1.4;margin:0}
+header.top{border-bottom:1px solid var(--line);padding:20px 0 26px;margin-bottom:40px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:16px}
+h1{font-size:clamp(28px,5.2vw,42px);letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:15px;margin-top:16px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:34px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px 20px 18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:31px;font-weight:600;color:var(--c,var(--ink));letter-spacing:-.02em;margin-top:10px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+section{margin-top:56px}
+h2{font-size:22px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);font-weight:600;letter-spacing:.08em}
+h3{font-size:16px;margin:30px 0 10px}
+p{margin:14px 0}
+.lead{color:var(--ink-2)}
+.small{font-size:13px;color:var(--ink-3);line-height:1.7}
+.scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 13px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{background:var(--surface-2);font-weight:700;font-size:11.5px;letter-spacing:.04em;color:var(--ink-2);border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
+td.l,th.l{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tr.hl td{background:var(--band)}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:2px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.badge.m{color:var(--teal);border-color:var(--teal)}
+.badge.i{color:var(--brass);border-color:var(--brass)}
+.badge.a{color:var(--slate);border-color:var(--slate)}
+ul{padding-left:1.15em;margin:12px 0}
+li{margin:7px 0;color:var(--ink-2);font-size:14px}
+li strong{color:var(--ink)}
+a{color:var(--brass);text-underline-offset:3px}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8}
+.note{background:var(--band);border:1px solid var(--line);border-radius:3px;padding:14px 18px;font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:18px 0}
+.note strong{color:var(--ink)}
+.caveats{margin-top:22px;display:grid;gap:2px}
+.cv{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:0 3px 3px 0;padding:16px 20px}
+.cv h4{margin:0 0 6px;font-size:14.5px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+.cv p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+@media (max-width:620px){ td:first-child,th:first-child{min-width:140px} }
+
+/* ---- 表：左端の列を固定し、横スクロールできることを影で示す ---- */
+.scroll{position:relative;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(90deg,var(--surface) 30%,transparent) left/24px 100% no-repeat local,
+             linear-gradient(270deg,var(--surface) 30%,transparent) right/24px 100% no-repeat local,
+             radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.55),transparent) right/12px 100% no-repeat scroll,
+             var(--surface)}
+.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+.scroll th:first-child{background:var(--surface-2);z-index:2}
+.scroll tr.hl td:first-child{background:var(--band)}
+.scroll tr.sep td[colspan]{position:static;box-shadow:none}
+details.fold>summary{list-style:none;display:flex;align-items:baseline;gap:8px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"＋";margin-left:auto;color:var(--brass);font-family:"IBM Plex Mono",monospace;font-weight:600}
+details.fold[open]>summary::after{content:"−"}
+/* ---- スマホ ---- */
+@media (max-width:620px){
+  body{font-size:14.5px;line-height:1.8}
+  .wrap{padding:0 14px 40px}
+  header.top{padding:14px 0 18px;margin-bottom:24px}
+  .eyebrow{font-size:10.5px;letter-spacing:.08em;margin-bottom:10px}
+  h1{font-size:24px}
+  p.sub{font-size:13.5px;line-height:1.75;margin-top:12px}
+  .cards{grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 6px}
+  .card{padding:12px 12px 10px}
+  .card .lbl{font-size:11px;min-height:0;line-height:1.5}
+  .card .big{font-size:23px;margin-top:6px}
+  .card .big span{font-size:14px!important}
+  .card .foot{font-size:10.5px;line-height:1.5}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:14px 0 4px;font-size:11px}
+  .lg b{min-width:0;width:74px;flex:none;padding:2px 4px;font-size:10.5px}
+  section{margin-top:36px}
+  h2{font-size:18px;padding-bottom:8px}
+  h3{font-size:15px;margin:22px 0 8px}
+  li{font-size:13.5px}
+  .small{font-size:12.5px}
+  blockquote.req{padding:8px 12px;font-size:13.5px}
+  details.fold{padding:0 12px}
+  details.fold>summary{padding:12px 0;font-size:14.5px;line-height:1.5}
+  .scroll{margin:12px -14px;border-left:0;border-right:0;border-radius:0}
+  table{font-size:12.5px}
+  th,td{padding:7px 8px}
+  th{font-size:10.5px;letter-spacing:0;white-space:normal;min-width:4.8em;vertical-align:bottom}
+  td:first-child,th:first-child{min-width:7.5em;max-width:10.5em;font-size:12px;line-height:1.5}
+  th{min-width:5.5em}
+  span.sub{font-size:10.5px}
+  td.trd{min-width:240px;font-size:11px}
+  .tr{font-size:11px}
+  .cv{padding:12px 14px}
+  .cv h4{font-size:14px;line-height:1.55}
+  .cv p{font-size:13px}
+  footer{font-size:11.5px;margin-top:44px}
+}
+
+td.pos{color:var(--pos)} td.neg{color:var(--neg)}
+:root{--s1:#257de0;--s2:#f47230;--ctx:#8a8f98}
+:root[data-theme="dark"]{--s1:#338ced;--s2:#e76624;--ctx:#7787a5}
+.chart{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px 8px 6px;margin:18px 0}
+.chart svg{display:block;width:100%;height:auto}
+.chart .grid line{stroke:var(--line-soft);stroke-width:1}
+.chart .ax text{fill:var(--ink-3);font-size:11px;font-family:"IBM Plex Mono",monospace}
+.chart .lab{font-size:12px;fill:var(--ink);font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:3px;padding:8px 10px;font-size:12px;line-height:1.6;color:var(--ink);display:none;white-space:nowrap;box-shadow:var(--shadow)}
+.tip i{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:6px}
+.keys{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink-2);margin:6px 4px 0}
+.keys i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:6px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:6px 18px;margin:14px 0}
+.rule li{font-size:14px}
+</style>
+
+<body><div class="wrap">
+<header class="top">
+<div class="eyebrow">CASE STUDY · 5842 インテグラル · 2023–2026</div>
+<h1>インテグラルの検証</h1>
+<p class="sub">日本の独立系PE（プライベート・エクイティ）ファンド運用会社インテグラル・グループ（5842、東証グロース）の稼ぎ方を、<b>管理報酬・成功報酬・自己投資</b>の3つに分けて、取れる限り過去までさかのぼって並べた。2026-12-23にマイケル・バーリ氏が投資したと伝わったのをきっかけに、チャットで調べた内容をまとめた。数字はすべて会社の決算短信・決算説明資料（IFRS・連結）から拾った。</p>
+<div class="cards">
+ <div class="card" style="--c:var(--s1)"><div class="lbl">管理報酬（2025年）<br>毎年ほぼ決まって入る</div><div class="big">75.5<span style="font-size:16px">億円</span></div><div class="foot">2026年の会社見込み 75.8億円（+0.4%）</div></div>
+ <div class="card" style="--c:var(--s2)"><div class="lbl">成功報酬（実現）<br>2024年 → 2025年 → 2026年1〜9月</div><div class="big">168→14→110<span style="font-size:16px">億円</span></div><div class="foot">投資先を売った年だけ大きく入る</div></div>
+ <div class="card" style="--c:var(--teal)"><div class="lbl">自己投資の評価額（2026年9月末）<br>取得原価 112億円</div><div class="big">446<span style="font-size:16px">億円</span></div><div class="foot">取得原価の4.0倍・評価は会社の見積もり</div></div>
+ <div class="card" style="--c:var(--brass)"><div class="lbl">会社が出す「実質純資産」（2026年9月末）<br>純資産722億円＋未実現成功報酬（税引後）159億円</div><div class="big">881<span style="font-size:16px">億円</span></div><div class="foot">時価総額 約907億円（12/23終値2,594円）→ ほぼ1.0倍</div></div>
+</div>
+</header>
+
+<section>
+<h2><span class="n">00</span>3つの稼ぎ方</h2>
+<div class="rule"><ul>
+<li><strong style="color:var(--s1)">管理報酬</strong>：ファンドの投資家から毎年もらう手数料。<b>投資期間中（約5年）は「出資約束金額×2.0%」</b>、投資期間が終わると<b>「まだ売っていない投資先の取得原価×1.85〜2.0%」</b>（会社資料の原文の要約）。市場が荒れても変わらない。</li>
+<li><strong style="color:var(--s2)">成功報酬（キャリードインタレスト）</strong>：ファンドが投資家に年8%（ハードルレート）を超えて分配したとき、ファンド利益の20%を受け取る。<b>受け取る権利が確定し、後で大きく返す可能性が低くなった時点で</b>収益に計上する（＝実際に投資先を売って分配した時）。</li>
+<li><strong style="color:var(--teal)">自己投資（プリンシパル投資）</strong>：ファンドと並んで自社のお金でも投資している。<b>評価額（公正価値）の変化をそのまま損益計算書に載せる</b>（下の05）。</li>
+<li>ほかに投資先からの「経営支援料」（年2〜4億円）がある。下のグラフでは管理報酬に含めず、表に別に載せた。</li>
+</ul></div>
+</section>
+
+<section>
+<h2><span class="n">01</span>年ごとの推移</h2>
+<p class="lead">3つの収益を年ごとに並べた（2026年は1〜9月の累計）。<b>管理報酬は2025年に一段上がって横ばい、成功報酬は年によって0〜170億円と振れる、自己投資は毎年プラスだが大きさは振れる</b>。</p>
+<div class="chart"><svg viewBox="0 0 760 260" role="img" aria-label="年ごとの3つの収益"><g class="grid ax"><line x1="52" x2="748" y1="216.0" y2="216.0"/><text x="46" y="220.0" text-anchor="end">0</text><line x1="52" x2="748" y1="164.6" y2="164.6"/><text x="46" y="168.6" text-anchor="end">50</text><line x1="52" x2="748" y1="113.2" y2="113.2"/><text x="46" y="117.2" text-anchor="end">100</text><line x1="52" x2="748" y1="61.8" y2="61.8"/><text x="46" y="65.8" text-anchor="end">150</text></g><line x1="52" x2="748" y1="216.0" y2="216.0" stroke="var(--ink-3)" stroke-width="1"/><rect x="76.4" y="177.4" width="39.8" height="38.6" fill="var(--s1)"><title>2023年 管理報酬: 38億円</title></rect><text x="96.2" y="173.4" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">38</text><rect x="118.1" y="182.5" width="39.8" height="33.5" fill="var(--s2)"><title>2023年 成功報酬（実現）: 33億円</title></rect><text x="138.0" y="178.5" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">33</text><rect x="159.9" y="145.4" width="39.8" height="70.6" fill="var(--teal)"><title>2023年 自己投資などの投資収益: 69億円</title></rect><text x="179.8" y="141.4" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">69</text><text x="139.0" y="234" text-anchor="middle" class="axl">2023年</text><rect x="250.4" y="180.1" width="39.8" height="35.9" fill="var(--s1)"><title>2024年 管理報酬: 35億円</title></rect><text x="270.2" y="176.1" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">35</text><rect x="292.1" y="42.8" width="39.8" height="173.2" fill="var(--s2)"><title>2024年 成功報酬（実現）: 168億円</title></rect><text x="312.0" y="38.8" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">168</text><rect x="333.9" y="106.7" width="39.8" height="109.3" fill="var(--teal)"><title>2024年 自己投資などの投資収益: 106億円</title></rect><text x="353.8" y="102.7" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">106</text><text x="313.0" y="234" text-anchor="middle" class="axl">2024年</text><rect x="424.4" y="138.4" width="39.8" height="77.6" fill="var(--s1)"><title>2025年 管理報酬: 76億円</title></rect><text x="444.2" y="134.4" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">76</text><rect x="466.1" y="202.0" width="39.8" height="14.0" fill="var(--s2)"><title>2025年 成功報酬（実現）: 14億円</title></rect><text x="486.0" y="198.0" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">14</text><rect x="507.9" y="170.8" width="39.8" height="45.2" fill="var(--teal)"><title>2025年 自己投資などの投資収益: 44億円</title></rect><text x="527.8" y="166.8" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">44</text><text x="487.0" y="234" text-anchor="middle" class="axl">2025年</text><rect x="598.4" y="157.6" width="39.8" height="58.4" fill="var(--s1)"><title>2026年1〜9月 管理報酬: 57億円</title></rect><text x="618.2" y="153.6" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">57</text><rect x="640.1" y="103.1" width="39.8" height="112.9" fill="var(--s2)"><title>2026年1〜9月 成功報酬（実現）: 110億円</title></rect><text x="660.0" y="99.1" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">110</text><rect x="681.9" y="181.2" width="39.8" height="34.8" fill="var(--teal)"><title>2026年1〜9月 自己投資などの投資収益: 34億円</title></rect><text x="701.8" y="177.2" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">34</text><text x="661.0" y="234" text-anchor="middle" class="axl" font-weight="700" fill="var(--brass)">2026年1〜9月</text></svg></div><div class="keys"><span><i style="background:var(--s1);height:10px;width:12px"></i>管理報酬</span><span><i style="background:var(--s2);height:10px;width:12px"></i>成功報酬（実現）</span><span><i style="background:var(--teal);height:10px;width:12px"></i>自己投資などの投資収益</span><span>単位：億円</span></div>
+<div class="scroll"><table><thead><tr><th>期間</th><th>管理報酬</th><th>経営支援料</th><th>成功報酬</th><th>投資収益</th><th>収益合計</th><th>営業費用</th><th>営業利益</th></tr></thead><tbody><tr><td>2023年</td><td class="n">37.5</td><td class="n">2.0</td><td class="n">32.5</td><td class="n">68.7</td><td class="n">140.8</td><td class="n">30.9</td><td class="n">109.9</td></tr><tr><td>2024年</td><td class="n">34.9</td><td class="n">2.5</td><td class="n">168.5</td><td class="n">106.3</td><td class="n">312.3</td><td class="n">52.1</td><td class="n">260.2</td></tr><tr><td>2025年</td><td class="n">75.5</td><td class="n">3.3</td><td class="n">13.6</td><td class="n">44.0</td><td class="n">136.6</td><td class="n">44.0</td><td class="n">92.6</td></tr><tr><td>2026年1〜9月</td><td class="n">56.8</td><td class="n">2.5</td><td class="n">109.8</td><td class="n">33.9</td><td class="n">203.1</td><td class="n">42.1</td><td class="n">161.0</td></tr></tbody></table></div>
+<p class="small">単位：億円。「投資収益」は損益計算書の「投資収益総額」（投資売却の実現利益＋ポートフォリオと公正価値評価の子会社の評価額の変化＋配当・利息）。会社はこれを「第三の柱＝プリンシパル投資」の稼ぎとして説明している。<b>2022年以前の内訳は取れなかった</b>：上場は2023年9月、IFRSの適用は2021年12月期からで、それより前の内訳は上場時の目論見書（EDINET）にしかなく、この環境からは読めなかった。株探の合計値では収益は2021年38.6億円・2022年54.4億円。</p>
+</section>
+
+<section>
+<h2><span class="n">02</span>管理報酬：安定しているが、毎年は増えない（階段状）</h2>
+<div class="chart"><svg viewBox="0 0 760 220" role="img" aria-label="四半期ごとの管理報酬"><g class="grid ax"><line x1="52" x2="748" y1="176.0" y2="176.0"/><text x="46" y="180.0" text-anchor="end">0</text><line x1="52" x2="748" y1="141.8" y2="141.8"/><text x="46" y="145.8" text-anchor="end">5</text><line x1="52" x2="748" y1="107.7" y2="107.7"/><text x="46" y="111.7" text-anchor="end">10</text><line x1="52" x2="748" y1="73.5" y2="73.5"/><text x="46" y="77.5" text-anchor="end">15</text><line x1="52" x2="748" y1="39.3" y2="39.3"/><text x="46" y="43.3" text-anchor="end">20</text></g><line x1="52" x2="748" y1="176.0" y2="176.0" stroke="var(--ink-3)" stroke-width="1"/><rect x="60.9" y="115.5" width="43.6" height="60.5" fill="var(--s1)"><title>24/1Q 管理報酬: 8.9億円</title></rect><text x="82.6" y="111.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">8.9</text><text x="83.6" y="194" text-anchor="middle" class="axl">24/1Q</text><rect x="124.1" y="115.6" width="43.6" height="60.4" fill="var(--s1)"><title>24/2Q 管理報酬: 8.8億円</title></rect><text x="145.9" y="111.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">8.8</text><text x="146.9" y="194" text-anchor="middle" class="axl">24/2Q</text><rect x="187.4" y="116.2" width="43.6" height="59.8" fill="var(--s1)"><title>24/3Q 管理報酬: 8.8億円</title></rect><text x="209.2" y="112.2" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">8.8</text><text x="210.2" y="194" text-anchor="middle" class="axl">24/3Q</text><rect x="250.7" y="118.0" width="43.6" height="58.0" fill="var(--s1)"><title>24/4Q 管理報酬: 8.5億円</title></rect><text x="272.5" y="114.0" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">8.5</text><text x="273.5" y="194" text-anchor="middle" class="axl">24/4Q</text><rect x="313.9" y="62.6" width="43.6" height="113.4" fill="var(--s1)"><title>25/1Q 管理報酬: 16.6億円</title></rect><text x="335.7" y="58.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">16.6</text><text x="336.7" y="194" text-anchor="middle" class="axl">25/1Q</text><rect x="377.2" y="38.5" width="43.6" height="137.5" fill="var(--s1)"><title>25/2Q 管理報酬: 20.1億円</title></rect><text x="399.0" y="34.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">20.1</text><text x="400.0" y="194" text-anchor="middle" class="axl">25/2Q</text><rect x="440.5" y="46.4" width="43.6" height="129.6" fill="var(--s1)"><title>25/3Q 管理報酬: 19.0億円</title></rect><text x="462.3" y="42.4" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">19.0</text><text x="463.3" y="194" text-anchor="middle" class="axl">25/3Q</text><rect x="503.8" y="40.3" width="43.6" height="135.7" fill="var(--s1)"><title>25/4Q 管理報酬: 19.9億円</title></rect><text x="525.5" y="36.3" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">19.9</text><text x="526.5" y="194" text-anchor="middle" class="axl">25/4Q</text><rect x="567.0" y="39.8" width="43.6" height="136.2" fill="var(--s1)"><title>26/1Q 管理報酬: 19.9億円</title></rect><text x="588.8" y="35.8" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">19.9</text><text x="589.8" y="194" text-anchor="middle" class="axl">26/1Q</text><rect x="630.3" y="48.4" width="43.6" height="127.6" fill="var(--s1)"><title>26/2Q 管理報酬: 18.7億円</title></rect><text x="652.1" y="44.4" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">18.7</text><text x="653.1" y="194" text-anchor="middle" class="axl">26/2Q</text><rect x="693.6" y="51.5" width="43.6" height="124.5" fill="var(--s1)"><title>26/3Q 管理報酬: 18.2億円</title></rect><text x="715.4" y="47.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">18.2</text><text x="716.4" y="194" text-anchor="middle" class="axl">26/3Q</text></svg></div><div class="keys"><span><i style="background:var(--s1);height:10px;width:12px"></i>管理報酬</span><span>単位：億円</span></div>
+<div class="chart"><svg viewBox="0 0 760 230" role="img" aria-label="Fee-Earning AUM"><g class="grid ax"><line x1="52" x2="748" y1="186.0" y2="186.0"/><text x="46" y="190.0" text-anchor="end">0</text><line x1="52" x2="748" y1="148.8" y2="148.8"/><text x="46" y="152.8" text-anchor="end">1,000</text><line x1="52" x2="748" y1="111.5" y2="111.5"/><text x="46" y="115.5" text-anchor="end">2,000</text><line x1="52" x2="748" y1="74.3" y2="74.3"/><text x="46" y="78.3" text-anchor="end">3,000</text><line x1="52" x2="748" y1="37.1" y2="37.1"/><text x="46" y="41.1" text-anchor="end">4,000</text></g><line x1="52" x2="748" y1="186.0" y2="186.0" stroke="var(--ink-3)" stroke-width="1"/><rect x="63.8" y="113.8" width="44.0" height="72.2" fill="var(--s1)"><title>2022末 報酬の対象になる運用資産（Fee-Earning AUM）: 1,940億円</title></rect><text x="85.8" y="109.8" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">1,940</text><text x="86.8" y="204" text-anchor="middle" class="axl">2022末</text><rect x="133.4" y="119.1" width="44.0" height="66.9" fill="var(--s1)"><title>2023末 報酬の対象になる運用資産（Fee-Earning AUM）: 1,797億円</title></rect><text x="155.4" y="115.1" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">1,797</text><text x="156.4" y="204" text-anchor="middle" class="axl">2023末</text><rect x="203.0" y="124.8" width="44.0" height="61.2" fill="var(--s1)"><title>2024末 報酬の対象になる運用資産（Fee-Earning AUM）: 1,645億円</title></rect><text x="225.0" y="120.8" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">1,645</text><text x="226.0" y="204" text-anchor="middle" class="axl">2024末</text><rect x="272.6" y="39.6" width="44.0" height="146.4" fill="var(--s1)"><title>2025/3 報酬の対象になる運用資産（Fee-Earning AUM）: 3,933億円</title></rect><text x="294.6" y="35.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">3,933</text><text x="295.6" y="204" text-anchor="middle" class="axl">2025/3</text><rect x="342.2" y="47.7" width="44.0" height="138.3" fill="var(--s1)"><title>2025/6 報酬の対象になる運用資産（Fee-Earning AUM）: 3,715億円</title></rect><text x="364.2" y="43.7" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">3,715</text><text x="365.2" y="204" text-anchor="middle" class="axl">2025/6</text><rect x="411.8" y="46.6" width="44.0" height="139.4" fill="var(--s1)"><title>2025/9 報酬の対象になる運用資産（Fee-Earning AUM）: 3,744億円</title></rect><text x="433.8" y="42.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">3,744</text><text x="434.8" y="204" text-anchor="middle" class="axl">2025/9</text><rect x="481.4" y="44.9" width="44.0" height="141.1" fill="var(--s1)"><title>2025末 報酬の対象になる運用資産（Fee-Earning AUM）: 3,789億円</title></rect><text x="503.4" y="40.9" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">3,789</text><text x="504.4" y="204" text-anchor="middle" class="axl">2025末</text><rect x="551.0" y="48.8" width="44.0" height="137.2" fill="var(--s1)"><title>2026/3 報酬の対象になる運用資産（Fee-Earning AUM）: 3,685億円</title></rect><text x="573.0" y="44.8" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">3,685</text><text x="574.0" y="204" text-anchor="middle" class="axl">2026/3</text><rect x="620.6" y="49.7" width="44.0" height="136.3" fill="var(--s1)"><title>2026/6 報酬の対象になる運用資産（Fee-Earning AUM）: 3,661億円</title></rect><text x="642.6" y="45.7" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">3,661</text><text x="643.6" y="204" text-anchor="middle" class="axl">2026/6</text><rect x="690.2" y="52.3" width="44.0" height="133.7" fill="var(--s1)"><title>2026/9 報酬の対象になる運用資産（Fee-Earning AUM）: 3,592億円</title></rect><text x="712.2" y="48.3" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">3,592</text><text x="713.2" y="204" text-anchor="middle" class="axl">2026/9</text></svg></div><div class="keys"><span><i style="background:var(--s1);height:10px;width:12px"></i>報酬の対象になる運用資産（Fee-Earning AUM）</span><span>単位：億円</span></div>
+<ul>
+<li><strong>2025年に2倍になったのは5号ファンド（2,500億円）の投資期間が2025年1月に始まったから</strong>（短信の原文）。その後は四半期あたり18〜20億円で横ばい。2026年の会社見込みは75.8億円（+0.4%）。</li>
+<li>短信（2026年Q3）の原文：5号の管理報酬は9か月間寄与して増えた一方、<b>3号・4号は投資先の売却で計算の元になる投資残高が減り、全体としてPEは前年同期比で僅かに減少</b>。不動産1号は新しい投資家が加わって増えた。</li>
+<li><span class="badge i">AIの見方</span><b>5号だけで 2,500億円×2.0%≒年50億円</b>（GP出資の2%分は対象外なので約49億円）。投資期間（約5年）は2029〜2030年ごろまでと計算できるので、<b>管理報酬（売上）が年50億円以上ある状態はそれまでほぼ固い</b>。その後は「取得原価×1.85〜2%」に切り替わって減るので、6号ファンドを5号より大きく集められるかが次の段。会社資料の図は「4年ごとに次のファンド、規模1.5倍ずつ」という仮定のイメージで、計画ではない。</li>
+</ul>
+<div class="scroll"><table><thead><tr><th>安定収益だけの損益（会社開示）</th><th>2024年</th><th>2025年</th><th>2026年見込み</th></tr></thead><tbody>
+<tr><td>管理報酬＋経営支援料</td><td class="n">37.5</td><td class="n">78.9</td><td class="n">79.6</td></tr>
+<tr><td>毎年かかる費用（一時費用を除く）</td><td class="n">33.2</td><td class="n">42.7</td><td class="n">50.5</td></tr>
+<tr><td>税引前の安定利益</td><td class="n">4.2</td><td class="n">36.1</td><td class="n">29.1</td></tr>
+<tr><td>利益率</td><td class="n">11%</td><td class="n">46%</td><td class="n">37%</td></tr>
+</tbody></table></div>
+<ul class="small">
+<li>単位：億円。会社資料の利益率も2024年11%・2025年46%・2026年見込み37%で一致。2024年は5号ファンドの立ち上げ前で管理報酬が少なかった。</li>
+<li><b>「粗利率」は出せない</b>：短信の費用は「営業費用（人件費・支払手数料・減価償却費など）」の一本で、売上原価の行がない。会計上の粗利率はほぼ100%になって意味がないので、上の「安定利益の利益率」を代わりに見る。</li>
+<li><span class="badge i">AIの見方</span>上の費用には成功報酬・自己投資のための人件費も全部入っているので、管理報酬だけの利益率は実際にはもう少し高いはず。ただし分け方の開示はない。人を増やしている2026年は37%に下がる見込み。<b>安定利益は税引前で約29億円・税引後で約20億円（実効税率30%強と仮定）</b>で、時価総額907億円に対してPER約45倍。株価には成功報酬と自己投資への期待がかなり入っている。</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">03</span>成功報酬：毎年安定しては増えない</h2>
+<div class="chart"><svg viewBox="0 0 760 220" role="img" aria-label="四半期ごとの成功報酬"><g class="grid ax"><line x1="52" x2="748" y1="176.0" y2="176.0"/><text x="46" y="180.0" text-anchor="end">0</text><line x1="52" x2="748" y1="148.3" y2="148.3"/><text x="46" y="152.3" text-anchor="end">20</text><line x1="52" x2="748" y1="120.7" y2="120.7"/><text x="46" y="124.7" text-anchor="end">40</text><line x1="52" x2="748" y1="93.0" y2="93.0"/><text x="46" y="97.0" text-anchor="end">60</text><line x1="52" x2="748" y1="65.3" y2="65.3"/><text x="46" y="69.3" text-anchor="end">80</text><line x1="52" x2="748" y1="37.6" y2="37.6"/><text x="46" y="41.6" text-anchor="end">100</text></g><line x1="52" x2="748" y1="176.0" y2="176.0" stroke="var(--ink-3)" stroke-width="1"/><rect x="60.9" y="169.1" width="43.6" height="6.9" fill="var(--s2)"><title>24/1Q 成功報酬（実現）: 5億円</title></rect><text x="82.6" y="165.1" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">5</text><text x="83.6" y="194" text-anchor="middle" class="axl">24/1Q</text><rect x="124.1" y="157.8" width="43.6" height="18.2" fill="var(--s2)"><title>24/2Q 成功報酬（実現）: 13億円</title></rect><text x="145.9" y="153.8" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">13</text><text x="146.9" y="194" text-anchor="middle" class="axl">24/2Q</text><rect x="187.4" y="105.5" width="43.6" height="70.5" fill="var(--s2)"><title>24/3Q 成功報酬（実現）: 51億円</title></rect><text x="209.2" y="101.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">51</text><text x="210.2" y="194" text-anchor="middle" class="axl">24/3Q</text><rect x="250.7" y="38.5" width="43.6" height="137.5" fill="var(--s2)"><title>24/4Q 成功報酬（実現）: 99億円</title></rect><text x="272.5" y="34.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">99</text><text x="273.5" y="194" text-anchor="middle" class="axl">24/4Q</text><rect x="313.9" y="175.7" width="43.6" height="0.8" fill="var(--s2)"><title>25/1Q 成功報酬（実現）: 0億円</title></rect><text x="335.7" y="171.7" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">0</text><text x="336.7" y="194" text-anchor="middle" class="axl">25/1Q</text><rect x="377.2" y="157.5" width="43.6" height="18.5" fill="var(--s2)"><title>25/2Q 成功報酬（実現）: 13億円</title></rect><text x="399.0" y="153.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">13</text><text x="400.0" y="194" text-anchor="middle" class="axl">25/2Q</text><rect x="440.5" y="176.0" width="43.6" height="0.8" fill="var(--s2)"><title>25/3Q 成功報酬（実現）: 0億円</title></rect><text x="462.3" y="172.0" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">0</text><text x="463.3" y="194" text-anchor="middle" class="axl">25/3Q</text><rect x="503.8" y="176.0" width="43.6" height="0.8" fill="var(--s2)"><title>25/4Q 成功報酬（実現）: 0億円</title></rect><text x="525.5" y="172.0" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">0</text><text x="526.5" y="194" text-anchor="middle" class="axl">25/4Q</text><rect x="567.0" y="52.5" width="43.6" height="123.5" fill="var(--s2)"><title>26/1Q 成功報酬（実現）: 89億円</title></rect><text x="588.8" y="48.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">89</text><text x="589.8" y="194" text-anchor="middle" class="axl">26/1Q</text><rect x="630.3" y="147.6" width="43.6" height="28.4" fill="var(--s2)"><title>26/2Q 成功報酬（実現）: 21億円</title></rect><text x="652.1" y="143.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">21</text><text x="653.1" y="194" text-anchor="middle" class="axl">26/2Q</text><rect x="693.6" y="176.0" width="43.6" height="0.8" fill="var(--s2)"><title>26/3Q 成功報酬（実現）: 0億円</title></rect><text x="715.4" y="172.0" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">0</text><text x="716.4" y="194" text-anchor="middle" class="axl">26/3Q</text></svg></div><div class="keys"><span><i style="background:var(--s2);height:10px;width:12px"></i>成功報酬（実現）</span><span>単位：億円</span></div>
+<ul>
+<li>2024年の168億円は、<b>2号ファンドのスカイマーク・イトキン株の売却</b>と、<b>3号ファンドの豆蔵K2TOPホールディングス関連・T-Garden株の売却</b>による分配で実現したもの、2026年1〜3月の89億円は<b>3号ファンドが保有していたM&amp;I（旧豆蔵K2TOPホールディングス）と東洋エンジニアリングの売却</b>による（短信の原文）。売却がない四半期はほぼ0。</li>
+</ul>
+<div class="chart"><svg viewBox="0 0 760 240" role="img" aria-label="未実現の成功報酬（税引前・ファンド別）"><g class="grid ax"><line x1="52" x2="748" y1="196.0" y2="196.0"/><text x="46" y="200.0" text-anchor="end">0</text><line x1="52" x2="748" y1="151.7" y2="151.7"/><text x="46" y="155.7" text-anchor="end">100</text><line x1="52" x2="748" y1="107.5" y2="107.5"/><text x="46" y="111.5" text-anchor="end">200</text><line x1="52" x2="748" y1="63.2" y2="63.2"/><text x="46" y="67.2" text-anchor="end">300</text></g><line x1="52" x2="748" y1="196.0" y2="196.0" stroke="var(--ink-3)" stroke-width="1"/><rect x="63.8" y="167.7" width="44.0" height="28.3" fill="#9aa7bd"><title>2022末 2号: 64億円</title></rect><rect x="63.8" y="135.4" width="44.0" height="32.3" fill="var(--s2)"><title>2022末 3号: 73億円</title></rect><text x="85.8" y="131.4" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">137</text><text x="86.8" y="214" text-anchor="middle" class="axl">2022末</text><rect x="133.4" y="187.1" width="44.0" height="8.9" fill="#9aa7bd"><title>2023末 2号: 20億円</title></rect><rect x="133.4" y="123.4" width="44.0" height="63.7" fill="var(--s2)"><title>2023末 3号: 144億円</title></rect><rect x="133.4" y="100.0" width="44.0" height="23.5" fill="var(--brass)"><title>2023末 4号: 53億円</title></rect><text x="155.4" y="96.0" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">217</text><text x="156.4" y="214" text-anchor="middle" class="axl">2023末</text><rect x="203.0" y="193.3" width="44.0" height="2.7" fill="#9aa7bd"><title>2024末 2号: 6億円</title></rect><rect x="203.0" y="157.9" width="44.0" height="35.4" fill="var(--s2)"><title>2024末 3号: 80億円</title></rect><rect x="203.0" y="91.5" width="44.0" height="66.4" fill="var(--brass)"><title>2024末 4号: 150億円</title></rect><text x="225.0" y="87.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">236</text><text x="226.0" y="214" text-anchor="middle" class="axl">2024末</text><rect x="272.6" y="193.8" width="44.0" height="2.2" fill="#9aa7bd"><title>2025/3 2号: 5億円</title></rect><rect x="272.6" y="161.9" width="44.0" height="31.9" fill="var(--s2)"><title>2025/3 3号: 72億円</title></rect><rect x="272.6" y="96.0" width="44.0" height="65.9" fill="var(--brass)"><title>2025/3 4号: 149億円</title></rect><text x="294.6" y="92.0" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">226</text><text x="295.6" y="214" text-anchor="middle" class="axl">2025/3</text><rect x="342.2" y="192.5" width="44.0" height="3.5" fill="#9aa7bd"><title>2025/6 2号: 8億円</title></rect><rect x="342.2" y="163.7" width="44.0" height="28.8" fill="var(--s2)"><title>2025/6 3号: 65億円</title></rect><rect x="342.2" y="92.4" width="44.0" height="71.3" fill="var(--brass)"><title>2025/6 4号: 161億円</title></rect><text x="364.2" y="88.4" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">234</text><text x="365.2" y="214" text-anchor="middle" class="axl">2025/6</text><rect x="411.8" y="192.0" width="44.0" height="4.0" fill="#9aa7bd"><title>2025/9 2号: 9億円</title></rect><rect x="411.8" y="149.1" width="44.0" height="42.9" fill="var(--s2)"><title>2025/9 3号: 97億円</title></rect><rect x="411.8" y="75.6" width="44.0" height="73.5" fill="var(--brass)"><title>2025/9 4号: 166億円</title></rect><text x="433.8" y="71.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">272</text><text x="434.8" y="214" text-anchor="middle" class="axl">2025/9</text><rect x="481.4" y="191.6" width="44.0" height="4.4" fill="#9aa7bd"><title>2025末 2号: 10億円</title></rect><rect x="481.4" y="118.5" width="44.0" height="73.0" fill="var(--s2)"><title>2025末 3号: 165億円</title></rect><rect x="481.4" y="40.6" width="44.0" height="77.9" fill="var(--brass)"><title>2025末 4号: 176億円</title></rect><text x="503.4" y="36.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">351</text><text x="504.4" y="214" text-anchor="middle" class="axl">2025末</text><rect x="551.0" y="192.9" width="44.0" height="3.1" fill="#9aa7bd"><title>2026/3 2号: 7億円</title></rect><rect x="551.0" y="162.4" width="44.0" height="30.5" fill="var(--s2)"><title>2026/3 3号: 69億円</title></rect><rect x="551.0" y="86.7" width="44.0" height="75.7" fill="var(--brass)"><title>2026/3 4号: 171億円</title></rect><text x="573.0" y="82.7" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">247</text><text x="574.0" y="214" text-anchor="middle" class="axl">2026/3</text><rect x="620.6" y="192.9" width="44.0" height="3.1" fill="#9aa7bd"><title>2026/6 2号: 7億円</title></rect><rect x="620.6" y="175.6" width="44.0" height="17.3" fill="var(--s2)"><title>2026/6 3号: 39億円</title></rect><rect x="620.6" y="98.6" width="44.0" height="77.0" fill="var(--brass)"><title>2026/6 4号: 174億円</title></rect><text x="642.6" y="94.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">220</text><text x="643.6" y="214" text-anchor="middle" class="axl">2026/6</text><rect x="690.2" y="193.3" width="44.0" height="2.7" fill="#9aa7bd"><title>2026/9 2号: 6億円</title></rect><rect x="690.2" y="176.1" width="44.0" height="17.3" fill="var(--s2)"><title>2026/9 3号: 39億円</title></rect><rect x="690.2" y="93.8" width="44.0" height="82.3" fill="var(--brass)"><title>2026/9 4号: 186億円</title></rect><text x="712.2" y="89.8" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">231</text><text x="713.2" y="214" text-anchor="middle" class="axl">2026/9</text></svg></div><div class="keys"><span><i style="background:#9aa7bd;height:10px;width:12px"></i>2号</span><span><i style="background:var(--s2);height:10px;width:12px"></i>3号</span><span><i style="background:var(--brass);height:10px;width:12px"></i>4号</span><span>単位：億円</span></div>
+<ul>
+<li>「未実現の成功報酬」は、その時点の評価額で全部売ったと仮定したときに受け取れる見込み額（会社の定義）。<b>2026年は3号の分が165→39億円に減ったが、これは実際に受け取って「実現」に移ったため</b>。4号の分は150→186億円と積み上がっている。</li>
+<li><span class="badge i">AIの見方</span>成功報酬は<b>投資先を売れた年だけ大きく入る</b>。ROEも2024年37%・2025年10%・直近12か月20%と振れており、主な原因はこれと自己投資の評価額。会社も「合理的な業績予想が困難」として業績予想を出していない（短信の原文）。長い目で増えるかは、ファンドの規模（＝将来の成功報酬の元）が大きくなるかどうか。</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">04</span>自己投資：評価額の変化がそのまま損益に載る</h2>
+<div class="chart"><svg viewBox="0 0 760 230" role="img" aria-label="四半期ごとの投資収益"><g class="grid ax"><line x1="52" x2="748" y1="214.5" y2="214.5"/><text x="46" y="218.5" text-anchor="end">-20</text><line x1="52" x2="748" y1="182.8" y2="182.8"/><text x="46" y="186.8" text-anchor="end">-10</text><line x1="52" x2="748" y1="151.2" y2="151.2"/><text x="46" y="155.2" text-anchor="end">0</text><line x1="52" x2="748" y1="119.5" y2="119.5"/><text x="46" y="123.5" text-anchor="end">10</text><line x1="52" x2="748" y1="87.8" y2="87.8"/><text x="46" y="91.8" text-anchor="end">20</text><line x1="52" x2="748" y1="56.2" y2="56.2"/><text x="46" y="60.2" text-anchor="end">30</text><line x1="52" x2="748" y1="24.5" y2="24.5"/><text x="46" y="28.5" text-anchor="end">40</text></g><line x1="52" x2="748" y1="151.2" y2="151.2" stroke="var(--ink-3)" stroke-width="1"/><rect x="60.9" y="38.4" width="43.6" height="112.8" fill="var(--teal)"><title>24/1Q 投資収益: 36億円</title></rect><text x="82.6" y="34.4" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">36</text><text x="83.6" y="204" text-anchor="middle" class="axl">24/1Q</text><rect x="124.1" y="74.7" width="43.6" height="76.5" fill="var(--teal)"><title>24/2Q 投資収益: 24億円</title></rect><text x="145.9" y="70.7" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">24</text><text x="146.9" y="204" text-anchor="middle" class="axl">24/2Q</text><rect x="187.4" y="98.2" width="43.6" height="52.9" fill="var(--teal)"><title>24/3Q 投資収益: 17億円</title></rect><text x="209.2" y="94.2" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">17</text><text x="210.2" y="204" text-anchor="middle" class="axl">24/3Q</text><rect x="250.7" y="56.7" width="43.6" height="94.5" fill="var(--teal)"><title>24/4Q 投資収益: 30億円</title></rect><text x="272.5" y="52.7" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">30</text><text x="273.5" y="204" text-anchor="middle" class="axl">24/4Q</text><rect x="313.9" y="151.2" width="43.6" height="23.9" fill="var(--teal)"><title>25/1Q 投資収益: -8億円</title></rect><text x="335.7" y="187.1" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">-8</text><text x="336.7" y="204" text-anchor="middle" class="axl">25/1Q</text><rect x="377.2" y="134.8" width="43.6" height="16.4" fill="var(--teal)"><title>25/2Q 投資収益: 5億円</title></rect><text x="399.0" y="130.8" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">5</text><text x="400.0" y="204" text-anchor="middle" class="axl">25/2Q</text><rect x="440.5" y="87.6" width="43.6" height="63.5" fill="var(--teal)"><title>25/3Q 投資収益: 20億円</title></rect><text x="462.3" y="83.6" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">20</text><text x="463.3" y="204" text-anchor="middle" class="axl">25/3Q</text><rect x="503.8" y="67.9" width="43.6" height="83.3" fill="var(--teal)"><title>25/4Q 投資収益: 26億円</title></rect><text x="525.5" y="63.9" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">26</text><text x="526.5" y="204" text-anchor="middle" class="axl">25/4Q</text><rect x="567.0" y="142.5" width="43.6" height="8.7" fill="var(--teal)"><title>26/1Q 投資収益: 3億円</title></rect><text x="588.8" y="138.5" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">3</text><text x="589.8" y="204" text-anchor="middle" class="axl">26/1Q</text><rect x="630.3" y="138.3" width="43.6" height="12.8" fill="var(--teal)"><title>26/2Q 投資収益: 4億円</title></rect><text x="652.1" y="134.3" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">4</text><text x="653.1" y="204" text-anchor="middle" class="axl">26/2Q</text><rect x="693.6" y="65.4" width="43.6" height="85.8" fill="var(--teal)"><title>26/3Q 投資収益: 27億円</title></rect><text x="715.4" y="61.4" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">27</text><text x="716.4" y="204" text-anchor="middle" class="axl">26/3Q</text></svg></div><div class="keys"><span><i style="background:var(--teal);height:10px;width:12px"></i>投資収益</span><span>単位：億円</span></div>
+<div class="chart"><svg viewBox="0 0 760 240" role="img" aria-label="自己投資の評価額と取得原価"><g class="grid ax"><line x1="52" x2="748" y1="196.0" y2="196.0"/><text x="46" y="200.0" text-anchor="end">0</text><line x1="52" x2="748" y1="161.2" y2="161.2"/><text x="46" y="165.2" text-anchor="end">100</text><line x1="52" x2="748" y1="126.3" y2="126.3"/><text x="46" y="130.3" text-anchor="end">200</text><line x1="52" x2="748" y1="91.5" y2="91.5"/><text x="46" y="95.5" text-anchor="end">300</text><line x1="52" x2="748" y1="56.7" y2="56.7"/><text x="46" y="60.7" text-anchor="end">400</text></g><polyline fill="none" stroke="var(--teal)" stroke-width="2.2" points="86.8,97.1 156.4,82.1 226.0,63.3 295.6,65.0 365.2,62.2 434.8,55.3 504.4,44.5 574.0,47.6 643.6,50.0 713.2,40.6"/><circle cx="86.8" cy="97.1" r="3.2" fill="var(--teal)"><title>2022末 自己投資の評価額（FV）: 284億円</title></circle><text x="86.8" y="89.1" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">284</text><circle cx="156.4" cy="82.1" r="3.2" fill="var(--teal)"><title>2023末 自己投資の評価額（FV）: 327億円</title></circle><text x="156.4" y="74.1" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">327</text><circle cx="226.0" cy="63.3" r="3.2" fill="var(--teal)"><title>2024末 自己投資の評価額（FV）: 381億円</title></circle><text x="226.0" y="55.3" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">381</text><circle cx="295.6" cy="65.0" r="3.2" fill="var(--teal)"><title>2025/3 自己投資の評価額（FV）: 376億円</title></circle><text x="295.6" y="57.0" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">376</text><circle cx="365.2" cy="62.2" r="3.2" fill="var(--teal)"><title>2025/6 自己投資の評価額（FV）: 384億円</title></circle><text x="365.2" y="54.2" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">384</text><circle cx="434.8" cy="55.3" r="3.2" fill="var(--teal)"><title>2025/9 自己投資の評価額（FV）: 404億円</title></circle><text x="434.8" y="47.3" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">404</text><circle cx="504.4" cy="44.5" r="3.2" fill="var(--teal)"><title>2025末 自己投資の評価額（FV）: 435億円</title></circle><text x="504.4" y="36.5" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">435</text><circle cx="574.0" cy="47.6" r="3.2" fill="var(--teal)"><title>2026/3 自己投資の評価額（FV）: 426億円</title></circle><text x="574.0" y="39.6" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">426</text><circle cx="643.6" cy="50.0" r="3.2" fill="var(--teal)"><title>2026/6 自己投資の評価額（FV）: 419億円</title></circle><text x="643.6" y="42.0" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">419</text><circle cx="713.2" cy="40.6" r="3.2" fill="var(--teal)"><title>2026/9 自己投資の評価額（FV）: 446億円</title></circle><text x="713.2" y="32.6" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">446</text><polyline fill="none" stroke="var(--ctx)" stroke-width="2.2" points="86.8,169.5 156.4,167.4 226.0,171.6 295.6,170.6 365.2,168.5 434.8,167.4 504.4,162.2 574.0,160.5 643.6,157.3 713.2,157.0"/><circle cx="86.8" cy="169.5" r="3.2" fill="var(--ctx)"><title>2022末 自己投資の取得原価: 76億円</title></circle><text x="86.8" y="161.5" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">76</text><circle cx="156.4" cy="167.4" r="3.2" fill="var(--ctx)"><title>2023末 自己投資の取得原価: 82億円</title></circle><text x="156.4" y="159.4" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">82</text><circle cx="226.0" cy="171.6" r="3.2" fill="var(--ctx)"><title>2024末 自己投資の取得原価: 70億円</title></circle><text x="226.0" y="163.6" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">70</text><circle cx="295.6" cy="170.6" r="3.2" fill="var(--ctx)"><title>2025/3 自己投資の取得原価: 73億円</title></circle><text x="295.6" y="162.6" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">73</text><circle cx="365.2" cy="168.5" r="3.2" fill="var(--ctx)"><title>2025/6 自己投資の取得原価: 79億円</title></circle><text x="365.2" y="160.5" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">79</text><circle cx="434.8" cy="167.4" r="3.2" fill="var(--ctx)"><title>2025/9 自己投資の取得原価: 82億円</title></circle><text x="434.8" y="159.4" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">82</text><circle cx="504.4" cy="162.2" r="3.2" fill="var(--ctx)"><title>2025末 自己投資の取得原価: 97億円</title></circle><text x="504.4" y="154.2" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">97</text><circle cx="574.0" cy="160.5" r="3.2" fill="var(--ctx)"><title>2026/3 自己投資の取得原価: 102億円</title></circle><text x="574.0" y="152.5" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">102</text><circle cx="643.6" cy="157.3" r="3.2" fill="var(--ctx)"><title>2026/6 自己投資の取得原価: 111億円</title></circle><text x="643.6" y="149.3" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">111</text><circle cx="713.2" cy="157.0" r="3.2" fill="var(--ctx)"><title>2026/9 自己投資の取得原価: 112億円</title></circle><text x="713.2" y="149.0" text-anchor="middle" font-size="10.5" fill="var(--ink-2)" font-family="IBM Plex Mono,monospace">112</text><text x="86.8" y="214" text-anchor="middle" class="axl">2022末</text><text x="156.4" y="214" text-anchor="middle" class="axl">2023末</text><text x="226.0" y="214" text-anchor="middle" class="axl">2024末</text><text x="295.6" y="214" text-anchor="middle" class="axl">2025/3</text><text x="365.2" y="214" text-anchor="middle" class="axl">2025/6</text><text x="434.8" y="214" text-anchor="middle" class="axl">2025/9</text><text x="504.4" y="214" text-anchor="middle" class="axl">2025末</text><text x="574.0" y="214" text-anchor="middle" class="axl">2026/3</text><text x="643.6" y="214" text-anchor="middle" class="axl">2026/6</text><text x="713.2" y="214" text-anchor="middle" class="axl">2026/9</text></svg></div><div class="keys"><span><i style="background:var(--teal)"></i>自己投資の評価額（FV）</span><span><i style="background:var(--ctx)"></i>自己投資の取得原価</span><span>単位：億円</span></div>
+<ul>
+<li>2025年1〜3月はマイナス7.6億円（上場している投資先の株価下落）。四半期ごとには振れるが、<b>年単位では2023〜2025年とも黒字</b>。</li>
+<li>自己投資の評価額は2022年末284億円→2026年9月末446億円。取得原価は70〜112億円で、<b>評価額は取得原価の3.7〜5.4倍</b>。2025年以降は5号ファンドへの出資で取得原価が増えている。</li>
+<li>会社資料（英）p30：自己投資の評価額 446億円、取得原価 112億円、<b>4.0倍</b>。上場株・非上場株の内訳はグラフで、数字は読み取れなかった。</li>
+</ul>
+<div class="scroll"><table><thead><tr><th>時点</th><th>報酬対象の運用資産</th><th>自己投資の評価額</th><th>自己投資の取得原価</th><th>評価額÷原価</th><th>未実現成功報酬（税引後）</th><th>実質純資産</th></tr></thead><tbody><tr><td>2022末</td><td class="n">1940</td><td class="n">284</td><td class="n">76</td><td class="n">3.7倍</td><td class="n">—</td><td class="n">—</td></tr><tr><td>2023末</td><td class="n">1797</td><td class="n">327</td><td class="n">82</td><td class="n">4.0倍</td><td class="n">151</td><td class="n">549</td></tr><tr><td>2024末</td><td class="n">1645</td><td class="n">381</td><td class="n">70</td><td class="n">5.4倍</td><td class="n">164</td><td class="n">740</td></tr><tr><td>2025/3</td><td class="n">3933</td><td class="n">376</td><td class="n">73</td><td class="n">5.2倍</td><td class="n">156</td><td class="n">722</td></tr><tr><td>2025/6</td><td class="n">3715</td><td class="n">384</td><td class="n">79</td><td class="n">4.9倍</td><td class="n">161</td><td class="n">747</td></tr><tr><td>2025/9</td><td class="n">3744</td><td class="n">404</td><td class="n">82</td><td class="n">4.9倍</td><td class="n">187</td><td class="n">787</td></tr><tr><td>2025末</td><td class="n">3789</td><td class="n">435</td><td class="n">97</td><td class="n">4.5倍</td><td class="n">240</td><td class="n">864</td></tr><tr><td>2026/3</td><td class="n">3685</td><td class="n">426</td><td class="n">102</td><td class="n">4.2倍</td><td class="n">170</td><td class="n">855</td></tr><tr><td>2026/6</td><td class="n">3661</td><td class="n">419</td><td class="n">111</td><td class="n">3.8倍</td><td class="n">152</td><td class="n">857</td></tr><tr><td>2026/9</td><td class="n">3592</td><td class="n">446</td><td class="n">112</td><td class="n">4.0倍</td><td class="n">159</td><td class="n">881</td></tr></tbody></table></div>
+<p class="small">単位：億円。2022年末・2023年末の運用資産は旧定義（FY2024短信）、2023年末以降は最新短信の値（2023年末の報酬対象運用資産は新定義1,797・旧定義1,835）。実質純資産＝親会社の所有者に帰属する持分＋未実現成功報酬（税引後）で、会社の名前は「経済収益ベース純資産」。</p>
+</section>
+
+<section>
+<h2><span class="n">05</span>会計：なぜ評価額の変化が損益に載るのか</h2>
+<blockquote class="req">本人の質問（原文ママ）：「自己投資っていうところは、評価額の変化をそのまま前回の決算と今回の決算で比較して差分を PL に載せてるっていう理解でいいんだっけ？ iPaaS だからそういう感じになるんだっけ？」</blockquote>
+<ul>
+<li><strong>ほぼその理解で合っている。</strong>「iPaaS」は<b>IFRS（国際会計基準）</b>のこと。インテグラルは2021年12月期からIFRSを使っており、理由を短信で「投資先企業の公正価値を適切に当社の連結財務諸表に反映するため」と書いている（原文）。</li>
+<li>IFRSでは、投資先は<b>「純損益を通じて公正価値で測定」</b>する。期末ごとに評価額を出し直し、<b>前の期末からの増減を「ポートフォリオへの投資の公正価値変動」として損益計算書に載せる</b>。まだ売っていなくても利益（損失）になる。</li>
+<li>インテグラルは「投資企業」の扱いなので、株式の過半を持って子会社になった投資先（例：イトキン）も連結せず、評価額で載せる（短信の原文：「投資先企業であるため、連結の対象とはせず、純損益を通じ公正価値で評価」）。ファンドを通して持つ分も「公正価値で評価している子会社の公正価値変動」として損益に入る。</li>
+<li>補足：<b>評価額の差分だけではない</b>。売ったときの「実現利益」と配当・利息も同じ「投資収益総額」に入る。売ると、前の期末の評価額との差だけが「実現利益」になる（それまでの値上がりは前の期までに損益に載っている）。</li>
+<li>評価の仕方（短信の原文の要約）：上場している投資先は株価、非上場は投資から1年は取得価格、その後は上場している似た会社の指標などを使った評価に切り替える。金利が上がると非上場の評価は下がる方向。<b>非上場の評価額は会社の見積もりで、外から検証できない</b>。</li>
+<li><span class="badge i">AIの補足</span>日本の会計基準なら、非上場株は原則取得原価で持ち（大きく値下がりしたら減損）、上場株は時価で持っても値上がり分は純資産に直接入れるのが普通で、<b>値上がりは売るまで損益に出ない</b>。IFRSのインテグラルは、<b>利益が先に出る代わりに、株価が下がると利益も減る</b>。</li>
+<li>一方、<b>成功報酬は評価額では計上しない</b>。権利が確定した時点（実際の売却・分配）でしか収益にしないので、評価額ベースの見込みは「未実現の成功報酬」として注記にだけ出ている。</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">06</span>ROE</h2>
+<div class="scroll"><table><thead><tr><th>期間</th><th>最終利益</th><th>自己資本（期首→期末）</th><th>ROE（平均自己資本）</th></tr></thead><tbody>
+<tr><td>2024年</td><td class="n">181.1</td><td class="n">399 → 576</td><td class="n">37.2%（株探の値）</td></tr>
+<tr><td>2025年</td><td class="n">60.8</td><td class="n">576 → 624</td><td class="n">10.1%</td></tr>
+<tr><td>直近12か月（2025/10〜2026/9）</td><td class="n">134.9</td><td class="n">624 → 722</td><td class="n">約20.0%</td></tr>
+</tbody></table></div>
+<ul class="small">
+<li>単位：億円。直近12か月の利益＝2025年10〜12月24.3億円＋2026年1〜9月110.6億円。本来は2025年9月末の自己資本で平均を取るべきだが、手元に無いので2025年12月末で代わりにした（正しく計算すると少し高くなるはず）。2026年1〜9月の利益をそのまま1年に直すと21.9%だが、1〜3月期の成功報酬が飛び抜けて大きいので高すぎる。</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">07</span>企業価値はつけられるか</h2>
+<blockquote class="req">本人の質問（原文ママ）：「投資先の会社の情報ってほとんど開示されていないから、バリエーションのつけようがない認識だと、なんだけど合ってる？」</blockquote>
+<ul>
+<li><span class="badge i">AIの答え</span><b>「つけようがない」は言い過ぎ、「中身を外から検証できない」は合っている。</b>海外の上場PE運用会社（KKR・Blackstoneなど）も投資先の詳細は出していないが、管理報酬・自己投資・成功報酬の3つに分けて評価するのが一般的。</li>
+<li>インテグラルは3つとも数字を出している：報酬対象の運用資産3,592億円（→管理報酬は残高×料率で概算できる）、自己投資の評価額446億円、未実現の成功報酬（税引後）159億円。会社自身の「実質純資産」は881億円で、<b>時価総額907億円はその約1.0倍</b>（2026年9月末・12/23終値）。</li>
+<li>弱いところ：自己投資と成功報酬の元になる<b>非上場の評価額は会社の見積もり</b>。成功報酬は売却のタイミング次第。なので「会社の評価額を前提にすれば計算は簡単、その評価額が正しいかは過去の実績を信じるかどうか」。参考に、終了・回収中のファンドの平均は投資倍率3.1倍・年率29.8%（会社開示、手数料・報酬を引く前）。</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">08</span>データと注意</h2>
+<ul class="small">
+<li>出典：決算短信 2024年12月期・2025年12月期・2025年Q1〜Q3・2026年Q1〜Q3、2026年Q3決算説明資料（英）、事業計画及び成長可能性に関する事項（2025年3月・2026年3月）。四半期の値は累計の差で出した。</li>
+<li>報酬対象の運用資産・自己投資の評価額などは、決算短信の「実績数値ご参考」の表の値（億円）。</li>
+<li>2022年以前の収益の内訳は取れていない（上の01）。2026年は9月までで、10〜12月に3号ファンドのプリモグローバルHD株の一部売却と4号ファンドのオリバー株の全株売却があった（短信の後発の記載）ので、成功報酬はさらに増える可能性がある（金額は未開示）。</li>
+<li>スクリプト：kensho_integral/build_page.py（data.json から作る）、extract.py（短信のテキストから数字を拾う補助）。自動更新なし（2026-12-23掲載）。</li>
+</ul>
+</section>
+</div>
+<style>.chart .axl{fill:var(--ink-2);font-size:11.5px}</style>
+</body></html>

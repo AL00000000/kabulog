@@ -598,6 +598,7 @@ body.land #view-period td.name { max-width: 110px; }
         </div>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">その他の検証</span>
+        <button class="tab" data-tab="kenshointegral" title="2026-12-23掲載・自動更新なし・管理報酬・成功報酬・自己投資の推移（2022〜2026年9月）">インテグラルの検証（PE運用会社の3つの稼ぎ方）</button>
         <button class="tab" data-tab="kenshonottori" title="2026-12-22掲載・自動更新なし・9423の11/19と同じ形の動きを月ごとに数えた">口座乗っ取り型の急騰は月に何回あったか</button>
         <button class="tab" data-tab="kenshonintendo" title="2026-12-22掲載・自動更新なし・過去5年29回">任天堂ダイレクトの前後で任天堂株は下がるか</button>
         <button class="tab" data-tab="kenshoipo3m" title="2026-12-21掲載・自動更新なし・同じ期間のグロース250と並べて表示">ここ3ヶ月のIPO 初値からの騰落率</button>
@@ -1610,6 +1611,11 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-kenshobacktest" hidden>
     <div class="embed-note">TOPIX・日経平均にはっきり勝つ売買ルールを、A案（上場来高値の買い上がり）・B案（強い業種）・C案（優良株の逆張り）から試行錯誤し、2010〜2025年の16起点（各2年）で<b>平均してTOPIXに勝ったもの</b>をまとめた。一番良かったのは<b>TOPIXが250日高値から−15%以上下げたときだけ、優良株の−25%押しを買う</b>形で、平均+18.2pt・15/16勝。手数料0・信用金利2.8%で計算（2026-12-23掲載、自動更新なし） — <a href="./kensho_backtest.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="バックテスト試行錯誤 — 仮説検証レポート" data-src="./kensho_backtest.html" loading="lazy"></iframe>
+  </div>
+
+  <div id="view-kenshointegral" hidden>
+    <div class="embed-note">PEファンド運用会社インテグラル（5842）の稼ぎ方を<b>管理報酬・成功報酬・自己投資</b>に分け、決算短信から取れる限り（2022年末〜2026年9月）さかのぼってグラフにした。管理報酬は5号ファンド開始の2025年に75億円へ一段上がって横ばい、成功報酬は年0〜170億円と振れる、自己投資の評価額は446億円（取得原価の4.0倍）。IFRSで評価額の変化が損益に載る仕組み、ROE、企業価値の考え方もまとめた（2026-12-23掲載、自動更新なし） — <a href="./kensho_integral.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="インテグラルの検証 — 仮説検証レポート" data-src="./kensho_integral.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-kenshonottori" hidden>
@@ -5671,7 +5677,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshonintendo: "view-kenshonintendo", kenshoma25: "view-kenshoma25", kenshoma25x: "view-kenshoma25x", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshostophighall: "view-kenshostophighall", kenshokessanstop: "view-kenshokessanstop", kenshonottori: "view-kenshonottori", kenshobacktest: "view-kenshobacktest", kenshoipo3m: "view-kenshoipo3m", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", kenshonintendo: "view-kenshonintendo", kenshoma25: "view-kenshoma25", kenshoma25x: "view-kenshoma25x", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshostophighall: "view-kenshostophighall", kenshokessanstop: "view-kenshokessanstop", kenshonottori: "view-kenshonottori", kenshointegral: "view-kenshointegral", kenshobacktest: "view-kenshobacktest", kenshoipo3m: "view-kenshoipo3m", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", miru: "view-miru", mirustock: "view-mirustock", theme: "view-theme", kobowari: "view-kobowari",
 };
 // 埋め込みページはブラウザに古い版が残りやすい(本人の画面で直す前のページが出ていた 2026-12-21)ので、10分ごとに変わる印を付けて取り直す
