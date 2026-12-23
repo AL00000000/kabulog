@@ -36,7 +36,7 @@ td.g.one{writing-mode:horizontal-tb;letter-spacing:0;font-size:11px}
 .nm{font-weight:700;font-size:16px}
 .at{margin-left:10px;font-size:12px;color:var(--mute)}
 .at b{color:var(--up);font-weight:700}
-td.lv{font-size:16px}
+td.lv{font-size:16px}.df{display:block;font-size:12px;line-height:1.2}
 .big{font-size:20px;font-weight:700}
 .up{color:var(--up)}.dn{color:var(--down)}
 .sp{width:26%}
@@ -149,6 +149,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       n.append(at);
       if (x.pt) { tr.className = (tr.className + ' cl').trim(); tr.tabIndex = 0; tr.title = 'クリックで1年分の推移'; tr.onclick = openSemi; tr.onkeydown = (e) => { if (e.key === 'Enter') openSemi(); }; n.querySelector('.nm').append(el('span', 'go', ' ▸')); }
       const lv = el('td', 'lv', x.pt ? yen(x.last) : x.last == null ? '非公開' : x.last.toLocaleString('ja-JP', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec }) + (x.rate ? '%' : ''));
+      if (x.diff != null) { const f = x.diff.toLocaleString('ja-JP', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec }); lv.append(el('span', 'df ' + cls(x.diff), (x.diff > 0 ? '+' : '') + f)); lv.title = md(x.prev) + ' の終値から'; }   // 前日比の幅(本人の指定 2026-12-23)
       const t = el('td', 'big ' + cls(x.today), fmt(x.today, x.rate, x.pt)); t.title = md(x.prev) + ' の終値と比べて';
       const q = el('td', 'big ' + (c ? cls(c.c) : ''), c ? fmt(c.c, x.rate, x.pt) : '-');
       if (c) q.title = x.pt ? md(c.d) + ' の翌営業日から ' + md(x.date) + ' までの寄与度の合計' : c.d + ' の終値' + (c.v == null ? '' : ' ' + c.v.toLocaleString('ja-JP')) + ' と比べて';
