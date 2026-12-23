@@ -103,7 +103,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 
 <section>
 <h2><span class="n">02</span>2010年から通しで持った場合</h2>
-<p class="lead">週末ごとの資産（2010年1月=1）。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）を左右に動かすと</b>、その期間の倍率が下の表に出る（キーボードでは、バーを選んで←→キー）。</p>
+<p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置で何倍になったかを、グラフの右端と下の表に出す。縦の目盛りも、2本のバーの間に合わせて変わる（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 <div class="range" id="range"></div>
 <div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:var(--ctx)"></i>TOPIX</span><span><i style="background:var(--ctx);opacity:.55;border-top:1px dashed var(--ctx);height:0"></i>日経平均（点線）</span></div>
@@ -201,45 +201,56 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 const C={json.dumps(cur)};
 const WD={json.dumps(D['c2w'])};
 (function(){{
+  // 左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置で何倍かを出す
   const box=document.getElementById('chart'), tip=document.getElementById('tip'), rg=document.getElementById('range');
-  const W=900,H=380,L=52,R=74,T=12,Bm=28;
+  const W=900,H=380,L=52,R=118,T=12,Bm=28;
   const n=C.d.length, keys=[['C2','var(--s1)','C-2',''],['C1','var(--s3)','C-1',''],['A1','var(--s2)','A-1',''],['TOPIX','var(--ctx)','TOPIX',''],['N225','var(--ctx)','日経','4 4']];
-  let mx=0,mn=1e9; keys.forEach(k=>C[k[0]].forEach(v=>{{if(v>0){{mx=Math.max(mx,v);mn=Math.min(mn,v)}}}}));
-  const lmin=Math.log(Math.min(mn,0.8)), lmax=Math.log(mx*1.05);
-  const x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-Bm)*(1-(Math.log(v)-lmin)/(lmax-lmin));
-  let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="2010年からの資産の推移"><g class="grid ax">`;
-  [0.8,1,2,4,8,16].forEach(v=>{{if(Math.log(v)<lmin||Math.log(v)>lmax)return;s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y(v)}}" y2="${{y(v)}}"/><text x="${{L-8}}" y="${{y(v)+4}}" text-anchor="end">${{v}}倍</text>`}});
+  const x=i=>L+(W-L-R)*i/(n-1);
+  let ia=0, ib=n-1, drag=null, y=null, base={{}}, raf=0;
+  let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="資産の推移（左のバーの位置を1倍として表示）"><g class="grid ax" id="gy"></g><g class="grid ax">`;
   let py=null; C.d.forEach((d,i)=>{{const yr=d.slice(0,4); if(yr!==py&&(+yr)%2===0){{s+=`<text x="${{x(i)}}" y="${{H-8}}" text-anchor="middle">${{yr}}</text>`}} py=yr}});
-  s+='</g>';
-  keys.slice().reverse().forEach(k=>{{const p=C[k[0]].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
-    s+=`<path d="${{p}}" fill="none" stroke="${{k[1]}}" stroke-width="2" stroke-dasharray="${{k[3]}}" stroke-linejoin="round" opacity="${{k[3]?0.75:1}}"/>`}});
-  const ends=keys.map(k=>[k,y(C[k[0]][n-1])]).sort((a,b)=>a[1]-b[1]); for(let i=1;i<ends.length;i++) if(ends[i][1]-ends[i-1][1]<14) ends[i][1]=ends[i-1][1]+14;
-  ends.forEach(([k,yy])=>{{s+=`<text class="lab" x="${{W-R+6}}" y="${{yy+4}}">${{k[2]}}</text>`}});
-  // 期間の外側を暗くする帯と、動かせる2本のバー
+  s+=`</g><defs><clipPath id="plotclip"><rect x="${{L}}" y="${{T}}" width="${{W-L-R}}" height="${{H-T-Bm}}"/></clipPath></defs><g id="lines" clip-path="url(#plotclip)"></g><g id="labs"></g>`;
   s+=`<rect id="shL" y="${{T}}" height="${{H-T-Bm}}" fill="var(--bg)" opacity=".6" pointer-events="none"/><rect id="shR" y="${{T}}" height="${{H-T-Bm}}" fill="var(--bg)" opacity=".6" pointer-events="none"/>`;
   s+=`<line id="cx" y1="${{T}}" y2="${{H-Bm}}" stroke="var(--ink-3)" stroke-width="1" visibility="hidden"/><rect x="${{L}}" y="${{T}}" width="${{W-L-R}}" height="${{H-T-Bm}}" fill="transparent" id="hit"/>`;
-  ['a','b'].forEach(k=>{{s+=`<g class="hd" id="hd_${{k}}" tabindex="0" role="slider" aria-label="${{k==='a'?'期間の始め':'期間の終わり'}}"><rect x="-14" y="${{T}}" width="28" height="${{H-T-Bm}}" fill="transparent"/><line y1="${{T}}" y2="${{H-Bm}}" stroke="var(--brass)" stroke-width="2"/><rect class="knob" x="-7" y="${{T+(H-T-Bm)/2-16}}" width="14" height="32" rx="4" fill="var(--brass)" stroke="var(--surface)" stroke-width="2"/><text y="${{H-Bm+14}}" text-anchor="middle" style="fill:var(--brass);font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600"></text></g>`}});
+  ['a','b'].forEach(k=>{{s+=`<g class="hd" id="hd_${{k}}" tabindex="0" role="slider" aria-label="${{k==='a'?'期間の始め（ここを1倍にする）':'期間の終わり'}}"><rect x="-14" y="${{T}}" width="28" height="${{H-T-Bm}}" fill="transparent"/><line y1="${{T}}" y2="${{H-Bm}}" stroke="var(--brass)" stroke-width="2"/><rect class="knob" x="-7" y="${{T+(H-T-Bm)/2-16}}" width="14" height="32" rx="4" fill="var(--brass)" stroke="var(--surface)" stroke-width="2"/><text y="${{H-Bm+14}}" text-anchor="middle" style="fill:var(--brass);font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600"></text></g>`}});
   s+='</svg>';
   box.insertAdjacentHTML('afterbegin',s);
   const svg=box.querySelector('svg'), cx=svg.querySelector('#cx');
   const idxAt=ev=>{{const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)*W/r.width; return Math.max(0,Math.min(n-1,Math.round((px-L)/(W-L-R)*(n-1))))}};
-  let ia=0, ib=n-1, drag=null;
   const yrs=(i,j)=>(Date.parse(C.d[j])-Date.parse(C.d[i]))/(365.25*864e5);
+  const v=(k,i)=>C[k][i]/base[k];
+  function drawLines(){{
+    keys.forEach(k=>base[k[0]]=C[k[0]][ia]);
+    let mx=1,mn=1; keys.forEach(k=>{{for(let i=ia;i<=ib;i++){{const q=v(k[0],i); if(q>mx)mx=q; if(q<mn)mn=q}}}});
+    const lmin=Math.log(mn/1.08), lmax=Math.log(mx*1.08);
+    y=q=>T+(H-T-Bm)*(1-(Math.log(Math.max(q,1e-6))-lmin)/(lmax-lmin));
+    // 目盛り：範囲に合わせて 1倍を中心に
+    const cand=[0.25,0.33,0.5,0.67,0.8,0.9,1,1.25,1.5,2,3,4,6,8,12,16,24,32]; let tk=cand.filter(q=>Math.log(q)>=lmin&&Math.log(q)<=lmax);
+    if(tk.length>7) tk=tk.filter(q=>[0.25,0.5,1,2,4,8,16,32].includes(q));
+    svg.querySelector('#gy').innerHTML=tk.map(q=>`<line x1="${{L}}" x2="${{W-R}}" y1="${{y(q)}}" y2="${{y(q)}}" ${{q===1?'style="stroke:var(--ink-3);stroke-dasharray:2 3"':''}}/><text x="${{L-8}}" y="${{y(q)+4}}" text-anchor="end">${{q}}倍</text>`).join('');
+    let h=''; keys.slice().reverse().forEach(k=>{{let p='';for(let i=0;i<n;i++){{p+=(i?'L':'M')+x(i).toFixed(1)+' '+Math.max(-50,Math.min(H+50,y(v(k[0],i)))).toFixed(1)}}
+      h+=`<path d="${{p}}" fill="none" stroke="${{k[1]}}" stroke-width="2" stroke-dasharray="${{k[3]}}" stroke-linejoin="round" opacity="${{k[3]?0.75:1}}"/>`}});
+    svg.querySelector('#lines').innerHTML=h;
+    const ends=keys.map(k=>[k,y(v(k[0],ib))]).sort((a,b)=>a[1]-b[1]); for(let i=1;i<ends.length;i++) if(ends[i][1]-ends[i-1][1]<14) ends[i][1]=ends[i-1][1]+14;
+    svg.querySelector('#labs').innerHTML=ends.map(([k,yy])=>`<text class="lab" x="${{W-R+6}}" y="${{yy+4}}">${{k[2]}} ${{v(k[0],ib).toFixed(2)}}倍</text>`).join('');
+  }}
   function paint(){{
+    drawLines();
     [['a',ia],['b',ib]].forEach(([k,i])=>{{const g=svg.querySelector('#hd_'+k); g.setAttribute('transform',`translate(${{x(i)}},0)`); g.querySelector('text').textContent=C.d[i].slice(0,7).replace('-','/'); g.setAttribute('aria-valuetext',C.d[i])}});
     const sl=svg.querySelector('#shL'), sr=svg.querySelector('#shR');
     sl.setAttribute('x',L); sl.setAttribute('width',Math.max(0,x(ia)-L)); sr.setAttribute('x',x(ib)); sr.setAttribute('width',Math.max(0,W-R-x(ib)));
     const yy=yrs(ia,ib), t=C.TOPIX[ib]/C.TOPIX[ia];
-    let h=`<div class="rh"><span>期間 <b>${{C.d[ia]}}</b> → <b>${{C.d[ib]}}</b>（${{yy.toFixed(1)}}年）</span><button type="button" id="rgAll">全期間に戻す</button></div>`;
+    let h=`<div class="rh"><span>左のバー <b>${{C.d[ia]}}</b> を1倍として、右のバー <b>${{C.d[ib]}}</b> で何倍か（${{yy.toFixed(1)}}年）</span><button type="button" id="rgAll">全期間に戻す</button></div>`;
     h+='<p class="small" style="margin:4px 0 0">「TOPIXとの差」は、この期間の騰落率（％）からTOPIXの騰落率（％）を引いたもの（年率ではない）。</p><div class="scroll"><table><thead><tr><th>戦略</th><th>倍率</th><th>騰落率</th><th>年率</th><th>TOPIXとの差（pt）<br><span style="font-weight:400">騰落率−TOPIXの騰落率</span></th></tr></thead><tbody>';
     keys.forEach(k=>{{const m=C[k[0]][ib]/C[k[0]][ia], ann=yy>0.05?(Math.pow(m,1/yy)-1)*100:NaN, dif=(m-t)*100;
       h+=`<tr><td><i style="background:${{k[1]}}"></i>${{k[2]}}</td><td class="n">${{m.toFixed(2)}}倍</td><td class="n">${{((m-1)*100).toFixed(0)}}%</td><td class="n">${{isNaN(ann)?'—':ann.toFixed(1)+'%'}}</td><td class="n ${{k[0]==='TOPIX'?'':(dif>0.5?'pos':dif<-0.5?'neg':'')}}">${{k[0]==='TOPIX'?'—':(dif>=0?'+':'')+dif.toFixed(0)}}</td></tr>`}});
     rg.innerHTML=h+'</tbody></table></div>';
     rg.querySelector('#rgAll').onclick=()=>{{ia=0;ib=n-1;paint()}};
   }}
+  const later=()=>{{if(!raf) raf=requestAnimationFrame(()=>{{raf=0;paint()}})}};
   ['a','b'].forEach(k=>{{const g=svg.querySelector('#hd_'+k);
     g.addEventListener('pointerdown',ev=>{{drag=k; g.setPointerCapture(ev.pointerId); ev.preventDefault(); tip.style.display='none'; cx.setAttribute('visibility','hidden')}});
-    g.addEventListener('pointermove',ev=>{{if(drag!==k)return; const i=idxAt(ev); if(k==='a') ia=Math.min(i,ib-1); else ib=Math.max(i,ia+1); paint()}});
+    g.addEventListener('pointermove',ev=>{{if(drag!==k)return; const i=idxAt(ev); if(k==='a') ia=Math.min(i,ib-1); else ib=Math.max(i,ia+1); later()}});
     g.addEventListener('pointerup',()=>{{drag=null}}); g.addEventListener('pointercancel',()=>{{drag=null}});
     g.addEventListener('keydown',ev=>{{const st=ev.shiftKey?52:4; let d=ev.key==='ArrowLeft'?-st:ev.key==='ArrowRight'?st:0; if(!d)return; ev.preventDefault();
       if(k==='a') ia=Math.max(0,Math.min(ia+d,ib-1)); else ib=Math.min(n-1,Math.max(ib+d,ia+1)); paint()}});
@@ -247,8 +258,8 @@ const WD={json.dumps(D['c2w'])};
   const hit=svg.querySelector('#hit');
   hit.addEventListener('pointermove',ev=>{{if(drag)return; const i=idxAt(ev);
     cx.setAttribute('x1',x(i)); cx.setAttribute('x2',x(i)); cx.setAttribute('visibility','visible');
-    tip.innerHTML='<b>'+C.d[i]+'</b><br>'+keys.map(k=>`<i style="background:${{k[1]}}"></i>${{k[2]}} ${{C[k[0]][i].toFixed(2)}}倍`).join('<br>');
-    tip.style.display='block'; const bx=box.getBoundingClientRect(); let lx=ev.clientX-bx.left+14; if(lx>bx.width-150) lx-=170; tip.style.left=lx+'px'; tip.style.top='18px';}});
+    tip.innerHTML='<b>'+C.d[i]+'</b>（'+C.d[ia]+'＝1倍）<br>'+keys.map(k=>`<i style="background:${{k[1]}}"></i>${{k[2]}} ${{v(k[0],i).toFixed(2)}}倍`).join('<br>');
+    tip.style.display='block'; const bx=box.getBoundingClientRect(); let lx=ev.clientX-bx.left+14; if(lx>bx.width-190) lx-=210; tip.style.left=lx+'px'; tip.style.top='18px';}});
   hit.addEventListener('pointerleave',()=>{{tip.style.display='none';cx.setAttribute('visibility','hidden')}});
   paint();
 }})();
