@@ -27,6 +27,14 @@ last = {k: cur[k][-1] for k in ['A1','C1','C2','B','TOPIX','N225']}
 d21 = sum((r['c2']-r['c'])*100 for r in rows)/len(rows)
 ex = next(r for r in rows if r['y'] == 2012)   # 「pt」の説明に使う例
 ex_s, ex_t = ex['c2'], ex['c2_t']
+def levtable():
+    h = '<div class="scroll"><table><thead><tr><th>形</th><th>上限</th><th>16起点の平均（対TOPIX）</th><th>勝ち</th><th>最悪</th><th>最大の下落</th><th>2010年から通し</th><th>委託保証金率の最低</th><th>20%割れ（追証）</th></tr></thead><tbody>'
+    for r in D['lev']:
+        hl = ' style="font-weight:700"' if (r['name'], r['cap']) == ('C-2', '150%') else ''
+        h += (f'<tr{hl}><td>{r["name"]}</td><td>{r["cap"]}</td><td class="n pos">{r["avg"]:+.1f}pt</td><td class="n">{r["win"]}/16</td>'
+              f'<td class="n neg">{r["worst"]:+.0f}pt</td><td class="n">{r["mdd"]}%</td><td class="n">+{r["full"]:,}%</td>'
+              f'<td class="n">{r["mmin"]:.0f}%<br><span class="small">{r["mdate"]}・建て{r["mgross"]}%</span></td><td class="n">{r["under20"]}日</td></tr>')
+    return h + '</tbody></table></div>'
 
 html = f'''<!doctype html>
 <html lang="ja" data-theme="dark">
@@ -95,7 +103,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <li><strong>年率ではない</strong>：起点ごとの数字は<b>2年間まるごと</b>の騰落率の差。1年あたりではない。</li>
 <li><strong>カードの「16起点の平均（対TOPIX）」</strong>：2010〜2025年の各年の初めから2年ずつ、16回分の「対TOPIX（pt）」を足して16で割ったもの。たとえば「+{s2[0]:.1f}pt」は、<b>2年持つと、TOPIXを持つより平均で始めた金額の{s2[0]:.1f}%ぶん多く増えた</b>という意味。</li>
 <li><strong>「勝ち ○/16」</strong>は対TOPIXがプラスだった起点の数、<strong>「最悪」</strong>は16起点のうち一番負けた起点の対TOPIX（pt）。<strong>「最大の下落」</strong>は、その2年の途中で資産が一番高かった時から一番下がった割合（％）。</li>
-<li><strong>A-1だけ測り始めが違う</strong>：A-1の表（05）は、株の比率が初めて70%以上になった日から2年後までを測り、TOPIXも同じ日からの騰落率で比べている（本人の指定）。</li>
+<li><strong>A-1だけ測り始めが違う</strong>：A-1の表（06）は、株の比率が初めて70%以上になった日から2年後までを測り、TOPIXも同じ日からの騰落率で比べている（本人の指定）。</li>
 </ul></div>
 </section>
 
@@ -123,7 +131,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <h2><span class="n">03</span>C-2：急落で個別株へ入れ替え、TOPIXが戻ったら全部TOPIXへ戻す</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「売りについて、買い値から 30% 上がるという条件を外し、250営業日経ったら売るという条件も外したいです」「新しい買いが入ってきたときに、古いものから順に売っていくっていうルールで、一旦試してみてほしい」</blockquote>
 <div class="rule"><ul>
-<li><strong>普段・買い</strong>：C-1（04）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
+<li><strong>普段・買い</strong>：C-1（05）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
 <li><strong>売り</strong>：TOPIXが250日高値から<b>−10%以内に戻った日</b>に、個別株を<b>全部</b>終値で売ってTOPIXに戻す。<span class="badge i">AIが試した</span>戻りの基準は0%・−5%・−10%で、−10%が一番良かった（0%：平均+19.1pt、−5%：+19.3pt）。</li>
 </ul></div>
 {table('c2','c2_t','c2_mdd')}
@@ -138,7 +146,27 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">04</span>C-1：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
+<h2><span class="n">04</span>レバレッジを150%・200%にした場合と、追証の確認</h2>
+<blockquote class="req">本人の言葉（原文ママ）：「C1、C2 のレバー 150% とレバー 200% を作ってみてください。また、それに対して維持率の計算とか、お衣装になってないかっていうのも、できれば確認しといて。」（「お衣装」は追証のこと）</blockquote>
+<div class="rule"><ul>
+<li><strong>変えたところ</strong>：株とTOPIXの合計の上限を130%から<b>150%・200%</b>にした。普段のTOPIXは100%のままで、急落のときに個別株を上限まで買う。下の4行は、普段のTOPIXも150%・200%で持つ形。</li>
+<li><strong>SBIの決まり</strong>（<a href="https://search.sbisec.co.jp/v2/popwin/info/stock/m_setsu.pdf" target="_blank" rel="noopener">信用取引の説明書</a>、原文）：「大引け後のお客様の委託保証金率が 20％を下回った場合には、20％を回復するまで追加保証金を差入れていただきます」。解消は「発生日の翌営業日まで」で、「2 営業日後の 12：00 までに」解消できないと全部の建玉を決済される。新規建ては予定の委託保証金率が31%を超える部分まで。</li>
+<li><strong>委託保証金率の計算</strong> <span class="badge i">AIの判断で、実際より厳しめ</span>：全部を信用で建てたとみなし、（資産 − 銘柄ごとの含み益）÷ 建てた金額。SBIは評価損益を全部の建玉で合計して見るので、実際の率はこれより少し高い。毎日の終値で見ている（追証の判定も大引け）。</li>
+</ul></div>
+{levtable()}
+<ul class="small">
+<li><b>どの形でも、2010〜2026年に委託保証金率が20%を割った日（追証）はなかった。</b>一番低かったのはどれも2016年7月8日（英国のEU離脱の投票の直後）。上限200%なのに建てが256〜279%になっているのは、買った株が下げると資産が減って、持っている株の割合が上がるため。</li>
+<li>その日からさらに全部が一律に下げると、C-2 200%は<b>あと約7%</b>、C-2 150%はあと約22%で追証にかかる（AIの概算）。データは2009年からなので、2008年のような下げは試せていない。</li>
+<li>普段のTOPIXもレバをかける形は、勝ちの数も最悪の起点も悪くなった。急落のときだけレバを上げる方が良い。</li>
+<li><span class="badge i">AIの見方</span>200%は数字は一番良いが、追証までの余裕が薄い。C-2 150%（太字）が、平均+28.4pt・15/16勝で、余裕も約22%あり、バランスが良い候補。</li>
+</ul>
+<h3>委託保証金率の推移（週ごとの最低、レバをかけていない日は100%として表示）</h3>
+<div class="chart" id="mchart"><div class="tip" id="mtip"></div></div>
+<div class="keys"><span><i style="background:var(--s1)"></i>C-2 150%</span><span><i style="background:var(--s2)"></i>C-2 200%</span><span><i style="background:var(--s3)"></i>C-1 200%</span><span><i style="background:var(--neg)"></i>20%（追証）</span><span><i style="background:var(--brass)"></i>31%（新規建ての下限）</span></div>
+</section>
+
+<section>
+<h2><span class="n">05</span>C-1：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「優良株の逆張りみたいな方針でC案の試行錯誤もして」</blockquote>
 <div class="rule"><ul>
 <li><strong>普段</strong>：TOPIXを100%持つ。</li>
@@ -158,7 +186,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">05</span>A-1：上場来高値の大型株を1%ずつ買い増す</h2>
+<h2><span class="n">06</span>A-1：上場来高値の大型株を1%ずつ買い増す</h2>
 <blockquote class="req">本人の元のルール（要約）：上場来高値を更新した日に1%買い、更新が続く限り毎日1%ずつ買い増す。直近の上場来高値の水準を割ったら1/3ずつ売る。レバレッジは130%まで。</blockquote>
 <div class="rule"><ul>
 <li><strong>買う銘柄</strong>：ザラ場の高値が上場来高値を超えた銘柄（本人の指定）。<span class="badge i">AIが足した</span>20日平均の売買代金50億円以上、上場から60営業日以上。</li>
@@ -176,14 +204,14 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">06</span>A-1とC-1を組み合わせる</h2>
+<h2><span class="n">07</span>A-1とC-1を組み合わせる</h2>
 <p class="lead">毎月、A-1を3割・C-1を7割に戻す形で、16起点の平均+{sb[0]:.1f}pt（{sb[1]}/16勝、最悪{sb[2]:+.0f}pt）。半々だと+16.0pt（13/16勝、最悪−19pt）、A-1を7割にすると+14.8pt（10/16勝）。A-1が負けた2018年・2021年の起点をC-1が補うが、C-1だけ（最悪−5pt）より安定はしない。</p>
 {table('b','b_t','b_mdd')}
-<p class="small">この表のA-1は起点の日から測っている（04・05の表とは測り始めが違う）。</p>
+<p class="small">この表のA-1は起点の日から測っている（05・06の表とは測り始めが違う）。</p>
 </section>
 
 <section>
-<h2><span class="n">07</span>小さいが安定して効いたもの（TOPIXの比率を上げ下げする形）</h2>
+<h2><span class="n">08</span>小さいが安定して効いたもの（TOPIXの比率を上げ下げする形）</h2>
 <div class="scroll"><table><thead><tr><th>ルール</th><th>16起点の平均（対TOPIX）</th><th>勝ち</th><th>最悪</th></tr></thead><tbody>
 <tr><td>TOPIXが250日高値から−15%以上なら130%、25日線を上回ったら100%に戻す</td><td class="n pos">+4.2</td><td class="n">15/16</td><td class="n">−0.4</td></tr>
 <tr><td>株メモ「暴落時のリバウンドが3日続いたらイケイケで買う」：TOPIXが−10%下げた後に3日続伸したら20日間130%</td><td class="n pos">+3.7</td><td class="n">13/16</td><td class="n"></td></tr>
@@ -192,7 +220,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">08</span>効かなかったもの</h2>
+<h2><span class="n">09</span>効かなかったもの</h2>
 <ul>
 <li><strong>B案（強い業種を持つ）</strong>：33業種の騰落率上位を月1回入れ替える形。2021〜25年の起点では勝ったが、2010〜19年の起点ではほぼ全形で負けた。200日線・100日線・120日騰落率で現金にする条件を足しても直らなかった。</li>
 <li><strong>株メモ「ジワ下げのときは買わない」「全面安の日は逃げる」「方向感のないボラ相場はポジションを落とす」</strong>：TOPIXの比率の上げ下げとして試して−1.5〜+1.4pt。</li>
@@ -209,6 +237,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <script>
 const C={json.dumps(cur)};
 const WD={json.dumps(D['c2w'])};
+const LM={json.dumps(D['levm'])};
 (function(){{
   // 左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置で何倍かを出す
   const box=document.getElementById('chart'), tip=document.getElementById('tip'), rg=document.getElementById('range');
@@ -288,6 +317,24 @@ const WD={json.dumps(D['c2w'])};
     tip.style.display='block'; const bx=box.getBoundingClientRect(); let lx=ev.clientX-bx.left+14; if(lx>bx.width-190) lx-=210; tip.style.left=lx+'px'; tip.style.top='18px';}});
   hit.addEventListener('pointerleave',()=>{{tip.style.display='none';cx.setAttribute('visibility','hidden')}});
   paint();
+}})();
+(function(){{
+  const box=document.getElementById('mchart'), tip=document.getElementById('mtip'), D=LM, n=D.d.length;
+  const W=900,L=48,R=14,H=280,T=10,B=24, x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(1-v/1.0);
+  const K=[['C2_150','var(--s1)','C-2 150%'],['C2_200','var(--s2)','C-2 200%'],['C1_200','var(--s3)','C-1 200%']];
+  let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="委託保証金率の推移"><g class="grid ax">`;
+  [0,0.2,0.31,0.5,1].forEach(v=>{{const st=v===0.2?'style="stroke:var(--neg);stroke-dasharray:4 3"':v===0.31?'style="stroke:var(--brass);stroke-dasharray:4 3"':'';s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y(v)}}" y2="${{y(v)}}" ${{st}}/><text x="${{L-6}}" y="${{y(v)+4}}" text-anchor="end">${{Math.round(v*100)}}%</text>`}});
+  let py=null; D.d.forEach((d,i)=>{{const yr=d.slice(0,4); if(yr!==py){{if(+yr%2===0)s+=`<text x="${{x(i)}}" y="${{H-6}}" text-anchor="middle">${{yr}}</text>`; py=yr}}}});
+  s+='</g>';
+  K.slice().reverse().forEach(k=>{{s+=`<path d="M${{D[k[0]].map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L')}}" fill="none" stroke="${{k[1]}}" stroke-width="1.6"/>`}});
+  s+=`<line id="mcx" y1="${{T}}" y2="${{H-B}}" stroke="var(--ink-3)" visibility="hidden"/><rect x="${{L}}" y="${{T}}" width="${{W-L-R}}" height="${{H-T-B}}" fill="transparent"/></svg>`;
+  box.insertAdjacentHTML('afterbegin',s);
+  const svg=box.querySelector('svg'), cx=svg.querySelector('#mcx');
+  svg.addEventListener('pointermove',e=>{{const r=svg.getBoundingClientRect(); let i=Math.round(((e.clientX-r.left)*W/r.width-L)/(W-L-R)*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    cx.setAttribute('x1',x(i)); cx.setAttribute('x2',x(i)); cx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${{D.d[i]}}の週</b><br>`+K.map(k=>`<i style="background:${{k[1]}}"></i>${{k[2]}} ${{D[k[0]][i]>=0.999?'レバなし':(D[k[0]][i]*100).toFixed(0)+'%'}}`).join('<br>');
+    tip.style.display='block'; const b=box.getBoundingClientRect(); let lx=e.clientX-b.left+14; if(lx>b.width-170) lx-=190; tip.style.left=lx+'px'; tip.style.top='14px'}});
+  svg.addEventListener('pointerleave',()=>{{tip.style.display='none'; cx.setAttribute('visibility','hidden')}});
 }})();
 (function(){{
   const box=document.getElementById('wchart'), tip=document.getElementById('wtip'), D=WD, n=D.d.length;

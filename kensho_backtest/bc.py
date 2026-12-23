@@ -49,7 +49,7 @@ def run(start, end, sig, unit=0.05, cap=1.30, exit_kind='ma25', tp=0.10, max_hol
     Tp = TPX.values
     Hv = HI250.values
     TDD = (TPX / TPX.rolling(250, min_periods=200).max() - 1).values
-    STOCKW.clear()
+    STOCKW.clear(); MAINT.clear()
     cash = 1.0; pos = {}; tq = 0.0  # j -> [shares, entry_px, entry_t, cost]
     navs = []; gr = []; trades = []
     for t in ti:
@@ -113,12 +113,18 @@ def run(start, end, sig, unit=0.05, cap=1.30, exit_kind='ma25', tp=0.10, max_hol
         if base:
             b = max(0.0, base_cap * nav - mv)
             tq = b / Tp[t]; cash -= b; mv += b
+        # 委託保証金維持率（厳しめ）：全部を信用で建てたとみなし、含み益は入れず含み損だけ引く
+        #   (nav - 含み益の合計) / 建てた金額の合計。TOPIXは毎日入れ直すので建て値=時価。
+        ent = sum(v[3] for v in pos.values()) + tq * Tp[t]
+        gain = sum(max(0.0, v[0] * px[j] - v[3]) for j, v in pos.items())
+        MAINT.append(((nav - gain) / ent if ent > 0 else np.nan, mv / nav if nav > 0 else np.nan))
         navs.append(nav); gr.append(mv / nav)
     idx = cal[ti]
     return pd.Series(navs, idx), pd.Series(gr, idx), trades
 
 
 STOCKW = []
+MAINT = []
 
 
 def measure_from_start(nav, gross):
