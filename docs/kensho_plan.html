@@ -22,6 +22,7 @@ th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--soft);verti
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 @media(max-width:620px){h1{font-size:21px}h2{font-size:17px}th,td{padding:5px 3px;font-size:10.5px;overflow-wrap:anywhere}th{font-size:10px}.st{grid-template-columns:1fr 1fr}.st b{font-size:18px}.hide{display:none}}
 </style></head><body><div class="wrap"><nav id="nav" aria-label="案の切り替え"></nav><div id="app">読み込み中…</div></div>
+<script src="./kensho_best.js"></script>
 <script>
 const $=i=>document.getElementById(i),key=new URLSearchParams(location.search).get('k')||'C2';
 const SHORT={C2:'C-2 急落買い',C1:'C-1 急落買い',A1:'A-1 高値買い増し',E300:'決算 〜300億',E100_300:'決算 100〜300億',E300L:'決算 〜300億 商い多め',E1000:'決算 1000億〜',NC08:'ネット現金 0.8倍',NC06S:'ネット現金 0.6倍',C2E:'C-2＋決算'};
@@ -45,6 +46,7 @@ Promise.all([fetch('./data_kenshokekka/data.json',{cache:'no-cache'}).then(r=>r.
   const m0=D.mw[key].findIndex(v=>v!=null),md=D.md.slice(m0),cash=D.mw[key].slice(m0).map(w=>w==null?null:Math.max(0,1-w)),over=D.mw[key].slice(m0),TR=Object.values(D.trail).find(t=>t.a===st).r,last=1+TR[key],tl=1+TR.TOPIX,yr=(Date.parse(D.updated)-Date.parse(st))/(365.25*864e5);
   let h=`<h1>${SHORT[key]}</h1><p class="sm">${D.names[key]}　${st.replaceAll('-','/')}〜${D.updated.replaceAll('-','/')}</p><div class="rule"><b>ルール</b>：${D.notes[key]}</div>
   <div class="st"><div>全期間の騰落率<b>${P(last-1)}</b>TOPIX ${P(tl-1)}</div><div>1年あたり<b>${P(last**(1/yr)-1,1)}</b>TOPIX ${P(tl**(1/yr)-1,1)}</div><div>いちばん大きい下げ<b>${P(dd)}</b>高値から・週の終値</div><div>平均現金保有率<b>${Q(avg(cash))}</b>ほぼ現金の日 ${Q(D.cash[key])}</div>${J?`<div>同時に持った銘柄数<b>${J.hold_avg}</b>平均・最大${J.hold_max}</div><div>上がって終わった割合<b>${Q(J.win)}</b>${J.nspell}回の保有のうち</div><div>1回の保有日数<b>${J.dmed}日</b>真ん中の値・営業日</div>`:''}</div>
+  ${CRASH.includes(key)?`<h2>※ 一番良かった期間</h2><p class="sm">急落を待つ間は現金なので、全期間でならすと現金が多く見える。続けて持った年数ごとに、騰落率が一番高かった期間を後から選んだもの（週の終値で計算）。同じ成績がこの先も出るという意味ではない。</p><table class="smemo-skip"><tr><th class="l">年数</th><th class="l">どこからどこまで</th><th>この案</th><th>TOPIX</th><th>平均現金</th></tr>${[1,2,3,5].map(Y=>{const b=bestSpan(D,key,Y);return b?`<tr><td class="l n">${Y}年間</td><td class="l">${b.a.replaceAll('-','/')}〜<wbr>${b.b.replaceAll('-','/')}</td><td>${S(b.r)}</td><td>${S(b.t)}</td><td>${Q(b.cash)}</td></tr>`:''}).join('')}</table>`:''}
   <h2>現金保有率の推移</h2><p class="sm">月ごとの平均。100%は全部現金、0%は全部株（借りて買っている月も0%）。</p><div class="ch" id="c1"></div>
   <h2>資産の推移</h2><div class="key"><i style="background:var(--a);margin-left:0"></i>${SHORT[key]}<i style="background:var(--b);height:5px"></i><b>TOPIX</b><i style="background:var(--k);height:5px"></i><b>日経平均</b></div><div class="ch" id="c2"></div><p class="sm">始まりを1倍とした週の終値。目盛りは対数（同じ割合の上げ下げが同じ高さ）。配当は含まない。</p>`;
   if(J)h+=`<h2>主力だった銘柄</h2><div class="seg" role="group" aria-label="並べ方"><button data-s="days">持っていた日数が長い順</button><button data-s="wd">資産に占めた大きさ順</button><button data-s="con">利益への貢献が大きい順</button></div><div id="hold"></div><p class="sm">日数は営業日の合計（何度も買った分を足す）。平均比率は持っていた日の、資産に対する割合。貢献は、その銘柄の値動きが資産を動かした割合の合計（売買コストを引く前）。全${J.ncodes}銘柄から上位20。</p>
