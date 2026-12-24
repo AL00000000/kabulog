@@ -198,10 +198,10 @@ svg text{fill:var(--ink-3);font-size:11px}
 .strip th{font-weight:500;text-align:left;padding-right:8px;font-size:12px;white-space:nowrap}
 </style></head><body><div class="wrap">
 <header class="top"><div class="eyebrow">BACKTEST ・ 結果論ベース</div><h1>バックテスト・結果論ベース</h1>
-<p class="sub">各案から「TOPIXを持つ部分」を外し、使わないお金は<b>現金</b>のまま置いた形で、2014年1月〜2026年12月22日を走らせた。どの期間にどの案が一番良かったかを、後から見て並べたもの。</p></header>
+<p class="sub">各案から「TOPIXを持つ部分」を外し、使わないお金は<b>現金</b>のまま置いた形で、2012年1月（案によっては2014年1月・2016年7月）〜2026年12月22日を走らせた。どの期間にどの案が一番良かったかを、後から見て並べたもの。</p></header>
 <div class="warn">
 <b>本人の言葉（原文ママ）</b>：「実際の運用の中で、TOPIXを持つ期間をつくるのはいいと思うけど、バックテストの中ではその部分は省いて、〇〇の期間はほぼ現金とか、そういうグラフをまとめて。」<br>
-注意：<b>結果論</b>（後から一番良かったものを選んでいる）なので、この順位でこの先も勝てるとは限らない。<b>上場廃止した銘柄は入っていない</b>（小型株・ネットキャッシュ株ほど良く出る）。配当なし。現金の金利は0、130%まで買う案の借りた分は年2.8%。<b>2026年は12月22日までの途中</b>なので別の列（※）。ネットキャッシュの2案は数字のそろう2016年7月から（それまでは現金、その期間の順位には入れない）。</div>
+注意：<b>結果論</b>（後から一番良かったものを選んでいる）なので、この順位でこの先も勝てるとは限らない。<b>上場廃止した銘柄は入っていない</b>（小型株・ネットキャッシュ株ほど良く出る）。配当なし。現金の金利は0、130%まで買う案の借りた分は年2.8%。<b>2026年は12月22日までの途中</b>なので別の列（※）。<b>始まりは案ごとに違う</b>：株価だけで決まる案（TOPIX・日経平均・C-2・C-1・A-1）は2012年1月から（株価は2009年からあり、250日高値・3年前との比較に要る分を取ると2012年から）。決算の案（C-2＋決算を含む）は決算データ（IRBANKの開示一覧）が2013年9月からなので2014年1月から。ネットキャッシュの2案はEDINETの数字がそろう2016年7月から。始まる前は「データなし」（斜線・「なし」）で、順位には入れない。</div>
 <div id="app">読み込み中…</div>
 </div>
 <script>
@@ -216,10 +216,15 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   h+=`<section><h2>2. 株を持っていた割合（月の平均）：濃いほど株、空いている所はほぼ現金</h2><div class="scroll"><table class="strip" id="strip"></table></div><p class="small">右の％は「株が10%未満（ほぼ現金）だった日」の割合。100%を超える月（借りて買っている）はいちばん濃い色。</p></section>`;
   // 3. 年ごと
   const yrs=Object.keys(D.years);
-  h+=`<section><h2>3. 年ごとの騰落率と順位（金色＝その年の1〜3位）</h2><div class="scroll"><table class="t"><tr><th class="l">案</th>${yrs.map(y=>`<th class="${y==='2026'?'part':''}">${y}${y==='2026'?'※途中':''}</th>`).join('')}</tr>`;
+  h+=`<section><h2>3. 年ごとの騰落率と順位（金色＝その年の1〜3位）</h2><p class="small">年（または「案」）の見出しを押すと、その年の騰落率の高い順に並べ替える。もう一度押すと低い順。</p><div class="scroll"><table class="t" id="ytbl"></table></div>`;
   const rk={}; yrs.forEach(y=>{const a=K.filter(k=>D.years[y][k]!=null).sort((p,q)=>D.years[y][q]-D.years[y][p]); a.forEach((k,i)=>{rk[y+k]=i+1})});
-  K.forEach(k=>{h+=`<tr><td class="l"><i style="display:inline-block;width:10px;height:10px;background:${C[k]};margin-right:5px"></i>${D.names[k]}</td>`+yrs.map(y=>{const v=D.years[y][k],r=rk[y+k];return `<td class="${r<=3?'g'+r:''} ${y==='2026'?'part':''}" title="${r?r+'位':''}・株の割合 平均${Math.round(D.years[y]._w[k]*100)}%">${P(v)}</td>`}).join('')+'</tr>'});
-  h+='</table></div><p class="small">騰落率は前の年の最終営業日の終値から、その年の最終営業日まで。マウスを乗せると順位と株の割合。</p>';
+  let ysort=null,ydir=-1;
+  const ytbl=()=>{let order=K.slice(); if(ysort){order.sort((p,q)=>{const a=D.years[ysort][p],b=D.years[ysort][q];if(a==null)return 1;if(b==null)return -1;return ydir<0?b-a:a-b})}
+    let t=`<tr><th class="l" data-y="" style="cursor:pointer">案${ysort?'':' ▾'}</th>${yrs.map(y=>`<th data-y="${y}" style="cursor:pointer" class="${y==='2026'?'part':''}">${y}${y==='2026'?'※途中':''}${ysort===y?(ydir<0?' ▾':' ▴'):''}</th>`).join('')}</tr>`;
+    order.forEach(k=>{t+=`<tr><td class="l"><i style="display:inline-block;width:10px;height:10px;background:${C[k]};margin-right:5px"></i>${D.names[k]}</td>`+yrs.map(y=>{const v=D.years[y][k],r=rk[y+k],w=D.years[y]._w[k];return `<td class="${r<=3?'g'+r:''} ${y==='2026'?'part':''}" title="${v==null?'データなし':r+'位・株の割合 平均'+Math.round(w*100)+'%'}">${v==null?'<span class="small">なし</span>':P(v)}</td>`}).join('')+'</tr>'});
+    const el=document.getElementById('ytbl');el.innerHTML=t;
+    el.querySelectorAll('th[data-y]').forEach(th=>th.onclick=()=>{const y=th.dataset.y||null;if(y&&ysort===y)ydir=-ydir;else{ysort=y;ydir=-1}ytbl()})};
+  h+='<p class="small">騰落率は前の年の最終営業日の終値から、その年の最終営業日まで。マウスを乗せると順位と株の割合。</p>';
   // 期間ごとのベスト
   let seg=[],cur=null; yrs.forEach(y=>{const b=K.filter(k=>D.years[y][k]!=null).sort((p,q)=>D.years[y][q]-D.years[y][p])[0]; if(cur&&cur.k===b&&y!=='2026'){cur.b=y}else{cur={k:b,a:y,b:y};seg.push(cur)}});
   h+=`<h3 style="margin-top:18px">期間ごとのベスト（結果論）</h3><table class="t"><tr><th class="l">期間</th><th class="l">一番良かった案</th><th>その期間の騰落率</th><th class="l">2位</th></tr>`;
@@ -236,7 +241,7 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   for(let i=0;i<K.length;i++){h+=`<tr><td>${i+1}</td>`+TL.map((a,j)=>{const k=a[i];return k?`<td class="l ${i<3?'g'+(i+1):''}">${D.names[k]} ${P(D.trail[Object.keys(D.trail)[j]].r[k])}</td>`:'<td></td>'}).join('')+'</tr>'}
   h+='</table></div></section>';
   h+=`<section><h2>6. 各案の中身</h2><p class="small">C-2・C-1は、TOPIXを持つ代わりに現金で待つ。C-2の「全部売る」は現金に戻す。</p><div class="scroll"><table class="t">${K.map(k=>`<tr><td class="l">${D.names[k]}</td><td class="l">${D.notes[k]}</td><td>ほぼ現金の日 ${Math.round(D.cash[k]*100)}%</td></tr>`).join('')}</table></div></section>`;
-  document.getElementById('app').innerHTML=h;
+  document.getElementById('app').innerHTML=h; ytbl();
   // 線グラフ：左のバーの位置を1倍にして描き直す。右のバーまでの騰落率を凡例と線の右端に出す
   const W=900,H=400,L=46,R=70,T=12,B=26,n=D.wd.length,box=document.getElementById('ch'),on={};K.forEach(k=>on[k]=true);
   const x=i=>L+(W-L-R)*i/(n-1); let ia=0,ib=n-1,drag=null,raf=0,ly=null;
@@ -248,19 +253,20 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   ['a','b'].forEach(k=>{s0+=`<g id="hd_${k}" style="cursor:ew-resize"><rect x="-14" y="${T}" width="28" height="${H-T-B}" fill="transparent"/><line y1="${T}" y2="${H-B}" stroke="var(--brass)" stroke-width="2"/><rect x="-7" y="${T+(H-T-B)/2-16}" width="14" height="32" rx="4" fill="var(--brass)"/><text y="${T+10}" text-anchor="middle" style="fill:var(--brass);font-size:11px"></text></g>`});
   box.innerHTML=s0+`</svg><div id="tip" style="position:absolute;pointer-events:none;display:none;background:var(--surface);border:1px solid var(--line);padding:6px 9px;font-size:12px;line-height:1.5;max-width:330px"></div>`;
   const svg=box.querySelector('svg'),tip=box.querySelector('#tip'),cx=svg.querySelector('#cx'),cd=svg.querySelector('#cd');
-  const v=(k,i)=>D.wnav[k][i]/D.wnav[k][ia];
+  const b0=k=>{for(let j=ia;j<n;j++)if(D.wnav[k][j]!=null)return D.wnav[k][j];return null};
+  const v=(k,i)=>{const a=D.wnav[k][i],b=b0(k);return a==null||b==null?null:a/b};
   const idxAt=ev=>{const r=svg.getBoundingClientRect();return Math.max(0,Math.min(n-1,Math.round(((ev.clientX-r.left)*W/r.width-L)/(W-L-R)*(n-1))))};
-  function draw(){const A=K.filter(k=>on[k]);let mx=1,mn=1;A.forEach(k=>{for(let i=ia;i<=ib;i++){const q=v(k,i);if(q>mx)mx=q;if(q<mn)mn=q}});
+  function draw(){const A=K.filter(k=>on[k]);let mx=1,mn=1;A.forEach(k=>{for(let i=ia;i<=ib;i++){const q=v(k,i);if(q==null)continue;if(q>mx)mx=q;if(q<mn)mn=q}});
     const l0=Math.log(mn/1.06),l1=Math.log(mx*1.06);ly=q=>T+(H-T-B)*(1-(Math.log(Math.max(q,1e-6))-l0)/(l1-l0));
     let tk=[0.25,0.33,0.5,0.67,0.8,0.9,1,1.25,1.5,2,3,4,6,8,12,16,24,32].filter(q=>Math.log(q)>=l0&&Math.log(q)<=l1);if(tk.length>7)tk=tk.filter(q=>[0.25,0.5,1,2,4,8,16,32].includes(q));
     svg.querySelector('#gy').innerHTML=tk.map(q=>`<line x1="${L}" x2="${W-R}" y1="${ly(q)}" y2="${ly(q)}" stroke="var(--line)" ${q===1?'stroke-dasharray="2 3"':''}/><text x="4" y="${ly(q)+4}">${q}倍</text>`).join('');
-    svg.querySelector('#ln').innerHTML=A.map(k=>`<path d="${D.wnav[k].map((_,i)=>(i?'L':'M')+x(i).toFixed(1)+','+Math.max(-50,Math.min(H+50,ly(v(k,i)))).toFixed(1)).join('')}" fill="none" stroke="${C[k]}" stroke-width="${k==='TOPIX'?2.2:1.4}" ${k==='N225'?'stroke-dasharray="4 3"':''}/>`).join('');
-    const e=A.map(k=>[k,ly(v(k,ib))]).sort((a,b)=>a[1]-b[1]);for(let i=1;i<e.length;i++)if(e[i][1]-e[i-1][1]<12)e[i][1]=e[i-1][1]+12;
+    svg.querySelector('#ln').innerHTML=A.map(k=>`<path d="${(()=>{let d='',pen=0;D.wnav[k].forEach((_,i)=>{const q=v(k,i);if(q==null){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+Math.max(-50,Math.min(H+50,ly(q))).toFixed(1);pen=1});return d})()}" fill="none" stroke="${C[k]}" stroke-width="${k==='TOPIX'?2.2:1.4}" ${k==='N225'?'stroke-dasharray="4 3"':''}/>`).join('');
+    const e=A.filter(k=>v(k,ib)!=null).map(k=>[k,ly(v(k,ib))]).sort((a,b)=>a[1]-b[1]);for(let i=1;i<e.length;i++)if(e[i][1]-e[i-1][1]<12)e[i][1]=e[i-1][1]+12;
     svg.querySelector('#lab').innerHTML=e.map(([k,yy])=>`<text x="${W-R+4}" y="${yy+4}" style="fill:${C[k]}">${P(v(k,ib)-1)}</text>`).join('');
     [['a',ia],['b',ib]].forEach(([k,i])=>{const g=svg.querySelector('#hd_'+k);g.setAttribute('transform',`translate(${x(i)},0)`);g.querySelector('text').textContent=D.wd[i].slice(0,7).replace('-','/')});
     const sl=svg.querySelector('#shL'),sr=svg.querySelector('#shR');sl.setAttribute('x',L);sl.setAttribute('width',Math.max(0,x(ia)-L));sr.setAttribute('x',x(ib));sr.setAttribute('width',Math.max(0,W-R-x(ib)));
     document.getElementById('rgTxt').innerHTML=`左のバー <b>${D.wd[ia]}</b> を1倍として、右のバー <b>${D.wd[ib]}</b> まで（${((Date.parse(D.wd[ib])-Date.parse(D.wd[ia]))/(365.25*864e5)).toFixed(1)}年）`;
-    document.querySelectorAll('#lg label').forEach(lb=>{const k=lb.dataset.k;lb.querySelector('span').textContent=`${D.names[k]}（${P(v(k,ib)-1)}）`})}
+    document.querySelectorAll('#lg label').forEach(lb=>{const k=lb.dataset.k;const q=v(k,ib),st=D.start[k],late=st>D.wd[ia];lb.querySelector('span').textContent=`${D.names[k]}（${q==null?'—':P(q-1)}${late?'・'+st.slice(0,7).replace('-','/')+'から':''}）`})}
   const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
   const mv=(k,i)=>{if(k==='a')ia=Math.min(i,ib-1);else ib=Math.max(i,ia+1);later()};
   const hide=()=>{tip.style.display='none';cx.setAttribute('visibility','hidden');cd.setAttribute('visibility','hidden')};
@@ -270,10 +276,10 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   hit.addEventListener('pointerdown',ev=>{const i=idxAt(ev);drag=Math.abs(i-ia)<=Math.abs(i-ib)?'a':'b';hit.setPointerCapture(ev.pointerId);ev.preventDefault();hide();mv(drag,i)});
   hit.addEventListener('pointerup',()=>drag=null);hit.addEventListener('pointercancel',()=>drag=null);hit.addEventListener('pointerleave',hide);
   hit.addEventListener('pointermove',ev=>{const i=idxAt(ev);if(drag){mv(drag,i);return}
-    const r=svg.getBoundingClientRect(),py=(ev.clientY-r.top)*H/r.height;let best=null,bd=1e9;K.filter(k=>on[k]).forEach(k=>{const d=Math.abs(ly(v(k,i))-py);if(d<bd){bd=d;best=k}});if(!best)return;
+    const r=svg.getBoundingClientRect(),py=(ev.clientY-r.top)*H/r.height;let best=null,bd=1e9;K.filter(k=>on[k]&&v(k,i)!=null).forEach(k=>{const d=Math.abs(ly(v(k,i))-py);if(d<bd){bd=d;best=k}});if(!best)return;
     cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');cd.setAttribute('cx',x(i));cd.setAttribute('cy',ly(v(best,i)));cd.setAttribute('stroke',C[best]);cd.setAttribute('visibility','visible');
     const mi=D.md.indexOf(D.wd[i].slice(0,7)),w=mi>=0?D.mw[best][mi]:null;
-    tip.innerHTML=`<b style="color:${C[best]}">${D.names[best]}</b><br>${D.wd[i]}：${v(best,i).toFixed(2)}倍（${D.wd[ia]}から${P(v(best,i)-1)}）${w!=null?`<br>その月の株の割合 ${Math.round(w*100)}%`:''}<br><span class="small">${D.notes[best]}</span>`;
+    tip.innerHTML=`<b style="color:${C[best]}">${D.names[best]}</b><br>${D.wd[i]}：${v(best,i).toFixed(2)}倍（${D.start[best]>D.wd[ia]?D.start[best]:D.wd[ia]}から${P(v(best,i)-1)}）${w!=null?`<br>その月の株の割合 ${Math.round(w*100)}%`:''}<br><span class="small">${D.notes[best]}</span>`;
     tip.style.display='block';const bx=box.getBoundingClientRect();let lx=ev.clientX-bx.left+14;if(lx>bx.width-340)lx=ev.clientX-bx.left-344;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'});
   document.getElementById('lg').innerHTML=K.map(k=>`<label data-k="${k}"><input type="checkbox" checked data-k="${k}"><i style="background:${C[k]}"></i><span></span></label>`).join('');
   document.querySelectorAll('#lg input').forEach(e=>e.onchange=()=>{on[e.dataset.k]=e.checked;draw()});
@@ -283,7 +289,7 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   draw();
   // 帯
   let st='<tr><th></th>'+D.md.map((m,i)=>m.endsWith('-01')&&(+m.slice(0,4))%2===0?`<td colspan="1" style="font-size:10px;color:var(--ink-3);position:relative"><span style="position:absolute;left:0;top:-2px">${m.slice(0,4)}</span></td>`:'<td></td>').join('')+'<th></th></tr>';
-  K.forEach(k=>{st+=`<tr><th>${D.names[k]}</th>`+D.mw[k].map((v,i)=>`<td title="${D.md[i]} 株 ${Math.round(v*100)}%" style="background:${C[k]};opacity:${Math.min(1,0.06+v*0.94).toFixed(2)}"></td>`).join('')+`<th style="padding-left:8px">${Math.round(D.cash[k]*100)}%</th></tr>`});
+  K.forEach(k=>{st+=`<tr><th>${D.names[k]}</th>`+D.mw[k].map((v,i)=>v==null?`<td title="${D.md[i]} データなし" style="background:repeating-linear-gradient(45deg,transparent 0 2px,var(--line) 2px 3px)"></td>`:`<td title="${D.md[i]} 株 ${Math.round(v*100)}%" style="background:${C[k]};opacity:${Math.min(1,0.06+v*0.94).toFixed(2)}"></td>`).join('')+`<th style="padding-left:8px">${Math.round(D.cash[k]*100)}%</th></tr>`});
   document.getElementById('strip').innerHTML=st;
 }).catch(e=>document.getElementById('app').textContent='読めませんでした：'+e);
 </script></body></html>
