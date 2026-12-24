@@ -1,0 +1,42 @@
+# C案（優良株の逆張り）の「買いの日か」と「今の買付対象」を毎日出す。kensho_c/build.py の説明を参照。
+name: kensho-c
+on:
+  schedule:
+    - cron: "30 0 * * 1-5"   # 9:30 JST（暫定。Actionsは数分〜十数分遅れることがある）
+    - cron: "20 8 * * 1-5"   # 17:20 JST（確定）
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/kensho_c.yml", "kensho_c/build.py"]
+permissions:
+  contents: write
+concurrency:
+  group: kensho-c
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: build
+        run: |
+          H=$(TZ=Asia/Tokyo date +%H)
+          if [ "$H" -lt 15 ]; then python kensho_c/build.py --early; else python kensho_c/build.py; fi
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data_kenshoc
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Update plan C buy check $(TZ=Asia/Tokyo date '+%F %H:%M')"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
