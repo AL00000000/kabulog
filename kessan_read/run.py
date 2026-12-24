@@ -199,7 +199,8 @@ def publish(evs, now):
     keys = sorted([e["key"] for e in sec] + ["ai:" + k for k, ev in evs.items() if ev.get("ai_star")])
     new_at = now if set(keys) - set(old.get("keys", [])) else old.get("new_at")
     stars = [dict(code=ev["code"], name=ev["name"], date=ev["date"], react=ev["react"], chg=(ev.get("px") or {}).get("chg"),
-                  say=ev["ai_say"], docs=[dict(title=x["title"], url=x["url"], p=x["ai"][0][0]) for x in ev["docs"] if x.get("ai")])
+                  say=ev["ai_say"], docs=[dict(title=x["title"], url=x["url"], p=n) for x in ev["docs"]
+                                       for n in (ev.get("ai_src") or {}).get(x["id"], [] if ev.get("ai_src") else [q[0] for q in x.get("ai", [])[:1]])])
              for ev in evs.values() if ev.get("ai_star")]
     stars.sort(key=lambda e: (e["date"], e["code"]), reverse=True)
     f.write_text(json.dumps(dict(updated=now, new_at=new_at, keys=keys, days=days, sec=sec, stars=stars),

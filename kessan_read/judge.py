@@ -4,7 +4,7 @@
   python judge.py todo            まだ判定していない分を local/todo.txt に書き、件数を出す
   python judge.py merge FILE      判定の JSON を events.json に入れ、ページのデータを作り直して push する
 JSON: {"sec": {"code|反応日": {"verdict": "該当|違う", "cost": "...", "profit": "...", "oneoff": "...", "why": "..."}},
-       "ai":  {"code|反応日": {"say": "一言", "star": true|false}}}
+       "ai":  {"code|反応日": {"say": "一言", "star": true|false, "src": {"資料のID": [根拠のページ]}}}}
 """
 import datetime as dt
 import json
@@ -37,7 +37,7 @@ def todo():
     for k, e in ai:
         L.append(f"\n## {k} {e['name']}")
         for d in e["docs"]:
-            L += [f"    {d['kind']} p{q[0]}{' ★数字あり' if q[2] else ''} {q[1]} | local/{d['file']}" for q in d.get("ai", [])]
+            L += [f"    {d['kind']} ID{d['id']} p{q[0]}{' ★数字あり' if q[2] else ''} {q[1]} | local/{d['file']}" for q in d.get("ai", [])]
     keys = [k for k, e in evs.items() if run.ai_n(e) and not e.get("ai_done")]
     TODO.write_text("\n".join(L), encoding="utf-8")
     KEYS.write_text(json.dumps(keys), encoding="utf-8")
@@ -54,6 +54,10 @@ def merge(path):
         evs[k]["judge"] = j
     for k, j in js.get("ai", {}).items():
         evs[k]["ai_say"], evs[k]["ai_star"] = j["say"], bool(j.get("star"))
+        if j.get("src"):      # 一言の根拠のページ {"資料のID": [ページ, ...]}
+            if set(j["src"]) - {d["id"] for d in evs[k]["docs"]}:
+                raise SystemExit(f"src の資料IDが違う: {k}")
+            evs[k]["ai_src"] = j["src"]
     for k in json.loads(KEYS.read_text(encoding="utf-8")):
         evs[k]["ai_done"] = True
     run.save(evs)
