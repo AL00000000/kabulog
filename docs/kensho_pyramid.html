@@ -211,9 +211,9 @@ function render(){
   const eqAt=(k,d)=>{const r=R[k].rec.find(x=>x[0]>=d);return r?r[1]:null};
   const tpS=tp.map(([d,v])=>[d,v/tp[0][1]*eqAt('Am',tp[0][0])]);
   const all=[...Object.keys(LAB).flatMap(k=>R[k].rec.map(r=>r[1])),...nkS.map(x=>x[1])];
-  line($('eqChart'),[...Object.keys(LAB).map(k=>({pts:R[k].rec.map(r=>[r[0],r[1]]),c:COL[k],dash:DASH[k]})),{pts:nkS,c:COL.nk,w:1.2},{pts:tpS,c:COL.tpx,w:1.2}],
+  line($('eqChart'),[...Object.keys(LAB).map(k=>({pts:R[k].rec.map(r=>[r[0],r[1]]),c:COL[k],dash:DASH[k],w:1.2})),{pts:nkS,c:'var(--bg)',w:9},{pts:nkS,c:'#ff3b30',w:5},{pts:tpS,c:'var(--bg)',w:9},{pts:tpS,c:'#fff',w:5}],
     {x0:new Date(s0),x1:new Date(s1),ymin:Math.min(...all)*0.9,ymax:Math.max(...all)*1.1,ylab:v=>v.toLocaleString()});
-  $('eqLeg').innerHTML=Object.keys(LAB).map(k=>`<span><i style="background:${COL[k]}"></i>${LAB[k]}</span>`).join('')+`<span><i style="background:${COL.nk}"></i>日経平均</span><span><i style="background:${COL.tpx}"></i>TOPIX（2008年〜）</span>`;
+  $('eqLeg').innerHTML=Object.keys(LAB).map(k=>`<span><i style="background:${COL[k]}"></i>${LAB[k]}</span>`).join('')+`<span><i style="background:#ff3b30;height:6px"></i><b>日経平均</b></span><span><i style="background:#fff;height:6px"></i><b>TOPIX（2008年〜）</b></span>`;
   const y=yrs(s0,s1), nkR=nk.at(-1)[1]/nk[0][1]-1;
   const t0=tp[0][0], tpR=tp.at(-1)[1]/tp[0][1]-1, nk08=nk.at(-1)[1]/nk.find(x=>x[0]>=t0)[1]-1, y8=yrs(t0,s1);
   const ann=(r,yy)=>(Math.pow(1+r,1/yy)-1)*100;

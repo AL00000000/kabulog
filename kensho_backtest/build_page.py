@@ -204,7 +204,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置までの騰落率を、グラフの右端と下の表に出す。表は騰落率の高い順に並び、順位が変わると行が動いて入れ替わる。縦の目盛りも、2本のバーの間に合わせて変わるグラフのどこを押しても、近い方のバーがそこへ動く（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 <div class="range" id="range"></div>
-<div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:var(--ctx)"></i>TOPIX</span><span><i style="background:var(--ctx);opacity:.55;border-top:1px dashed var(--ctx);height:0"></i>日経平均（点線）</span></div>
+<div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:#fff;height:6px"></i><b>TOPIX</b></span><span><i style="background:#ff3b30;height:6px"></i><b>日経平均</b></span></div>
 <p class="small">年末の値：C-2 {last["C2"]:.2f}倍、C-1 {last["C1"]:.2f}倍、A-1 {last["A1"]:.2f}倍、A-1を3割・C-1を7割 {last["B"]:.2f}倍、TOPIX {last["TOPIX"]:.2f}倍、日経平均 {last["N225"]:.2f}倍。</p>
 </section>
 
@@ -323,7 +323,7 @@ const LM={json.dumps(D['levm'])};
   // 左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置で何倍かを出す
   const box=document.getElementById('chart'), tip=document.getElementById('tip'), rg=document.getElementById('range');
   const W=900,H=380,L=52,R=118,T=12,Bm=28;
-  const n=C.d.length, keys=[['C2','var(--s1)','C-2',''],['C1','var(--s3)','C-1',''],['A1','var(--s2)','A-1',''],['TOPIX','var(--ctx)','TOPIX',''],['N225','var(--ctx)','日経','4 4']];
+  const n=C.d.length, keys=[['C2','var(--s1)','C-2',''],['C1','var(--s3)','C-1',''],['A1','var(--s2)','A-1',''],['TOPIX','#ffffff','TOPIX',''],['N225','#ff3b30','日経平均','']], big=k=>k[0]==='TOPIX'||k[0]==='N225';
   const x=i=>L+(W-L-R)*i/(n-1);
   let ia=0, ib=n-1, drag=null, y=null, base={{}}, raf=0;
   let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="資産の推移（左のバーの位置を1倍として表示）"><g class="grid ax" id="gy"></g><g class="grid ax">`;
@@ -347,11 +347,11 @@ const LM={json.dumps(D['levm'])};
     const cand=[0.25,0.33,0.5,0.67,0.8,0.9,1,1.25,1.5,2,3,4,6,8,12,16,24,32]; let tk=cand.filter(q=>Math.log(q)>=lmin&&Math.log(q)<=lmax);
     if(tk.length>7) tk=tk.filter(q=>[0.25,0.5,1,2,4,8,16,32].includes(q));
     svg.querySelector('#gy').innerHTML=tk.map(q=>`<line x1="${{L}}" x2="${{W-R}}" y1="${{y(q)}}" y2="${{y(q)}}" ${{q===1?'style="stroke:var(--ink-3);stroke-dasharray:2 3"':''}}/><text x="${{L-8}}" y="${{y(q)+4}}" text-anchor="end">${{q}}倍</text>`).join('');
-    let h=''; keys.slice().reverse().forEach(k=>{{let p='';for(let i=0;i<n;i++){{p+=(i?'L':'M')+x(i).toFixed(1)+' '+Math.max(-50,Math.min(H+50,y(v(k[0],i)))).toFixed(1)}}
-      h+=`<path d="${{p}}" fill="none" stroke="${{k[1]}}" stroke-width="2" stroke-dasharray="${{k[3]}}" stroke-linejoin="round" opacity="${{k[3]?0.75:1}}"/>`}});
+    let h=''; [...keys.filter(k=>!big(k)),...keys.filter(big)].forEach(k=>{{let p='';for(let i=0;i<n;i++){{p+=(i?'L':'M')+x(i).toFixed(1)+' '+Math.max(-50,Math.min(H+50,y(v(k[0],i)))).toFixed(1)}}
+      h+=(big(k)?`<path d="${{p}}" fill="none" stroke="var(--bg)" stroke-width="9" stroke-linejoin="round"/>`:'')+`<path d="${{p}}" fill="none" stroke="${{k[1]}}" stroke-width="${{big(k)?5:1.4}}" stroke-linejoin="round" opacity="${{big(k)?1:.6}}"/>`}});
     svg.querySelector('#lines').innerHTML=h;
     const ends=keys.map(k=>[k,y(v(k[0],ib))]).sort((a,b)=>a[1]-b[1]); for(let i=1;i<ends.length;i++) if(ends[i][1]-ends[i-1][1]<14) ends[i][1]=ends[i-1][1]+14;
-    svg.querySelector('#labs').innerHTML=ends.map(([k,yy])=>`<text class="lab" x="${{W-R+6}}" y="${{yy+4}}">${{k[2]}} ${{((v(k[0],ib)-1)*100>=0?'+':'')+((v(k[0],ib)-1)*100).toFixed(0)}}%</text>`).join('');
+    svg.querySelector('#labs').innerHTML=ends.map(([k,yy])=>`<text class="lab" x="${{W-R+6}}" y="${{yy+4}}" ${{big(k)?`style="fill:${{k[1]}};font-size:14px;font-weight:700"`:''}}>${{k[2]}} ${{((v(k[0],ib)-1)*100>=0?'+':'')+((v(k[0],ib)-1)*100).toFixed(0)}}%</text>`).join('');
   }}
   function paint(){{
     drawLines();

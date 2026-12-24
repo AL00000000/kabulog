@@ -237,7 +237,7 @@ py kensho_newhigh/plus10_returns.py        # §07 新高値の値+10%に届い�
     <div class="legend">
       <span><i style="background:var(--neg)"></i>新高値で運用（本番）</span>
       <span><i style="background:var(--slate)"></i>くじ引きで選んだ場合（20回の中央値・帯は25〜75%）</span>
-      <span><i style="background:var(--brass)"></i>TOPIX（1306）を持ち続けた場合</span>
+      <span><i style="background:#fff;height:5px"></i><b>TOPIX（1306）を持ち続けた場合</b></span>
     </div>
     <svg id="chart" viewBox="0 0 720 320" role="img" aria-label="資産の推移"></svg>
     <figcaption id="cap"></figcaption>
@@ -307,7 +307,7 @@ py kensho_newhigh/plus10_returns.py        # §07 新高値の値+10%に届い�
       <span><i style="background:var(--neg)"></i>A+B（フィルターあり）</span>
       <span><i style="background:var(--ink-3)"></i>フィルターなし（§01のまま）</span>
       <span><i style="background:var(--slate)"></i>くじ引き＋A+B（20回の中央値・帯は25〜75%）</span>
-      <span><i style="background:var(--brass)"></i>TOPIX（1306）</span>
+      <span><i style="background:#fff;height:5px"></i><b>TOPIX（1306）</b></span>
       <span><i style="background:var(--neg);opacity:.12"></i>日経平均が25日線より下（Aで買わない日）</span>
     </div>
     <svg id="rchart" viewBox="0 0 720 320" role="img" aria-label="地合いフィルター版の資産の推移"></svg>
@@ -398,9 +398,9 @@ function draw() {
   const band = cc.map((x, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(x[3]).toFixed(1)).join("")
     + cc.slice().reverse().map((x, i) => "L" + X(n - 1 - i).toFixed(1) + " " + Y(x[2]).toFixed(1)).join("") + "Z";
   s += `<path d="${band}" fill="var(--slate)" opacity=".16"/>`;
-  s += `<path d="${line(b, 1)}" fill="none" stroke="var(--brass)" stroke-width="1.6"/>`;
   s += `<path d="${line(cc, 1)}" fill="none" stroke="var(--slate)" stroke-width="1.6"/>`;
-  s += `<path d="${line(c, 1)}" fill="none" stroke="var(--neg)" stroke-width="2.2"/>`;
+  s += `<path d="${line(c, 1)}" fill="none" stroke="var(--neg)" stroke-width="1.5"/>`;
+  s += `<path d="${line(b, 1)}" fill="none" stroke="var(--bg)" stroke-width="8"/><path d="${line(b, 1)}" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>`;  // TOPIXを一番目立たせる（本人の指示 2026-12-24）
   document.getElementById("chart").innerHTML = s;
   const m = run.metrics;
   document.getElementById("cap").textContent =
@@ -536,10 +536,10 @@ function rdraw() {
   const band = cc.map((x, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(x[3]).toFixed(1)).join("")
     + cc.slice().reverse().map((x, i) => "L" + X(n - 1 - i).toFixed(1) + " " + Y(x[2]).toFixed(1)).join("") + "Z";
   s += `<path d="${band}" fill="var(--slate)" opacity=".16"/>`;
-  s += `<path d="${line(b, 1)}" fill="none" stroke="var(--brass)" stroke-width="1.6"/>`;
   s += `<path d="${line(cc, 1)}" fill="none" stroke="var(--slate)" stroke-width="1.6"/>`;
   s += `<path d="${line(c0, 1)}" fill="none" stroke="var(--ink-3)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-  s += `<path d="${line(c, 1)}" fill="none" stroke="var(--neg)" stroke-width="2.2"/>`;
+  s += `<path d="${line(c, 1)}" fill="none" stroke="var(--neg)" stroke-width="1.5"/>`;
+  s += `<path d="${line(b, 1)}" fill="none" stroke="var(--bg)" stroke-width="8"/><path d="${line(b, 1)}" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>`;  // TOPIXを一番目立たせる（本人の指示 2026-12-24）
   document.getElementById("rchart").innerHTML = s;
   document.getElementById("rcap").textContent =
     `${P.start}〜${P.end}（${P.days}営業日）。日経平均が午前引値で25日線より上だった日 ${P.on_days} / ${P.days}営業日。初期資産1,000万円。破線（横）は初期資産。`;
