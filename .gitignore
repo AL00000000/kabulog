@@ -70,3 +70,6 @@ nk_weights/
 
 # NISA最速日の検証(kensho_nisa)の株価・信用残。再取得可能なので追跡しない
 kensho_nisa/data/
+
+# 年末の海外勢の検証(kensho_nenmatsu)の集計結果。再作成できるので追跡しない
+kensho_nenmatsu/data/
