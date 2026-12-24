@@ -17,3 +17,13 @@
 以下はAIが具体化した手順（原文ではない）：
 - チャットの返事・メモ・サイトの表やカード・通知文・定時タスクの報告のどれでも、銘柄を挙げるときは時価総額と売買代金を添える。
 - 売買代金は、特に理由がなければ直近の1日平均（10日か20日）を使い、何日平均かを書く。数字は取得して入れ、記憶や推測で書かない。取れないときは「不明」と書く。
+
+# 決算資料のアーカイブ（PCのローカル・2026-12-24）
+- TDnetの開示（全件のPDF・XBRL）とEDINETの有報などは `C:\Users\yt\kabulog\data_archive\` にある。このリポジトリの外で、中身はここに入れない（公開リポジトリのため）。
+- 探すときは `_tools\kessan_index.py` の `find(code=, kind=, date_from=)`。新しい順の dict のリストで、`ファイル` がPDFの絶対パス。
+  ```python
+  import sys; sys.path.insert(0, r"C:\Users\yt\kabulog\data_archive\_tools")
+  import kessan_index as ki
+  ki.find(code="7203", kind="決算短信", date_from="2026-11-01")
+  ```
+- 毎日 6:12 と 23:12 にタスク `\StockAutomation\kessan-archive`（-night）が更新する。ログは `data_archive\更新ログ.txt`。
