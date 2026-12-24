@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T21:51+09:00",
+ "updated": "2026-12-24T22:46+09:00",
  "new_at": "2026-12-24T21:51+09:00",
  "keys": [
   "ai:350A|2026-12-11",
@@ -48,18 +48,18 @@
   },
   {
    "date": "2026-12-18",
-   "companies": 10,
-   "docs": 12,
-   "pages": 208,
+   "companies": 3,
+   "docs": 5,
+   "pages": 164,
    "bad": 0,
    "ai": 2,
    "star": 0
   },
   {
    "date": "2026-12-17",
-   "companies": 7,
-   "docs": 10,
-   "pages": 327,
+   "companies": 6,
+   "docs": 9,
+   "pages": 318,
    "bad": 0,
    "ai": 2,
    "star": 0
@@ -111,18 +111,18 @@
   },
   {
    "date": "2026-12-09",
-   "companies": 12,
-   "docs": 16,
-   "pages": 447,
+   "companies": 11,
+   "docs": 15,
+   "pages": 417,
    "bad": 0,
    "ai": 7,
    "star": 0
   },
   {
    "date": "2026-12-08",
-   "companies": 13,
-   "docs": 17,
-   "pages": 407,
+   "companies": 12,
+   "docs": 16,
+   "pages": 380,
    "bad": 0,
    "ai": 3,
    "star": 0
@@ -156,18 +156,18 @@
   },
   {
    "date": "2026-12-02",
-   "companies": 5,
-   "docs": 5,
-   "pages": 136,
+   "companies": 4,
+   "docs": 4,
+   "pages": 122,
    "bad": 0,
    "ai": 1,
    "star": 0
   },
   {
    "date": "2026-12-01",
-   "companies": 9,
-   "docs": 10,
-   "pages": 268,
+   "companies": 6,
+   "docs": 7,
+   "pages": 227,
    "bad": 0,
    "ai": 2,
    "star": 1
@@ -183,9 +183,9 @@
   },
   {
    "date": "2026-11-27",
-   "companies": 22,
-   "docs": 23,
-   "pages": 539,
+   "companies": 21,
+   "docs": 22,
+   "pages": 522,
    "bad": 1,
    "ai": 6,
    "star": 0

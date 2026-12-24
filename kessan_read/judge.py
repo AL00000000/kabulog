@@ -21,11 +21,16 @@ MANY = 80      # AI活用がこれより多い日は、効果の数字がある�
 def todo():
     evs = run.load()
     L, keys = [], []
+    mk = json.loads((run.OUT / "mkt.json").read_text(encoding="utf-8"))["m"]
+
+    def cap(e):
+        c, v = mk.get(e["code"], [None, None])
+        return f"時価総額{'不明' if c is None else f'{c:,.0f}億円'}・売買代金{'不明' if v is None else f'{v:,.1f}億円'}(10日平均)"
     sec = [(k, e) for k, e in evs.items() if run.sec_todo(e) and not e.get("judge")]
     L.append(f"=== セキュリティの判定 {len(sec)}社 ===")
     for k, e in sec:
         p = e["px"]
-        L.append(f"\n## {k} {e['name']} 反応日の終値 {p['chg']:+}% ストップ安:{p['stop'] or 'なし'} 売買代金{p['val']}億円")
+        L.append(f"\n## {k} {e['name']} {cap(e)} 反応日の終値 {p['chg']:+}% ストップ安:{p['stop'] or 'なし'} 反応日の売買代金{p['val']}億円")
         for d in e["docs"]:
             L.append(f"  本文 local/{d.get('file')} | {d['title']} {d.get('pages')}ページ {d.get('err', '')} {d['url']}")
             L += [f"    p{q[0]} {q[1]}" for q in d.get("sec", [])]
@@ -35,7 +40,7 @@ def todo():
         ai = [(k, e) for k, e in ai if any(q[2] for d in e["docs"] for q in d.get("ai", []))]
     L.append(f"\n=== AI活用 {len(ai)}社（記述がある会社は {allai}社）===")
     for k, e in ai:
-        L.append(f"\n## {k} {e['name']}")
+        L.append(f"\n## {k} {e['name']} {cap(e)}")
         for d in e["docs"]:
             L += [f"    {d['kind']} ID{d['id']} p{q[0]}{' ★数字あり' if q[2] else ''} {q[1]} | local/{d['file']}" for q in d.get("ai", [])]
     keys = [k for k, e in evs.items() if run.ai_n(e) and not e.get("ai_done")]

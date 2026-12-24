@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "kessan_jump")]
 import daily as kj          # noqa: E402  休場日・株探の日足
+import fetch_pu as fp       # noqa: E402  TradingView の取得
 import fetch_jigyou as fj   # noqa: E402  TDnetの一覧
 
 LOCAL = HERE / "local"              # PDFの本文（公開しない・.gitignore）
@@ -39,7 +40,7 @@ KEEP_TEXT_DAYS = 45
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PDFTOTEXT = shutil.which("pdftotext") or r"C:\Program Files\Git\mingw64\bin\pdftotext.exe"
 
-FUND = re.compile(r"\d+月\d+日[~〜～-]\d+年\d+月\d+日")     # ETF・ETNの短信
+FUND = re.compile(r"\d+月\d+日[~〜～-]\d+年\d+月\d+日|ETF|ETN|上場投信|上場投資信託|NEXT FUNDS|MAXIS|SPDR|トラスト シリーズ|投資法人")     # ETF・ETNの短信
 NOT_DOC = re.compile(r"訂正|開催|数値データ|公開のお知らせ|掲載のお知らせ|延期|日程|レビュー")
 IS_DOC = re.compile(r"決算.*(説明|補足|プレゼン|参考資料|ハイライト|概要|質疑|Q&A|FAQ)|(説明|補足).*決算", re.I)
 
@@ -164,9 +165,34 @@ def ai_n(ev):
     return sum(d.get("ai_n", 0) for d in ev["docs"])
 
 
-def publish(evs, now):
+def market():
+    """全上場銘柄の時価総額と10日平均の売買代金（億円）。TradingView のスクリーナーから1回で取る。
+    取れなければ前回の値を使う。銘柄を載せるときは必ずこの2つを付ける（本人の指示 2026-12-24）"""
+    f = OUT / "mkt.json"
+    old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"m": {}}
+    cols = ["name", "exchange", "close", "market_cap_basic", "average_volume_10d_calc"]
+    try:
+        rows = fp.http_json(fp.TV, {"columns": cols, "options": {"lang": "ja"}, "range": [0, 6000],
+                                    "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"}})["data"]
+    except Exception as e:  # noqa: BLE001
+        print("時価総額・売買代金の取得に失敗（前回の値を使う）", type(e).__name__)
+        return old
+    m = {}
+    for row in rows:
+        code, ex, close, cap, vol = row["d"]
+        if str(code) in m and ex != "TSE":
+            continue
+        m[str(code)] = [round(cap / 1e8, 1) if cap else None, round(close * vol / 1e8, 2) if close and vol else None]
+    return {"as_of": dt.datetime.now(JST).isoformat(timespec="minutes"), "m": {**old["m"], **m}}
+
+
+def publish(evs, now, mkt=None):
     """docs/data_kessanread/ を書く。日ごとの一覧と、急落・判定の一覧"""
     (OUT / "days").mkdir(parents=True, exist_ok=True)
+    if mkt:
+        codes = {ev["code"] for ev in evs.values()}
+        mkt["m"] = {c: v for c, v in sorted(mkt["m"].items()) if c in codes}
+        (OUT / "mkt.json").write_text(json.dumps(mkt, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     by = {}
     for ev in evs.values():
         by.setdefault(ev["date"], []).append(ev)
@@ -267,7 +293,7 @@ def main():
     old = (today - dt.timedelta(days=60)).isoformat()
     evs = {k: e for k, e in evs.items() if e["date"] >= old or e.get("ai_star") or (e.get("judge") or {}).get("verdict") == "該当"}
     save(evs)
-    publish(evs, now.isoformat(timespec="minutes"))
+    publish(evs, now.isoformat(timespec="minutes"), market())
     for p in LOCAL.glob("20*"):
         if p.is_dir() and p.name < (today - dt.timedelta(days=KEEP_TEXT_DAYS)).isoformat():
             shutil.rmtree(p)

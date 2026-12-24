@@ -21,13 +21,13 @@ h2{font-size:18px;margin:24px 0 6px}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px}
 th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:anywhere}
 th{background:var(--soft);font-size:12px}
-.c1{width:62px}.c2{width:150px}.c3{width:66px}.c5{width:84px}
+.c1{width:62px}.c2{width:150px}.c3{width:66px}.c5{width:64px}.c6{width:84px}.c7{width:76px}.cd.sp{display:none}
 td.n{text-align:right;font-variant-numeric:tabular-nums}.cd{color:var(--mute);font-size:12px;display:block}
 .up{color:var(--up)}.dn{color:var(--down)}a{color:var(--down)}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;font-size:13.5px}
 select,input[type=search]{font:inherit;font-size:14px;padding:4px 8px;min-height:34px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
 details{font-size:12.5px;color:var(--mute)}summary{cursor:pointer}details p{margin:4px 0;color:var(--ink)}
-@media(max-width:640px){.c1{width:48px}.c2{width:92px}.c3{width:54px}.c5{width:56px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(max-width:640px){.pc{display:none}.cd.sp{display:block}.c1{width:48px}.c2{width:104px}.c3{width:54px}.c5{width:56px}table{font-size:13px}th,td{padding:6px 4px}}
 </style></head><body>
 <header class="top band"><div class="wrap"><h1>決算資料の全読み</h1>
 <p>毎日出る決算短信と決算説明資料を、全社分・全ページ読んだ結果です。<span id="upd">読み込み中…</span></p></div></header>
@@ -36,7 +36,7 @@ details{font-size:12.5px;color:var(--mute)}summary{cursor:pointer}details p{marg
 <p class="how">発表の次の取引（反応日）に10%以上下げ、資料に一過性の大きなセキュリティ出費が書いてある会社だけを載せます。</p>
 <div id="sec"></div>
 <h2>AI活用：効果や成果が数字で書いてある会社</h2>
-<p class="how">一言は Claude が資料を読んで書いた要約です。会社名の下は発表日、騰落は反応日の終値の前日比です。</p>
+<p class="how">一言は Claude が資料を読んで書いた要約です。会社名の下は発表日、騰落は反応日の終値の前日比です。時価総額と売買代金（10日平均）は<span id="mas">最新</span>の値で、「—」は取得できない会社（東京プロマーケットなど）です。</p>
 <div id="stars"></div>
 <h2>AI活用：記述がある会社すべて</h2>
 <div class="ctrl"><label>発表日 <select id="day"></select></label><input type="search" id="q" placeholder="会社名・コード・言葉" aria-label="絞り込み"><span id="cnt" class="how" style="margin:0"></span></div>
@@ -49,25 +49,30 @@ const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"
 const pc=v=>v==null?'<span class="cd">—</span>':`<span class="${v>0?"up":v<0?"dn":""}">${v>0?"+":""}${v.toFixed(1)}%</span>`;
 const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,url=u=>/^https:\/\//.test(u)?E(u):"#";
 const lk=(u,p,t)=>`<a href="${url(u)}${p?"#page="+p:""}" target="_blank" rel="noopener">${E(t)}</a>`;
-let D,cur;
+let D,cur,M={m:{}};
+// 時価総額と売買代金(10日平均)。スマホでは会社名の下に出す
+const oku=v=>v==null?"—":v>=10000?(v/10000).toFixed(v>=1e5?1:2)+"兆":v>=10?Math.round(v).toLocaleString()+"億":v>=1?v.toFixed(1)+"億":v>0?Math.max(1,Math.round(v*1e4)).toLocaleString()+"万":"0";
+const mk=c=>M.m[c]||[null,null],mc=c=>`<td class="n pc">${oku(mk(c)[0])}</td><td class="n pc">${oku(mk(c)[1])}</td>`,ms=c=>`<span class="cd sp">時価 ${oku(mk(c)[0])}<br>代金 ${oku(mk(c)[1])}</span>`;
+const mh='<th class="c6 pc">時価総額</th><th class="c7 pc" title="直近10営業日の1日平均">売買代金</th>';
 function sec(){
   $("sec").innerHTML=D.sec.length?D.sec.map(e=>{const j=e.judge,a=e.after||{};return `<div class="sec"><h3>${E(e.name)} <span class="cd" style="display:inline">${E(e.code)}</span> ${pc(e.px.chg)}${e.px.stop?`（ストップ安${E(e.px.stop)}）`:""}</h3>
-  <dl><dt>発表</dt><dd>${E(e.date)} ${E(e.time)}（反応日 ${md(e.react)}）</dd><dt>出費</dt><dd>${E(j.cost)}</dd><dt>利益</dt><dd>${E(j.profit)}</dd><dt>一過性の根拠</dt><dd>${E(j.oneoff)}</dd><dt>解釈（推論）</dt><dd>${E(j.why)}</dd>
+  <dl><dt>時価総額</dt><dd>${oku(mk(e.code)[0])}</dd><dt>売買代金</dt><dd>${oku(mk(e.code)[1])}（10日平均）・反応日 ${oku(e.px.val)}</dd><dt>発表</dt><dd>${E(e.date)} ${E(e.time)}（反応日 ${md(e.react)}）</dd><dt>出費</dt><dd>${E(j.cost)}</dd><dt>利益</dt><dd>${E(j.profit)}</dd><dt>一過性の根拠</dt><dd>${E(j.oneoff)}</dd><dt>解釈（推論）</dt><dd>${E(j.why)}</dd>
   <dt>その後</dt><dd>${[1,5,20].map(n=>`${n}日後 ${pc(a[n])}`).join("　")}（反応日の終値から）</dd><dt>資料</dt><dd>${e.docs.map(d=>lk(d.url,0,d.title)).join("<br>")}</dd></dl></div>`}).join(""):'<div class="none">該当なし</div>';
 }
 function stars(){
-  $("stars").innerHTML=D.stars.length?`<table><thead><tr><th class="c2">会社</th><th class="c3">騰落</th><th>何が書いてあるか</th><th class="c5">資料</th></tr></thead><tbody>${D.stars.map(e=>`<tr><td>${E(e.name)}<span class="cd">${E(e.code)}・${md(e.date)}</span></td><td class="n">${pc(e.chg)}</td><td>${E(e.say)}</td><td>${e.docs.map(d=>`<span title="${E(d.title)}">${lk(d.url,d.p,"p"+d.p)}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`:'<div class="none">まだありません</div>';
+  $("stars").innerHTML=D.stars.length?`<table><thead><tr><th class="c2">会社</th>${mh}<th class="c3">騰落</th><th>何が書いてあるか</th><th class="c5">資料</th></tr></thead><tbody>${D.stars.map(e=>`<tr><td>${E(e.name)}<span class="cd">${E(e.code)}・${md(e.date)}</span>${ms(e.code)}</td>${mc(e.code)}<td class="n">${pc(e.chg)}</td><td>${E(e.say)}</td><td>${e.docs.map(d=>`<span title="${E(d.title)}">${lk(d.url,d.p,"p"+d.p)}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`:'<div class="none">まだありません</div>';
 }
 function all(){
   const q=$("q").value.normalize("NFKC").toLowerCase().trim(),r=cur.rows.filter(x=>!q||JSON.stringify([x.code,x.name,x.say,x.hits.map(h=>h.t)]).toLowerCase().includes(q));
   $("cnt").textContent=`${r.length}社`;
-  $("all").innerHTML=r.length?`<table><thead><tr><th class="c2">会社</th><th class="c3">騰落</th><th>記述</th></tr></thead><tbody>${r.map(x=>`<tr><td>${E(x.name)}<span class="cd">${E(x.code)}・${x.n}か所</span></td><td class="n">${pc(x.chg)}</td><td>${x.say?E(x.say):`…${E(x.hits[0].t)}… ${lk(x.hits[0].u,x.hits[0].p,"p"+x.hits[0].p)}`}${x.say||x.hits.length>1?`<details><summary>資料の文</summary>${x.hits.slice(x.say?0:1).map(h=>`<p>…${E(h.t)}… ${lk(h.u,h.p,h.d+" p"+h.p)}</p>`).join("")}</details>`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="none">この日は該当がありません</div>';
+  $("all").innerHTML=r.length?`<table><thead><tr><th class="c2">会社</th>${mh}<th class="c3">騰落</th><th>記述</th></tr></thead><tbody>${r.map(x=>`<tr><td>${E(x.name)}<span class="cd">${E(x.code)}・${x.n}か所</span>${ms(x.code)}</td>${mc(x.code)}<td class="n">${pc(x.chg)}</td><td>${x.say?E(x.say):`…${E(x.hits[0].t)}… ${lk(x.hits[0].u,x.hits[0].p,"p"+x.hits[0].p)}`}${x.say||x.hits.length>1?`<details><summary>資料の文</summary>${x.hits.slice(x.say?0:1).map(h=>`<p>…${E(h.t)}… ${lk(h.u,h.p,h.d+" p"+h.p)}</p>`).join("")}</details>`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="none">この日は該当がありません</div>';
 }
 async function load(d){cur=await (await fetch(`./data_kessanread/days/${d}.json`,{cache:"no-cache"})).json();all();}
 (async()=>{
   try{
     D=await (await fetch("./data_kessanread/data.json",{cache:"no-cache"})).json();
     $("upd").textContent=`最終更新 ${D.updated.slice(0,16).replace("T"," ")}`;
+    M=await (await fetch("./data_kessanread/mkt.json",{cache:"no-cache"})).json();$("mas").textContent=M.as_of.slice(0,16).replace("T"," ")+"時点";
     sec();stars();
     $("day").innerHTML=D.days.map(d=>`<option value="${d.date}">${d.date}（${d.ai}社）</option>`).join("");
     const first=D.days.find(d=>d.ai)||D.days[0];$("day").value=first.date;await load(first.date);
