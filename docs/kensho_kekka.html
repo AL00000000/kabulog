@@ -200,13 +200,15 @@ svg text{fill:var(--ink-3);font-size:11px}
 table.fit{width:100%;min-width:0} table.fit th,table.fit td{white-space:normal;vertical-align:top;line-height:1.5}
 table.fit .v{white-space:nowrap;font-family:"IBM Plex Mono",monospace} table.fit .c{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap}
 .scroll td:first-child,.scroll th:first-child,table.fit td:first-child,table.fit th:first-child{min-width:0}
+.yy{white-space:nowrap}
 .nm{border-bottom:1px dotted var(--ink-3);cursor:help} .nm:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.pdot{display:inline-block;position:relative;width:9px;height:9px;border-radius:50%;background:#4d7cfe;margin:0 3px 0 5px;vertical-align:1px} .pdot::after{content:"";position:absolute;inset:-8px} .pdot:hover{transform:scale(1.3)} .pdot:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 tr.grp td{background:var(--surface-2)!important;color:var(--ink-2);font-size:12px;font-weight:700;text-align:left}
 th.dv,td.dv{border-left:2px solid var(--line)}
 #pop{position:fixed;z-index:20;display:none;pointer-events:none;max-width:min(340px,calc(100vw - 16px));background:var(--surface-2);border:1px solid var(--brass);border-radius:4px;padding:8px 11px;font-size:12.5px;line-height:1.65;color:var(--ink);box-shadow:var(--shadow)}
 #ytbl td.l{white-space:nowrap}
 @media (max-width:959px){#ytbl td.l{white-space:normal}}
-@media (max-width:620px){#ytbl td.l{width:26%} table.fit .small{font-size:10px} .lg label{white-space:normal} table.fit td .v{font-size:10px;letter-spacing:-.03em} table.fit th,table.fit td{overflow-wrap:anywhere} table.fit th,table.fit td{padding:5px 2px;font-size:10.5px} table.fit .c{font-size:9.5px} #strip th{font-size:10px;padding-right:4px} .strip td{min-width:0}}
+@media (max-width:620px){.pdot{margin:0 2px 0 3px} .t .yy{font-size:9.5px} table.fit{table-layout:fixed} table.fit th:first-child{width:11%} #ytbl th.l{width:23%} table.fit .c{white-space:normal} #ytbl td.l{width:23%} #ytbl th,#ytbl td{padding-left:1px;padding-right:1px} table.fit .small{font-size:10px} .lg label{white-space:normal} table.fit td .v,table.fit td.v{font-size:9.5px;letter-spacing:-.05em} table.fit th,table.fit td{overflow-wrap:anywhere} table.fit th,table.fit td{padding:5px 2px;font-size:10.5px} table.fit .c{font-size:9.5px} #strip th{font-size:10px;padding-right:4px} .strip td{min-width:0}}
 .strip th{font-weight:500;text-align:left;padding-right:8px;font-size:12px;white-space:nowrap}
 </style></head><body><div class="wrap">
 <header class="top"><div class="eyebrow">BACKTEST ・ 結果論ベース</div><h1>バックテスト・結果論ベース</h1>
@@ -215,7 +217,7 @@ th.dv,td.dv{border-left:2px solid var(--line)}
 <b>本人の言葉（原文ママ）</b>：「実際の運用の中で、TOPIXを持つ期間をつくるのはいいと思うけど、バックテストの中ではその部分は省いて、〇〇の期間はほぼ現金とか、そういうグラフをまとめて。」<br>
 注意：<b>結果論</b>（後から一番良かったものを選んでいる）なので、この順位でこの先も勝てるとは限らない。<b>上場廃止した銘柄は入っていない</b>（小型株・ネットキャッシュ株ほど良く出る）。配当なし。現金の金利は0、130%まで買う案の借りた分は年2.8%。<b>2026年は12月22日までの途中</b>なので別の列（※）。<b>始まりは案ごとに違う</b>：株価だけで決まる案（TOPIX・日経平均・C-2・C-1・A-1）は2012年1月から（株価は2009年からあり、250日高値・3年前との比較に要る分を取ると2012年から）。決算の案（C-2＋決算を含む）は決算データ（IRBANKの開示一覧）が2013年9月からなので2014年1月から。ネットキャッシュの2案はEDINETの数字がそろう2016年7月から。始まる前は「データなし」（斜線・「なし」）で、順位には入れない。</div>
 <div id="pop" role="tooltip"></div>
-<div id="app">読み込み中…</div>
+<div id="app" class="smemo-skip">読み込み中…</div>
 </div>
 <script>
 const P=(x,d=0)=>x==null?'—':(x>=0?'+':'')+(x*100).toFixed(d)+'%';
@@ -227,7 +229,7 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   const COMBO=['C2E'].filter(k=>K.includes(k)), BASE=['TOPIX','N225'].filter(k=>K.includes(k)), ONE=K.filter(k=>!COMBO.includes(k)&&!BASE.includes(k));
   const GR=[['1つだけの案',ONE],['2つ以上の組み合わせ',COMBO],['比較（順位なし）',BASE]];
   const SHORT={TOPIX:'TOPIX',N225:'日経平均',C2:'C-2 急落買い',C1:'C-1 急落買い',A1:'A-1 高値買い増し',E300:'決算 〜300億',E100_300:'決算 100〜300億',E300L:'決算 〜300億 商い多め',E1000:'決算 1000億〜',C2E:'C-2＋決算',NC08:'ネット現金 0.8倍',NC06S:'ネット現金 0.6倍'};
-  const nm=k=>`<span class="nm" tabindex="0" data-k="${k}">${(SHORT[k]||D.names[k]).replace(/[AC]-\d/,m=>`<span style="white-space:nowrap">${m}</span>`)}</span>`;
+  const nm=k=>`<span class="nm" tabindex="0" data-k="${k}">${(SHORT[k]||D.names[k]).replace(/[AC]-\d/,m=>`<span style="white-space:nowrap">${m}</span>`)}</span>`+(BASE.includes(k)?'':`<a class="pdot" href="kensho_plan.html?k=${k}" title="詳しいページへ" aria-label="${SHORT[k]||D.names[k]}の詳しいページへ"></a>`);
   // 平均現金保有率：1−株の割合。借りて100%を超えて買っている月は現金0%と数える
   const cw=w=>w==null?null:Math.max(0,1-w), avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((p,q)=>p+q,0)/a.length:null};
   const cashFrom=(k,m)=>avg(D.mw[k].filter((_,i)=>D.md[i]>=m).map(cw)), cashAll=k=>cashFrom(k,'0000');
@@ -247,7 +249,7 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   const ytbl=()=>{const so=a=>{a=a.slice();if(ysort)a.sort((p,q)=>{const f=k=>ysort==='cash'?cashAll(k):D.years[ysort][k],x=f(p),z=f(q);if(x==null)return 1;if(z==null)return -1;return ydir<0?z-x:x-z});return a};
     const ar=y=>ysort===y?(ydir<0?' ▾':' ▴'):'';
     const nper=innerWidth<620?5:innerWidth<960?8:99,parts=[];for(let i=0;i<yrs.length;i+=nper)parts.push(yrs.slice(i,i+nper));
-    const t=parts.map((yrs,pi)=>{const last=pi===parts.length-1;let t=`<table class="t fit"><tr><th class="l" data-y="" style="cursor:pointer">案${ysort?'':' ▾'}</th>${yrs.map(y=>`<th data-y="${y}" style="cursor:pointer" class="${y==='2026'?'part':''}">${y}${y==='2026'?'※途中':''}${ar(y)}</th>`).join('')}${last?`<th class="dv" data-y="cash" style="cursor:pointer">平均現金${ar('cash')}</th>`:''}</tr>`;
+    const t=parts.map((yrs,pi)=>{const last=pi===parts.length-1;let t=`<table class="t fit"><tr><th class="l" data-y="" style="cursor:pointer">案${ysort?'':' ▾'}</th>${yrs.map(y=>`<th data-y="${y}" style="cursor:pointer" class="${y==='2026'?'part':''}">${y}${y==='2026'?'※<wbr>途中':''}${ar(y)}</th>`).join('')}${last?`<th class="dv" data-y="cash" style="cursor:pointer">平均現金${ar('cash')}</th>`:''}</tr>`;
     GR.forEach(([g,ks])=>{t+=`<tr class="grp"><td colspan="${yrs.length+2}">${g}</td></tr>`;so(ks).forEach(k=>{t+=`<tr><td class="l"><i style="display:inline-block;width:10px;height:10px;background:${C[k]};margin-right:5px"></i>${nm(k)}</td>`+yrs.map(y=>{const v=D.years[y][k],r=rk[y+k];return `<td class="${ks===ONE&&r<=3?'g'+r:''} ${y==='2026'?'part':''}" title="${v==null?'データなし':(ks===BASE?'':g+'で'+r+'位・')+'平均現金'+Q(cashYr(k,+y))}">${v==null?'<span class="small">なし</span>':'<span class="v">'+P(v)+'</span>'}</td>`}).join('')+(last?`<td class="dv v">${Q(cashAll(k))}</td>`:'')+'</tr>'})});return t+'</table>'}).join('');
     const el=document.getElementById('ytbl');el.innerHTML=t;
     el.querySelectorAll('th[data-y]').forEach(th=>th.onclick=()=>{const y=th.dataset.y||null;if(y&&ysort===y)ydir=-ydir;else{ysort=y;ydir=-1}ytbl()})};
@@ -260,8 +262,8 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   h+='</table></section>';
   // 4. 2年ずつ
   const nc=Math.min(3,COMBO.length), one=(k,r,c)=>k?cell(k,r[k],c(k)):'<span class="small">なし</span>';
-  h+=`<section><h2>4. 各年の初めから2年持った場合の順位</h2><p class="small">「1つだけの案」と「2つ以上の組み合わせ」を別々に順位づけ。名前にカーソルを当てる（スマホは押す）と詳しいルールが出る。</p><div class="scroll"><table class="t fit"><tr><th class="l" rowspan="2">起点</th><th class="l dv" colspan="3">1つだけの案</th>${nc?`<th class="l dv" colspan="${nc}">組み合わせ</th>`:''}<th class="dv" colspan="${BASE.length}">比較</th></tr><tr>${[1,2,3].map(i=>`<th class="l ${i===1?'dv':''}">${i}位</th>`).join('')}${[1,2,3].slice(0,nc).map(i=>`<th class="l ${i===1?'dv':''}">${i}位</th>`).join('')}${BASE.map((k,i)=>`<th class="${i?'':'dv'}">${SHORT[k]}</th>`).join('')}</tr>`;
-  D.roll2.forEach(r=>{const a=top(ONE,r.r),b=top(COMBO,r.r),c=k=>cashYr(k,r.y,r.y+1);h+=`<tr><td class="l">${r.y}〜${r.y+1}${r.y+1===2026?'※':''}</td>`+[0,1,2].map(i=>`<td class="l ${i?'':'dv'}">${one(a[i],r.r,c)}</td>`).join('')+[0,1,2].slice(0,nc).map(i=>`<td class="l ${i?'':'dv'}">${one(b[i],r.r,c)}</td>`).join('')+BASE.map((k,i)=>`<td class="${i?'':'dv'}"><span class="v">${P(r.r[k])}</span></td>`).join('')+'</tr>'});
+  h+=`<section><h2>4. 各年の初めから2年持った場合の順位</h2><p class="small">「1つだけの案」と「2つ以上の組み合わせ」を別々に順位づけ。名前にカーソルを当てる（スマホは押す）とルール、青い●を押すと案ごとの詳しいページが出る。</p><div class="scroll"><table class="t fit"><tr><th class="l" rowspan="2">起点</th><th class="l dv" colspan="3">1つだけの案</th>${nc?`<th class="l dv" colspan="${nc}">組み合わせ</th>`:''}<th class="dv" colspan="${BASE.length}">比較</th></tr><tr>${[1,2,3].map(i=>`<th class="l ${i===1?'dv':''}">${i}位</th>`).join('')}${[1,2,3].slice(0,nc).map(i=>`<th class="l ${i===1?'dv':''}">${i}位</th>`).join('')}${BASE.map((k,i)=>`<th class="${i?'':'dv'}">${SHORT[k]}</th>`).join('')}</tr>`;
+  D.roll2.forEach(r=>{const a=top(ONE,r.r),b=top(COMBO,r.r),c=k=>cashYr(k,r.y,r.y+1);h+=`<tr><td class="l"><span class="yy">${r.y}〜</span><wbr><span class="yy">${r.y+1}${r.y+1===2026?'※':''}</span></td>`+[0,1,2].map(i=>`<td class="l ${i?'':'dv'}">${one(a[i],r.r,c)}</td>`).join('')+[0,1,2].slice(0,nc).map(i=>`<td class="l ${i?'':'dv'}">${one(b[i],r.r,c)}</td>`).join('')+BASE.map((k,i)=>`<td class="${i?'':'dv'}"><span class="v">${P(r.r[k])}</span></td>`).join('')+'</tr>'});
   h+='</table></div><p class="small">「現金」はその2年間の平均現金保有率。2025〜2026の起点は2026年12月22日までの途中。</p></section>';
   // 5. 今の時点から振り返る
   const TN=Object.keys(D.trail);
@@ -275,7 +277,7 @@ fetch('./data_kenshokekka/data.json',{cache:'no-store'}).then(r=>r.json()).then(
   // 名前にカーソルを当てる・タップする・Tabで選ぶと、詳しい説明を出す
   const pop=document.getElementById('pop'),app=document.getElementById('app');
   const show=e=>{const t=e.target.closest&&e.target.closest('.nm');if(!t){pop.style.display='none';return}const k=t.dataset.k;
-    pop.innerHTML=`<b>${D.names[k]}</b><br>${D.notes[k]}<br><span class="small">平均現金保有率 ${Q(cashAll(k))}・ほぼ現金の日 ${Q(D.cash[k])}・${D.start[k].slice(0,7).replace('-','/')}から</span>`;pop.style.display='block';
+    pop.innerHTML=`<b>${D.names[k]}</b><br>${D.notes[k]}<br><span class="small">平均現金保有率 ${Q(cashAll(k))}・ほぼ現金の日 ${Q(D.cash[k])}・${D.start[k].slice(0,7).replace('-','/')}から<br>青い●を押すと詳しいページ</span>`;pop.style.display='block';
     const r=t.getBoundingClientRect(),b=pop.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.left,innerWidth-b.width-8))+'px';pop.style.top=(r.bottom+b.height+10>innerHeight?Math.max(4,r.top-b.height-6):r.bottom+6)+'px'};
   ['mouseover','focusin','click'].forEach(v=>app.addEventListener(v,show));app.addEventListener('mouseleave',()=>pop.style.display='none');addEventListener('scroll',()=>pop.style.display='none',{passive:true});
   // 線グラフ：左のバーの位置を1倍にして描き直す。右のバーまでの騰落率を凡例と線の右端に出す
