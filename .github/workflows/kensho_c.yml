@@ -31,11 +31,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p docs/data_kenshoc && git add docs/data_kenshoc
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "Update plan C buy check $(TZ=Asia/Tokyo date '+%F %H:%M')"
-          for i in 1 2 3 4; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+          mkdir -p docs/data_kenshoc /tmp/kc && cp docs/data_kenshoc/* /tmp/kc/
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p docs/data_kenshoc && cp /tmp/kc/* docs/data_kenshoc/
+            git add docs/data_kenshoc
+            if git diff --cached --quiet; then echo "no change"; exit 0; fi
+            git commit -qm "Update plan C buy check $(TZ=Asia/Tokyo date '+%F %H:%M')"
+            git push -q origin HEAD:main && exit 0
             sleep $((i * 5))
           done
           exit 1
