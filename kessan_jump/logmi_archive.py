@@ -171,6 +171,9 @@ def main():
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     OUT.mkdir(parents=True, exist_ok=True)
+    if sys.platform == 'win32':  # 動いている間だけスリープさせない(終われば元どおり・画面は消える)
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     ids = build_list(a.list_pages)
     ix = OUT / "index.jsonl"
     done = {json.loads(l)["id"] for l in ix.read_text(encoding="utf-8").splitlines() if l.strip()} if ix.exists() else set()
