@@ -185,9 +185,10 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 .rule li{font-size:14px}
 
 table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0 18px}
-th,td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+th,td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left !important;vertical-align:top;white-space:normal !important}
+td.n{text-align:right !important}
 th{color:var(--ink-2);font-weight:600;white-space:nowrap}
-td.n{text-align:right;white-space:nowrap;font-family:"IBM Plex Mono",monospace}
+td.n{white-space:nowrap !important;font-family:"IBM Plex Mono",monospace}
 .pos{color:var(--pos)} .neg{color:var(--neg)}
 section{margin:34px 0}
 h2{font-size:22px;margin-bottom:10px}
@@ -204,7 +205,7 @@ h2{font-size:22px;margin-bottom:10px}
 
 <section><h2>1. TOPIXが急落したときだけ優良株の押し目を買う（C案）</h2>
 <p>普段はTOPIXを100%。TOPIXが250日高値から−15%以上下げた日だけ、優良株（売買代金50億円以上・3年前より高い）のうち250日高値から−25%以上の銘柄を10%ずつ買う。毎日の判定は「C案：優良株の逆張り」タブ。</p>
-<div class='scroll'><table><thead><tr><th>形</th><th>16起点の平均</th><th>勝ち</th><th>最悪</th><th>2010年から通し</th></tr></thead><tbody><tr><td>C-2：TOPIXが−10%以内に戻ったら全部TOPIXへ</td><td class='n'><span class=pos>+22.5</span></td><td class='n'>15/16</td><td class='n'>−6.9</td><td class='n'>+1340%（TOPIX +344%）</td></tr><tr><td>C-1：+30%か250営業日で売る</td><td class='n'><span class=pos>+18.2</span></td><td class='n'>15/16</td><td class='n'>−5.2</td><td class='n'>+1085%</td></tr><tr><td>C-2・上限150%</td><td class='n'><span class=pos>+28.4</span></td><td class='n'>15/16</td><td class='n'></td><td class='n'>+1819%</td></tr><tr><td>C-2・上限200%（最大の下落−52%）</td><td class='n'><span class=pos>+44.3</span></td><td class='n'>15/16</td><td class='n'>−13</td><td class='n'>+3630%</td></tr><tr><td>A-1とC-1を半分ずつ</td><td class='n'><span class=pos>+16.0</span></td><td class='n'>13/16</td><td class='n'>−19</td><td class='n'>+838%</td></tr></tbody></table></div>
+<div class='scroll'><table><thead><tr><th>形</th><th>16起点の平均</th><th>勝ち</th><th>最悪</th><th>2010年から通し</th></tr></thead><tbody><tr><td>C-2：TOPIXが−10%以内に戻ったら全部TOPIXへ</td><td class='n'><span class=pos>+22.5</span></td><td class='n'>15/16</td><td class='n'>−7</td><td>+1340%（TOPIX +344%）</td></tr><tr><td>C-1：買値から+30%か250営業日で売る</td><td class='n'><span class=pos>+18.2</span></td><td class='n'>15/16</td><td class='n'>−5</td><td class='n'>+1085%</td></tr><tr><td>C-2・上限150%</td><td class='n'><span class=pos>+28.4</span></td><td class='n'>15/16</td><td class='n'>−12</td><td class='n'>+1819%</td></tr><tr><td>C-2・上限200%（最大の下落−52%）</td><td class='n'><span class=pos>+44.3</span></td><td class='n'>15/16</td><td class='n'>−13</td><td class='n'>+3630%</td></tr><tr><td>A-1とC-1を半分ずつ</td><td class='n'><span class=pos>+16.0</span></td><td class='n'>13/16</td><td class='n'>−19</td><td class='n'></td></tr></tbody></table></div>
 <p class="small">36通りの数字の変え方すべてで平均+6.8〜+19.3pt。ただし買った時期は約10回の急落に集中していて件数は少ない。</p></section>
 
 <section><h2>2. 小型株の本決算で上がった株を、次の決算の前日まで持つ</h2>
@@ -219,7 +220,7 @@ h2{font-size:22px;margin-bottom:10px}
 <p class="small">年ごとは勝ち負けが混ざる（2023〜24年は100億円未満で−8〜−22pt）。入れ替えずに持ち続ける形ではTOPIXにほぼ勝てない（同じ大きさの黒字株すべてには累計+4〜+13pt勝つ）。</p></section>
 
 <section><h2>4. 条件付きで効いたもの</h2>
-<div class='scroll'><table><thead><tr><th>案</th><th>結果</th><th>条件・注意</th></tr></thead><tbody><tr><td>プライムのPBR0.5倍未満（2022年末に組んで放置）</td><td class='n'>プライム全部（等金額）に+93pt（2026年12月まで）</td><td class='n'>東証のPBR改善要請（2023年3月31日）の後だけ。要請の前（2014〜22年）は毎月入れ替えで年−2〜−4pt</td></tr><tr><td>本当の株価1万円以上の値がさ株・売買代金の大きい20（毎月）</td><td class='n'>+13.0pt（13/16）、通し+917%</td><td class='n'>2020年代の6起点では−2〜+4ptと弱い</td></tr><tr><td>TOPIXが250日高値から−15%以上なら130%、25日線を上回ったら100%</td><td class='n'>+4.2pt（15/16）</td><td class='n'>小さいが安定</td></tr><tr><td>TOPIXが−10%下げた後に3日続伸したら20日間130%</td><td class='n'>+3.7pt（13/16）</td><td class='n'>株メモ「暴落時のリバウンドが3日続いたら買う」</td></tr></tbody></table></div>
+<div class='scroll'><table><thead><tr><th>案</th><th>結果</th><th>条件・注意</th></tr></thead><tbody><tr><td>プライムのPBR0.5倍未満（2022年末に組んで放置）</td><td>プライム全部（等金額）に+93pt（2026年12月まで）</td><td>東証のPBR改善要請（2023年3月31日）の後だけ。要請の前（2014〜22年）は毎月入れ替えで年−2〜−4pt</td></tr><tr><td>本当の株価1万円以上の値がさ株・売買代金の大きい20（毎月）</td><td>+13.0pt（13/16）、通し+917%</td><td>2020年代の6起点では−2〜+4ptと弱い</td></tr><tr><td>TOPIXが250日高値から−15%以上なら130%、25日線を上回ったら100%</td><td class='n'>+4.2pt（15/16）</td><td class='n'>小さいが安定</td></tr><tr><td>TOPIXが−10%下げた後に3日続伸したら20日間130%</td><td class='n'>+3.7pt（13/16）</td><td>株メモ「暴落時のリバウンドが3日続いたら買う」</td></tr></tbody></table></div>
 </section>
 
 <footer class="note" style="margin-top:40px">まとめ：Claude（2026-12-24）。自動更新なし。詳しい図や表は「バックテスト試行錯誤」タブ。過去への当てはめなので、同じことがこの先も起きるとは限らない。</footer>

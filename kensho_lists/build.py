@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
 """「バックテスト 良かった案」「バックテスト 没案」の2つのページを作る（本人の指示 2026-12-24「没バックテスト案はそれだけでまとめてタブにして、いいものもまとめてタブにして」）。
 中身は 2026-12-22〜24 のバックテスト（kensho_backtest/ と、クラウドの作業ログ）の結果を手で書き写したもの。自動更新なし。"""
+import re
 from pathlib import Path
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 src = (DOCS / "kensho_backtest.html").read_text(encoding="utf-8")
 HEAD = src[:src.index("</style>")] + """
 table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0 18px}
-th,td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left;vertical-align:top}
+th,td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:left !important;vertical-align:top;white-space:normal !important}
+td.n{text-align:right !important}
 th{color:var(--ink-2);font-weight:600;white-space:nowrap}
-td.n{text-align:right;white-space:nowrap;font-family:"IBM Plex Mono",monospace}
+td.n{white-space:nowrap !important;font-family:"IBM Plex Mono",monospace}
 .pos{color:var(--pos)} .neg{color:var(--neg)}
 section{margin:34px 0}
 h2{font-size:22px;margin-bottom:10px}
@@ -35,7 +37,7 @@ def page(title, eyebrow, sub, body):
 def tbl(head, rows):
     h = "<div class='scroll'><table><thead><tr>" + "".join(f"<th>{x}</th>" for x in head) + "</tr></thead><tbody>"
     for r in rows:
-        h += "<tr>" + "".join(f"<td class='n'>{c}</td>" if i else f"<td>{c}</td>" for i, c in enumerate(r)) + "</tr>"
+        h += "<tr>" + "".join(f"<td class='n'>{c}</td>" if i and len(re.sub("<[^>]+>", "", c)) <= 14 else f"<td>{c}</td>" for i, c in enumerate(r)) + "</tr>"
     return h + "</tbody></table></div>"
 
 
@@ -43,11 +45,11 @@ GOOD = f"""
 <section><h2>1. TOPIXが急落したときだけ優良株の押し目を買う（C案）</h2>
 <p>普段はTOPIXを100%。TOPIXが250日高値から−15%以上下げた日だけ、優良株（売買代金50億円以上・3年前より高い）のうち250日高値から−25%以上の銘柄を10%ずつ買う。毎日の判定は「C案：優良株の逆張り」タブ。</p>
 {tbl(["形","16起点の平均","勝ち","最悪","2010年から通し"],[
-["C-2：TOPIXが−10%以内に戻ったら全部TOPIXへ","<span class=pos>+22.5</span>","15/16","−6.9","+1340%（TOPIX +344%）"],
-["C-1：+30%か250営業日で売る","<span class=pos>+18.2</span>","15/16","−5.2","+1085%"],
-["C-2・上限150%","<span class=pos>+28.4</span>","15/16","","+1819%"],
+["C-2：TOPIXが−10%以内に戻ったら全部TOPIXへ","<span class=pos>+22.5</span>","15/16","−7","+1340%（TOPIX +344%）"],
+["C-1：買値から+30%か250営業日で売る","<span class=pos>+18.2</span>","15/16","−5","+1085%"],
+["C-2・上限150%","<span class=pos>+28.4</span>","15/16","−12","+1819%"],
 ["C-2・上限200%（最大の下落−52%）","<span class=pos>+44.3</span>","15/16","−13","+3630%"],
-["A-1とC-1を半分ずつ","<span class=pos>+16.0</span>","13/16","−19","+838%"]])}
+["A-1とC-1を半分ずつ","<span class=pos>+16.0</span>","13/16","−19",""]])}
 <p class="small">36通りの数字の変え方すべてで平均+6.8〜+19.3pt。ただし買った時期は約10回の急落に集中していて件数は少ない。</p></section>
 
 <section><h2>2. 小型株の本決算で上がった株を、次の決算の前日まで持つ</h2>
