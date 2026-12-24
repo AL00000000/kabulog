@@ -1,21 +1,21 @@
 {
- "date": "2026-12-22",
- "bp": 1133.5,
+ "date": "2026-12-23",
+ "bp": 1144.5,
  "trades": 1,
- "first_seen": "2026-12-23",
- "generated": "2026-12-23T09:34+09:00",
+ "first_seen": "2026-12-24",
+ "generated": "2026-12-24T09:33+09:00",
  "new": [
   {
-   "date": "2026-12-22",
-   "bp": 1133.5,
+   "date": "2026-12-23",
+   "bp": 1144.5,
    "trades": 1,
-   "prev_date": "2026-12-21",
-   "prev_bp": 1160.3,
-   "chg_bp": -26.8,
-   "chg_pct": -2.3,
+   "prev_date": "2026-12-22",
+   "prev_bp": 1133.5,
+   "chg_bp": 11.0,
+   "chg_pct": 1.0,
    "suspect": false
   }
  ],
- "text": "【CoreWeave CDS（5年）】新しい値：1日分\n・12/22の約定：1,133.5bp（1件の中央値）　前回 12/21 1,160.3bp から -26.8bp（-2.3%）\n取得元：DTCCの公開約定データ（米国の当事者が絡む約定だけ。約定の無い日は値なし）\nhttps://al00000000.github.io/kabulog/#miru",
+ "text": "【CoreWeave CDS（5年）】新しい値：1日分\n・12/23の約定：1,144.5bp（1件の中央値）　前回 12/22 1,133.5bp から +11.0bp（+1.0%）\n取得元：DTCCの公開約定データ（米国の当事者が絡む約定だけ。約定の無い日は値なし）\nhttps://al00000000.github.io/kabulog/#miru",
  "page": "https://al00000000.github.io/kabulog/#miru"
 }
