@@ -56,17 +56,25 @@ def shares(code, cache):
     today = datetime.now(JST).date()
     if rec and (today - datetime.fromisoformat(rec["d"]).date()).days < 30:
         return rec["n"]
-    try:
-        sys.path.insert(0, str(BASE)); import fetch_period as fp
-        time.sleep(1.2); n = fp.fetch_shares(code)
-    except Exception as e:  # noqa
-        print("shares", code, e); n = None
+    n = None
+    if _KB_OK[0]:
+        try:
+            sys.path.insert(0, str(BASE)); import fetch_period as fp
+            time.sleep(1.2); n = fp.fetch_shares(code)
+        except Exception as e:  # noqa
+            print("shares", code, e)
+            if "405" in str(e) or "403" in str(e):
+                _KB_OK[0] = False   # GitHub Actionsからは株探に断られる。前に取った株数（shares.json）を使う
     if n:
         cache[code] = {"n": n, "d": today.isoformat()}
     return n or (rec or {}).get("n")
 
 
+_KB_OK = [True]
+
+
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     P = json.loads((BASE / "docs" / "data_period" / "prices.json").read_text(encoding="utf-8"))
     names = {c: v.get("n") for c, v in P["stocks"].items()}
     univ = {c for c, v in P["stocks"].items() if v.get("m") in ("東Ｐ", "東Ｓ", "東Ｇ")}
