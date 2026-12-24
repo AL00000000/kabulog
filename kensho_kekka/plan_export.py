@@ -38,9 +38,11 @@ def export(key, W, px, names, note=""):
         top[str(y)] = [dict(code=c, name=names.get(c, c), w=round(float(v), 4)) for c, v in m.head(5).items() if v > 0.0005]
     mon = pd.DataFrame({"k": k, "inv": inv}).resample("ME").mean()
     r = np.array([s["r"] for s in spells])
+    keep = {h["code"] for m in ("days", "wd", "con") for h in sorted(holds, key=lambda x: -x[m])[:30]}   # ページの3つの並べ方の上位
+    holds.sort(key=lambda x: -x["days"])
     J = dict(key=key, a=d(0), b=d(n - 1), note=note, ndays=n, hold_avg=round(float(k.mean()), 1), hold_max=int(k.max()), cash=round(float((1 - inv).clip(lower=0).mean()), 4), lev=round(float((inv > 1.0001).mean()), 4),
              nspell=len(spells), win=round(float((r > 0).mean()), 4), avg=round(float(r.mean()), 4), med=round(float(np.median(r)), 4), dmed=int(np.median([s["days"] for s in spells])),
-             holds=sorted(holds, key=lambda x: -x["days"])[:60] + [h for h in sorted(holds, key=lambda x: -x["wd"])[:40] if h not in sorted(holds, key=lambda x: -x["days"])[:60]],
+             holds=[h for h in holds if h["code"] in keep],
              long=sorted(spells, key=lambda x: -x["days"])[:30], now=sorted([s | {"w": round(float(W[s["code"]].iloc[-1]), 4)} for s in spells if s["sell"] is None], key=lambda x: -x["w"]),
              top=top, months=[x.strftime("%Y-%m") for x in mon.index], hn=[round(float(x), 1) for x in mon.k], ncodes=len(holds))
     OUT.mkdir(parents=True, exist_ok=True)
