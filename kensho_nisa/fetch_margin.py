@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """株探の週足ページ(信用残つき)から、各イベント前の信用買い残を取る。
-対象: いずれかのイベント時点で概算時価総額500億円未満の銘柄。
+対象: いずれかのイベント時点で概算時価総額1300億円未満の銘柄（2026-12-24に500億円未満から広げた）。
 出力: data/margin/{code}.json = [[週末日, 終値, 売買高, 売り残, 買い残], ...]
 403/429 が続いたら止める(無理に取りに行かない)。
 """
@@ -88,7 +88,7 @@ def job(code):
 
 cap = pd.DataFrame({y: P["c"].loc[:f"{y}-12-10"].iloc[-1] * P["shares"] for y in (2023, 2024, 2025)})
 cap[2026] = P["c"].iloc[-1] * P["shares"]
-codes = cap.index[(cap < 500e8).any(axis=1)].tolist()
+codes = cap.index[(cap < 1300e8).any(axis=1)].tolist()
 print("対象", len(codes), flush=True)
 with cf.ThreadPoolExecutor(6) as ex:
     for i, _ in enumerate(ex.map(job, codes)):
