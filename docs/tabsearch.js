@@ -13,7 +13,7 @@
     jigyou: 'じぎょうせいり 特別損失 撤退', ichioshi: 'いちおしけっさん 決算カレンダー 決算日', event: 'きんゆういべんと 雇用統計 CPI FOMC 日銀 経済指標', kobowari: 'こうぼわれ IPO 新規上場 初値', kessanjump: 'けっさんであげてそのごもあげたかぶ 決算ジャンプ',
     consensus: 'こんせんさす アナリスト予想', activist: 'あくてぃびすと 物言う株主 大量保有', watch: 'はんどうたい 半導体 AI', search: 'かぶたんけんさくらんきんぐ', congestion: 'こーるせんたーこんざつ', selran: 'せるらん アプリ セールスランキング ゲーム',
     shinyo: 'しんようひょうかそんえきりつ 信用 追証', nisa: 'にーさ 積立 SBI', wk: 'しゅうかんとうらくろぐ 一週間', fusei: 'ふせいじつかぶ 不誠実 メモ', gainersyearly: 'ねんかんねあがりりつらんきんぐ テンバガー', tsetop5: 'とうしょうばいばいだいきん',
-    split: 'ぶんかつ 株式分割', jukyu: 'しんようじゅきゅう 信用残', karauri5: 'からうり ショート', uchu: 'うちゅう ロケット 衛星', topix: 'とぴっくすいれかえ', soxhistory: 'そっくす はんどうたいし', kenshosemiday: 'はんどうたいがつよいひ 半導体',
+    split: 'ぶんかつ 株式分割', jukyu: 'しんようじゅきゅう 信用残', karauri5: 'からうり ショート', uchu: 'うちゅう ロケット 衛星', topix: 'とぴっくすいれかえ', soxhistory: 'そっくす はんどうたいし', seasonal: 'きせつせい アノマリー', kenshosemiday: 'はんどうたいがつよいひ 半導体',
     kenshostoploss: 'そんぎり', kenshoroundtrip: 'こがたかぶ いってこい', kenshonintendo: 'にんてんどー ニンテンドー にんだい ニンダイ ダイレクト 任天堂ダイレクト にんてんどうだいれくと', kenshoma25: 'にじゅうごにちせん 移動平均線 反発', kenshoma25x: 'にじゅうごにちせん 移動平均線', kenshokessanstop: 'けっさん すとっぷだか', kenshoipo3m: 'あいぴーおー 新規上場 はつね しんきじょうじょう', kenshozouhai: 'ぞうはい 配当', kenshoscore2: 'てんすうづけ スコア',
     kenshopbr: 'ぴーびーあーる 低PBR', kensho1up: 'わんあっぷ', kenshokaiun: 'かいうん PER', kenshokessan: 'かいうん けっさん', kenshoshosha: 'しくりかる 商社', kenshotob: 'てぃーおーびー 買収', kenshosize: 'おおがたかぶ ちゅうがたかぶ 時価総額',
     kenshofomc: 'えふおーえむしー 利下げ 利上げ', kenshostoplow2: 'すとっぷやす すとっぷだか', kenshopts: 'けっさんのよるのぴーてぃーえす 夜間', kenshotopixout: 'とぴっくすじょがい 空売り', kenshopo: 'ぱーふぇくとおーだー PO', kenshoscore: 'てんすうづけ スコア',
