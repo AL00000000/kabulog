@@ -91,9 +91,9 @@ def main():
     early = "--early" in sys.argv
     now = datetime.now(JST)
     prov = early and last == now.date().isoformat()   # 当日分の足がある＝場中の暫定値
-    if early and not buy:
-        dp = OUT / "data.json"
-        if dp.exists():
+    dp = OUT / "data.json"
+    if early and not buy and dp.exists():
+        if True:
             d = json.loads(dp.read_text(encoding="utf-8"))
             d.update(early=dict(at=now.isoformat(timespec="minutes"), date=last, prov=prov, close=tp[-1][1], high250=hi, dd=round(tdd, 4), buy=False))
             dp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")

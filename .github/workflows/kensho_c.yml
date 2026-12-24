@@ -26,13 +26,12 @@ jobs:
           python-version: "3.12"
       - name: build
         run: |
-          H=$(TZ=Asia/Tokyo date +%H)
-          if [ "$H" -lt 15 ]; then python kensho_c/build.py --early; else python kensho_c/build.py; fi
+          if [ "${{ github.event.schedule }}" = "30 0 * * 1-5" ]; then python kensho_c/build.py --early; else python kensho_c/build.py; fi
       - name: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data_kenshoc
+          mkdir -p docs/data_kenshoc && git add docs/data_kenshoc
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "Update plan C buy check $(TZ=Asia/Tokyo date '+%F %H:%M')"
           for i in 1 2 3 4; do
