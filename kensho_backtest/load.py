@@ -1,6 +1,6 @@
 # 日足JSONを行列(日付×銘柄)にまとめて pickle 化する
 import json, os, glob, pickle, numpy as np, pandas as pd
-D = '/tmp/claude-0/s/055070867326/scratchpad/ath/data'
+D = os.environ.get('BT_DATA', '/tmp/claude-0/s/055070867326/scratchpad/ath/data')
 rows = {}
 for p in glob.glob(f'{D}/yahoo/*.json'):
     code = os.path.basename(p)[:-5]

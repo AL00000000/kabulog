@@ -1,6 +1,7 @@
 # A案: 上場来高値(ザラ場高値)更新の日に終値で1%ずつ買い、抜けた水準を終値で割った日を数えて1/3→1/2→全部と売る
 import pickle, numpy as np, pandas as pd, json, sys
-D = '/tmp/claude-0/s/055070867326/scratchpad/ath/data'
+import os
+D = os.environ.get('BT_DATA', '/tmp/claude-0/s/055070867326/scratchpad/ath/data')
 M = pickle.load(open(f'{D}/mat.pkl', 'rb'))
 F = M['f']; N225 = M['n225']
 C = F['c']; H = F['h']; V = F['v']
@@ -143,6 +144,8 @@ def run(start, end, sig, unit=0.01, cap=1.30, per_cap=0.50, cost=0.0, rate=0.028
         mv = sum(sh[j] * px[j] for j in sh)
         nav = cash + mv
         nav_l.append(nav); gross_l.append(mv / nav if nav > 0 else np.nan)
+        if POSW is not None:
+            POSW.append((cal[t], {cols[j]: sh[j] * px[j] / nav for j in sh}))
     # 期末に残った分は時価で評価
     for j in sh:
         g = sh[j] * Cv[ti[-1], j] - cost_basis[j]
@@ -152,6 +155,7 @@ def run(start, end, sig, unit=0.01, cap=1.30, per_cap=0.50, cost=0.0, rate=0.028
 
 
 ep_idx = {}
+POSW = None   # list を入れると、毎日の引け後の保有割合（資産に対する比）をためる
 
 
 def measure(nav, gross, thr=0.70):

@@ -73,3 +73,4 @@ kensho_nisa/data/
 
 # 年末の海外勢の検証(kensho_nenmatsu)の集計結果。再作成できるので追跡しない
 kensho_nenmatsu/data/
+kensho_kekka/data/

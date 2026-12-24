@@ -1,6 +1,6 @@
 # C案: 優良株の逆張り(値動きだけで「優良」を近似する)
-import numpy as np, pandas as pd, sys
-sys.path.insert(0, '/tmp/claude-0/s/055070867326/scratchpad/ath')
+import numpy as np, pandas as pd, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bt
 C, H, Cf, cal, TPX = bt.C, bt.H, bt.Cf, bt.cal, bt.TPX
 stocks = bt.stocks
@@ -110,6 +110,8 @@ def run(start, end, sig, unit=0.05, cap=1.30, exit_kind='ma25', tp=0.10, max_hol
             cash -= amt * (1 + cost); mv += amt
         mv = sum(v[0] * px[j] for j, v in pos.items()); nav = cash + mv
         STOCKW.append(mv / nav if nav > 0 else np.nan)
+        if bt.POSW is not None:
+            bt.POSW.append((cal[t], {stocks[j]: v[0] * px[j] / nav for j, v in pos.items()}))
         if base:
             b = max(0.0, base_cap * nav - mv)
             tq = b / Tp[t]; cash -= b; mv += b
