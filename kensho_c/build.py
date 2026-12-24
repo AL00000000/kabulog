@@ -98,7 +98,7 @@ def main():
     buy = tdd <= TPX_DD
     early = "--early" in sys.argv
     now = datetime.now(JST)
-    prov = early and last == now.date().isoformat()   # 当日分の足がある＝場中の暫定値
+    prov = last == now.date().isoformat() and now.hour < 16   # 当日分の足が大引け前＝場中の暫定値
     dp = OUT / "data.json"
     if early and not buy and dp.exists():
         if True:
