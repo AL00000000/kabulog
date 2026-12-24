@@ -492,6 +492,7 @@ body.land #view-period td.name { max-width: 110px; }
         <div class="tabgroup-sub" id="dailyTabs" hidden>
           <div class="tabgroup-cat">
             <span class="tabgroup-cat-label">決算</span>
+          <button class="tab" data-tab="kessanread" title="毎日の決算短信と決算説明資料を全社分読み、AI活用の記述と、一過性のセキュリティ出費で10%以上急落した会社を紹介・平日夕方更新">決算資料の全読み</button>
           <button class="tab" data-tab="kessanjump" title="決算で+10%以上上げ、3か月後(次の決算の前まで)にさらに+20%以上の銘柄(2013年11月〜・20日平均売買代金30億円以上)・平日16:30更新">決算で上げてその後も上げた株</button>
           </div>
           <div class="tabgroup-cat">
@@ -1463,6 +1464,10 @@ body.land #view-period td.name { max-width: 110px; }
   <div id="view-ret500" hidden>
     <div class="embed-note">日ごとの騰落率ランキング(500億以上)：終値で時価総額500億円以上の全銘柄の前日比 — <a href="./ret500.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="日ごとの騰落率ランキング(500億以上)" data-src="./ret500.html" loading="lazy"></iframe>
+  </div>
+  <div id="view-kessanread" hidden>
+    <div class="embed-note">決算資料の全読み：毎日の決算短信と決算説明資料を全社分読み、AI活用の記述と、一過性のセキュリティ出費で急落した会社を紹介(毎営業日更新) — <a href="./kessanread.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="決算資料の全読み" data-src="./kessanread.html" loading="lazy"></iframe>
   </div>
   <div id="view-kessanjump" hidden>
     <div class="embed-note">決算で上げてその後も上げた株：決算で+10%以上上げ、3か月後（次の決算の前まで）にさらに+20%以上の銘柄(毎営業日更新) — <a href="./kessanjump.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
@@ -5703,7 +5708,7 @@ const VIEW_ID = {
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
   kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", seasonal: "view-seasonal", kenshonintendo: "view-kenshonintendo", kenshoma25: "view-kenshoma25", kenshoma25x: "view-kenshoma25x", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshostophighall: "view-kenshostophighall", kenshokessanstop: "view-kenshokessanstop", kenshonottori: "view-kenshonottori", kenshobacktest: "view-kenshobacktest", kenshoc: "view-kenshoc", kenshogood: "view-kenshogood", kenshokekka: "view-kenshokekka", kenshong: "view-kenshong", kenshoipo3m: "view-kenshoipo3m", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
-  bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", miru: "view-miru", mirustock: "view-mirustock", theme: "view-theme", kobowari: "view-kobowari",
+  bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", kessanread: "view-kessanread", miru: "view-miru", mirustock: "view-mirustock", theme: "view-theme", kobowari: "view-kobowari",
 };
 // 埋め込みページはブラウザに古い版が残りやすい(本人の画面で直す前のページが出ていた 2026-12-21)ので、10分ごとに変わる印を付けて取り直す
 const freshSrc = u => { const [p, h] = u.split("#"); return /^https?:/.test(p) ? u : p + (p.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 6e5) + (h ? "#" + h : ""); };
@@ -5850,6 +5855,7 @@ const FEEDS = {
   miru: { kind: "field", url: "./data_miru/data.json", field: "updated", freq: "daily" },
   kobowari: { kind: "field", url: "./data_kobowari/data.json", field: "updated", freq: "daily", badge: true },
   kenshoc: { kind: "field", url: "./data_kenshoc/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // C案の買いの日になった日・買いの日に対象が増えた日だけNEW(本人の指示 2026-12-24)
+  kessanread: { kind: "field", url: "./data_kessanread/data.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // セキュリティの該当か、AI活用の数字つきの紹介が増えたときだけNEW
   kessanjump: { kind: "field", url: "./data_kessanjump/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // 新しい「決算で+10%」が出たらNEW。11:00の暫定で見つかった時点でも付く(本人の指示 2026-12-22)。   // updated は決算で+10%以上の銘柄が新しく入った日だけ進む   // updated は公募割れが新しく出た日だけ進む。出たらNEW(本人の指示 2026-12-10)
   turnover: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
   baibai: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
@@ -6049,7 +6055,7 @@ window.addEventListener('message', function (e) {
   });
 });
 </script>
-<script src="./tabsearch.js?v=20261224c"></script>
+<script src="./tabsearch.js?v=20261224d"></script>
 <script src="./recent.js?v=20261223b"></script>
 </body>
 </html>

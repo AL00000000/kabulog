@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>決算資料の全読み</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--band:light-dark(#1d3a5c,#132a44);--up:light-dark(#c8202f,#ff6b72);--down:light-dark(#1f5fbf,#6aa5ff);--soft:light-dark(#f4f6f8,#16202b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans JP",system-ui,sans-serif}
+.band{padding-inline:max(4vw,14px)}.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding-block:20px 16px}
+.top h1{margin:0;font-size:clamp(23px,4vw,34px);line-height:1.2}
+.top p{margin:6px 0 0;color:#c9d6e4;font-size:13.5px}
+.main{padding-block:8px 40px}
+h2{font-size:18px;margin:24px 0 6px}
+.how{font-size:12.5px;color:var(--mute);margin:0 0 10px}
+.none{padding:14px;border:1px solid var(--rule);border-radius:8px;background:var(--soft)}
+.sec{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.sec h3{margin:0 0 4px;font-size:16px}.sec dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:6px 0;font-size:14px}
+.sec dt{color:var(--mute)}.sec dd{margin:0}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--soft);font-size:12px}
+.c1{width:62px}.c2{width:150px}.c3{width:66px}.c5{width:84px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}.cd{color:var(--mute);font-size:12px;display:block}
+.up{color:var(--up)}.dn{color:var(--down)}a{color:var(--down)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;font-size:13.5px}
+select,input[type=search]{font:inherit;font-size:14px;padding:4px 8px;min-height:34px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+details{font-size:12.5px;color:var(--mute)}summary{cursor:pointer}details p{margin:4px 0;color:var(--ink)}
+@media(max-width:640px){.c1{width:48px}.c2{width:92px}.c3{width:54px}.c5{width:56px}table{font-size:13px}th,td{padding:6px 4px}}
+</style></head><body>
+<header class="top band"><div class="wrap"><h1>決算資料の全読み</h1>
+<p>毎日出る決算短信と決算説明資料を、全社分・全ページ読んだ結果です。<span id="upd">読み込み中…</span></p></div></header>
+<main class="main band"><div class="wrap">
+<h2>セキュリティ強化の一過性の出費で急落した会社</h2>
+<p class="how">発表の次の取引（反応日）に10%以上下げ、資料に一過性の大きなセキュリティ出費が書いてある会社だけを載せます。</p>
+<div id="sec"></div>
+<h2>AI活用：効果や成果が数字で書いてある会社</h2>
+<p class="how">一言は Claude が資料を読んで書いた要約です。会社名の下は発表日、騰落は反応日の終値の前日比です。</p>
+<div id="stars"></div>
+<h2>AI活用：記述がある会社すべて</h2>
+<div class="ctrl"><label>発表日 <select id="day"></select></label><input type="search" id="q" placeholder="会社名・コード・言葉" aria-label="絞り込み"><span id="cnt" class="how" style="margin:0"></span></div>
+<div id="all"></div>
+<h2>読んだ量</h2>
+<div id="stat"></div>
+</div></main>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const pc=v=>v==null?'<span class="cd">—</span>':`<span class="${v>0?"up":v<0?"dn":""}">${v>0?"+":""}${v.toFixed(1)}%</span>`;
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,url=u=>/^https:\/\//.test(u)?E(u):"#";
+const lk=(u,p,t)=>`<a href="${url(u)}${p?"#page="+p:""}" target="_blank" rel="noopener">${E(t)}</a>`;
+let D,cur;
+function sec(){
+  $("sec").innerHTML=D.sec.length?D.sec.map(e=>{const j=e.judge,a=e.after||{};return `<div class="sec"><h3>${E(e.name)} <span class="cd" style="display:inline">${E(e.code)}</span> ${pc(e.px.chg)}${e.px.stop?`（ストップ安${E(e.px.stop)}）`:""}</h3>
+  <dl><dt>発表</dt><dd>${E(e.date)} ${E(e.time)}（反応日 ${md(e.react)}）</dd><dt>出費</dt><dd>${E(j.cost)}</dd><dt>利益</dt><dd>${E(j.profit)}</dd><dt>一過性の根拠</dt><dd>${E(j.oneoff)}</dd><dt>解釈（推論）</dt><dd>${E(j.why)}</dd>
+  <dt>その後</dt><dd>${[1,5,20].map(n=>`${n}日後 ${pc(a[n])}`).join("　")}（反応日の終値から）</dd><dt>資料</dt><dd>${e.docs.map(d=>lk(d.url,0,d.title)).join("<br>")}</dd></dl></div>`}).join(""):'<div class="none">該当なし</div>';
+}
+function stars(){
+  $("stars").innerHTML=D.stars.length?`<table><thead><tr><th class="c2">会社</th><th class="c3">騰落</th><th>何が書いてあるか</th><th class="c5">資料</th></tr></thead><tbody>${D.stars.map(e=>`<tr><td>${E(e.name)}<span class="cd">${E(e.code)}・${md(e.date)}</span></td><td class="n">${pc(e.chg)}</td><td>${E(e.say)}</td><td>${e.docs.map(d=>`<span title="${E(d.title)}">${lk(d.url,d.p,"p"+d.p)}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`:'<div class="none">まだありません</div>';
+}
+function all(){
+  const q=$("q").value.normalize("NFKC").toLowerCase().trim(),r=cur.rows.filter(x=>!q||JSON.stringify([x.code,x.name,x.say,x.hits.map(h=>h.t)]).toLowerCase().includes(q));
+  $("cnt").textContent=`${r.length}社`;
+  $("all").innerHTML=r.length?`<table><thead><tr><th class="c2">会社</th><th class="c3">騰落</th><th>記述</th></tr></thead><tbody>${r.map(x=>`<tr><td>${E(x.name)}<span class="cd">${E(x.code)}・${x.n}か所</span></td><td class="n">${pc(x.chg)}</td><td>${x.say?E(x.say):`…${E(x.hits[0].t)}… ${lk(x.hits[0].u,x.hits[0].p,"p"+x.hits[0].p)}`}${x.say||x.hits.length>1?`<details><summary>資料の文</summary>${x.hits.slice(x.say?0:1).map(h=>`<p>…${E(h.t)}… ${lk(h.u,h.p,h.d+" p"+h.p)}</p>`).join("")}</details>`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="none">この日は該当がありません</div>';
+}
+async function load(d){cur=await (await fetch(`./data_kessanread/days/${d}.json`,{cache:"no-cache"})).json();all();}
+(async()=>{
+  try{
+    D=await (await fetch("./data_kessanread/data.json",{cache:"no-cache"})).json();
+    $("upd").textContent=`最終更新 ${D.updated.slice(0,16).replace("T"," ")}`;
+    sec();stars();
+    $("day").innerHTML=D.days.map(d=>`<option value="${d.date}">${d.date}（${d.ai}社）</option>`).join("");
+    const first=D.days.find(d=>d.ai)||D.days[0];$("day").value=first.date;await load(first.date);
+    $("day").onchange=e=>load(e.target.value);$("q").oninput=all;
+    $("stat").innerHTML=`<table><thead><tr><th>発表日</th><th>会社</th><th>資料</th><th>ページ</th><th>AI活用</th><th>読めない</th></tr></thead><tbody>${D.days.slice(0,30).map(d=>`<tr><td>${md(d.date)}</td><td>${d.companies}</td><td>${d.docs}</td><td>${d.pages.toLocaleString()}</td><td>${d.ai}</td><td>${d.bad||""}</td></tr>`).join("")}</tbody></table><p class="how">全ページを機械で読んで言葉を拾い、拾った箇所を Claude が確かめます。「読めない」は文字の入っていない画像だけのPDFなどです。対象はTDnetに出た決算短信と決算説明資料で、投資信託と訂正は除きます。</p>`;
+  }catch(e){$("upd").textContent="データを読めませんでした";console.error(e)}
+})();
+</script></body></html>

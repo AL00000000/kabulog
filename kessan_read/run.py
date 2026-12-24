@@ -1,0 +1,285 @@
+# -*- coding: utf-8 -*-
+"""決算短信・決算説明資料を全社分・全ページ読み込む（本人の依頼 2026-12-24）。ここは機械処理でLLMは使わない。
+
+  AI活用       … 記述がある会社をすべて拾ってタブに載せる（一言は Claude の定時タスクが付ける）
+  セキュリティ … 反応日に10%以上急落し、かつ一過性の大きなセキュリティ出費があった会社だけを伝える。
+                 そうでない会社は一切出さない（本人の指示 2026-12-24）。出費の判定は Claude（judge.py）
+
+  python run.py                平日17:00と21:00。直近の開示を読み、反応日が今日までの会社の株価を見る
+  python run.py --since DATE   DATE の開示からやり直す（TDnet本家のPDFは約1か月で消える）
+
+反応日 = 15:30より前の発表はその日、15:30以降・休日の発表は翌営業日。
+急落   = 反応日の終値が前日比 -10% 以下（本人の指示）、または場中にストップ安の値段を付けた。
+"""
+import argparse
+import datetime as dt
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path[:0] = [str(ROOT), str(ROOT / "kessan_jump")]
+import daily as kj          # noqa: E402  休場日・株探の日足
+import fetch_jigyou as fj   # noqa: E402  TDnetの一覧
+
+LOCAL = HERE / "local"              # PDFの本文（公開しない・.gitignore）
+STATE = HERE / "events.json"        # 会社ごとの記録
+OUT = ROOT / "docs" / "data_kessanread"
+JST = kj.JST
+DROP = -10.0
+LOOKBACK = 5
+KEEP_TEXT_DAYS = 45
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+PDFTOTEXT = shutil.which("pdftotext") or r"C:\Program Files\Git\mingw64\bin\pdftotext.exe"
+
+FUND = re.compile(r"\d+月\d+日[~〜～-]\d+年\d+月\d+日")     # ETF・ETNの短信
+NOT_DOC = re.compile(r"訂正|開催|数値データ|公開のお知らせ|掲載のお知らせ|延期|日程|レビュー")
+IS_DOC = re.compile(r"決算.*(説明|補足|プレゼン|参考資料|ハイライト|概要|質疑|Q&A|FAQ)|(説明|補足).*決算", re.I)
+
+AI = re.compile(r"(?!AI導入補助金)(?<![A-Za-z])AI(?![A-Za-z])[^。]{0,14}?(?:利?活用|導入|内製|実装)|(?:活用|導入)[^。]{0,8}(?<![A-Za-z])AI(?![A-Za-z])")
+SEC = re.compile(r"セキュリティ|不正アクセス|不正侵入|ランサムウェア|サイバー|システム障害|情報漏[洩え]い?")
+COST = re.compile(r"費用|コスト|先行投資|投資(?:負担|増)|減益|一時的|一過性|特別損失|販管費|償却|利益を圧迫|引当")
+# AIで何がどれだけ変わったかが書いてある文（紹介するときに先に出す）
+EFFECT = re.compile(r"\d[\d,.]*(?:%|割|時間|人月|人分|名分|億円|百万円|万円|倍|件|社)[^。]{0,30}(?:削減|短縮|減少|向上|改善|増|効率|導入|獲得|受注)|(?:削減|短縮|向上|改善|増加|効率化)[^。]{0,20}\d[\d,.]*(?:%|割|時間|人月|億円|百万円|万円|倍)")
+
+
+def norm(s):
+    return unicodedata.normalize("NFKC", s)
+
+
+def kind(title):
+    t = norm(title)
+    if FUND.search(t) or NOT_DOC.search(t):
+        return None
+    if IS_DOC.search(t):
+        return "資料"
+    return "短信" if "決算短信" in t else None
+
+
+def react_day(day, hm, hol):
+    if kj.is_bday(day, hol) and hm < "15:30":
+        return day
+    d = day + dt.timedelta(days=1)
+    while not kj.is_bday(d, hol):
+        d += dt.timedelta(days=1)
+    return d
+
+
+def passages(pages, rx, limit, first):
+    """[ページ, 前後の文, first に当たるか]。当たる文を先に並べる"""
+    out, seen = [], set()
+    for n, p in enumerate(pages, 1):
+        # 日本語の文中の改行・空白は詰める（英数字どうしの間だけ1つ残す）
+        flat = re.sub(r"(?<=[A-Za-z0-9]) (?=[A-Za-z0-9])", "\0", re.sub(r"\s+", " ", norm(p)))
+        flat = flat.replace(" ", "").replace("\0", " ")
+        for m in rx.finditer(flat):
+            s = flat[max(0, m.start() - 45):m.end() + 55]
+            if m.group(0) in seen and len(out) >= limit:
+                continue
+            if any(abs(m.start() - q) < 80 and pn == n for pn, q in seen if isinstance(q, int)):
+                continue
+            seen.add((n, m.start()))
+            out.append([n, s, bool(first.search(s))])
+    out.sort(key=lambda x: (not x[2], x[0]))
+    return out[:limit], len(out)
+
+
+def read_doc(d):
+    """PDFを落として全ページを読む。失敗は err に残し、次の実行でやり直す"""
+    txt = LOCAL / d["date"] / f"{d['code']}_{d['id']}.txt"
+    try:
+        if not txt.exists():
+            txt.parent.mkdir(parents=True, exist_ok=True)
+            pdf = txt.with_suffix(".pdf")
+            pdf.write_bytes(fj.http(d["url"], timeout=60))
+            subprocess.run([PDFTOTEXT, "-layout", "-enc", "UTF-8", str(pdf), str(txt)], check=True,
+                           capture_output=True, timeout=120, creationflags=NO_WINDOW)
+            pdf.unlink()
+            time.sleep(0.5)
+        body = txt.read_text(encoding="utf-8", errors="replace")
+        pages = body.split("\f")
+        if pages and not pages[-1].strip():
+            pages.pop()
+        chars = len(re.sub(r"\s", "", body))
+        d.update(pages=len(pages), chars=chars, file=str(txt.relative_to(LOCAL)).replace("\\", "/"))
+        d["ai"], d["ai_n"] = passages(pages, AI, 3, EFFECT)
+        d["sec"], d["sec_n"] = passages(pages, SEC, 8, COST)
+        d.pop("err", None)
+        if chars < 40 * max(1, len(pages)):
+            d["err"] = "文字が取れない（画像のPDF）"
+    except Exception as e:  # noqa: BLE001
+        d["err"] = f"{type(e).__name__}"
+        d["retry"] = True
+    else:
+        d.pop("retry", None)
+    return d
+
+
+LIMITS = [(100, 30), (200, 50), (500, 80), (700, 100), (1000, 150), (1500, 300), (2000, 400), (3000, 500), (5000, 700),
+          (7000, 1000), (10000, 1500), (15000, 3000), (20000, 4000), (30000, 5000), (50000, 7000), (70000, 10000),
+          (100000, 15000), (150000, 30000), (200000, 40000), (300000, 50000), (500000, 70000), (700000, 100000),
+          (1000000, 150000)]
+
+
+def stop_low(prev):
+    w = next((w for lim, w in LIMITS if prev < lim), None)
+    return max(1, prev - w) if w else None
+
+
+def set_price(ev):
+    bars = kj.kabutan_daily(ev["code"])
+    time.sleep(1.2)
+    if not bars:
+        return
+    i = next((k for k, b in enumerate(bars) if b[0] == ev["react"]), None)
+    if not i:
+        return
+    prev, b = bars[i - 1][4], bars[i]
+    sl = stop_low(prev)
+    ev["px"] = dict(prev=prev, close=b[4], chg=round((b[4] / prev - 1) * 100, 1), low=round((b[3] / prev - 1) * 100, 1),
+                    open=round((b[1] / prev - 1) * 100, 1), val=round(b[4] * b[5] / 1e8, 2),
+                    stop="張り付き" if sl and b[4] <= sl else ("一時" if sl and b[3] <= sl else ""))
+    # 反応日の終値を0として、1・5・20営業日後の終値
+    ev["after"] = {str(n): round((bars[i + n][4] / b[4] - 1) * 100, 1) for n in (1, 5, 20) if i + n < len(bars)}
+
+
+def is_drop(ev):
+    p = ev.get("px")
+    return bool(p and (p["chg"] <= DROP or p["stop"]))
+
+
+def sec_todo(ev):
+    """セキュリティ出費の判定に回す会社：急落していて、資料にセキュリティの語がある（か、資料の文字が読めない）"""
+    return is_drop(ev) and any(d.get("sec_n") or d.get("err") for d in ev["docs"])
+
+
+def ai_n(ev):
+    return sum(d.get("ai_n", 0) for d in ev["docs"])
+
+
+def publish(evs, now):
+    """docs/data_kessanread/ を書く。日ごとの一覧と、急落・判定の一覧"""
+    (OUT / "days").mkdir(parents=True, exist_ok=True)
+    by = {}
+    for ev in evs.values():
+        by.setdefault(ev["date"], []).append(ev)
+    days = []
+    limit = (dt.date.fromisoformat(now[:10]) - dt.timedelta(days=59)).isoformat()
+    by = {d: xs for d, xs in by.items() if d >= limit}
+    for d, xs in sorted(by.items(), reverse=True):
+        docs = [x for ev in xs for x in ev["docs"]]
+        bad = [dict(code=ev["code"], name=ev["name"], title=x["title"], url=x["url"], err=x["err"])
+               for ev in xs for x in ev["docs"] if x.get("err")]
+        rows = []
+        for ev in sorted(xs, key=lambda e: e["code"]):
+            hit = [dict(p=q[0], t=q[1], c=q[2], u=x["url"], d=x["kind"]) for x in ev["docs"] for q in x.get("ai", [])]
+            hit.sort(key=lambda h: not h["c"])
+            if hit:
+                rows.append(dict(code=ev["code"], name=ev["name"], react=ev["react"], chg=(ev.get("px") or {}).get("chg"),
+                                 n=ai_n(ev), say=ev.get("ai_say"), star=bool(ev.get("ai_star")), hits=hit[:4]))
+        days.append(dict(date=d, companies=len(xs), docs=len(docs), pages=sum(x.get("pages", 0) for x in docs), bad=len(bad),
+                         ai=len(rows), star=sum(1 for r in rows if r["star"])))
+        (OUT / "days" / f"{d}.json").write_text(json.dumps(dict(date=d, rows=rows, bad=bad), ensure_ascii=False,
+                                                          separators=(",", ":")), encoding="utf-8")
+    sec = [dict(key=k, code=ev["code"], name=ev["name"], date=ev["date"], time=ev["time"], react=ev["react"], px=ev["px"],
+                after=ev.get("after", {}), judge=ev["judge"], docs=[dict(title=x["title"], url=x["url"]) for x in ev["docs"]])
+           for k, ev in evs.items() if is_drop(ev) and (ev.get("judge") or {}).get("verdict") == "該当"]
+    sec.sort(key=lambda e: e["react"], reverse=True)
+    f = OUT / "data.json"
+    old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    days += [d for d in old.get("days", []) if d["date"] not in by]     # 記録を整理した古い日の件数は残す
+    # new_at はセキュリティの該当か、AI活用の注目が増えたときだけ進む（タブのNEW）
+    keys = sorted([e["key"] for e in sec] + ["ai:" + k for k, ev in evs.items() if ev.get("ai_star")])
+    new_at = now if set(keys) - set(old.get("keys", [])) else old.get("new_at")
+    stars = [dict(code=ev["code"], name=ev["name"], date=ev["date"], react=ev["react"], chg=(ev.get("px") or {}).get("chg"),
+                  say=ev["ai_say"], docs=[dict(title=x["title"], url=x["url"], p=x["ai"][0][0]) for x in ev["docs"] if x.get("ai")])
+             for ev in evs.values() if ev.get("ai_star")]
+    stars.sort(key=lambda e: (e["date"], e["code"]), reverse=True)
+    f.write_text(json.dumps(dict(updated=now, new_at=new_at, keys=keys, days=days, sec=sec, stars=stars),
+                            ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def load():
+    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+
+
+def save(evs):
+    STATE.write_text(json.dumps(evs, ensure_ascii=False, indent=0), encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--since")
+    ap.add_argument("--rescan", action="store_true", help="本文から語を拾い直す")
+    a = ap.parse_args()
+    now = dt.datetime.now(JST)
+    today = now.date()
+    hol = kj.holidays()
+    evs = load()
+    day = dt.date.fromisoformat(a.since) if a.since else today - dt.timedelta(days=LOOKBACK)
+    failed = []
+    while day <= today:
+        items = fj.fetch_day(day.strftime("%Y%m%d"), log=lambda *_: None)
+        if not items and kj.is_bday(day, hol):
+            failed.append(day.isoformat())
+        for it in items:
+            k = kind(it["title"])
+            if not k or not it["url"]:
+                continue
+            r = react_day(day, it["time"], hol).isoformat()
+            ev = evs.setdefault(f"{it['code']}|{r}", dict(code=it["code"], name=norm(it["name"]), date=day.isoformat(),
+                                                         time=it["time"], react=r, docs=[]))
+            if all(x["id"] != it["id"] for x in ev["docs"]):
+                ev["docs"].append(dict(id=it["id"], code=it["code"], date=day.isoformat(), time=it["time"], kind=k,
+                                       title=norm(it["title"]), url=it["url"], retry=True))
+        day += dt.timedelta(days=1)
+    todo = [d for ev in evs.values() for d in ev["docs"] if d.get("retry") or a.rescan]
+    print(f"読む資料 {len(todo)}件")
+    with ThreadPoolExecutor(3) as ex:
+        for n, _ in enumerate(ex.map(read_doc, todo), 1):
+            if n % 100 == 0:
+                print(f"  {n}/{len(todo)}")
+                save(evs)
+    save(evs)
+    last = today if now.strftime("%H:%M") >= "15:50" else today - dt.timedelta(days=1)
+    recent = (today - dt.timedelta(days=45)).isoformat()
+    for ev in evs.values():
+        if ev["react"] > last.isoformat() or ev["react"] < recent:
+            continue
+        if not (ai_n(ev) or any(d.get("sec_n") or d.get("err") for d in ev["docs"])):
+            continue
+        # 初めての会社と、セキュリティで該当した会社（その後の値動きが20営業日ぶん埋まるまで）
+        if not ev.get("px") or ((ev.get("judge") or {}).get("verdict") == "該当" and "20" not in ev.get("after", {})):
+            if ev.get("px_tries", 0) >= 6 and not ev.get("px"):
+                continue
+            set_price(ev)
+            if not ev.get("px"):
+                ev["px_tries"] = ev.get("px_tries", 0) + 1
+    # 60日より古い会社は、紹介したもの（該当・注目）だけ残す。日ごとの一覧は docs に残る
+    old = (today - dt.timedelta(days=60)).isoformat()
+    evs = {k: e for k, e in evs.items() if e["date"] >= old or e.get("ai_star") or (e.get("judge") or {}).get("verdict") == "該当"}
+    save(evs)
+    publish(evs, now.isoformat(timespec="minutes"))
+    for p in LOCAL.glob("20*"):
+        if p.is_dir() and p.name < (today - dt.timedelta(days=KEEP_TEXT_DAYS)).isoformat():
+            shutil.rmtree(p)
+    docs = [d for ev in evs.values() for d in ev["docs"]]
+    print(f"累計 {len(evs)}社 {len(docs)}件 {sum(d.get('pages', 0) for d in docs)}ページ / 読めない {sum(1 for d in docs if d.get('err'))}件"
+          f" / AI活用 {sum(1 for e in evs.values() if ai_n(e))}社"
+          f" / セキュリティの判定待ち {sum(1 for e in evs.values() if sec_todo(e) and not e.get('judge'))}社")
+    if failed:
+        print("開示一覧が取れなかった日:", failed)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())
