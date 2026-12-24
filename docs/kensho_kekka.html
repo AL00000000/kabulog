@@ -208,8 +208,8 @@ tr.grp td{background:var(--surface-2)!important;color:var(--ink-2);font-size:12p
 th.dv,td.dv{border-left:2px solid var(--line)}
 #pop{position:fixed;z-index:20;display:none;pointer-events:none;max-width:min(340px,calc(100vw - 16px));background:var(--surface-2);border:1px solid var(--brass);border-radius:4px;padding:8px 11px;font-size:12.5px;line-height:1.65;color:var(--ink);box-shadow:var(--shadow)}
 #ytbl td.l{white-space:nowrap}
-@media (max-width:959px){#ytbl td.l{white-space:normal}}
-@media (max-width:620px){.pdot{margin:0 2px 0 3px} .t .yy{font-size:9.5px} table.fit{table-layout:fixed} table.fit th:first-child{width:11%} #ytbl th.l{width:23%} table.fit .c{white-space:normal} #ytbl td.l{width:23%} #ytbl th,#ytbl td{padding-left:1px;padding-right:1px} table.fit .small{font-size:10px} .lg label{white-space:normal} table.fit td .v,table.fit td.v{font-size:9.5px;letter-spacing:-.05em} table.fit th,table.fit td{overflow-wrap:anywhere} table.fit th,table.fit td{padding:5px 2px;font-size:10.5px} table.fit .c{font-size:9.5px} #strip th{font-size:10px;padding-right:4px} .strip td{min-width:0}}
+@media (max-width:959px){#ytbl td.l{white-space:normal}} #ixtbl .c{font-size:10px} #ytbl td.dv .c{white-space:normal;font-size:10px;line-height:1.35} @media (min-width:960px){#ytbl th,#ytbl td{padding-left:4px;padding-right:4px}}
+@media (max-width:620px){.pdot{margin:0 2px 0 3px} .t .yy{font-size:9.5px} table.fit{table-layout:fixed} table.fit th:first-child{width:11%} #ytbl th.l,#ixtbl th.l{width:23%!important} table.fit .c{white-space:normal} #ytbl td.l{width:23%} #ytbl th,#ytbl td{padding-left:1px;padding-right:1px} table.fit .small{font-size:10px} .lg label{white-space:normal} table.fit td .v,table.fit td.v{font-size:9.5px;letter-spacing:-.05em} table.fit th,table.fit td{overflow-wrap:anywhere} table.fit th,table.fit td{padding:5px 2px;font-size:10.5px} table.fit .c{font-size:9.5px} #strip th{font-size:10px;padding-right:4px} .strip td{min-width:0}}
 .strip th{font-weight:500;text-align:left;padding-right:8px;font-size:12px;white-space:nowrap}
 </style></head><body><div class="wrap">
 <header class="top"><div class="eyebrow">BACKTEST ・ 結果論ベース</div><h1>バックテスト・結果論ベース</h1>
@@ -221,6 +221,7 @@ th.dv,td.dv{border-left:2px solid var(--line)}
 <div id="app" class="smemo-skip">読み込み中…</div>
 </div>
 <script src="./kensho_best.js"></script>
+<script src="./kensho_indices.js"></script>
 <script>
 const P=(x,d=0)=>x==null?'—':(x>=0?'+':'')+(x*100).toFixed(d)+'%';
 const COL=['#ffffff','#ff3b30','#ffd166','#f4a261','#5fd3b4','#4da3ff','#2a7de1','#a78bfa','#7c6ad6','#c9a27a','#e07be0','#8bd17c'];
@@ -270,6 +271,8 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   seg.forEach(s=>{const ys=yrs.filter(y=>y>=s.a&&y<=s.b),r={};K.forEach(k=>{r[k]=ys.some(y=>D.years[y][k]==null)?null:ys.reduce((m,y)=>m*(1+D.years[y][k]),1)-1});const f=k=>k?cell(k,r[k],cashYr(k,...ys.map(Number)),TX[k]&&ys.reduce((m,y)=>m*(1+TX[k].years[y]),1)-1):na(COMBO[0],ys[0]),o=top(ONE,r);
     h+=`<tr><td class="l">${s.a===s.b?s.a:s.a+'〜'+s.b}${s.a==='2026'?'※途中':''}</td><td class="l">${f(o[0])}</td><td class="l">${f(o[1])}</td>${COMBO.length?`<td class="l dv">${f(top(COMBO,r)[0])}</td>`:''}${BASE.map((k,i)=>`<td class="${i?'':'dv'}"><span class="v">${P(r[k])}</span></td>`).join('')}</tr>`});
   h+='</table></section>';
+  // 3-2. 指数ごと（本人の指示 2026-12-24）。中身は kensho_indices.js
+  h+='<section><h2>3-2. 指数ごとの1年の騰落率（市場別・大きさ別・なくなった市場）</h2><p class="small">日経平均・TOPIXのほか、プライム／スタンダード／グロース、旧マザーズ、東証二部、ジャスダックなどを、当時あった年の分だけ並べた。名前にカーソルを当てる（スマホは押す）と説明が出る。</p><div class="scroll"><div id="ixtbl">読み込み中…</div></div></section>';
   // 4. 2年ずつ
   const nc=Math.min(3,COMBO.length), one=(k,r,c,i)=>k?cell(k,r[k],c(k),TX[k]&&TX[k].roll2[i]):na(COMBO[0],'');
   h+=`<section><h2>4. 各年の初めから2年持った場合の順位</h2><p class="small">「1つだけの案」と「2つ以上の組み合わせ」を別々に順位づけ。名前にカーソルを当てる（スマホは押す）とルール、青い●を押すと案ごとの詳しいページが出る。</p><div class="scroll"><table class="t fit"><tr><th class="l" rowspan="2">起点</th><th class="l dv" colspan="3">1つだけの案</th>${nc?`<th class="l dv" colspan="${nc}">組み合わせ</th>`:''}<th class="dv" colspan="${BASE.length}">比較</th></tr><tr>${[1,2,3].map(i=>`<th class="l ${i===1?'dv':''}">${i}位</th>`).join('')}${[1,2,3].slice(0,nc).map(i=>`<th class="l ${i===1?'dv':''}">${i}位</th>`).join('')}${BASE.map((k,i)=>`<th class="${i?'':'dv'}">${SHORT[k]}</th>`).join('')}</tr>`;
@@ -289,11 +292,11 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   h=h.replace('<!--best-->',bestNote);
   h+=`${bestNote}</section>`;
   h+=`<section><h2>6. 各案の中身</h2><p class="small">C-2・C-1は、TOPIXを持つ代わりに現金で待つ。C-2の「全部売る」は現金に戻す。「TOPIXあり」は、その現金の分で毎日TOPIXを持つ形（株を買う日はTOPIXを減らして買う）。</p><div class="scroll"><table class="t fit"><tr><th class="l">案</th><th class="l">ルール</th><th>平均現金保有率</th><th>ほぼ現金の日</th></tr>${GR.map(([g,ks])=>`<tr class="grp"><td colspan="4">${g}</td></tr>`+ks.map(k=>`<tr><td class="l"><b>${SHORT[k]||''}</b><br>${D.names[k]}</td><td class="l">${D.notes[k]}</td><td>${Q(cashAll(k))}</td><td>${Q(D.cash[k])}</td></tr>`).join('')).join('')}</table></div><p class="small">「ほぼ現金の日」は株が10%未満だった日の割合。組み合わせの案は今のところ C-2＋決算 の1つだけ。</p></section>`;
-  document.getElementById('app').innerHTML=h; ytbl(); const band=()=>innerWidth<620?0:innerWidth<960?1:2;let bd0=band();addEventListener('resize',()=>{if(bd0!==band()){bd0=band();ytbl()}});
+  document.getElementById('app').innerHTML=h; ytbl(); drawIndices(); const band=()=>innerWidth<620?0:innerWidth<960?1:2;let bd0=band();addEventListener('resize',()=>{if(bd0!==band()){bd0=band();ytbl()}});
   // 名前にカーソルを当てる・タップする・Tabで選ぶと、詳しい説明を出す
   const pop=document.getElementById('pop'),app=document.getElementById('app');
   const show=e=>{const t=e.target.closest&&e.target.closest('.nm,.na');if(!t){pop.style.display='none';return}const k=t.dataset.k;
-    if(t.dataset.na)pop.innerHTML=`<b>${SHORT[t.dataset.na]||D.names[t.dataset.na]}：${t.dataset.y?t.dataset.y+'年が':''}「なし」の理由</b><br>${why(t.dataset.na,t.dataset.y)}`;else pop.innerHTML=`<b>${D.names[k]}</b><br>${D.notes[k]}<br><span class="small">平均現金保有率 ${Q(cashAll(k))}・ほぼ現金の日 ${Q(D.cash[k])}・${D.start[k].slice(0,7).replace('-','/')}から<br>青い●を押すと詳しいページ</span>`;pop.style.display='block';
+    if(t.dataset.tip)pop.innerHTML=t.dataset.tip;else     if(t.dataset.na)pop.innerHTML=`<b>${SHORT[t.dataset.na]||D.names[t.dataset.na]}：${t.dataset.y?t.dataset.y+'年が':''}「なし」の理由</b><br>${why(t.dataset.na,t.dataset.y)}`;else pop.innerHTML=`<b>${D.names[k]}</b><br>${D.notes[k]}<br><span class="small">平均現金保有率 ${Q(cashAll(k))}・ほぼ現金の日 ${Q(D.cash[k])}・${D.start[k].slice(0,7).replace('-','/')}から<br>青い●を押すと詳しいページ</span>`;pop.style.display='block';
     const r=t.getBoundingClientRect(),b=pop.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.left,innerWidth-b.width-8))+'px';pop.style.top=(r.bottom+b.height+10>innerHeight?Math.max(4,r.top-b.height-6):r.bottom+6)+'px'};
   ['mouseover','focusin','click'].forEach(v=>app.addEventListener(v,show));app.addEventListener('mouseleave',()=>pop.style.display='none');addEventListener('scroll',()=>pop.style.display='none',{passive:true});
   // 線グラフ：左のバーの位置を1倍にして描き直す。右のバーまでの騰落率を凡例と線の右端に出す
