@@ -7,7 +7,7 @@
 出力 docs/data_theme/live.json {date, as_of, topix, p:{コード: 株価}, waiting:[まだ寄っていない銘柄]}。
 画面(theme.html)は date が data.json の updated より新しいときだけ、暫定の1日として足す。17:10の確定後は使われない。
 株価は「前日終値からの変化率 × data.json の最終日の終値」で作る(当日が分割の権利落ち日でも段差が出ない)。
-TOPIXは指数の場中値が同じ時刻でそろわないので、連動ETF(1306)の前日比を使う。米国株は前日夜の終値で確定値。
+TOPIXは指数の場中値が同じ時刻でそろわないので、連動ETF(1306)の前日比を使う。米国株と欧州株は前日夜の終値で確定値。台湾株は日本の10時に開くので、9:30の回では前日のまま。
 """
 import csv
 import json
@@ -16,7 +16,7 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from build_theme_index import BASE, DOCS, load, yahoo
+from build_theme_index import BASE, DOCS, OVERNIGHT, load, yahoo
 from fetch_theme_profile import UA
 
 JST = timezone(timedelta(hours=9))
@@ -55,7 +55,7 @@ def main():
         raise SystemExit(f"data.json が前営業日のものではない: {D['updated']} / {max(past)}")
 
     fo = {r["コード"]: r for r in csv.DictReader((BASE / "theme_foreign.csv").open(encoding="utf-8-sig"))}
-    sym = {c: (fo[c]["Yahoo"] if c in fo else c + ".T") for c in D["stocks"] if not (c in fo and fo[c]["通貨"] == "USD")}
+    sym = {c: (fo[c]["Yahoo"] if c in fo else c + ".T") for c in D["stocks"] if not (c in fo and fo[c]["通貨"] in OVERNIGHT)}
     q = spark(["1306.T"] + list(sym.values()))
 
     def rate(s):
@@ -82,7 +82,7 @@ def main():
         elif c not in fo:
             waiting.append(c)
     for c, r in fo.items():
-        if r["通貨"] == "USD" and c in D["stocks"]:
+        if r["通貨"] in OVERNIGHT and c in D["stocks"]:
             px = yahoo(r["Yahoo"])[0]
             p[c] = float(f"{px[max(d for d in px if d < today)]:.6g}")
     if len(p) < len(D["stocks"]) * 0.7:                     # 大きく欠けた値は出さない

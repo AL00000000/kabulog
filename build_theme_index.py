@@ -10,7 +10,7 @@
     根拠   … 開示(区分がほぼテーマそのもの) / 広め(区分にテーマ以外も混ざる) / 推定(AIの推定) / 不明(テーマの売上が開示されず見積もれない。区分は * とし、比率を掛けずに載せる)
   テーマの一覧と説明は THEMES。比率 MIN_RATIO% 未満の銘柄は載せない。
 海外株は theme_foreign.csv に書く。株価はYahoo Finance、時価総額=株式数×株価×いまの為替。株式数の日付より後の分割は自動で掛ける。
-  米国株は日本の終値の時点でまだ開いていないので、日本の日付より前の最新の終値を使う(あとから値が変わらない)。
+  米国株と欧州株は日本の終値の時点でまだ引けていないので、日本の日付より前の最新の終値を使う(あとから値が変わらない)。
 指数の計算そのもの(単純平均/時価総額加重・上限)は docs/theme.html 側で行う。
 入力の株価: docs/data_sector33 と docs/data_groups(毎営業日 17:10 の period-returns が更新)。その後に走らせる。
 出力: docs/data_theme/data.json(原文の事業構成は出さず、計算後の比率と使った区分名だけ)
@@ -28,10 +28,12 @@ BASE = Path(__file__).parent
 DOCS = BASE / "docs"
 START = "2025-11-28"
 MIN_RATIO = 10
+OVERNIGHT = ("USD", "EUR")     # 日本の引けのあとに取引が終わる市場。日本の日付より前の終値を使う
 IPO_DAYS = 365
 THEMES = [  # (id, 名前, 誰が挙げたか, 説明)
     ("physical", "フィジカルAI", "u", "ロボット本体と、その関節・駆動・目に当たる部品"),
     ("spe", "SPE", "u", "半導体の製造・検査装置と、その専用部品"),
+    ("probecard", "プローブカード", "u", "ウエハーのまま半導体を検査する針付き基板。海外株は現地通貨の値動きで、米国株とイタリア株は日本の前日夜の終値"),
     ("security", "セキュリティ", "u", "サイバーセキュリティ。警備(セコム等)は含めない"),
     ("foodcut", "飲食（減税対象）", "u", "2027年4月に8%→1%になる飲食料品。食品メーカーと食品スーパーの国内売上"),
     ("foodno", "飲食（減税非対象）", "u", "10%のままの外食と酒類の国内売上"),
@@ -106,7 +108,7 @@ def foreign(dates, old, warn):
                 fx[r["通貨"]] = q[max(q)]
             ks, c, j = sorted(px), [], 0
             for d in dates:
-                while j < len(ks) and (ks[j] < d if r["通貨"] == "USD" else ks[j] <= d):
+                while j < len(ks) and (ks[j] < d if r["通貨"] in OVERNIGHT else ks[j] <= d):
                     j += 1
                 c.append(float(f"{px[ks[j - 1]]:.6g}") if j else None)
             sh = float(r["株式数"])
