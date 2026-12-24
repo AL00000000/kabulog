@@ -37,7 +37,7 @@ def page(title, eyebrow, sub, body):
 def tbl(head, rows):
     h = "<div class='scroll'><table><thead><tr>" + "".join(f"<th>{x}</th>" for x in head) + "</tr></thead><tbody>"
     for r in rows:
-        h += "<tr>" + "".join(f"<td class='n'>{c}</td>" if i and len(re.sub("<[^>]+>", "", c)) <= 14 else f"<td>{c}</td>" for i, c in enumerate(r)) + "</tr>"
+        h += "<tr>" + "".join(f"<td class='n'>{c}</td>" if i and re.fullmatch(r"[+−\-0-9.,%（）()/〜 ]+", re.sub("<[^>]+>", "", c) or "x") else f"<td>{c}</td>" for i, c in enumerate(r)) + "</tr>"
     return h + "</tbody></table></div>"
 
 
