@@ -11,6 +11,16 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "kensho_ma25bounce"))
 import ma25bounce as M
 C, H, L, V = M.build_panel()
+EXT = "ext" in sys.argv   # 一覧用: 2026-12以降の日足を cache_period/bars.json から継ぎ足す(集計は11/30まで)
+if EXT:
+    B = json.load(open(ROOT / "cache_period/bars.json", encoding="utf8")); l = C.index[-1]; ls = str(l.date()); add, addv, nb = {}, {}, 0
+    for c in C.columns:
+        b = {x[0]: x for x in B.get(c, []) if len(x) >= 3 and x[1]}
+        if ls not in b or not (C[c].iloc[-1] > 0): nb += 1; continue
+        f = C[c].iloc[-1] / b[ls][1]     # 11/30の終値を揃える(その後の分割の調整差を吸収)
+        add[c] = {pd.Timestamp(d): x[1] * f for d, x in b.items() if d > ls}; addv[c] = {pd.Timestamp(d): (x[2] or 0) / f for d, x in b.items() if d > ls}
+    C = pd.concat([C, pd.DataFrame(add).sort_index().reindex(columns=C.columns)]); V = pd.concat([V, pd.DataFrame(addv).sort_index().reindex(columns=V.columns)])
+    print("継ぎ足し後", C.shape, C.index[-1].date(), "継ぎ足せない", nb)
 S = M.shares_panel(C)
 idx = C.index
 Cf = C.ffill()
@@ -63,5 +73,6 @@ for q in HOR:
             ok = (dd[i] > .7) & (tv[i] >= 1e8)
             m[i] = np.nanmedian(Ca[i + q, ok] / Ca[i, ok] - 1) if ok.sum() >= 20 else np.nan
     E_[f"c{q}"] = E_.i.map(m)
-E_.to_pickle(ROOT / "cache_period" / "half_events.pkl")
+E_["n_after"] = N - 1 - E_.i
+E_.to_pickle(ROOT / "cache_period" / ("half_events_ext.pkl" if EXT else "half_events.pkl"))
 print("events", len(E_), "glitch", nglitch, "future-bad", E_.bad.sum(), "stocks", E_.c.nunique(), E_.d.min(), E_.d.max())
