@@ -24,7 +24,7 @@ for c,g in X.groupby("c"):
 S=pd.DataFrame(o); S.to_pickle(R/"cache_period/half_stock_margin.pkl")
 Z=X.merge(S,on=["c","d"]); M=pd.read_pickle(R/"cache_period/half_market.pkl")[["c","d","pl","b4","w"]]; Z=Z.merge(M,on=["c","d"],how="left")
 print("推計できた件",len(S),"/",len(X)); print(S[["spl","sb4","unw","heavy"]].quantile([.1,.33,.5,.67,.9]).round(1).to_string())
-c=["n","n125","half125","full125","n250","half250","full250"]
+c=["n","n125","full125","n250","full250"]
 def t(n,col,q=3):
     z=Z[Z[col].notna()]; lab=pd.qcut(z[col],q,labels=False,duplicates="drop"); print("\n##",n)
     print(pd.DataFrame({f"{k}:{z[lab==k][col].min():.0f}~{z[lab==k][col].max():.0f}":rates(z[lab==k]) for k in sorted(lab.dropna().unique())}).T[c].to_string())

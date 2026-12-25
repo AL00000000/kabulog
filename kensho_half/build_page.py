@@ -22,21 +22,21 @@ rows = []
 nn = lambda v, k=1: None if v is None or pd.isna(v) else round(float(v), k)
 for e in X.sort_values(["dt", "cap"], ascending=[False, False]).itertuples():
     cap, tv = now(e.c)
-    h, u = (None if pd.isna(e.t_half) else int(e.t_half)), (None if pd.isna(e.t_full) else int(e.t_full))
-    rows.append([e.d, e.c, U.get(e.c, {}).get("name", e.c), cap, tv, h, u, int(e.n_after), nn(e.pl), nn(e.b4)] + ([nn(e.spl), nn(e.sb4)] if SM is not None else []))
+    u = None if pd.isna(e.t_full) else int(e.t_full)
+    rows.append([e.d, e.c, U.get(e.c, {}).get("name", e.c), cap, tv, u, int(e.n_after), nn(e.pl), nn(e.b4)] + ([nn(e.spl), nn(e.sb4)] if SM is not None else []))
 o = R/"docs/data_kensho_half"; o.mkdir(exist_ok=True)
 (o/"list.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 LAST = max(b[-1][0] for b in B.values() if b)
 T = [("半年", 125), ("1年", 250), ("2年", 500), ("3年", 750), ("5年", 1250)]
 p = lambda v: "—" if v is None else f'<span class="num">{int(v+.5)}%</span>'
-def tab(head, items, hs=(125, 250, 750)):
+def tab(head, items, hs=(125, 250, 750, 1250)):
     lab = dict((q, n) for n, q in T)
-    h = f'<table><thead><tr><th class="l" rowspan="2">{head}</th><th rowspan="2">件数</th><th colspan="{len(hs)}" class="g">下げ幅の半分を戻した</th><th colspan="{len(hs)}" class="g">元の高値を回復</th></tr><tr>' + "".join(f"<th>{lab[q]}</th>" for _ in range(2) for q in hs) + "</tr></thead><tbody>"
+    h = f'<table><thead><tr><th class="l">{head}</th><th>件数</th>' + "".join(f"<th>{lab[q]}以内</th>" for q in hs) + "</tr></thead><tbody>"
     for n, z, t in items:
-        r = rates(z); h += f'<tr><td class="l" title="{t}">{n}</td><td class="num">{r["n"]:,}</td>' + "".join(f"<td>{p(r[f'{k}{q}'])}</td>" for k in ("half", "full") for q in hs) + "</tr>"
+        r = rates(z); h += f'<tr><td class="l" title="{t}">{n}</td><td class="num">{r["n"]:,}</td>' + "".join(f"<td>{p(r[f'full{q}'])}</td>" for q in hs) + "</tr>"
     return h + "</tbody></table>"
 r = rates(A)
-main = '<table><thead><tr><th class="l">半値の日から</th><th>件数</th><th>下げ幅の半分を<br>戻した</th><th>元の高値を<br>回復</th></tr></thead><tbody>' + "".join(f'<tr><td class="l">{n}以内</td><td class="num">{r[f"n{q}"]:,}</td><td>{p(r[f"half{q}"])}</td><td>{p(r[f"full{q}"])}</td></tr>' for n, q in T) + "</tbody></table>"
+main = '<table><thead><tr><th class="l">半値の日から</th><th>件数</th><th>元の高値を<br>回復</th></tr></thead><tbody>' + "".join(f'<tr><td class="l">{n}以内</td><td class="num">{r[f"n{q}"]:,}</td><td>{p(r[f"full{q}"])}</td></tr>' for n, q in T) + "</tbody></table>"
 P = [("-20%より悪い", -99, -20), ("-15〜-20%", -20, -15), ("-10〜-15%", -15, -10), ("-10%より良い", -10, 99)]
 cut = lambda z, a, b: z[(z.pl > a) & (z.pl <= b)]
 Z = E[E.dt.dt.year != 2020]; m = E.b4 <= -5
@@ -48,9 +48,11 @@ t4 = tab("半値の日の状況", [("日経平均も1年高値から-20%以下",
     ("時価総額500億円未満", A[A.cap < 500], "半値の日の時価総額。2022年以前は概算"), ("時価総額500億円以上", A[A.cap >= 500], "半値の日の時価総額。2022年以前は概算")])
 g = lambda z, k: rates(z)[k]
 bad, good, bad2 = cut(E, -99, -20), cut(E, -10, 99), cut(Z, -99, -20)
-key = f"""<li><b>1〜3年で見ると、信用の損が大きいときに半値になった株のほうが戻った</b>：3年以内の半戻しは、損益率-20%より悪い週で{g(bad,'half750'):.0f}%、-10%より良い週で{g(good,'half750'):.0f}%。</li>
-<li><b>「すぐ戻る」はほぼ2020年だけ</b>：半年以内の半戻しは{g(bad,'half125'):.0f}%対{g(good,'half125'):.0f}%。2020年を除くと{g(bad2,'half125'):.0f}%対{g(cut(Z,-10,99),'half125'):.0f}%で差がない。2008年は損益率が最悪-39%まで悪化したが、{g(E[(E.dt.dt.year==2008)&(E.pl<=-20)],'half125'):.0f}%しか半年以内に半戻ししなかった。</li>
-<li><b>「買い残が一気に減った直後」は、合う局面と合わない局面がある</b>：-10〜-15%の週では、減った後のほうが半年以内に半戻しした（{g(cut(E[m],-15,-10),'half125'):.0f}%対{g(cut(E[~m],-15,-10),'half125'):.0f}%。2024年・2025年の件が多い）。-15%より悪い週では、2020年を除くと{g(cut(Z[Z.b4<=-5],-99,-15),'half125'):.0f}%対{g(cut(Z[~(Z.b4<=-5)],-99,-15),'half125'):.0f}%で差がない（2008年の件が多い）。</li>"""
+old = E[(E.dt.dt.year == 2008) & (E.pl <= -20)]; pc = lambda z, q: f"{int(g(z, f'full{q}')+.5)}%"
+lo = cut(E, -15, -10); lz = cut(Z, -99, -15)
+key = f"""<li><b>「すぐ戻る」はほぼ2020年だけ</b>：損益率-20%より悪い週に半値になった株は、1年以内に{pc(bad,250)}が高値を回復した（-10%より良い週は{pc(good,250)}）。2020年を除くと{pc(bad2,250)}で、むしろ少ない。2008年は{pc(old,250)}。</li>
+<li><b>3年で見ると、損が大きい週のほうが戻った</b>：{pc(bad,750)}対{pc(good,750)}。ただし2020年を除くと{pc(bad2,750)}対{pc(cut(Z,-10,99),750)}で、差は小さい。</li>
+<li><b>「買い残が一気に減った直後」は、合う局面と合わない局面がある</b>：-10〜-15%の週では、減った後のほうが1年以内に高値を回復した（{pc(lo[lo.b4<=-5],250)}対{pc(lo[~(lo.b4<=-5)],250)}）。-15%より悪い週では、2020年を除くと{pc(lz[lz.b4<=-5],250)}対{pc(lz[~(lz.b4<=-5)],250)}で、減った後のほうが少ない（2008年の件が多い）。</li>"""
 sf = R/"cache_period/half_stock_section.html"
 stock = sf.read_text(encoding="utf8") if (SM is not None and sf.exists()) else '<p class="note">銘柄ごとの信用の損益は集計中。過去の値は公表されていないため、週次の買い残から推計する。</p>'
 def sector():
@@ -84,11 +86,11 @@ th.g{{text-align:center;border-left:1px solid var(--line)}} .ctl{{display:flex;g
 @media (max-width:600px){{#ls{{font-size:10.5px}} #sec{{font-size:10px}} #sec th{{font-size:9px}} #sec th,#sec td{{padding:3px 2px}} #sec .num{{letter-spacing:-.04em}} #ls th{{font-size:9px}} #ls th,#ls td{{padding:3px 2px}} #ls th:nth-child(1){{width:52px!important}} #ls th:nth-child(n+3){{width:12.5%!important}} #ls .num{{letter-spacing:-.03em}}}}
 </style></head><body><div class="wrap">
 <div class="eyebrow">仮説検証 · 2026-12-25</div><h1>半値になった株は戻るか</h1>
-<p class="sub">終値が過去250営業日の最高終値の<b>半分以下に初めてなった日</b>から数えた。</p>
+<p class="sub">終値が過去250営業日の最高終値の<b>半分以下に初めてなった日</b>から、<b>元の高値を終値で回復したか</b>を数えた。</p>
 {main}
 <details><summary>数え方と注意</summary><ul class="note">
 <li>半値の日 2000-12-19〜2026-11-30 の{len(A):,}件・{A.c.nunique():,}銘柄。半年=125、1年=250、2年=500、3年=750、5年=1,250営業日</li>
-<li>期間内に終値で一度でも届いた割合。期間がまだ終わっていない件は、その期間の計算に入れていない</li>
+<li>期間内に終値で一度でも元の高値に届いた割合。期間がまだ終わっていない件は、その期間の計算に入れていない</li>
 <li>半値の日の20日平均売買代金1億円以上。同じ銘柄は、元の高値を回復するか250営業日経つまで数えない</li>
 <li><b>今も上場している銘柄だけ</b>。倒産などで消えた株が入らないので、実際より良く見えている可能性が高い</li></ul></details>
 <details><summary>状況別に見る</summary>{t4}</details>
@@ -105,15 +107,15 @@ th.g{{text-align:center;border-left:1px solid var(--line)}} .ctl{{display:flex;g
 <p class="note">同じ週に多くの株がまとめて半値になるため、件数ほど独立した例は多くない。損益率は相場全体の下げとほぼ連動するので、信用の整理が原因とまでは言えない。</p>
 <h3 class="sub">銘柄ごとの信用</h3>{stock}
 <h2>銘柄一覧（新しい順）</h2>
-<div class="ctl"><select id="yr"><option value="">全期間</option></select><select id="st"><option value="">すべて</option><option value="h">半分戻した</option><option value="f">高値を回復</option><option value="n">どちらもまだ</option></select><input id="q" placeholder="銘柄名・コード" size="12"><span class="note" id="cnt"></span></div>
-<table id="ls"><thead><tr><th class="l" style="width:13%">半値の日</th><th class="l">銘柄</th><th title="{LAST}時点(億円)" style="width:11%">時価<br>総額</th><th title="{LAST}までの20日平均(億円)" style="width:9%">売買<br>代金</th><th title="半値の日から、下げ幅の半分を戻すまでの営業日数" style="width:11%">半分<br>戻し</th><th title="半値の日から、元の高値を回復するまでの営業日数" style="width:11%">高値<br>回復</th><th title="市場全体の信用評価損益率(半値になった週の週末)" style="width:10%">市場<br>信用</th>{'<th title="その銘柄の信用買いの評価損益率(週次の買い残からの推計)" style="width:10%">銘柄<br>信用</th>' if SC else ''}</tr></thead><tbody></tbody></table>
+<div class="ctl"><select id="yr"><option value="">全期間</option></select><select id="st"><option value="">すべて</option><option value="f">高値を回復</option><option value="n">まだ</option></select><input id="q" placeholder="銘柄名・コード" size="12"><span class="note" id="cnt"></span></div>
+<table id="ls"><thead><tr><th class="l" style="width:13%">半値の日</th><th class="l">銘柄</th><th title="{LAST}時点(億円)" style="width:11%">時価<br>総額</th><th title="{LAST}までの20日平均(億円)" style="width:9%">売買<br>代金</th><th title="半値の日から、元の高値を回復するまでの営業日数" style="width:11%">高値<br>回復</th><th title="市場全体の信用評価損益率(半値になった週の週末)" style="width:10%">市場<br>信用</th>{'<th title="その銘柄の信用買いの評価損益率(週次の買い残からの推計)" style="width:10%">銘柄<br>信用</th>' if SC else ''}</tr></thead><tbody></tbody></table>
 <div class="ctl"><button id="more">もっと見る</button></div>
-<p class="note">時価総額・売買代金は億円で{LAST}時点（売買代金は20日平均）。戻しは営業日数、「—」はまだ届いていない。一覧だけは{LAST}までの株価を使う。作成 {D.datetime.now():%Y-%m-%d %H:%M}・自動更新なし</p>
+<p class="note">時価総額・売買代金は億円で{LAST}時点（売買代金は20日平均）。高値回復は半値の日からの営業日数、「—」はまだ。一覧だけは{LAST}までの株価を使う。作成 {D.datetime.now():%Y-%m-%d %H:%M}・自動更新なし</p>
 </div><script>
 const SC={str(SC).lower()};let A=[],F=[],n=50;const $=i=>document.getElementById(i),fm=v=>v==null?'不明':v>=10000?(v/10000).toFixed(1)+'兆':v>=100?Math.round(v).toLocaleString():''+v;
 const dd=(v,a)=>v==null?`<span class="no" title="${{a}}営業日たって未達">—</span>`:`${{v.toLocaleString()}}日`,pc=v=>v==null?'<span class="no">—</span>':`<span title="${{v.toFixed(1)}}%">${{Math.round(v)}}%</span>`;
-function draw(){{$('ls').tBodies[0].innerHTML=F.slice(0,n).map(r=>`<tr><td class="l num">${{r[0].slice(2)}}</td><td class="l" title="${{r[2]}}（${{r[1]}}）"><a href="https://kabutan.jp/stock/?code=${{r[1]}}" target="_blank" rel="noopener">${{r[2]}}</a></td><td class="num">${{fm(r[3])}}</td><td class="num">${{fm(r[4])}}</td><td class="num">${{dd(r[5],r[7])}}</td><td class="num">${{dd(r[6],r[7])}}</td><td class="num" title="市場全体の買い残 4週で${{r[9]==null?'不明':r[9]+'%'}}">${{pc(r[8])}}</td>${{SC?`<td class="num" title="この銘柄の買い残 4週で${{r[11]==null?'不明':r[11]+'%'}}">${{pc(r[10])}}</td>`:''}}</tr>`).join('');$('cnt').textContent=F.length.toLocaleString()+'件';$('more').hidden=n>=F.length}}
-function flt(){{const y=$('yr').value,s=$('st').value,q=$('q').value.trim().toUpperCase();F=A.filter(r=>(!y||r[0].startsWith(y))&&(!s||(s=='h'?r[5]!=null:s=='f'?r[6]!=null:r[5]==null&&r[6]==null))&&(!q||r[1].includes(q)||r[2].toUpperCase().includes(q)));n=50;draw()}}
+function draw(){{$('ls').tBodies[0].innerHTML=F.slice(0,n).map(r=>`<tr><td class="l num">${{r[0].slice(2)}}</td><td class="l" title="${{r[2]}}（${{r[1]}}）"><a href="https://kabutan.jp/stock/?code=${{r[1]}}" target="_blank" rel="noopener">${{r[2]}}</a></td><td class="num">${{fm(r[3])}}</td><td class="num">${{fm(r[4])}}</td><td class="num">${{dd(r[5],r[6])}}</td><td class="num" title="市場全体の買い残 4週で${{r[8]==null?'不明':r[8]+'%'}}">${{pc(r[7])}}</td>${{SC?`<td class="num" title="この銘柄の買い残 4週で${{r[10]==null?'不明':r[10]+'%'}}">${{pc(r[9])}}</td>`:''}}</tr>`).join('');$('cnt').textContent=F.length.toLocaleString()+'件';$('more').hidden=n>=F.length}}
+function flt(){{const y=$('yr').value,s=$('st').value,q=$('q').value.trim().toUpperCase();F=A.filter(r=>(!y||r[0].startsWith(y))&&(!s||(s=='f')==(r[5]!=null))&&(!q||r[1].includes(q)||r[2].toUpperCase().includes(q)));n=50;draw()}}
 fetch('./data_kensho_half/list.json?v={D.datetime.now():%m%d%H%M}').then(r=>r.json()).then(d=>{{A=d;[...new Set(d.map(r=>r[0].slice(0,4)))].forEach(y=>$('yr').add(new Option(y+'年',y)));flt()}});
 $('yr').onchange=$('st').onchange=flt;$('q').oninput=flt;$('more').onclick=()=>{{n+=100;draw()}};
 </script></body></html>"""
