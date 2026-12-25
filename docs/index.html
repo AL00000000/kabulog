@@ -5723,7 +5723,9 @@ const VIEW_ID = {
   bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", minrec: "view-minrec", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", kessanread: "view-kessanread", miru: "view-miru", mirustock: "view-mirustock", theme: "view-theme", kobowari: "view-kobowari",
 };
 // 埋め込みページはブラウザに古い版が残りやすい(本人の画面で直す前のページが出ていた 2026-12-21)ので、10分ごとに変わる印を付けて取り直す
-const freshSrc = u => { const [p, h] = u.split("#"); return /^https?:/.test(p) ? u : p + (p.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 6e5) + (h ? "#" + h : ""); };
+// 埋め込みページはページを開くたびに新しく取る（10分単位だと、更新直後にスーパーリロードしても中が古いまま残った。2026-12-25）
+const FRESH_T = Date.now();
+const freshSrc = u => { const [p, h] = u.split("#"); return /^https?:/.test(p) ? u : p + (p.includes("?") ? "&" : "?") + "t=" + FRESH_T + (h ? "#" + h : ""); };
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   for (const id of Object.values(VIEW_ID)) {
