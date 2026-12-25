@@ -26,11 +26,11 @@ put('A1','A-1（上場来高値の大型株を1%ずつ買い増す）',nav,g,'TO
 # 決算の合図
 none=pd.DataFrame(False,index=cal,columns=bt.stocks)
 B=Q[H&(Q.ex1>=0.05)]
-for key,nm,q in [('E300','決算：時価総額300億円未満・本決算+5%',B[B.mc<3e10]),('E100_300','決算：100〜300億円・本決算+5%',B[(B.mc>=1e10)&(B.mc<3e10)]),
-                 ('E300L','決算：300億円未満・売買代金1億円以上',B[(B.mc<3e10)&(B.turn>=1e8)]),('E1000','決算：1000億円以上・本決算+5%',B[B.mc>=1e11])]:
+for key,nm,q in [('E300','決算見買い跨がず売り：時価総額300億円未満・本決算+5%',B[B.mc<3e10]),('E100_300','決算見買い跨がず売り：100〜300億円・本決算+5%',B[(B.mc>=1e10)&(B.mc<3e10)]),
+                 ('E300L','決算見買い跨がず売り：300億円未満・売買代金1億円以上',B[(B.mc<3e10)&(B.turn>=1e8)]),('E1000','決算見買い跨がず売り：1000億円以上・本決算+5%',B[B.mc>=1e11])]:
     nav,g,tr=bc.run('2014-01-06',S1,sigm(q),unit=0.05,cap=1.0,base=False,exit_kind='mask',max_hold=90,cost=0.005); put(key,nm,nav,pd.Series(bc.STOCKW,nav.index),'反応日の終値で1銘柄5%、次の決算の前日に売る。コスト片道0.5%')
 nav,g,tr=bc.run('2014-01-06',S1,sigC,sig2=sigm(B[(B.mc>=1e10)&(B.mc<3e10)]),unit=0.1,unit2=0.05,cap=1.3,base=False,exit_kind='tpxrec',x=0.10,max_hold=10**9,cost=0.005)
-put('C2E','C-2＋決算（100〜300億円）',nav,pd.Series(bc.STOCKW,nav.index),'コスト片道0.5%')
+put('C2E','C-2＋決算見買い跨がず売り（100〜300億円）',nav,pd.Series(bc.STOCKW,nav.index),'コスト片道0.5%')
 # ネットキャッシュ（毎月入れ替え、2016/7〜。それ以前と3銘柄未満の月は現金）
 V=pd.read_pickle('data/value_mats2.pkl'); NCG=V['NCG']; MC=V['MCO']; ROE=V['ROE']
 exec(open('ideas1.py').read().split('D=rk.rebal_dates')[0].split('import sys')[1].split('\n',1)[1]) if False else None
