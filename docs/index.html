@@ -363,6 +363,8 @@ td.ath-blink { animation: athBlinkTd 1s ease-in-out infinite; }
 /* 埋め込みページが「1銘柄を全画面」にしたとき、iframe を画面いっぱいに広げる（kessanjump.html から postMessage） */
 iframe.embed.embed-max { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; min-height: 0; z-index: 2147483000; border: 0; border-radius: 0; }
 body.embed-max-on { overflow: hidden; }
+/* 結果論ベースは横に広い表があるので、広い画面ではサイトの幅（1240px）より広げる（本人の指示 2026-12-25） */
+@media (min-width: 1300px) { #view-kenshokekka { width: min(calc(100vw - 32px), 1700px); position: relative; left: 50%; transform: translateX(-50%); } }
 .embed-note {
   color: var(--muted); font-size: .78rem; padding: 2px 4px 10px;
 }

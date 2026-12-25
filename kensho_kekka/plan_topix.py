@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """急落買い系の「TOPIXあり」版（使わない現金でTOPIXを持つ）。TOPIXなしと同じ条件・同じ区切りで計算し、docs/data_kenshokekka/topix.json へ。
-C-2＋決算は元データがここに無いので、kensho_good.html に公開済みのTOPIX持ち版（年ごとは1%単位）を使う。年の途中から始まる期間と週ごとの値は空。"""
+逆張り微反発売り＋決算は元データがここに無いので、kensho_good.html に公開済みのTOPIX持ち版（年ごとは1%単位）を使う。年の途中から始まる期間と週ごとの値は空。"""
 import json, os, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent

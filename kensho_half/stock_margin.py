@@ -33,7 +33,7 @@ sh=Z.d.str[:7].isin(["2024-08","2025-04"])
 print("\n## 銘柄の買い残が4週で20%以上減 × 急落局面"); print(pd.DataFrame({f"{a}・{b}":rates(Z[m&k]) for a,m in(("2024-08と2025-04",sh),("それ以外",~sh)) for b,k in(("減った",Z.sb4<=-20),("減っていない",Z.sb4>-20))}).T[c].to_string())
 print("\n週の中での順位相関(同じ週の株どうし)")
 for q in (125,250):
-    g=Z[Z[f"r{q}"].notna()&Z.w.notna()].copy(); g["h"]=(inf(g.t_half)<=q).astype(float); g=g[g.groupby("w").c.transform("size")>=8]
+    g=Z[Z[f"r{q}"].notna()&Z.w.notna()].copy(); g["h"]=(inf(g.t_full)<=q).astype(float); g=g[g.groupby("w").c.transform("size")>=8]
     for k in ("spl","sb4","unw","heavy"):
         r=g[g[k].notna()]; a=r.groupby("w")[k].rank(pct=True); r=r.assign(a=a-.5,rr=r[f"r{q}"]-r.groupby("w")[f"r{q}"].transform("median"))
-        print(q,k,len(r),"半戻し",round(r.a.corr(r.h-r.groupby("w").h.transform("mean")),3),"騰落率",round(r.a.corr(r.rr,method="spearman"),3))
+        print(q,k,len(r),"高値回復",round(r.a.corr(r.h-r.groupby("w").h.transform("mean")),3),"騰落率",round(r.a.corr(r.rr,method="spearman"),3))

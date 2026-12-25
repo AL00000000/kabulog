@@ -25,10 +25,10 @@ th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--soft);verti
 <script src="./kensho_best.js"></script>
 <script>
 const $=i=>document.getElementById(i),key=new URLSearchParams(location.search).get('k')||'C2';
-const SHORT={C2:'C-2 急落買い',C1:'C-1 急落買い',A1:'A-1 高値買い増し',E300:'決算見買い跨がず売り 〜300億',E100_300:'決算見買い跨がず売り 100〜300億',E300L:'決算見買い跨がず売り 〜300億 商い多め',E1000:'決算見買い跨がず売り 1000億〜',NC08:'ネット現金 0.8倍',NC06S:'ネット現金 0.6倍',C2E:'C-2＋決算見買い跨がず売り'};
+const SHORT={C2:'逆張り微反発売り',C1:'逆張り+30%売り',A1:'A-1 高値買い増し',E300:'決算見買い跨がず売り 〜300億※',E100_300:'決算見買い跨がず売り 100〜300億',E300L:'決算見買い跨がず売り 〜300億 商い多め',E1000:'決算見買い跨がず売り 1000億〜',NC08:'ネット現金 0.8倍',C2E:'逆張り微反発売り＋決算見買い跨がず売り'};
 const P=(x,d=0)=>x==null?'—':(x>=0?'+':'−')+Math.abs(x*100).toFixed(d)+'%',Q=(x,d=0)=>x==null?'—':(x*100).toFixed(d)+'%',S=(x,d=0)=>`<span class="n ${x>=0?'pos':'neg'}">${P(x,d)}</span>`,ym=s=>s?s.slice(0,7).replace('-','/'):'';
 const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((p,q)=>p+q,0)/a.length:null};
-$('nav').innerHTML='<a class="back" href="kensho_kekka.html">← 順位の一覧へ</a>'+Object.keys(SHORT).map(k=>`<a href="?k=${k}" ${k===key?'aria-current="page"':''}>${SHORT[k]}</a>`).join('');
+$('nav').innerHTML='<a class="back" href="kensho_kekka.html">← 順位の一覧へ</a>'+Object.keys(SHORT).filter(k=>k===key||!['E100_300','E300L','E1000'].includes(k)).map(k=>`<a href="?k=${k}" ${k===key?'aria-current="page"':''}>${SHORT[k]}</a>`).join('');
 // 折れ線／面のグラフ。横幅に合わせて描くので、スマホでも文字の大きさは同じ
 function chart(el,xs,ser,o){const draw=()=>{const W=el.clientWidth-12,H=o.h||230,L=40,R=8,T=10,B=22,n=xs.length,x=i=>L+(W-L-R)*i/(n-1),f=o.log?Math.log:v=>v,all=ser.flatMap(s=>s.v.filter(v=>v!=null)),lo=o.min??Math.min(...all),hi=o.max??Math.max(...all),y=v=>T+(H-T-B)*(1-(f(v)-f(lo))/(f(hi)-f(lo)||1));
   let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${o.label}">`;o.ticks(lo,hi).forEach(t=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-5}" y="${y(t)+4}" text-anchor="end">${o.fmt(t)}</text>`);
@@ -57,6 +57,25 @@ Promise.all([fetch('./data_kenshokekka/data.json',{cache:'no-cache'}).then(r=>r.
   else h+='<h2>主力だった銘柄</h2><p>この案の保有銘柄はまだ集計していません。集計できしだい、ここに出ます。</p>';
   const ys=Object.keys(D.years).filter(y=>D.years[y][key]!=null);
   h+=`<h2>年ごと</h2><table class="smemo-skip"><tr><th class="l">年</th><th>この案${X?'<br>なし／あり':''}</th><th>TOPIX</th><th>平均現金</th>${J?'<th class="l">その年の主力（年の平均比率）</th>':''}</tr>${ys.map(y=>`<tr><td class="l n">${y}${y==='2026'?'※':''}</td><td>${S(D.years[y][key])}${PT(X&&X.years[y])}</td><td>${S(D.years[y].TOPIX)}</td><td>${Q(avg(cash.filter((_,i)=>md[i].startsWith(y))))}</td>${J?`<td class="l">${(J.top[y]||[]).map(t=>`${t.name} ${Q(t.w)}`).join('、')||'なし'}</td>`:''}</tr>`).join('')}</table><p class="sm">※2026年は途中まで。上場廃止になった銘柄は入っていないので、実際より良く出やすい。</p>`;
+  // 決算見買いの4種類の比較と補足（本人の指示 2026-12-25：〜300億※の説明に全部まとめる）
+  if(key==='E300'){const EK=[['E300','〜300億','時価総額300億円未満の全部'],['E100_300','100〜300億','時価総額100億〜300億円'],['E300L','〜300億 商い多め','時価総額300億円未満で、売買代金（買う日までの20日平均）1億円以上'],['E1000','1000億〜','時価総額1000億円以上']];
+    const ys=Object.keys(D.years).flatMap(y=>y==='2026'&&D.half?['2026前','2026後']:[y]),YV=(y,k)=>(D.half&&D.half[y]?D.half[y]:D.years[y])[k];
+    const row=([k,lb,tg])=>{const s0=D.start[k],t=Object.values(D.trail).find(t=>t.a===s0).r,yy=(Date.parse(D.updated)-Date.parse(s0))/(365.25*864e5),rr=D.roll2.filter(o=>o.r[k]!=null&&o.y<2025).map(o=>o.r[k]-o.r.TOPIX);
+      return `<tr${k===key?' style="font-weight:700"':''}><td class="l">${k===key?lb+'（この案）':`<a href="?k=${k}">${lb}</a>`}</td><td class="l">${tg}</td><td>${P((1+t[k])**(1/yy)-1,1)}</td><td>${P((1+t.TOPIX)**(1/yy)-1,1)}</td><td>${rr.length?(rr.reduce((a,b)=>a+b,0)/rr.length*100>=0?'+':'')+(rr.reduce((a,b)=>a+b,0)/rr.length*100).toFixed(1)+'pt':'—'}</td><td>${rr.filter(v=>v>0).length}/${rr.length}</td><td>${rr.length?(Math.min(...rr)*100>=0?'+':'−')+Math.abs(Math.min(...rr)*100).toFixed(0)+'pt':'—'}</td></tr>`};
+    h+=`<h2>※ 決算見買いの4種類（ここにまとめた）</h2>
+    <p class="sm">ルールは4つとも同じで、<b>買う株の大きさだけが違う</b>：本決算の反応日にTOPIXより+5%以上上げた株を、その日の終値で1銘柄5%ずつ買い、次の決算の前日に売る（コスト片道0.5%）。結果論タブなどでは、一番成績が良い「〜300億」の1行にまとめ、名前に※を付けた。上場廃止した銘柄は入っていない。</p>
+    <table><tr><th class="l">種類</th><th class="l">買う株</th><th>1年あたり</th><th>同じ期間のTOPIX</th><th>2年持った場合の対TOPIX（平均）</th><th>勝ち</th><th>一番悪い2年</th></tr>${EK.map(row).join('')}</table>
+    <p class="sm">期間はどれも${D.start.E300.replaceAll('-','/')}〜${D.updated.replaceAll('-','/')}（2026年は途中）。「2年持った場合」は、各年の初めから2年間持ったときのTOPIXとの差（2024年の初めからまでの${D.roll2.filter(o=>o.r.E300!=null&&o.y<2025).length}期間）。</p>
+    <h3 style="font-size:14px;margin:14px 0 6px">年ごとの騰落率</h3><div style="overflow-x:auto"><table><tr><th class="l">種類</th>${ys.map(y=>`<th>${y}${y==='2026後'?'※':''}</th>`).join('')}</tr>${[...EK,['TOPIX','TOPIX']].map(([k,lb])=>`<tr><td class="l">${lb}</td>${ys.map(y=>{const v=YV(y,k);return `<td>${v==null?'—':P(v)}</td>`}).join('')}</tr>`).join('')}</table></div>
+    <p class="sm">2026前は1月1日〜6月30日、2026後は7月1日〜12月22日（途中）。</p>
+    <h3 style="font-size:14px;margin:14px 0 6px">補足：なぜ4種類に分けたか</h3>
+    <p class="sm">補足の中の「2年持った場合」の数字（+41pt・+29pt・+3.5ptなど）は、良かった案タブの測り方（普段はTOPIXを持ち、決算の株を買うときだけTOPIXを減らす形・2014〜2025年の各年初から2年の12期間）のもの。上の表は結果論タブの測り方（使わないお金は現金・2024年初までの11期間）なので、数字はそろわない。どちらでも「〜300億が一番良く、売買代金で絞ると落ちる」順番は同じ。</p>
+    <ul class="sm" style="line-height:1.8;padding-left:1.2em">
+    <li><b>100〜300億</b>：「〜300億」から時価総額100億円未満を外したもの。分けた理由は3つ。①100億円未満だけで測るとTOPIXとの差の平均は高い（+41pt）が、一番悪い2年は−25ptとぶれが大きい。100〜300億は平均は低め（+29pt）でも、一番悪い2年でも+3.5ptで全部の期間でTOPIXに勝った。②検証に上場廃止の株が入っておらず、消えた株は小さい会社に多いので、100億円未満の成績は実際より良く出ている恐れが一番大きい【推論】。③100億円未満は売買代金が小さく、大引けにまとまった額を買うと自分の注文で値段が上がる。100億円という線は、成績が一番良い所を探して決めたものではなく、いつもの大きさの区切りを当てただけ。</li>
+    <li><b>〜300億 商い多め</b>：「〜300億」から、1日の売買代金（20日平均）が1億円に届かない株を外したもの。「〜300億」の勝ちの多くは、売買代金がとても小さい株から来ていたため、実際に買える範囲でどれだけ効くかを確かめた。売買代金の線を3億円以上にすると、2年持った場合の対TOPIXの平均は+10.7ptまで下がる。売買代金で絞るほど成績が落ちるので、この案の強さの多くは売買の少ない小さい株から来ていると読める【推論】。</li>
+    <li><b>1000億〜</b>：大きい会社でも同じ動きがあるかを見たもの。</li>
+    <li><b>どれを目安にするか</b>：数字だけなら「〜300億」が一番良いが、その差の多くは上の理由で割り引いて見るべき部分。実際に運用するときは「100〜300億」か「〜300億 商い多め」の方が現実に近いと考えている【推論】。</li>
+    <li><b>売買代金1億円の株の例</b>（時価総額と売買代金は株探の2026/12/25 15:30時点、20日平均は12/22まで）：テクニスコ（2962）時価総額99.1億円・20日平均約1.0億円・12/25は0.68億円／ワシントンホテル（4691）260億円・約1.1億円・1.18億円／帝国ホテル（9708）1,112億円・約0.99億円・1.06億円。12/22時点で20日平均が0.9〜1.1億円の株は73銘柄あり、時価総額の真ん中は約300億円。1日ごとの売買代金は上下が大きく（例：MORESCO〈5018〉時価総額302億円は20日平均約1.0億円だが12/25は2.3億円）、そのため20日平均で判定している。1日1億円の株を1銘柄5%買うと、運用額2,000万円なら100万円で、1日の売買代金の1%。大引けで買っても値段はほとんど動かない【推論】。</li></ul>`}
   $('app').innerHTML=h;
   // 現金ではなく株の保有率を描く（本人の指示 2026-12-24）
   chart($('c1'),md,[{v:over,c:'var(--a)',area:1}],{min:0,max:Math.max(1,Math.ceil(mxw*10-.05)/10),h:200,label:'月ごとの株の保有率',ticks:()=>[0,.25,.5,.75,1],fmt:t=>t*100+'%',tip:i=>`株 ${Q(over[i])}${over[i]>1.005?'（借りて買っている）':''}<br>現金 ${Q(cash[i])}`+(J&&J.months.includes(md[i])?`<br>持っていた銘柄 平均${J.hn[J.months.indexOf(md[i])]}`:'')});

@@ -69,7 +69,7 @@ def run(start, end, sig, unit=0.05, cap=1.30, exit_kind='ma25', tp=0.10, max_hol
                 out = True
             if exit_kind == 'tp' and r >= tp:
                 out = True
-            # C-2用（本人の依頼 2026-12-23）
+            # 逆張り微反発売り用（本人の依頼 2026-12-23）
             if exit_kind == 'tpxrec' and TDD[t] >= -x:              # TOPIXが250日高値から-x以内に戻ったら全部売る
                 out = True
             if exit_kind == 'hi' and px[j] >= Hv[et, j] * (1 - x):    # 買った日の250日高値の(1-x)まで戻ったら売る
