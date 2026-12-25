@@ -53,14 +53,35 @@ key = f"""<li><b>1〜3年で見ると、信用の損が大きいときに半値�
 <li><b>「買い残が一気に減った直後」は、合う局面と合わない局面がある</b>：-10〜-15%の週では、減った後のほうが半年以内に半戻しした（{g(cut(E[m],-15,-10),'half125'):.0f}%対{g(cut(E[~m],-15,-10),'half125'):.0f}%。2024年・2025年の件が多い）。-15%より悪い週では、2020年を除くと{g(cut(Z[Z.b4<=-5],-99,-15),'half125'):.0f}%対{g(cut(Z[~(Z.b4<=-5)],-99,-15),'half125'):.0f}%で差がない（2008年の件が多い）。</li>"""
 sf = R/"cache_period/half_stock_section.html"
 stock = sf.read_text(encoding="utf8") if (SM is not None and sf.exists()) else '<p class="note">銘柄ごとの信用の損益は集計中。過去の値は公表されていないため、週次の買い残から推計する。</p>'
+def sector():
+    """商社・海運の2020年以降の最大下落率(直近250営業日の最高終値から)。本人の依頼 2026-12-25"""
+    import pickle
+    C = pickle.load(open(R/"cache_period/ma25b_panel.pkl", "rb"))[0]
+    ym = lambda t: f"{t:%y-%m}"; h = ""
+    for g, cs in (("商社", "8015 8002 2768 8031 8053 8058 8001"), ("海運", "9107 9110 9104 9101 9119")):
+        L = []
+        for c in cs.split():
+            s = C[c].dropna(); d = {x[0]: x[1] for x in B[c]}; l = str(s.index[-1].date()); k = s.iloc[-1]/d[l]
+            s = pd.concat([s, pd.Series({pd.Timestamp(a): v*k for a, v in d.items() if a > l and v})])
+            dd = (s/s.rolling(250, min_periods=250).max()-1)["2020":]; t = dd.idxmin(); hi = s[:t].iloc[-250:].idxmax(); rec = s[t:][s[t:] >= s[hi]]
+            y = {n: dd[str(n)].min()*100 for n in range(2020, dd.index[-1].year+1)}
+            L.append((dd.min()*100, c, hi, t, rec.index[0] if len(rec) else None, dd.iloc[-1]*100, y))
+        for v, c, hi, t, rc, cur, y in sorted(L):
+            cap, tv = now(c); big = f"{cap/1e4:.1f}兆" if cap >= 1e4 else f"{cap:,}"
+            tip = "年ごとの最大：" + "、".join(f"{n}年 {q:.0f}%" for n, q in y.items())
+            h += (f'<tr><td class="l">{g}</td><td class="l" title="{U[c]["name"]}（{c}）"><a href="https://kabutan.jp/stock/?code={c}" target="_blank" rel="noopener">{U[c]["name"]}</a></td>'
+                  f'<td class="num{" neg" if v <= -50 else ""}" title="{tip}">{"<b>" if v <= -50 else ""}{v:.1f}%{"</b>" if v <= -50 else ""}</td><td class="num" title="{hi:%Y-%m-%d}">{ym(hi)}</td><td class="num" title="{t:%Y-%m-%d}">{ym(t)}</td>'
+                  f'<td class="num" title="{rc:%Y-%m-%d}">{ym(rc) if rc is not None else "—"}</td><td class="num">{cur:.0f}%</td><td class="num">{big}</td><td class="num">{tv:,.0f}</td></tr>')
+    return ('<table id="sec"><thead><tr><th class="l" style="width:7%">業種</th><th class="l">銘柄</th><th style="width:12%" title="カーソルを当てると年ごとの最大">最大<br>下落率</th><th style="width:10%">高値</th><th style="width:10%">底</th><th style="width:10%" title="元の高値を終値で回復した月">高値<br>回復</th>'
+            f'<th style="width:9%" title="{LAST}の終値が直近1年の高値から何%下か">今</th><th style="width:11%" title="{LAST}時点(億円)">時価<br>総額</th><th style="width:9%" title="{LAST}までの20日平均(億円)">売買<br>代金</th></tr></thead><tbody>{h}</tbody></table>')
 CSS = open(R/"docs/kensho_ma25cross.html", encoding="utf8").read().split("<style>")[1].split("</style>")[0]
 SC = SM is not None
 page = f"""<!doctype html>
 <html lang="ja" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>半値になった株は戻るか</title><style>{CSS}
 th.g{{text-align:center;border-left:1px solid var(--line)}} .ctl{{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}} select,button,input{{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);padding:5px 8px;font-size:13px;border-radius:4px}}
-#ls{{table-layout:fixed}} #ls td{{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}} #ls a{{color:inherit}} .no{{color:var(--ink-3)}} details{{margin:10px 0}} summary{{cursor:pointer;color:var(--ink-2)}}
-@media (max-width:600px){{#ls{{font-size:10.5px}} #ls th{{font-size:9px}} #ls th,#ls td{{padding:3px 2px}} #ls th:nth-child(1){{width:52px!important}} #ls th:nth-child(n+3){{width:12.5%!important}} #ls .num{{letter-spacing:-.03em}}}}
+#ls,#sec{{table-layout:fixed}} #sec a{{color:inherit}} #ls td,#sec td{{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}} #ls a{{color:inherit}} .no{{color:var(--ink-3)}} details{{margin:10px 0}} summary{{cursor:pointer;color:var(--ink-2)}}
+@media (max-width:600px){{#ls{{font-size:10.5px}} #sec{{font-size:10px}} #sec th{{font-size:9px}} #sec th,#sec td{{padding:3px 2px}} #sec .num{{letter-spacing:-.04em}} #ls th{{font-size:9px}} #ls th,#ls td{{padding:3px 2px}} #ls th:nth-child(1){{width:52px!important}} #ls th:nth-child(n+3){{width:12.5%!important}} #ls .num{{letter-spacing:-.03em}}}}
 </style></head><body><div class="wrap">
 <div class="eyebrow">仮説検証 · 2026-12-25</div><h1>半値になった株は戻るか</h1>
 <p class="sub">終値が過去250営業日の最高終値の<b>半分以下に初めてなった日</b>から数えた。</p>
@@ -71,6 +92,10 @@ th.g{{text-align:center;border-left:1px solid var(--line)}} .ctl{{display:flex;g
 <li>半値の日の20日平均売買代金1億円以上。同じ銘柄は、元の高値を回復するか250営業日経つまで数えない</li>
 <li><b>今も上場している銘柄だけ</b>。倒産などで消えた株が入らないので、実際より良く見えている可能性が高い</li></ul></details>
 <details><summary>状況別に見る</summary>{t4}</details>
+<h2>商社・海運は半値になったか（2020年以降）</h2>
+<p class="sub">50%以上下げたのは<b>海運の3社だけ、時期は2020年3月だけ</b>。商社はなし。12社とも元の高値を回復した。</p>
+{sector()}
+<p class="note">直近250営業日の最高終値から最も下げたところ（終値・分割調整後・配当は含まない）。下落率にカーソルを当てると年ごとの最大が出る。</p>
 <h2>信用の損益と関係があるか</h2>
 <p class="sub">仮説：すぐ戻るのは、レバレッジのかかった買いが一気に整理された直後だから。</p>
 <div class="key"><ul>{key}</ul></div>
