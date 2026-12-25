@@ -200,7 +200,9 @@ svg text{fill:var(--ink-3);font-size:11px}
 table.fit{width:100%;min-width:0} table.fit th,table.fit td{white-space:normal;vertical-align:top;line-height:1.5}
 table.fit .v{white-space:nowrap;font-family:"IBM Plex Mono",monospace} table.fit .c{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap}
 .scroll td:first-child,.scroll th:first-child,table.fit td:first-child,table.fit th:first-child{min-width:0}
-.yy{white-space:nowrap} #ytbl tr.idx td{background:rgba(255,255,255,.06);font-weight:600;border-bottom:2px solid rgba(255,255,255,.25)}
+.yy{white-space:nowrap} .stabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:8px 0 0;background:var(--bg);border-bottom:1px solid var(--line)} .stabs button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer} .stabs button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#111;font-weight:700} #app>section:first-of-type{margin-top:18px} .stabs+header.top{padding-top:14px}
+@media (max-width:620px){.stabs button{font-size:11.5px;padding:4px 9px}}
+#ytbl tr.idx td{background:rgba(255,255,255,.06);font-weight:600;border-bottom:2px solid rgba(255,255,255,.25)}
 /* 3.の表を1ページに収める（本人の指示 2026-12-25）：名前の列を細く・2行に、数字の列の余白を詰める */
 @media (min-width:621px){#ytbl td.l,#ytbl th.l{white-space:nowrap!important;width:1%;min-width:0;font-size:12.5px;line-height:1.45} #ytbl th,#ytbl td{padding-left:3px!important;padding-right:3px!important} #ytbl td .v{font-size:12px;letter-spacing:-.03em} #ytbl td.dv .c{font-size:9.5px;white-space:nowrap} #ytbl tr>:last-child{min-width:74px}} .ari{opacity:.75}
 .na{border-bottom:1px dotted var(--ink-3);cursor:help}
@@ -326,7 +328,16 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   h=h.replace('<!--best-->',bestNote);
   h+=`${bestNote}</section>`;
   h+=`<section><h2>6. 各案の中身</h2><p class="small">C-2・C-1は、TOPIXを持つ代わりに現金で待つ。C-2の「全部売る」は現金に戻す。「TOPIXあり」は、その現金の分で毎日TOPIXを持つ形（株を買う日はTOPIXを減らして買う）。</p><div class="scroll"><table class="t fit"><tr><th class="l">案</th><th class="l">ルール</th><th>平均現金保有率</th><th>ほぼ現金の日</th></tr>${GR.map(([g,ks])=>`<tr class="grp"><td colspan="4">${g}</td></tr>`+ks.map(k=>`<tr><td class="l"><b>${SHORT[k]||''}</b><br>${D.names[k]}</td><td class="l">${D.notes[k]}</td><td>${Q(cashAll(k))}</td><td>${Q(D.cash[k])}</td></tr>`).join('')).join('')}</table></div><p class="small">「ほぼ現金の日」は株が10%未満だった日の割合。組み合わせの案は今のところ C-2＋決算見買い跨がず売り の1つだけ。</p></section>`;
-  document.getElementById('app').innerHTML=h; ytbl(); drawYChart(); const band=()=>innerWidth<620?0:innerWidth<960?1:2;let bd0=band();addEventListener('resize',()=>{if(bd0!==band()){bd0=band();ytbl()}});
+  document.getElementById('app').innerHTML=h;
+  // 番号ごとのタブで切り替える。リロードしても最後に見ていたタブのまま（本人の指示 2026-12-25）
+  {const app0=document.getElementById('app'),secs=[...app0.querySelectorAll(':scope > section')],lk=app0.querySelector(':scope > p a[href*="ixyearly"]');
+   if(lk)secs[2].appendChild(lk.closest('p'));
+   const LB=['1. 資産の推移','2. 株を持っていた割合','3. 年ごとの騰落率','4. 2年持った場合','5. 今から振り返る','6. 各案の中身'];
+   const bar=document.createElement('nav');bar.className='stabs';bar.innerHTML=secs.map((x,i)=>`<button type="button" data-i="${i}">${LB[i]||x.querySelector('h2').textContent.slice(0,10)}</button>`).join('');
+   const wr=document.querySelector('.wrap');wr.insertBefore(bar,wr.firstChild);
+   const KEY='kekkaTab',go=i=>{i=Math.max(0,Math.min(secs.length-1,i|0));secs.forEach((x,j)=>x.hidden=j!==i);bar.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));try{localStorage.setItem(KEY,i)}catch(e){}};
+   bar.onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);bar.scrollIntoView({block:'nearest'})}};
+   let i0=0;try{i0=+(localStorage.getItem(KEY)||0)}catch(e){}go(i0)} ytbl(); drawYChart(); const band=()=>innerWidth<620?0:innerWidth<960?1:2;let bd0=band();addEventListener('resize',()=>{if(bd0!==band()){bd0=band();ytbl()}});
   // 名前にカーソルを当てる・タップする・Tabで選ぶと、詳しい説明を出す
   const pop=document.getElementById('pop'),app=document.getElementById('app');
   const show=e=>{const t=e.target.closest&&e.target.closest('.nm,.na');if(!t){pop.style.display='none';return}const k=t.dataset.k;
