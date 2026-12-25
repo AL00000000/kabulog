@@ -253,7 +253,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   h+=`<section><h2>2. 株を持っていた割合（月の平均）：線が上ほど株、0%の近くはほぼ現金</h2><div class="scroll"><div id="strip" style="position:relative"></div></div><p class="small">案ごとの折れ線（縦は0〜130%で全部同じ目盛り。点線が100%）。100%を超える所は借りて買っている月。線が切れている所はデータなし。右の％は<b>平均現金保有率</b>（使っていないお金の割合の平均。月ごとの株の割合から計算し、借りて買っている月は0%と数える）。線にカーソルを当てる（スマホは押す）とその月の割合が出る。案の名前にカーソルを当てるとルールが出る。</p></section>`;
   // 3. 年ごと
   const yrs=Object.keys(D.years);
-  h+=`<section><h2>3. 年ごとの騰落率と順位（金色＝「1つだけの案」の中でのその年の1〜3位）</h2><p class="small">見出しのすぐ下の行は、その年の<b>日経平均／TOPIX</b>の騰落率（並べ替えの対象外）。一番右の<b>トータル</b>は、その案のデータがある年の騰落率を全部かけ合わせたもの（2026年は12月22日まで）。始まりが2012年より後の案は「〇〇年から」と書き、同じ期間のTOPIXも添えた（2012年からの案とはそのまま比べられない）。年（または「案」）の見出しを押すと、その年の騰落率の高い順に並べ替える。もう一度押すと低い順。</p><div class="scroll"><div id="ytbl"></div></div>`;
+  h+=`<section><h2>3. 年ごとの騰落率と順位（金色＝「1つだけの案」の中でのその年の1〜3位）</h2><p class="small">見出しのすぐ下の行は、その年の<b>日経平均／TOPIX</b>の騰落率（並べ替えの対象外）。一番右の<b>トータル</b>は、その案のデータがある年の騰落率を全部かけ合わせたもの（2026年は12月22日まで）。始まりが2012年より後の案は「〇〇年から」と書き、同じ期間のTOPIXも添えた（2012年からの案とはそのまま比べられない）。年（または「案」）の見出しを押すと、その年の騰落率の高い順に並べ替える。もう一度押すと低い順。</p><div class="scroll"><div id="ytbl"></div></div><details class="fold" id="yfold" style="margin:6px 0 10px;border:1px solid var(--line);border-radius:3px;padding:0 12px"><summary style="padding:10px 0;font-size:14px;cursor:pointer">この表を折れ線グラフで見る</summary><div style="margin:2px 0 6px;font-size:13px"><button type="button" id="ylon" style="margin-right:6px">全部つける</button><button type="button" id="yloff">全部外す</button></div><div class="lg" id="ylg"></div><div id="ych" style="position:relative"></div><p class="small">横が年、縦がその年の騰落率（目盛りは同じ間隔）。太い白がTOPIX、太い赤が日経平均。点にカーソルを当てる（スマホは押す）と、一番近い案の名前と数字が出る。凡例を押すと線を消せる。2026年は12月22日までの途中なので点線でつないだ。急落買い系はTOPIXなし（現金のまま）の方。</p></details>`;
   const rk={}; yrs.forEach(y=>{[ONE,COMBO].forEach(g=>top(g,D.years[y]).forEach((k,i)=>{rk[y+k]=i+1}))});
   let ysort=null,ydir=-1;
   // 一番右の「トータル」：その案のデータがある年の騰落率を全部かけ合わせたもの（本人の指示 2026-12-24）
@@ -272,6 +272,31 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   seg.forEach(s=>{const ys=yrs.filter(y=>y>=s.a&&y<=s.b),r={};K.forEach(k=>{r[k]=ys.some(y=>D.years[y][k]==null)?null:ys.reduce((m,y)=>m*(1+D.years[y][k]),1)-1});const f=k=>k?cell(k,r[k],cashYr(k,...ys.map(Number)),TX[k]&&ys.reduce((m,y)=>m*(1+TX[k].years[y]),1)-1):na(COMBO[0],ys[0]),o=top(ONE,r);
     h+=`<tr><td class="l">${s.a===s.b?s.a:s.a+'〜'+s.b}${s.a==='2026'?'※途中':''}</td><td class="l">${f(o[0])}</td><td class="l">${f(o[1])}</td>${COMBO.length?`<td class="l dv">${f(top(COMBO,r)[0])}</td>`:''}${BASE.map((k,i)=>`<td class="${i?'':'dv'}"><span class="v">${P(r[k])}</span></td>`).join('')}</tr>`});
   h+='</table></section>';
+
+  // 3. の表の折れ線グラフ（アコーディオンの中。本人の指示 2026-12-25）。横＝年、縦＝その年の騰落率
+  function drawYChart(){const sm=innerWidth<620,W=sm?420:900,H=sm?320:380,L=sm?40:48,R=20,T=14,B=28,Y=yrs,n=Y.length,box=document.getElementById('ych'),on={};K.forEach(k=>on[k]=true);
+    const xx=i=>L+(W-L-R)*i/(n-1),big=k=>BASE.includes(k),now=Y[n-1];let sy=null;
+    const lg=document.getElementById('ylg');lg.innerHTML=K.map(k=>`<label data-k="${k}"><input type="checkbox" checked data-k="${k}"><i style="background:${C[k]}${big(k)?';height:6px;width:22px':''}"></i><span${big(k)?' style="font-weight:700;color:var(--ink)"':''}>${SHORT[k]||D.names[k]}</span></label>`).join('');
+    function draw(){const A=K.filter(k=>on[k]);let mx=0.1,mn=-0.1;A.forEach(k=>Y.forEach(y=>{const r=D.years[y][k];if(r==null)return;if(r>mx)mx=r;if(r<mn)mn=r}));
+      const st=mx-mn>2?0.5:mx-mn>1?0.25:0.1,lo=Math.floor(mn/st)*st,hi=Math.ceil(mx/st)*st;sy=r=>T+(H-T-B)*(hi-r)/(hi-lo);
+      let g='';for(let v=lo;v<=hi+1e-9;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)" ${Math.abs(v)<1e-9?'stroke-width="1.6" stroke="var(--ink-3)"':''}/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${(v>0?'+':'')+Math.round(v*100)}%</text>`;
+      Y.forEach((y,i)=>{if(!sm||i%2===0||y===now)g+=`<text x="${xx(i)}" y="${H-8}" text-anchor="middle">${y===now?(sm?'26※':y+'※'):y}</text>`});
+      const path=(k,a,b)=>{let d='',pen=0;for(let i=a;i<=b;i++){const r=D.years[Y[i]][k];if(r==null){pen=0;continue}d+=(pen?'L':'M')+xx(i).toFixed(1)+','+sy(r).toFixed(1);pen=1}return d};
+      const ln=k=>{const w=big(k)?4:1.6,op=big(k)?1:.75,bg=big(k)?`<path d="${path(k,0,n-2)}" fill="none" stroke="var(--bg)" stroke-width="8"/>`:'';
+        return bg+`<path class="yl" data-k="${k}" d="${path(k,0,n-2)}" fill="none" stroke="${C[k]}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/><path d="${path(k,n-2,n-1)}" fill="none" stroke="${C[k]}" stroke-width="${w}" opacity="${op}" stroke-dasharray="4 4"/>`+Y.map((y,i)=>{const r=D.years[y][k];return r==null?'':`<circle cx="${xx(i)}" cy="${sy(r)}" r="${big(k)?3.5:2.4}" fill="${C[k]}" opacity="${op}"/>`}).join('')};
+      box.querySelector('#yg').innerHTML=g;box.querySelector('#yln').innerHTML=[...A.filter(k=>!big(k)),...A.filter(big)].map(ln).join('')}
+    box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;touch-action:pan-y"><g id="yg" style="font-size:11px;fill:var(--ink-3)"></g><g id="yln"></g><line id="ycx" y1="${T}" y2="${H-B}" stroke="var(--ink-3)" visibility="hidden"/><circle id="ycd" r="6" fill="none" stroke-width="2" visibility="hidden"/><rect id="yhit" x="${L-20}" y="${T}" width="${W-L-R+40}" height="${H-T-B}" fill="transparent"/></svg><div id="ytip" style="position:absolute;pointer-events:none;display:none;background:var(--surface);border:1px solid var(--line);padding:5px 9px;font-size:12px;line-height:1.5;white-space:nowrap"></div>`;
+    const svg=box.querySelector('svg'),tip=box.querySelector('#ytip'),cx=svg.querySelector('#ycx'),cd=svg.querySelector('#ycd'),hit=svg.querySelector('#yhit');
+    const mv=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*W/r.width,py=(ev.clientY-r.top)*H/r.height,i=Math.max(0,Math.min(n-1,Math.round((px-L)/(W-L-R)*(n-1)))),y=Y[i];
+      let best=null,bd=1e9;K.filter(k=>on[k]&&D.years[y][k]!=null).forEach(k=>{const d=Math.abs(sy(D.years[y][k])-py);if(d<bd){bd=d;best=k}});if(!best)return;
+      const v=D.years[y][best];cx.setAttribute('x1',xx(i));cx.setAttribute('x2',xx(i));cx.setAttribute('visibility','visible');cd.setAttribute('cx',xx(i));cd.setAttribute('cy',sy(v));cd.setAttribute('stroke',C[best]);cd.setAttribute('visibility','visible');
+      svg.querySelectorAll('.yl').forEach(p=>p.setAttribute('opacity',p.dataset.k===best||big(p.dataset.k)?1:.35));
+      tip.innerHTML=`<b style="color:${C[best]}">${SHORT[best]||D.names[best]}</b> ${y}年${y===now?'（12月22日まで）':''}：<b>${P(v)}</b><br><span class="small">TOPIX ${P(D.years[y].TOPIX)}・日経平均 ${P(D.years[y].N225)}</span>`;tip.style.display='block';
+      const bx=box.getBoundingClientRect();let lx=ev.clientX-bx.left+14;if(lx>bx.width-250)lx=ev.clientX-bx.left-254;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'};
+    hit.addEventListener('pointermove',mv);hit.addEventListener('pointerdown',mv);hit.addEventListener('pointerleave',()=>{tip.style.display='none';cx.setAttribute('visibility','hidden');cd.setAttribute('visibility','hidden');svg.querySelectorAll('.yl').forEach(p=>p.setAttribute('opacity',big(p.dataset.k)?1:.75))});
+    lg.querySelectorAll('input').forEach(e=>e.onchange=()=>{on[e.dataset.k]=e.checked;draw()});
+    const all=b=>{lg.querySelectorAll('input').forEach(e=>{e.checked=b;on[e.dataset.k]=b});draw()};document.getElementById('ylon').onclick=()=>all(true);document.getElementById('yloff').onclick=()=>all(false);
+    draw()}
   // 3-2の指数ごとの表は別タブ「指数ごとの1年の騰落率」（indices_yearly.html）へ移した（本人の指示 2026-12-25）。ここには小さいリンクだけ
   h+='<p class="small" style="margin-top:6px">市場別・大きさ別の指数（グロース・旧マザーズ・東証二部など）の年ごとの騰落率は <a href="./index.html#ixyearly" target="_top">指数ごとの1年の騰落率 ↗</a></p>';
   // 4. 2年ずつ
@@ -293,7 +318,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   h=h.replace('<!--best-->',bestNote);
   h+=`${bestNote}</section>`;
   h+=`<section><h2>6. 各案の中身</h2><p class="small">C-2・C-1は、TOPIXを持つ代わりに現金で待つ。C-2の「全部売る」は現金に戻す。「TOPIXあり」は、その現金の分で毎日TOPIXを持つ形（株を買う日はTOPIXを減らして買う）。</p><div class="scroll"><table class="t fit"><tr><th class="l">案</th><th class="l">ルール</th><th>平均現金保有率</th><th>ほぼ現金の日</th></tr>${GR.map(([g,ks])=>`<tr class="grp"><td colspan="4">${g}</td></tr>`+ks.map(k=>`<tr><td class="l"><b>${SHORT[k]||''}</b><br>${D.names[k]}</td><td class="l">${D.notes[k]}</td><td>${Q(cashAll(k))}</td><td>${Q(D.cash[k])}</td></tr>`).join('')).join('')}</table></div><p class="small">「ほぼ現金の日」は株が10%未満だった日の割合。組み合わせの案は今のところ C-2＋決算 の1つだけ。</p></section>`;
-  document.getElementById('app').innerHTML=h; ytbl(); const band=()=>innerWidth<620?0:innerWidth<960?1:2;let bd0=band();addEventListener('resize',()=>{if(bd0!==band()){bd0=band();ytbl()}});
+  document.getElementById('app').innerHTML=h; ytbl(); drawYChart(); const band=()=>innerWidth<620?0:innerWidth<960?1:2;let bd0=band();addEventListener('resize',()=>{if(bd0!==band()){bd0=band();ytbl()}});
   // 名前にカーソルを当てる・タップする・Tabで選ぶと、詳しい説明を出す
   const pop=document.getElementById('pop'),app=document.getElementById('app');
   const show=e=>{const t=e.target.closest&&e.target.closest('.nm,.na');if(!t){pop.style.display='none';return}const k=t.dataset.k;
