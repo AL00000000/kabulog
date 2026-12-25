@@ -25,7 +25,7 @@ th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--soft);verti
 <script src="./kensho_best.js"></script>
 <script>
 const $=i=>document.getElementById(i),key=new URLSearchParams(location.search).get('k')||'C2';
-const SHORT={C2:'逆張り微反発売り',C1:'逆張り+30%売り',A1:'A-1 高値買い増し',E300:'決算見買い跨がず売り 〜300億※',E100_300:'決算見買い跨がず売り 100〜300億',E300L:'決算見買い跨がず売り 〜300億 商い多め',E1000:'決算見買い跨がず売り 1000億〜',NC08:'ネット現金 0.8倍',C2E:'逆張り微反発売り＋決算見買い跨がず売り'};
+const SHORT={C2:'逆張り微反発売り',C1:'逆張り+30%売り',A1:'A-1 高値買い増し',E300:'小型決算見買い跨がず売り 〜300億※',E100_300:'小型決算見買い跨がず売り 100〜300億',E300L:'小型決算見買い跨がず売り 〜300億 商い多め',E1000:'決算見買い跨がず売り 1000億〜',NC08:'ネット現金 0.8倍',C2E:'逆張り微反発売り＋小型決算見買い跨がず売り'};
 const P=(x,d=0)=>x==null?'—':(x>=0?'+':'−')+Math.abs(x*100).toFixed(d)+'%',Q=(x,d=0)=>x==null?'—':(x*100).toFixed(d)+'%',S=(x,d=0)=>`<span class="n ${x>=0?'pos':'neg'}">${P(x,d)}</span>`,ym=s=>s?s.slice(0,7).replace('-','/'):'';
 const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((p,q)=>p+q,0)/a.length:null};
 $('nav').innerHTML='<a class="back" href="kensho_kekka.html">← 順位の一覧へ</a>'+Object.keys(SHORT).filter(k=>k===key||!['E100_300','E300L','E1000'].includes(k)).map(k=>`<a href="?k=${k}" ${k===key?'aria-current="page"':''}>${SHORT[k]}</a>`).join('');
