@@ -3,12 +3,16 @@
 C-2（2026-12-23追加）は c2_export.py の結果を tab_data.json の rows（c2・c2_t・c2_mdd）・curve.C2・c2w に入れたもの。
 tab_data.json は export_tab.py 相当の計算結果（起点ごとの成績と、2010年からの週次の資産推移）。"""
 import json, re
+from d1_part import d1_section
 from pathlib import Path
 B = Path(__file__).parent
 D = json.load(open(B/'tab_data.json'))
 css = re.search(r'<style>(.*?)</style>', open(B.parent/'docs'/'kensho_stoploss.html', encoding='utf-8').read(), re.S).group(1)
 css = css.split('/* ---- 持ち続けとの比で塗り分け')[0] + css[css.find('/* ---- 表：左端'):] if '/* ---- 表：左端' in css else css
 rows = D['rows']
+D1 = json.load(open(B/'d1_data.json'))   # d1_data.json：新高値お宝選別（D-1）の計算結果。作り方は newhigh/ のスクリプト（2026-12-26追加）
+for r, q in zip(rows, D1['rows']):
+    assert r['y'] == q['y']; r.update(q)
 TL = json.load(open(B/'timeline.json'))   # timeline.py：2010〜2026年の通しで、いつ何を持っていたか
 def md(d): return d[:7].replace('-', '/')
 def tl_c(key):
@@ -39,7 +43,8 @@ def summary(key, tkey):
     return sum(x)/len(x)*100, sum(v > 0 for v in x), min(x)*100
 sa, sc, sb, s2 = summary('a','a_t'), summary('c','t'), summary('b','b_t'), summary('c2','c2_t')
 cur = D['curve']
-last = {k: cur[k][-1] for k in ['A1','C1','C2','B','TOPIX','N225']}
+cur['D1'] = D1['curve']
+last = {k: cur[k][-1] for k in ['A1','C1','C2','B','TOPIX','N225','D1']}
 d21 = sum((r['c2']-r['c'])*100 for r in rows)/len(rows)
 ex = next(r for r in rows if r['y'] == 2012)   # 「pt」の説明に使う例
 ex_s, ex_t = ex['c2'], ex['c2_t']
@@ -63,8 +68,8 @@ html = f'''<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>{css}
 td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
-:root{{--s1:#257de0;--s2:#f47230;--s3:#00b894;--ctx:#8a8f98}}
-:root[data-theme="dark"]{{--s1:#338ced;--s2:#e76624;--s3:#00a888;--ctx:#7787a5}}
+:root{{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#8e5cf0;--ctx:#8a8f98}}
+:root[data-theme="dark"]{{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#a07cf7;--ctx:#7787a5}}
 .chart svg{{touch-action:pan-y}}
 .chart .hd{{cursor:ew-resize}} .chart .hd:focus{{outline:none}} .chart .hd:focus-visible .knob{{stroke:var(--ink);stroke-width:2}}
 .range{{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:10px 14px;margin:10px 0 4px}}
@@ -171,7 +176,17 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <li><b>TOPIXは持たない</b>：個別株を持っていないお金は現金のまま。</li>
 </ul></details>
 {tl_a()}</div>
-<div class="plan-pad" aria-hidden="true"></div>
+<div class="plan" style="--c:var(--s4)"><div class="pn">D-1</div><div class="pt">業種ごと新高値をつけている、増益の大型株を買って120日で売る</div>
+<div class="pd">時価総額1000億円以上の株が新高値をつけ、同じ業種の1/3超も新高値で、直近の通期が営業増益20%超なら10%買う。120営業日で売る。残りはTOPIX。詳しくは08。</div>
+<details class="more"><summary>詳しいルール</summary><ul>
+<li><b>新高値</b>：ザラ場の高値が、直前250営業日の最高値（52週高値）か、2000年以降の最高値（上場来高値）を超えた日。</li>
+<li><b>大型株</b>：時価総額<b>1000億円以上</b>（株価×その期の株数。株数はIRBANKの総資産×自己資本比率÷BPSで逆算）、20日平均の売買代金1億円以上。</li>
+<li><b>業種ごと新高値</b>：同じ33業種（20日平均売買代金1億円以上・データ250日以上の銘柄）のうち<b>1/3超</b>が直近20営業日に52週高値をつけている。</li>
+<li><b>増益</b>：決算期末から60日たって分かっている直近の通期で、営業利益が前の期より<b>20%超</b>増えた（IRBANKの通期業績）。</li>
+<li><b>買い方</b>：その日の終値で総資産の<b>10%</b>。同じ日に何銘柄もあれば売買代金の大きい順。持っている銘柄は買い増さない。個別株は合計100%まで、残りはTOPIX。</li>
+<li><b>売り</b>：買ってから<b>120営業日</b>たった日の終値。損切りなし。</li>
+<li><b>コスト</b>：<b>片道0.1%</b>（このページの他の戦略は手数料0）。信用は使わない。</li>
+</ul></details></div>
 </div>
 <p class="small" style="margin-top:6px">pt＝戦略の騰落率（％）−TOPIXの騰落率（％）。詳しくは下の「※「+○pt」の読み方」を押すと開く。</p>
 </header>
@@ -204,8 +219,8 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置までの騰落率を、グラフの右端と下の表に出す。表は騰落率の高い順に並び、順位が変わると行が動いて入れ替わる。縦の目盛りも、2本のバーの間に合わせて変わるグラフのどこを押しても、近い方のバーがそこへ動く（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 <div class="range" id="range"></div>
-<div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:#fff;height:6px"></i><b>TOPIX</b></span><span><i style="background:#ff3b30;height:6px"></i><b>日経平均</b></span></div>
-<p class="small">年末の値：C-2 {last["C2"]:.2f}倍、C-1 {last["C1"]:.2f}倍、A-1 {last["A1"]:.2f}倍、A-1を3割・C-1を7割 {last["B"]:.2f}倍、TOPIX {last["TOPIX"]:.2f}倍、日経平均 {last["N225"]:.2f}倍。</p>
+<div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:var(--s4)"></i>D-1</span><span><i style="background:#fff;height:6px"></i><b>TOPIX</b></span><span><i style="background:#ff3b30;height:6px"></i><b>日経平均</b></span></div>
+<p class="small">年末の値：C-2 {last["C2"]:.2f}倍、C-1 {last["C1"]:.2f}倍、A-1 {last["A1"]:.2f}倍、D-1 {last["D1"]:.2f}倍、A-1を3割・C-1を7割 {last["B"]:.2f}倍、TOPIX {last["TOPIX"]:.2f}倍、日経平均 {last["N225"]:.2f}倍。</p>
 </section>
 
 <section>
@@ -300,8 +315,10 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <p class="small">どちらもC-1と同じく「市場全体が大きく下げたときに多く持つ」形。</p>
 </section>
 
+{d1_section(rows, D1, last, table, pct, pt, summary)}
+
 <section>
-<h2><span class="n">07</span>効かなかったもの</h2>
+<h2><span class="n">08</span>効かなかったもの</h2>
 <ul>
 <li><strong>B案（強い業種を持つ）</strong>：33業種の騰落率上位を月1回入れ替える形。2021〜25年の起点では勝ったが、2010〜19年の起点ではほぼ全形で負けた。200日線・100日線・120日騰落率で現金にする条件を足しても直らなかった。</li>
 <li><strong>株メモ「ジワ下げのときは買わない」「全面安の日は逃げる」「方向感のないボラ相場はポジションを落とす」</strong>：TOPIXの比率の上げ下げとして試して−1.5〜+1.4pt。</li>
@@ -323,7 +340,7 @@ const LM={json.dumps(D['levm'])};
   // 左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置で何倍かを出す
   const box=document.getElementById('chart'), tip=document.getElementById('tip'), rg=document.getElementById('range');
   const W=900,H=380,L=52,R=118,T=12,Bm=28;
-  const n=C.d.length, keys=[['C2','var(--s1)','C-2',''],['C1','var(--s3)','C-1',''],['A1','var(--s2)','A-1',''],['TOPIX','#ffffff','TOPIX',''],['N225','#ff3b30','日経平均','']], big=k=>k[0]==='TOPIX'||k[0]==='N225';
+  const n=C.d.length, keys=[['C2','var(--s1)','C-2',''],['C1','var(--s3)','C-1',''],['A1','var(--s2)','A-1',''],['D1','var(--s4)','D-1',''],['TOPIX','#ffffff','TOPIX',''],['N225','#ff3b30','日経平均','']], big=k=>k[0]==='TOPIX'||k[0]==='N225';
   const x=i=>L+(W-L-R)*i/(n-1);
   let ia=0, ib=n-1, drag=null, y=null, base={{}}, raf=0;
   let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="資産の推移（左のバーの位置を1倍として表示）"><g class="grid ax" id="gy"></g><g class="grid ax">`;
