@@ -25,7 +25,7 @@ TR={}
 for k,q in EQ.items():
     nav,g,tr=bc.run(S0,S1,sigm(q),unit=0.05,cap=1.0,base=True,base_cap=1.0,exit_kind='mask',max_hold=90,cost=0.005); TB[k]=nav; TR[k]=tr
 TB['C2E']=bc.run(S0,S1,sigC,sig2=sigm(EQ['E100_300']),unit=0.1,unit2=0.05,cap=1.3,base=True,base_cap=1.0,exit_kind='tpxrec',x=0.10,max_hold=10**9,cost=0.005)[0]
-keys=['C2','C1','E300','E100_300','E300L','C2E','NC08','NC06S']
+keys=['C2','C1','E300','E100_300','E300L','C2E','NC08']
 TBL={k:dict(name=O[k]['name'],cash=yearly(O[k]['nav']),tpxb=yearly(TB[k]) if k in TB else None) for k in keys}
 TPXY=yearly(T[(T.index>=S0)])
 # 直近5年の売買の中身（300億円未満、現金版と同じ売買）

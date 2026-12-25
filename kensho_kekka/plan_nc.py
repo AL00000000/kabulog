@@ -28,6 +28,6 @@ def eqw(mask):
         s=list(mask.loc[d][mask.loc[d]].index) if d>=pd.Timestamp('2016-07-01') else []
         tg[d]={c:1/len(s) for c in s} if len(s)>=3 else {}
     return tg
-for key,m in [('NC08',basem&(ROE>0)&(NCG>=0.8)),('NC06S',basem&(ROE>0)&(NCG>=0.6)&(MC>=1e10)&(MC<3e10))]:
+for key,m in [('NC08',basem&(ROE>0)&(NCG>=0.8))]:
     go_plan(key,'2016-07-01',lambda m=m: rk.run(eqw(m)))
 print('\n合わなかった案:',BAD)

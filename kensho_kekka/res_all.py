@@ -3,7 +3,7 @@ import sys,json; sys.path.insert(0,'.')
 exec(open('earn_unbiased.py').read().split("print('件数")[0])
 import rk, pickle
 S0,S1='2012-01-04','2026-12-31'
-PSTART={'E300':'2014-01-06','E100_300':'2014-01-06','E300L':'2014-01-06','E1000':'2014-01-06','C2E':'2014-01-06','NC08':'2016-07-01','NC06S':'2016-07-01'}
+PSTART={'E300':'2014-01-06','E100_300':'2014-01-06','E300L':'2014-01-06','E1000':'2014-01-06','C2E':'2014-01-06','NC08':'2016-07-01'}
 OUT={}
 def put(key,name,nav,w,note):
     nav=nav[nav.index>=PSTART.get(key,S0)]; w=pd.Series(w,index=nav.index) if not isinstance(w,pd.Series) else w.reindex(nav.index)
@@ -43,6 +43,6 @@ def eqw(mask):
         s=list(mask.loc[d][mask.loc[d]].index) if d>=pd.Timestamp('2016-07-01') else []
         tg[d]={c:1/len(s) for c in s} if len(s)>=3 else {}
     return tg
-for key,nm,m in [('NC08','ネットキャッシュ≥時価総額×0.8・黒字（全部の大きさ）',basem&(ROE>0)&(NCG>=0.8)),('NC06S','ネットキャッシュ≥0.6・黒字・100〜300億円',basem&(ROE>0)&(NCG>=0.6)&(MC>=1e10)&(MC<3e10))]:
+for key,nm,m in [('NC08','ネットキャッシュ≥時価総額×0.8・黒字（全部の大きさ）',basem&(ROE>0)&(NCG>=0.8))]:
     nav,g=rk.run(eqw(m)); put(key,nm,nav,g,'毎月入れ替え・等金額。2016年6月までは数字がなく現金')
 pickle.dump(OUT,open('data/res_all.pkl','wb'))
