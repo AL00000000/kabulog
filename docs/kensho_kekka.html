@@ -224,7 +224,7 @@ th.dv,td.dv{border-left:2px solid var(--line)}
 <p class="sub">各案から「TOPIXを持つ部分」を外し、使わないお金は<b>現金</b>のまま置いた形で、2012年1月（案によっては2014年1月・2016年7月）〜2026年12月22日を走らせた。どの期間にどの案が一番良かったかを、後から見て並べたもの。</p></header>
 <div class="warn">
 <b>本人の言葉（原文ママ）</b>：「実際の運用の中で、TOPIXを持つ期間をつくるのはいいと思うけど、バックテストの中ではその部分は省いて、〇〇の期間はほぼ現金とか、そういうグラフをまとめて。」<br>
-注意：<b>結果論</b>（後から一番良かったものを選んでいる）なので、この順位でこの先も勝てるとは限らない。<b>上場廃止した銘柄は入っていない</b>（小型株・ネットキャッシュ株ほど良く出る）。配当なし。現金の金利は0、130%まで買う案の借りた分は年2.8%。<b>2026年は12月22日までの途中</b>なので別の列（※）。<b>始まりは案ごとに違う</b>：株価だけで決まる案（TOPIX・日経平均・C-2・C-1・A-1）は2012年1月から（株価は2009年からあり、250日高値・3年前との比較に要る分を取ると2012年から）。決算の案（C-2＋決算見買い跨がず売りを含む）は決算データ（IRBANKの開示一覧）が2013年9月からなので2014年1月から。ネットキャッシュの案はEDINETの数字がそろう2016年7月から。始まる前は「データなし」（斜線・「なし」）で、順位には入れない。</div>
+注意：<b>結果論</b>（後から一番良かったものを選んでいる）なので、この順位でこの先も勝てるとは限らない。<b>上場廃止した銘柄は入っていない</b>（小型株・ネットキャッシュ株ほど良く出る）。配当なし。現金の金利は0、130%まで買う案の借りた分は年2.8%。<b>2026年は12月22日までの途中</b>なので別の列（※）。<b>始まりは案ごとに違う</b>：株価だけで決まる案（TOPIX・日経平均・逆張り微反発売り・逆張り+30%売り・A-1）は2012年1月から（株価は2009年からあり、250日高値・3年前との比較に要る分を取ると2012年から）。決算の案（逆張り微反発売り＋決算見買い跨がず売りを含む）は決算データ（IRBANKの開示一覧）が2013年9月からなので2014年1月から。ネットキャッシュの案はEDINETの数字がそろう2016年7月から。始まる前は「データなし」（斜線・「なし」）で、順位には入れない。</div>
 <div id="pop" role="tooltip"></div>
 <div id="app" class="smemo-skip">読み込み中…</div>
 </div>
@@ -250,7 +250,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   const why=(k,y)=>k.startsWith('NC')?NC_WHY+(+y===2016?'2016年は半年分しかないので、1年の成績としては出していない。':''):ER_WHY+(k==='C2E'?'急落買いの部分だけならもっと前から計算できるが、組み合わせとしては出せない。':'');
   const na=(k,y)=>`<span class="small na" tabindex="0" data-na="${k}" data-y="${y}">なし</span>`;
   const GR=[['1つだけの案',ONE],['2つ以上の組み合わせ',COMBO],['比較（順位なし）',BASE]];
-  const SHORT={TOPIX:'TOPIX',N225:'日経平均',C2:'C-2 急落買い',C1:'C-1 急落買い',A1:'A-1 高値買い増し',E300:'決算見買い跨がず売り 〜300億',E100_300:'決算見買い跨がず売り 100〜300億',E300L:'決算見買い跨がず売り 〜300億 商い多め',E1000:'決算見買い跨がず売り 1000億〜',C2E:'C-2＋決算見買い跨がず売り',NC08:'ネット現金 0.8倍'};
+  const SHORT={TOPIX:'TOPIX',N225:'日経平均',C2:'逆張り微反発売り',C1:'逆張り+30%売り',A1:'A-1 高値買い増し',E300:'決算見買い跨がず売り 〜300億',E100_300:'決算見買い跨がず売り 100〜300億',E300L:'決算見買い跨がず売り 〜300億 商い多め',E1000:'決算見買い跨がず売り 1000億〜',C2E:'逆張り微反発売り＋決算見買い跨がず売り',NC08:'ネット現金 0.8倍'};
   // TOPIX・日経平均の名前は株探のチャートページへのリンク（本人の指示 2026-12-25）
   const KBC={TOPIX:'0010',N225:'0000'},kbl=(k,t)=>`<a class="kbl" href="https://kabutan.jp/stock/chart?code=${KBC[k]}" target="_blank" rel="noopener" title="株探のチャートを開く">${t}</a>`;
   const nm=k=>KBC[k]?kbl(k,SHORT[k]):`<span class="nm" tabindex="0" data-k="${k}">${(SHORT[k]||D.names[k]).replace(/[AC]-\d/,m=>`<span style="white-space:nowrap">${m}</span>`)}</span>`+(BASE.includes(k)?'':`<a class="pdot" href="kensho_plan.html?k=${k}" title="詳しいページへ" aria-label="${SHORT[k]||D.names[k]}の詳しいページへ"></a>`);
@@ -332,12 +332,12 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
     for(let i=0;i<m;i++)h+=`<tr><td>${ks===BASE?'—':i+1}</td>`+L.map((a,j)=>{const k=a[i],t=D.trail[TN[j]];return k?`<td class="l ${ks===ONE&&i<3?'g'+(i+1):''}">${cell(k,t.r[k],cashFrom(k,t.a.slice(0,7)),TX[k]&&TX[k].trail[TN[j]])}</td>`:'<td></td>'}).join('')+'</tr>'});
   h+='</table></div><!--ari-->';
   // 急落買い系は現金で待つ期間が長いので、一番良かった期間を補足で置く（本人の指示 2026-12-24）
-  const ariNote='<p class="small"><b>「／」の読み方</b>：急落買い系（C-2・C-1・C-2＋決算見買い跨がず売り）は、左が<b>TOPIXなし</b>（待つ間は現金）、右が<b>TOPIXあり</b>（使わない現金でTOPIXを持つ）。順位・色・現金の％・グラフは、すべてTOPIXなしの方。C-2＋決算見買い跨がず売りの「あり」は1%単位の年ごとの数字から計算したので少しずれる。「—」は計算していない所。</p>';
+  const ariNote='<p class="small"><b>「／」の読み方</b>：急落買い系（逆張り微反発売り・逆張り+30%売り・逆張り微反発売り＋決算見買い跨がず売り）は、左が<b>TOPIXなし</b>（待つ間は現金）、右が<b>TOPIXあり</b>（使わない現金でTOPIXを持つ）。順位・色・現金の％・グラフは、すべてTOPIXなしの方。逆張り微反発売り＋決算見買い跨がず売りの「あり」は1%単位の年ごとの数字から計算したので少しずれる。「—」は計算していない所。</p>';
   h=h.replaceAll('<!--ari-->',ariNote);
   const bestNote=`<p class="small"><b>※ 急落買い系の補足</b>：急落を待つ間は現金なので、平均現金保有率が高くなる。一番良かった3年間（後から見て選んだ期間）は次のとおり。<br>`+CRASH.map(k=>{const b=bestSpan(D,k,3),d=s=>s.slice(0,7).replace('-','/');return `・${nm(k)}：<b>${d(b.a)}〜${d(b.b)}</b> ${PP(k,b.r,spanRet(D,TX[k]&&TX[k].wnav,b))}（TOPIX ${P(b.t)}・現金${Q(b.cash)}）`}).join('<br>')+'<br>1年・2年・5年で区切った場合は、青い●の先のページにある。</p>';
   h=h.replace('<!--best-->',bestNote);
   h+=`${bestNote}</section>`;
-  h+=`<section><h2>6. 各案の中身</h2><p class="small">C-2・C-1は、TOPIXを持つ代わりに現金で待つ。C-2の「全部売る」は現金に戻す。「TOPIXあり」は、その現金の分で毎日TOPIXを持つ形（株を買う日はTOPIXを減らして買う）。</p><div class="scroll"><table class="t fit"><tr><th class="l">案</th><th class="l">ルール</th><th>平均現金保有率</th><th>ほぼ現金の日</th></tr>${GR.map(([g,ks])=>`<tr class="grp"><td colspan="4">${g}</td></tr>`+ks.map(k=>`<tr><td class="l"><b>${SHORT[k]||''}</b><br>${D.names[k]}</td><td class="l">${D.notes[k]}</td><td>${Q(cashAll(k))}</td><td>${Q(D.cash[k])}</td></tr>`).join('')).join('')}</table></div><p class="small">「ほぼ現金の日」は株が10%未満だった日の割合。組み合わせの案は今のところ C-2＋決算見買い跨がず売り の1つだけ。</p></section>`;
+  h+=`<section><h2>6. 各案の中身</h2><p class="small">逆張り微反発売り・逆張り+30%売りは、TOPIXを持つ代わりに現金で待つ。逆張り微反発売りの「全部売る」は現金に戻す。「TOPIXあり」は、その現金の分で毎日TOPIXを持つ形（株を買う日はTOPIXを減らして買う）。</p><div class="scroll"><table class="t fit"><tr><th class="l">案</th><th class="l">ルール</th><th>平均現金保有率</th><th>ほぼ現金の日</th></tr>${GR.map(([g,ks])=>`<tr class="grp"><td colspan="4">${g}</td></tr>`+ks.map(k=>`<tr><td class="l"><b>${SHORT[k]||''}</b><br>${D.names[k]}</td><td class="l">${D.notes[k]}</td><td>${Q(cashAll(k))}</td><td>${Q(D.cash[k])}</td></tr>`).join('')).join('')}</table></div><p class="small">「ほぼ現金の日」は株が10%未満だった日の割合。組み合わせの案は今のところ 逆張り微反発売り＋決算見買い跨がず売り の1つだけ。</p></section>`;
   document.getElementById('app').innerHTML=h;
   // 番号ごとのタブで切り替える。リロードしても最後に見ていたタブのまま（本人の指示 2026-12-25）
   {const app0=document.getElementById('app'),secs=[...app0.querySelectorAll(':scope > section')],lk=app0.querySelector(':scope > p a[href*="ixyearly"]');
