@@ -233,6 +233,9 @@ th.dv,td.dv{border-left:2px solid var(--line)}
 const P=(x,d=0)=>x==null?'—':(x>=0?'+':'')+(x*100).toFixed(d)+'%';
 const COL=['#ffffff','#ff3b30','#ffd166','#f4a261','#5fd3b4','#4da3ff','#2a7de1','#a78bfa','#7c6ad6','#c9a27a','#e07be0','#8bd17c'];
 Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:'no-store'}).then(r=>r.json()))).then(([D,TX])=>{
+  // 決算見買いの4種類は「〜300億※」の1行にまとめた（本人の指示 2026-12-25）。残りの3つは詳しいページの中に載せる
+  {const HIDE=['E100_300','E300L','E1000'],st=o=>{if(o&&typeof o==='object'&&!Array.isArray(o)){HIDE.forEach(k=>delete o[k]);Object.values(o).forEach(st)}else if(Array.isArray(o))o.forEach(st)};st(D)}
+  D.notes.E300+='。<br>※決算見買いの4種類（〜300億・100〜300億・〜300億 商い多め・1000億〜）のうち一番成績が良いもの。売買代金がとても小さい株の分で良く見えている所があり、上場廃止の株も入っていない。4種類の比較と補足は、名前の横の点から開く詳しいページに載せた';
   // 急落買い系は「TOPIXなし（現金のまま）／TOPIXあり（現金の分でTOPIXを持つ）」を斜線で併記。順位・グラフはTOPIXなし（本人の指示 2026-12-24）
   const PP=(k,r,t)=>TX[k]&&r!=null?`<span class="yy">${P(r)}／</span><wbr><span class="yy ari">${P(t)}</span>`:P(r), ARI=k=>TX[k]?'<span class="c">TOPIX<wbr>なし／あり</span>':'';
   const K=Object.keys(D.names), C={}; K.forEach((k,i)=>C[k]=COL[i%COL.length]);
@@ -250,7 +253,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   const why=(k,y)=>k.startsWith('NC')?NC_WHY+(+y===2016?'2016年は半年分しかないので、1年の成績としては出していない。':''):ER_WHY+(k==='C2E'?'急落買いの部分だけならもっと前から計算できるが、組み合わせとしては出せない。':'');
   const na=(k,y)=>`<span class="small na" tabindex="0" data-na="${k}" data-y="${y}">なし</span>`;
   const GR=[['1つだけの案',ONE],['2つ以上の組み合わせ',COMBO],['比較（順位なし）',BASE]];
-  const SHORT={TOPIX:'TOPIX',N225:'日経平均',C2:'逆張り微反発売り',C1:'逆張り+30%売り',A1:'A-1 高値買い増し',E300:'決算見買い跨がず売り 〜300億',E100_300:'決算見買い跨がず売り 100〜300億',E300L:'決算見買い跨がず売り 〜300億 商い多め',E1000:'決算見買い跨がず売り 1000億〜',C2E:'逆張り微反発売り＋決算見買い跨がず売り',NC08:'ネット現金 0.8倍'};
+  const SHORT={TOPIX:'TOPIX',N225:'日経平均',C2:'逆張り微反発売り',C1:'逆張り+30%売り',A1:'A-1 高値買い増し',E300:'決算見買い跨がず売り 〜300億※',E100_300:'決算見買い跨がず売り 100〜300億',E300L:'決算見買い跨がず売り 〜300億 商い多め',E1000:'決算見買い跨がず売り 1000億〜',C2E:'逆張り微反発売り＋決算見買い跨がず売り',NC08:'ネット現金 0.8倍'};
   // TOPIX・日経平均の名前は株探のチャートページへのリンク（本人の指示 2026-12-25）
   const KBC={TOPIX:'0010',N225:'0000'},kbl=(k,t)=>`<a class="kbl" href="https://kabutan.jp/stock/chart?code=${KBC[k]}" target="_blank" rel="noopener" title="株探のチャートを開く">${t}</a>`;
   const nm=k=>KBC[k]?kbl(k,SHORT[k]):`<span class="nm" tabindex="0" data-k="${k}">${(SHORT[k]||D.names[k]).replace(/[AC]-\d/,m=>`<span style="white-space:nowrap">${m}</span>`)}</span>`+(BASE.includes(k)?'':`<a class="pdot" href="kensho_plan.html?k=${k}" title="詳しいページへ" aria-label="${SHORT[k]||D.names[k]}の詳しいページへ"></a>`);
