@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "events": [
   {
    "date": "2021-01-28",
@@ -1539,6 +1539,15 @@
    "note": null,
    "source": "jp_empsit",
    "url": "https://www.stat.go.jp/data/roudou/pdf/kohyo26.pdf"
+  },
+  {
+   "date": "2027-02-02",
+   "time": "上場日",
+   "name": "IPO （株）ダイオーズ",
+   "country": "JP",
+   "note": "720A・上場承認 2026/12/25",
+   "source": "ipo",
+   "url": "https://www.jpx.co.jp/listing/stocks/new/index.html"
   },
   {
    "date": "2027-02-03",
