@@ -72,6 +72,18 @@ def idx():
                 t4=table(["", "年数", "前日終値→始値", "始値→終値", "終値→翌日始値", "翌日始値→終値"], [[e["name"], f'{e["n"]}年', *[f"{s(a)}<wbr>（{b}/{e['n']}）" for a, b in zip(e["m"], e["up"])]] for e in J["etf"]]))
 
 
+def after():
+    """5-2：最速日の後5営業日（after5.py の出力）"""
+    J = json.loads((HERE / "data" / "after5.json").read_text(encoding="utf8")); Ys = [str(y) for y in range(2025, 2015, -1)]; D = [f"d{k}" for k in range(6)]; g = {}
+    hd = ["最速日", "1日後", "2日後", "3日後", "4日後", "5日後", "1〜5日後の合計", "2018年を除く合計", "合計がプラスの年"]; c = lambda v: f'<span class="{"pos" if v > 0 else "neg"}">{s(v)}</span>'
+    def row(n, y_):
+        v = [y_[y] for y in Ys if y in y_]; m = lambda k, w=v: sum(x[k] for x in w) / len(w); e = [y_[y] for y in Ys if y in y_ and y != "2018"]
+        g[n] = dict(cum=m("cum"), ex=m("cum", e), up=sum(x["cum"] > 0 for x in v), n=len(v)); return [*[c(m(k)) for k in D], c(m("cum")), c(m("cum", e)), f'{g[n]["up"]}/{len(v)}年']
+    yr = lambda y_: [c(y_[y]["cum"]) if y in y_ else "—" for y in Ys]; ix = [(r["name"].replace("→", "→<wbr>") + ("*" if r["dead"] else ""), r) for r in J["idx"]]
+    a = table(["銘柄", *hd, "普段の5日間"], [[n, *row(n, v), s(J["usual"][n]["mean"])] for n, v in J["g"].items()]); b = table(["銘柄", *Ys], [[n, *yr(v)] for n, v in J["g"].items()])
+    return dict(a=a, b=b, i=table(["指数", *hd], [[n, *row(r["k"], r["y"])] for n, r in ix]), j=table(["指数", *Ys], [[n, *yr(r["y"])] for n, r in ix]), g=g, G=J["g"], U=J["usual"])
+
+
 def ipo():
     """4-3：直近1年のIPO（ipo.py の出力）"""
     J = json.loads((HERE / "data" / "ipo.json").read_text(encoding="utf8")); T = pd.DataFrame(J["T"]); rows = []
@@ -142,7 +154,7 @@ h4{font-size:14px;margin:18px 0 4px}
 @media(max-width:620px){.dense th,.dense td{padding:6px 1.5px;font-size:9.6px;letter-spacing:-.02em}.dense th{white-space:normal;line-height:1.35}.dense td:first-child{white-space:normal;line-height:1.3;padding-left:4px}.dense td:last-child,.dense th:last-child{padding-right:4px}svg text{font-size:21px}th,td{padding:6px 4px;font-size:11.5px}th{font-size:10.5px}.wrap{padding:12px 12px 40px}h1{font-size:23px}h2{font-size:18px}.txt td,.txt th{padding:7px 8px}.names th:first-child,.names td:first-child{width:112px;min-width:112px;max-width:112px}.names th{min-width:50px}.names th,.names td{padding:6px 6px}}
 """
 
-LIST = cands(); n = len(LIST["300億円未満"]); Mi = mid(); Ip = ipo(); Ix = idx(); gx = lambda k: f"{Ix['g'][k][1]}年中{Ix['g'][k][0]}年"; ga = lambda k: s(Ix["g"][k][2])
+LIST = cands(); n = len(LIST["300億円未満"]); Mi = mid(); Ip = ipo(); Ix = idx(); Af = after(); ag = lambda n: Af["g"][n]; a25 = lambda n, k: s(Af["G"][n]["2025"][k]); gx = lambda k: f"{Ix['g'][k][1]}年中{Ix['g'][k][0]}年"; ga = lambda k: s(Ix["g"][k][2])
 txt = lambda t: t.replace('class="scroll"', 'class="scroll txt"')
 page = f"""<!doctype html>
 <html lang="ja" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>年末の売買</title>
@@ -157,6 +169,7 @@ page = f"""<!doctype html>
 <li>小型・低流動・個人人気の株は、2023〜2025年の3回とも全銘柄平均をさらに上回った（平均+0.92ポイント）。</li>
 <li><b>時価総額500〜1000億円の人気株も3回とも上回ったが、差は小さい</b>（平均{Mi["ex"]}ポイント）。普段の日にもよくある幅で、年末特有とは言えない（4-2）。</li>
 <li><b>直近1年のIPOは10年中{Ip["ac"]}年で上回った（2023〜25年は平均{Ip["a"]}ポイント）。ただし、流動性の高いIPOに絞ると{Ip["h"]}ポイントで効果が消える</b>（4-3）。</li>
+<li><b>最速日のあと5営業日も、小型・低流動は10年中{ag("小型・低流動")["up"]}年でプラス</b>。ただし2021年のように大きく負ける年がある（5-2）。</li>
 <li>理由は<b>NISAの買いより、損出し売りが前日で終わること</b>の方がデータに合う。NISAの上乗せを示す証拠はない。</li>
 <li>5営業日前から買っても、前日の引けで買うより有利とは言えない。</li>
 <li>2025年は先回りの買いと翌日の下げが初めて両方出た。1回だけなので、傾向とはまだ言えない。</li>
@@ -258,6 +271,23 @@ page = f"""<!doctype html>
 <ul>
 <li>手数料がゼロでも、買値と売値の差（スプレッド）がかかる。該当株では<b>往復で約0.84%</b>（日足からの推定）。ザラ場の成行で売買すると、年末特有の上昇が+0.5%程度だった場合は残らない。</li>
 <li><b>引けの板寄せで売買すれば、スプレッドはかからない。</b>残るのは自分の注文で値段が動く分で、薄い株ほど大きい。実際の額は測っていない。</li></ul>
+
+<h2>5-2. 最速日のあと5営業日</h2>
+<p>最速日の引けから5営業日後の引けまで（年明けの1週目まで）の騰落率%。全銘柄平均との差ではなく、実際の値動き。2016〜25年の10回の平均。</p>
+<div class="dense">{Af["a"]}</div>
+<p class="sm">「普段の5日間」は、2019年7月以降のほかの日に同じ条件で5営業日持った場合の平均。人気株は、信用買い残のデータがない2022年以前は回転率と値動きだけで選んだ。大発会は、2019年以降は2日後、2018年以前は3日後にあたる。</p>
+<ul>
+<li><b>小型株は最速日のあとも上がる年が多い。</b>小型・低流動は10年中{ag("小型・低流動")["up"]}年、直近1年のIPOも{ag("直近1年のIPO")["up"]}年でプラス。</li>
+<li><b>ただし平均は2018年に大きく引っ張られている。</b>12月25日の急落からの反発の年で、除くと小型・低流動は{s(ag("小型・低流動")["cum"])}%から{s(ag("小型・低流動")["ex"])}%に縮む。グロース250は{s(ag("G250")["cum"])}%から{s(ag("G250")["ex"])}%になり、ほぼ消える。</li>
+<li><b>負ける年は大きい。</b>2021年は小型・低流動の人気株が{s(Af["G"]["小型・低流動の人気株"]["2021"]["cum"])}%、直近1年のIPOが{s(Af["G"]["直近1年のIPO"]["2021"]["cum"])}%。</li>
+<li><b>先回りした人の売り</b>：2025年の直近1年のIPOは1日後に{a25("直近1年のIPO", "d1")}%、100〜300億円の人気株は{a25("100〜300億円の人気株", "d1")}%。それでも5日後までの合計は{a25("直近1年のIPO", "cum")}%と{a25("100〜300億円の人気株", "cum")}%だった。</li>
+<li>日経平均は10年中{ag("N225")["up"]}年、TOPIXは{ag("TOPIX")["up"]}年でプラス。年明けの相場全体の動き次第で、はっきりした傾向とは言えない。</li></ul>
+<h3>年ごと（最速日の引け→5営業日後の引け、%）</h3>
+<div class="dense">{Af["b"]}</div>
+<h3>指数ごと</h3>
+<div class="dense">{Af["i"]}</div>
+<details><summary>指数ごとの年別の合計を見る</summary><div class="dense">{Af["j"]}</div></details>
+<p class="sm">*は2022年4月に終わった指数。データの出どころは2番と同じ。</p>
 
 <h2>6. 同じことを考える人がいたら</h2>
 <p>同じ仕込みと同じ売り方をする人が増えると、上昇は前倒しになり、当日や翌日に下がりやすくなる。</p>
