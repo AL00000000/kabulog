@@ -26,7 +26,7 @@
         else[...new Set(rows.map(r=>r.grp))].forEach(g=>{t+=`<tr class="grp"><td colspan="${ys.length+(last?2:1)}">${g}</td></tr>`;rows.filter(r=>r.grp===g).forEach(r=>t+=line(r,ys,last))});
         return t+'</table>'}).join('')+
       `<p class="small">金色＝その年の1〜3位（1年通しの成績がある指数の中で）。<b>*</b>＝1年通しではない（プライム・スタンダード・グロースは2022年4月1日に始まり、東証二部・ジャスダックは同じ日に終わった）。※${now}年は${X.updated.slice(0,4)}年${md}まで。「—」はその指数がまだ無い、または終わった年。途中から始まる指数の「通算」は期間が違うので、そのまま比べられない。年の見出しを押すと並べ替え、「指数」を押すと元の並びに戻る。<br>
-      <b>配当は入っていない</b>。上の表の日経平均・TOPIXとは少し違う年がある（上の表は2012年だけ1月4日の終値から数え、TOPIXは連動ETF・1306の株価を使い、2026年は12月22日まで）。旧東証一部だけの指数はTOPIXで見る（2022年3月まではTOPIX＝東証一部の全銘柄）。業種別の指数、大阪のヘラクレス指数は入れていない。出典：株探の指数の年足、JPXの月報と指数値。</p>`;
+      <b>配当は入っていない</b>。「バックテスト・結果論ベース」の表の日経平均・TOPIXとは少し違う年がある（あちらは2012年だけ1月4日の終値から数え、TOPIXは連動ETF・1306の株価を使い、2026年は12月22日まで）。旧東証一部だけの指数はTOPIXで見る（2022年3月まではTOPIX＝東証一部の全銘柄）。業種別の指数、大阪のヘラクレス指数は入れていない。出典：株探の指数の年足、JPXの月報と指数値。</p>`;
     el.querySelectorAll('button[data-p]').forEach(q=>q.onclick=()=>{per=+q.dataset.p;sort=null;draw()});
     el.querySelectorAll('th[data-s]').forEach(q=>q.onclick=()=>{const k=q.dataset.s||null;if(k&&sort===k)dir=-dir;else{sort=k;dir=-1}draw()});
   }
