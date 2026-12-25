@@ -2,6 +2,8 @@
 (()=>{
   const PER=[['2012〜2026年',2012,2026],['2000〜2011年',2000,2011],['1986〜1999年',1986,1999]];
   const P=x=>x==null?'':(x>=0?'+':'')+Math.round(x*100)+'%', E=s=>s.replace(/"/g,'&quot;');
+  // 株探のチャートページへのリンク（本人の指示 2026-12-25）。コードは kensho_kekka/indices_export.py の KB と同じ。JPXの月報から取った指数（プライム・スタンダード・グロース・プライム150・インフラ）は株探にページがないので付けない
+  const KBC={N225:'0000',TOPIX:'0010',NK400:'0040',LARGE:'0018',MID:'0019',SMALL:'0020',G250:'0012',T2:'0011',JQAVG:'0100',JQ:'0102',JQS:'0106',JQG:'0107',JQ20:'0108',JSTOCK:'0101',REIT:'0105'};
   let X=null,per=0,sort=null,dir=-1;
   const band=()=>innerWidth<620?0:innerWidth<960?1:2;
   function draw(){
@@ -16,7 +18,7 @@
     const rk={};Y.forEach(y=>rows.filter(r=>val(r,y)!=null).sort((p,q)=>q.ret[y]-p.ret[y]).forEach((r,i)=>rk[y+r.k]=i+1));
     const n=innerWidth<620?5:innerWidth<960?8:99,parts=[];for(let i=0;i<Y.length;i+=n)parts.push(Y.slice(i,i+n));
     const ar=k=>sort===k?(dir<0?' ▾':' ▴'):'';
-    const line=(r,ys,last)=>{const t=tot(r);return`<tr><td class="l"><span class="nm ix" tabindex="0" data-tip="${E(`<b>${r.full}</b><br>${r.desc}`)}">${r.name}</span></td>`+ys.map(y=>{const v=r.ret[y],k=rk[y+r.k];
+    const line=(r,ys,last)=>{const t=tot(r);return`<tr><td class="l">${KBC[r.k]?`<a class="nm ix kbl" href="https://kabutan.jp/stock/chart?code=${KBC[r.k]}" target="_blank" rel="noopener" data-tip="${E(`<b>${r.full}</b><br>${r.desc}<br><span class=small>押すと株探のチャートが開く</span>`)}">${r.name}</a>`:`<span class="nm ix" tabindex="0" data-tip="${E(`<b>${r.full}</b><br>${r.desc}`)}">${r.name}</span>`}</td>`+ys.map(y=>{const v=r.ret[y],k=rk[y+r.k];
       if(v==null)return`<td class="${y===now?'part':''}"><span class="small">—</span></td>`;
       return`<td class="${k<=3?'g'+k:''} ${y===now?'part':''}" title="${r.part[y]?r.part[y]+'だけの成績（順位に入れない）':k+'位（'+Object.keys(rk).filter(q=>q.startsWith(y)).length+'指数中）'}"><span class="v" style="${v<0?'color:var(--neg)':''}">${P(v)}${r.part[y]?'*':''}</span></td>`}).join('')+
       (last?`<td class="dv"><span class="v"><b>${P(t.r)}</b></span>${t.f>a||t.l<b?`<span class="c">${t.f>a?t.f+'年〜':''}${t.l<b?'〜'+(r.dead?'2022/4':t.l+'年'):''}</span>`:''}</td>`:'')+'</tr>'};
