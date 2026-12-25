@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全銘柄5分足の記録 | 株ログ</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1420;--panel:#141f30;--line:#2c3c50;--muted:#a4b6ca;--accent:#6bd3ef;--text:#eef4fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 system-ui,sans-serif}main{max-width:860px;margin:auto;padding:24px}h1{font-size:23px;margin:0 0 6px}h2{font-size:17px;margin:28px 0 8px}p{margin:6px 0}a{color:var(--accent)}.muted{color:var(--muted);font-size:13px}
+.notice{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin:14px 0}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}th{background:#1a2a3e;font-weight:600;font-size:13px}tr:last-child>*{border-bottom:0}.kv th{width:9em}.num{font-variant-numeric:tabular-nums}td.num:last-child:not(:nth-child(2)){white-space:nowrap}
+@media(max-width:600px){main{padding:12px}h1{font-size:20px}th,td{padding:7px 8px}.kv th{width:8em}table{font-size:13px}}
+</style>
+<main>
+<h1>全銘柄5分足の記録</h1>
+<p>東証に上場する全銘柄の5分足を、2026年12月25日の分から毎営業日残しています。</p>
+<div class="notice">株価データの本体は<strong>自分のPCの中だけ</strong>に保存しています。このページに載せているのは、記録の状況だけです。</div>
+
+<h2>今の状況</h2>
+<table class="kv"><tbody id="status"><tr><td>読み込み中…</td></tr></tbody></table>
+<p class="muted" id="updated"></p>
+
+<h2>残しているもの</h2>
+<table class="kv"><tbody>
+<tr><th>対象</th><td>株式・ETF・ETN・REIT・PRO Market。地方の取引所だけに上場する銘柄は含みません</td></tr>
+<tr><th>中身</th><td>5分ごとの始値・高値・安値・終値・出来高</td></tr>
+<tr><th>理由</th><td>元のデータは5営業日で見られなくなるため</td></tr>
+<tr><th>取り方</th><td>全銘柄を4営業日で一巡します。1日分が全銘柄そろうのは、通常3営業日後です</td></tr>
+<tr><th>注意</th><td>株価は記録した時点の値です。後日の株式分割は反映していません</td></tr>
+</tbody></table>
+
+<h2>ほかの分足の記録</h2>
+<table><thead><tr><th>記録</th><th>対象</th><th>開始</th></tr></thead><tbody>
+<tr><td><a href="/kabutan-minute-chart/" target="_blank" rel="noopener">1分足チャート</a></td><td>指数3本と個別株3銘柄</td><td class="num">2026-07-07</td></tr>
+<tr><td><a href="/jpx-5min-archive/" target="_blank" rel="noopener">TOPIX入替の5分足</a></td><td>TOPIXに入っていない約210銘柄</td><td class="num">2026-08-20</td></tr>
+<tr><td><a href="/fx-commodity-5min/" target="_blank" rel="noopener">為替・商品の5分足</a></td><td>26銘柄</td><td class="num">2026-08-04</td></tr>
+</tbody></table>
+<p class="muted">こちらの3つは、リンク先でチャートも見られます。</p>
+</main>
+<script>
+(async () => {
+  const box = document.getElementById("status");
+  const row = (h, t) => { const tr = document.createElement("tr"), th = document.createElement("th"), td = document.createElement("td"); th.textContent = h; td.textContent = t; td.className = "num"; tr.append(th, td); return tr; };
+  try {
+    const r = await fetch("./data_minrec/status.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json(), n = v => v.toLocaleString("ja-JP");
+    const rows = [row("銘柄数", n(s.listed) + "銘柄")];
+    rows.push(row("保存した日数", s.days ? `${n(s.days)}営業日分（${s.first}〜${s.last}）` : "まだありません（最初の1日分を取得中）"));
+    if (s.days) rows.push(row("欠けのある日", s.days_missing ? `${n(s.days_missing)}日（一部の銘柄が取れなかった日）` : "なし"));
+    if (s.days) rows.push(row("容量", n(s.mb) + "MB"));
+    if (s.pending.length) rows.push(row("取得中の日", s.pending.map(([d, c]) => `${d}：${n(c)}銘柄（${Math.floor(c / s.listed * 100)}%）`).join("\n")));
+    rows.at(-1).lastChild.style.whiteSpace = "pre-line";
+    box.replaceChildren(...rows);
+    document.getElementById("updated").textContent = `${s.updated} の取引分まで反映。平日の夜に自動で更新します。`;
+  } catch (e) { box.replaceChildren(row("状況", "読み込めませんでした。開き直してください")); }
+})();
+</script>
+</html>
