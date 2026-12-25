@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """決算短信・決算説明資料を全社分・全ページ読み込む（本人の依頼 2026-12-24）。ここは機械処理でLLMは使わない。
 
-  AI活用       … 記述がある会社をすべて拾ってタブに載せる（一言は Claude の定時タスクが付ける）
+  AI活用       … 時価総額100億円超で、AIの成果が資料の数字で分かる会社だけを載せる（本人と決めた条件 2026-12-25）。
+                 会社全体の増収増益は条件にしない（一部門だけの改善も見落とさないため）。成果かどうかの判定は Claude（judge.py）
+                 そのうち反応日に3%以上下げた会社は、ページの一番上の別枠に出す
   セキュリティ … 反応日に10%以上急落し、かつ一過性の大きなセキュリティ出費があった会社だけを伝える。
                  そうでない会社は一切出さない（本人の指示 2026-12-24）。出費の判定は Claude（judge.py）
 
@@ -35,6 +37,8 @@ STATE = HERE / "events.json"        # 会社ごとの記録
 OUT = ROOT / "docs" / "data_kessanread"
 JST = kj.JST
 DROP = -10.0
+AI_DROP = -3.0      # AIの成果がある会社のうち、別枠に出す下げ幅
+MIN_CAP = 100       # 億円。これ以下はAIの紹介に載せない（本人の指示 2026-12-25）
 LOOKBACK = 5
 KEEP_TEXT_DAYS = 45
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -44,11 +48,14 @@ FUND = re.compile(r"\d+月\d+日[~〜～-]\d+年\d+月\d+日|ETF|ETN|上場投�
 NOT_DOC = re.compile(r"訂正|開催|数値データ|公開のお知らせ|掲載のお知らせ|延期|日程|レビュー")
 IS_DOC = re.compile(r"決算.*(説明|補足|プレゼン|参考資料|ハイライト|概要|質疑|Q&A|FAQ)|(説明|補足).*決算", re.I)
 
-AI = re.compile(r"(?!AI導入補助金)(?<![A-Za-z])AI(?![A-Za-z])[^。]{0,14}?(?:利?活用|導入|内製|実装)|(?:活用|導入)[^。]{0,8}(?<![A-Za-z])AI(?![A-Za-z])")
+# AIの語。AI向け半導体・データセンターなどの需要の話は、AIを使った成果ではないので外す
+AI = re.compile(r"(?!AI導入補助金)(?<![A-Za-z])(?:AI|AX)(?![A-Za-z])(?!・?(?:半導体|データセンター|サーバー|(?:関連)?(?:需要|投資)))|ChatGPT|Copilot|Claude|LLM")
 SEC = re.compile(r"セキュリティ|不正アクセス|不正侵入|ランサムウェア|サイバー|システム障害|情報漏[洩え]い?")
 COST = re.compile(r"費用|コスト|先行投資|投資(?:負担|増)|減益|一時的|一過性|特別損失|販管費|償却|利益を圧迫|引当")
-# AIで何がどれだけ変わったかが書いてある文（紹介するときに先に出す）
-EFFECT = re.compile(r"\d[\d,.]*(?:%|割|時間|人月|人分|名分|億円|百万円|万円|倍|件|社)[^。]{0,30}(?:削減|短縮|減少|向上|改善|増|効率|導入|獲得|受注)|(?:削減|短縮|向上|改善|増加|効率化)[^。]{0,20}\d[\d,.]*(?:%|割|時間|人月|億円|百万円|万円|倍)")
+# 成果らしい語の近くに数字がある（AIの語の前後でこれに当たる文だけを拾う）
+_N = r"\d[\d,.]*(?:%|割|時間|分|日|人月|人|名|億円|百万円|万円|千円|倍|件|社|pt)"
+_W = r"(?:削減|短縮|減少|向上|改善|増加|増収|伸長|成長|効率|創出|自動化|内製化|低減|上昇|拡大|売上|受注|導入)"
+EFFECT = re.compile(f"{_N}[^。]{{0,40}}{_W}|{_W}[^。]{{0,40}}{_N}")
 
 
 def norm(s):
@@ -92,6 +99,19 @@ def passages(pages, rx, limit, first):
     return out[:limit], len(out)
 
 
+def ai_passages(pages, limit=8):
+    """AIの語の前後に成果の数字がある文 [ページ, 文] と、その数"""
+    out = []
+    for n, p in enumerate(pages, 1):
+        flat, last = re.sub(r"\s+", "", norm(p)), -999
+        for m in AI.finditer(flat):
+            s = flat[max(0, m.start() - 70):m.end() + 90]
+            if m.start() - last >= 130 and EFFECT.search(s):
+                out.append([n, s])
+                last = m.start()
+    return out[:limit], len(out)
+
+
 def read_doc(d):
     """PDFを落として全ページを読む。失敗は err に残し、次の実行でやり直す"""
     txt = LOCAL / d["date"] / f"{d['code']}_{d['id']}.txt"
@@ -110,7 +130,7 @@ def read_doc(d):
             pages.pop()
         chars = len(re.sub(r"\s", "", body))
         d.update(pages=len(pages), chars=chars, file=str(txt.relative_to(LOCAL)).replace("\\", "/"))
-        d["ai"], d["ai_n"] = passages(pages, AI, 3, EFFECT)
+        d["ai"], d["ai_n"] = ai_passages(pages)
         d["sec"], d["sec_n"] = passages(pages, SEC, 8, COST)
         d.pop("err", None)
         if chars < 40 * max(1, len(pages)):
@@ -161,6 +181,11 @@ def sec_todo(ev):
     return is_drop(ev) and any(d.get("sec_n") or d.get("err") for d in ev["docs"])
 
 
+def ai_drop(ev):
+    """AIの成果がある会社で、反応日に3%以上下げた"""
+    return bool(ev.get("ai_star") and ev.get("px") and ev["px"]["chg"] <= AI_DROP)
+
+
 def ai_n(ev):
     return sum(d.get("ai_n", 0) for d in ev["docs"])
 
@@ -187,8 +212,8 @@ def market():
 
 
 def publish(evs, now, mkt=None):
-    """docs/data_kessanread/ を書く。日ごとの一覧と、急落・判定の一覧"""
-    (OUT / "days").mkdir(parents=True, exist_ok=True)
+    """docs/data_kessanread/ を書く。判定した会社の一覧と、日ごとの読んだ量"""
+    OUT.mkdir(parents=True, exist_ok=True)
     if mkt:
         codes = {ev["code"] for ev in evs.values()}
         mkt["m"] = {c: v for c, v in sorted(mkt["m"].items()) if c in codes}
@@ -201,19 +226,8 @@ def publish(evs, now, mkt=None):
     by = {d: xs for d, xs in by.items() if d >= limit}
     for d, xs in sorted(by.items(), reverse=True):
         docs = [x for ev in xs for x in ev["docs"]]
-        bad = [dict(code=ev["code"], name=ev["name"], title=x["title"], url=x["url"], err=x["err"])
-               for ev in xs for x in ev["docs"] if x.get("err")]
-        rows = []
-        for ev in sorted(xs, key=lambda e: e["code"]):
-            hit = [dict(p=q[0], t=q[1], c=q[2], u=x["url"], d=x["kind"]) for x in ev["docs"] for q in x.get("ai", [])]
-            hit.sort(key=lambda h: not h["c"])
-            if hit:
-                rows.append(dict(code=ev["code"], name=ev["name"], react=ev["react"], chg=(ev.get("px") or {}).get("chg"),
-                                 n=ai_n(ev), say=ev.get("ai_say"), star=bool(ev.get("ai_star")), hits=hit[:4]))
-        days.append(dict(date=d, companies=len(xs), docs=len(docs), pages=sum(x.get("pages", 0) for x in docs), bad=len(bad),
-                         ai=len(rows), star=sum(1 for r in rows if r["star"])))
-        (OUT / "days" / f"{d}.json").write_text(json.dumps(dict(date=d, rows=rows, bad=bad), ensure_ascii=False,
-                                                          separators=(",", ":")), encoding="utf-8")
+        days.append(dict(date=d, companies=len(xs), docs=len(docs), pages=sum(x.get("pages", 0) for x in docs),
+                         bad=sum(1 for x in docs if x.get("err")), star=sum(1 for ev in xs if ev.get("ai_star"))))
     sec = [dict(key=k, code=ev["code"], name=ev["name"], date=ev["date"], time=ev["time"], react=ev["react"], px=ev["px"],
                 after=ev.get("after", {}), judge=ev["judge"], docs=[dict(title=x["title"], url=x["url"]) for x in ev["docs"]])
            for k, ev in evs.items() if is_drop(ev) and (ev.get("judge") or {}).get("verdict") == "該当"]
@@ -221,12 +235,13 @@ def publish(evs, now, mkt=None):
     f = OUT / "data.json"
     old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     days += [d for d in old.get("days", []) if d["date"] not in by]     # 記録を整理した古い日の件数は残す
-    # new_at はセキュリティの該当か、AI活用の注目が増えたときだけ進む（タブのNEW）
-    keys = sorted([e["key"] for e in sec] + ["ai:" + k for k, ev in evs.items() if ev.get("ai_star")])
+    # new_at はセキュリティの該当か、AIの成果の会社・下げた会社が増えたときだけ進む（タブのNEW）
+    keys = sorted([e["key"] for e in sec] + ["ai:" + k for k, ev in evs.items() if ev.get("ai_star")]
+                  + ["drop:" + k for k, ev in evs.items() if ai_drop(ev)])
     new_at = now if set(keys) - set(old.get("keys", [])) else old.get("new_at")
     stars = [dict(code=ev["code"], name=ev["name"], date=ev["date"], react=ev["react"], chg=(ev.get("px") or {}).get("chg"),
-                  say=ev["ai_say"], docs=[dict(title=x["title"], url=x["url"], p=n) for x in ev["docs"]
-                                       for n in (ev.get("ai_src") or {}).get(x["id"], [] if ev.get("ai_src") else [q[0] for q in x.get("ai", [])[:1]])])
+                  say=ev["ai_say"], type=ev["ai_type"], fin=ev["ai_fin"], drop=ai_drop(ev), after=ev.get("after", {}),
+                  docs=[dict(title=x["title"], url=x["url"], p=n) for x in ev["docs"] for n in ev["ai_src"].get(x["id"], [])])
              for ev in evs.values() if ev.get("ai_star")]
     stars.sort(key=lambda e: (e["date"], e["code"]), reverse=True)
     f.write_text(json.dumps(dict(updated=now, new_at=new_at, keys=keys, days=days, sec=sec, stars=stars),
@@ -282,8 +297,8 @@ def main():
             continue
         if not (ai_n(ev) or any(d.get("sec_n") or d.get("err") for d in ev["docs"])):
             continue
-        # 初めての会社と、セキュリティで該当した会社（その後の値動きが20営業日ぶん埋まるまで）
-        if not ev.get("px") or ((ev.get("judge") or {}).get("verdict") == "該当" and "20" not in ev.get("after", {})):
+        # 初めての会社と、セキュリティで該当した会社・AIの成果があるのに下げた会社（その後の値動きが20営業日ぶん埋まるまで）
+        if not ev.get("px") or (((ev.get("judge") or {}).get("verdict") == "該当" or ai_drop(ev)) and "20" not in ev.get("after", {})):
             if ev.get("px_tries", 0) >= 6 and not ev.get("px"):
                 continue
             set_price(ev)
@@ -299,7 +314,7 @@ def main():
             shutil.rmtree(p)
     docs = [d for ev in evs.values() for d in ev["docs"]]
     print(f"累計 {len(evs)}社 {len(docs)}件 {sum(d.get('pages', 0) for d in docs)}ページ / 読めない {sum(1 for d in docs if d.get('err'))}件"
-          f" / AI活用 {sum(1 for e in evs.values() if ai_n(e))}社"
+          f" / AIの成果の候補 {sum(1 for e in evs.values() if ai_n(e))}社"
           f" / セキュリティの判定待ち {sum(1 for e in evs.values() if sec_todo(e) and not e.get('judge'))}社")
     if failed:
         print("開示一覧が取れなかった日:", failed)

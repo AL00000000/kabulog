@@ -21,12 +21,9 @@ h2{font-size:18px;margin:24px 0 6px}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px}
 th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;overflow-wrap:anywhere}
 th{background:var(--soft);font-size:12px}
-.c1{width:62px}.c2{width:150px}.c3{width:66px}.c5{width:64px}.c6{width:84px}.c7{width:76px}.cd.sp{display:none}
+.c1{width:62px}.c2{width:150px}.c3{width:66px}.c5{width:64px}.c6{width:84px}.c7{width:76px}.c8{width:122px}.grp td{background:var(--soft);font-weight:700}.cd.sp{display:none}
 td.n{text-align:right;font-variant-numeric:tabular-nums}.cd{color:var(--mute);font-size:12px;display:block}
 .up{color:var(--up)}.dn{color:var(--down)}a{color:var(--down)}
-.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;font-size:13.5px}
-select,input[type=search]{font:inherit;font-size:14px;padding:4px 8px;min-height:34px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
-details{font-size:12.5px;color:var(--mute)}summary{cursor:pointer}details p{margin:4px 0;color:var(--ink)}
 @media(max-width:640px){.pc{display:none}.cd.sp{display:block}.c1{width:48px}.c2{width:104px}.c3{width:54px}.c5{width:56px}table{font-size:13px}th,td{padding:6px 4px}}
 </style></head><body>
 <header class="top band"><div class="wrap"><h1>決算資料の全読み</h1>
@@ -35,12 +32,13 @@ details{font-size:12.5px;color:var(--mute)}summary{cursor:pointer}details p{marg
 <h2>セキュリティ強化の一過性の出費で急落した会社</h2>
 <p class="how">発表の次の取引（反応日）に10%以上下げ、資料に一過性の大きなセキュリティ出費が書いてある会社だけを載せます。</p>
 <div id="sec"></div>
-<h2>AI活用：効果や成果が数字で書いてある会社</h2>
-<p class="how">一言は Claude が資料を読んで書いた要約です。会社名の下は発表日、騰落は反応日の終値の前日比です。時価総額と売買代金（10日平均）は<span id="mas">最新</span>の値で、「—」は取得できない会社（東京プロマーケットなど）です。</p>
+<h2>AIの成果があるのに、発表後に3%以上下げた会社</h2>
+<p class="how">下の条件に合う会社のうち、反応日の終値が前日比-3%以下だったものです。下げた理由までは調べていません。</p>
+<div id="drops"></div>
+<h2>AIの成果が数字で分かる会社</h2>
+<p class="how">載せる条件は、時価総額が100億円を超え、AIの成果が資料に数字で書いてあることです。会社全体の増収増益は条件にしていません。上の枠の会社はここには重ねて出しません。</p>
 <div id="stars"></div>
-<h2>AI活用：記述がある会社すべて</h2>
-<div class="ctrl"><label>発表日 <select id="day"></select></label><input type="search" id="q" placeholder="会社名・コード・言葉" aria-label="絞り込み"><span id="cnt" class="how" style="margin:0"></span></div>
-<div id="all"></div>
+<p class="how">一言は Claude が資料を読んで書いた要約です。会社名の下は発表日、騰落は反応日の終値の前日比、業績は会社全体の前年同期比です。時価総額と売買代金（10日平均）は<span id="mas">最新</span>の値です。</p>
 <h2>読んだ量</h2>
 <div id="stat"></div>
 </div></main>
@@ -49,7 +47,7 @@ const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"
 const pc=v=>v==null?'<span class="cd">—</span>':`<span class="${v>0?"up":v<0?"dn":""}">${v>0?"+":""}${v.toFixed(1)}%</span>`;
 const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,url=u=>/^https:\/\//.test(u)?E(u):"#";
 const lk=(u,p,t)=>`<a href="${url(u)}${p?"#page="+p:""}" target="_blank" rel="noopener">${E(t)}</a>`;
-let D,cur,M={m:{}};
+let D,M={m:{}};
 // 時価総額と売買代金(10日平均)。スマホでは会社名の下に出す
 const oku=v=>v==null?"—":v>=10000?(v/10000).toFixed(v>=1e5?1:2)+"兆":v>=10?Math.round(v).toLocaleString()+"億":v>=1?v.toFixed(1)+"億":v>0?Math.max(1,Math.round(v*1e4)).toLocaleString()+"万":"0";
 const mk=c=>M.m[c]||[null,null],mc=c=>`<td class="n pc">${oku(mk(c)[0])}</td><td class="n pc">${oku(mk(c)[1])}</td>`,ms=c=>`<span class="cd sp">時価 ${oku(mk(c)[0])}<br>代金 ${oku(mk(c)[1])}</span>`;
@@ -59,25 +57,22 @@ function sec(){
   <dl><dt>時価総額</dt><dd>${oku(mk(e.code)[0])}</dd><dt>売買代金</dt><dd>${oku(mk(e.code)[1])}（10日平均）・反応日 ${oku(e.px.val)}</dd><dt>発表</dt><dd>${E(e.date)} ${E(e.time)}（反応日 ${md(e.react)}）</dd><dt>出費</dt><dd>${E(j.cost)}</dd><dt>利益</dt><dd>${E(j.profit)}</dd><dt>一過性の根拠</dt><dd>${E(j.oneoff)}</dd><dt>解釈（推論）</dt><dd>${E(j.why)}</dd>
   <dt>その後</dt><dd>${[1,5,20].map(n=>`${n}日後 ${pc(a[n])}`).join("　")}（反応日の終値から）</dd><dt>資料</dt><dd>${e.docs.map(d=>lk(d.url,0,d.title)).join("<br>")}</dd></dl></div>`}).join(""):'<div class="none">該当なし</div>';
 }
+// 会社全体の業績。数字なら増減率、文字（黒字転換など）ならそのまま
+const g=v=>typeof v==="number"?pc(v):E(v??"—"),fin=f=>`売上 ${g(f.sales)}<br>営業益 ${g(f.op)}`;
+const row=e=>{const a=e.after||{},s=[1,5,20].filter(n=>a[n]!=null).map(n=>`${n}日後 ${pc(a[n])}`).join("　");return `<tr><td>${E(e.name)}<span class="cd">${E(e.code)}・${md(e.date)}</span>${ms(e.code)}<span class="cd sp">${fin(e.fin)}</span></td>${mc(e.code)}<td class="n">${pc(e.chg)}</td><td class="pc">${fin(e.fin)}</td><td>${E(e.say)}${e.drop&&s?`<span class="cd">その後（反応日の終値から） ${s}</span>`:""}</td><td>${e.docs.map(d=>`<span title="${E(d.title)}">${lk(d.url,d.p,"p"+d.p)}</span>`).join("<br>")}</td></tr>`};
+const tbl=b=>`<table><thead><tr><th class="c2">会社</th>${mh}<th class="c3">騰落</th><th class="c8 pc">会社全体の業績</th><th>AIの成果</th><th class="c5">資料</th></tr></thead><tbody>${b}</tbody></table>`;
 function stars(){
-  $("stars").innerHTML=D.stars.length?`<table><thead><tr><th class="c2">会社</th>${mh}<th class="c3">騰落</th><th>何が書いてあるか</th><th class="c5">資料</th></tr></thead><tbody>${D.stars.map(e=>`<tr><td>${E(e.name)}<span class="cd">${E(e.code)}・${md(e.date)}</span>${ms(e.code)}</td>${mc(e.code)}<td class="n">${pc(e.chg)}</td><td>${E(e.say)}</td><td>${e.docs.map(d=>`<span title="${E(d.title)}">${lk(d.url,d.p,"p"+d.p)}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`:'<div class="none">まだありません</div>';
+  const d=D.stars.filter(e=>e.drop),r=D.stars.filter(e=>!e.drop),none='<div class="none">該当なし</div>';
+  $("drops").innerHTML=d.length?tbl(d.map(row).join("")):none;
+  $("stars").innerHTML=r.length?tbl([["使う","自社で使って改善した"],["売る","AIの製品・サービスが伸びている"]].map(([t,n])=>{const x=r.filter(e=>e.type===t);return x.length?`<tr class="grp"><td colspan="7">${n}（${x.length}社）</td></tr>${x.map(row).join("")}`:""}).join("")):none;
 }
-function all(){
-  const q=$("q").value.normalize("NFKC").toLowerCase().trim(),r=cur.rows.filter(x=>!q||JSON.stringify([x.code,x.name,x.say,x.hits.map(h=>h.t)]).toLowerCase().includes(q));
-  $("cnt").textContent=`${r.length}社`;
-  $("all").innerHTML=r.length?`<table><thead><tr><th class="c2">会社</th>${mh}<th class="c3">騰落</th><th>記述</th></tr></thead><tbody>${r.map(x=>`<tr><td>${E(x.name)}<span class="cd">${E(x.code)}・${x.n}か所</span>${ms(x.code)}</td>${mc(x.code)}<td class="n">${pc(x.chg)}</td><td>${x.say?E(x.say):`…${E(x.hits[0].t)}… ${lk(x.hits[0].u,x.hits[0].p,"p"+x.hits[0].p)}`}${x.say||x.hits.length>1?`<details><summary>資料の文</summary>${x.hits.slice(x.say?0:1).map(h=>`<p>…${E(h.t)}… ${lk(h.u,h.p,h.d+" p"+h.p)}</p>`).join("")}</details>`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="none">この日は該当がありません</div>';
-}
-async function load(d){cur=await (await fetch(`./data_kessanread/days/${d}.json`,{cache:"no-cache"})).json();all();}
 (async()=>{
   try{
     D=await (await fetch("./data_kessanread/data.json",{cache:"no-cache"})).json();
     $("upd").textContent=`最終更新 ${D.updated.slice(0,16).replace("T"," ")}`;
     M=await (await fetch("./data_kessanread/mkt.json",{cache:"no-cache"})).json();$("mas").textContent=M.as_of.slice(0,16).replace("T"," ")+"時点";
     sec();stars();
-    $("day").innerHTML=D.days.map(d=>`<option value="${d.date}">${d.date}（${d.ai}社）</option>`).join("");
-    const first=D.days.find(d=>d.ai)||D.days[0];$("day").value=first.date;await load(first.date);
-    $("day").onchange=e=>load(e.target.value);$("q").oninput=all;
-    $("stat").innerHTML=`<table><thead><tr><th>発表日</th><th>会社</th><th>資料</th><th>ページ</th><th>AI活用</th><th>読めない</th></tr></thead><tbody>${D.days.slice(0,30).map(d=>`<tr><td>${md(d.date)}</td><td>${d.companies}</td><td>${d.docs}</td><td>${d.pages.toLocaleString()}</td><td>${d.ai}</td><td>${d.bad||""}</td></tr>`).join("")}</tbody></table><p class="how">全ページを機械で読んで言葉を拾い、拾った箇所を Claude が確かめます。「読めない」は文字の入っていない画像だけのPDFなどです。対象はTDnetに出た決算短信と決算説明資料で、投資信託と訂正は除きます。</p>`;
+    $("stat").innerHTML=`<table><thead><tr><th>発表日</th><th>会社</th><th>資料</th><th>ページ</th><th>紹介</th><th>読めない</th></tr></thead><tbody>${D.days.slice(0,30).map(d=>`<tr><td>${md(d.date)}</td><td>${d.companies}</td><td>${d.docs}</td><td>${d.pages.toLocaleString()}</td><td>${d.star||""}</td><td>${d.bad||""}</td></tr>`).join("")}</tbody></table><p class="how">全ページを機械で読んで言葉を拾い、拾った箇所を Claude が確かめます。「読めない」は文字の入っていない画像だけのPDFなどです。対象はTDnetに出た決算短信と決算説明資料で、投資信託と訂正は除きます。</p>`;
   }catch(e){$("upd").textContent="データを読めませんでした";console.error(e)}
 })();
 </script></body></html>
