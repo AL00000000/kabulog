@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """バックテスト試行錯誤（A案・B案・C案）のまとめページを作る。
-C-2（2026-12-23追加）は c2_export.py の結果を tab_data.json の rows（c2・c2_t・c2_mdd）・curve.C2・c2w に入れたもの。
+逆張り微反発売り（2026-12-23追加）は c2_export.py の結果を tab_data.json の rows（c2・c2_t・c2_mdd）・curve.C2・c2w に入れたもの。
 tab_data.json は export_tab.py 相当の計算結果（起点ごとの成績と、2010年からの週次の資産推移）。"""
 import json, re
 from pathlib import Path
@@ -46,7 +46,7 @@ ex_s, ex_t = ex['c2'], ex['c2_t']
 def levtable():
     h = '<div class="scroll"><table><thead><tr><th>形</th><th>上限</th><th>16起点の平均（対TOPIX）</th><th>勝ち</th><th>最悪</th><th>最大の下落</th><th>2010年から通し</th><th>委託保証金率の最低</th><th>20%割れ（追証）</th></tr></thead><tbody>'
     for r in D['lev']:
-        hl = ' style="font-weight:700"' if (r['name'], r['cap']) == ('C-2', '150%') else ''
+        hl = ' style="font-weight:700"' if (r['name'], r['cap']) == ('逆張り微反発売り', '150%') else ''
         h += (f'<tr{hl}><td>{r["name"]}</td><td>{r["cap"]}</td><td class="n pos">{r["avg"]:+.1f}pt</td><td class="n">{r["win"]}/16</td>'
               f'<td class="n neg">{r["worst"]:+.0f}pt</td><td class="n">{r["mdd"]}%</td><td class="n">+{r["full"]:,}%</td>'
               f'<td class="n">{r["mmin"]:.0f}%<br><span class="small">{r["mdate"]}・建て{r["mgross"]}%</span></td><td class="n">{r["under20"]}日</td></tr>')
@@ -127,13 +127,13 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <h1>バックテスト試行錯誤</h1>
 <p class="sub">TOPIXと日経平均にはっきり勝つ売買ルールを、A案（上場来高値の買い上がり）・B案（強い業種を持つ）・C案（優良株の逆張り）から試行錯誤した。そのうち<b>2010〜2025年の16起点で平均してTOPIXに勝ったもの</b>をまとめた。売買手数料0・信用の買方金利年2.8%（SBI）で計算。</p>
 <div class="cards">
- <div class="card" style="--c:var(--s1)"><div class="lbl">C-2 急落で個別株へ、戻ったら全部TOPIXへ<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+{s2[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {s2[1]}/16・最悪 {s2[2]:+.0f}pt</div></div>
- <div class="card" style="--c:var(--s3)"><div class="lbl">C-1 急落時だけ優良株の押し目を買う<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+{sc[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {sc[1]}/16・最悪 {sc[2]:+.0f}pt</div></div>
+ <div class="card" style="--c:var(--s1)"><div class="lbl">逆張り微反発売り 急落で個別株へ、戻ったら全部TOPIXへ<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+{s2[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {s2[1]}/16・最悪 {s2[2]:+.0f}pt</div></div>
+ <div class="card" style="--c:var(--s3)"><div class="lbl">逆張り+30%売り 急落時だけ優良株の押し目を買う<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+{sc[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {sc[1]}/16・最悪 {sc[2]:+.0f}pt</div></div>
  <div class="card" style="--c:var(--s2)"><div class="lbl">A-1 上場来高値の大型株を買い増す<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+{sa[0]:.1f}<span style="font-size:16px">pt</span></div><div class="foot">勝ち {sa[1]}/16・最悪 {sa[2]:+.0f}pt</div></div>
- <div class="card" style="--c:var(--brass)"><div class="lbl">2010年1月から通しで持った場合<br>C-2 ／ TOPIX ／ 日経平均</div><div class="big">{(last["C2"]-1)*100:+.0f}<span style="font-size:16px">%</span></div><div class="foot">C-1 {(last["C1"]-1)*100:+.0f}% ・TOPIX {(last["TOPIX"]-1)*100:+.0f}% ・日経 {(last["N225"]-1)*100:+.0f}%</div></div>
+ <div class="card" style="--c:var(--brass)"><div class="lbl">2010年1月から通しで持った場合<br>逆張り微反発売り ／ TOPIX ／ 日経平均</div><div class="big">{(last["C2"]-1)*100:+.0f}<span style="font-size:16px">%</span></div><div class="foot">逆張り+30%売り {(last["C1"]-1)*100:+.0f}% ・TOPIX {(last["TOPIX"]-1)*100:+.0f}% ・日経 {(last["N225"]-1)*100:+.0f}%</div></div>
 </div>
 <div class="plans">
-<div class="plan" style="--c:var(--s1)"><div class="pn">C-2</div><div class="pt">急落したら優良株へ乗り換え、相場が戻ったら全部TOPIXに戻す</div>
+<div class="plan" style="--c:var(--s1)"><div class="pn">逆張り微反発売り</div><div class="pt">急落したら優良株へ乗り換え、相場が戻ったら全部TOPIXに戻す</div>
 <div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。TOPIXが高値から−10%以内に戻った日に全部売ってTOPIXへ。</div>
 <details class="more"><summary>詳しいルール</summary><ul>
 <li><b>買う日</b>：TOPIXが高値から<b>−15%以下</b>の日だけ。</li>
@@ -146,7 +146,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <li><b>売り</b>：TOPIXが高値から<b>−10%以内</b>（高値の90%以上）に戻った日の終値で、個別株を<b>全部</b>売る。−15%〜−10%の間は、持っている株はそのままで、新しくは買わない。銘柄ごとの利確・損切り・期限はない。</li>
 </ul></details>
 {tl_c("C2")}</div>
-<div class="plan" style="--c:var(--s3)"><div class="pn">C-1</div><div class="pt">急落したら優良株の押し目を買い、銘柄ごとに利益が出たら売る</div>
+<div class="plan" style="--c:var(--s3)"><div class="pn">逆張り+30%売り</div><div class="pt">急落したら優良株の押し目を買い、銘柄ごとに利益が出たら売る</div>
 <div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。買値から+30%か、250営業日たったら、その銘柄を売ってTOPIXへ。</div>
 <details class="more"><summary>詳しいルール</summary><ul>
 <li><b>買う日</b>：TOPIXが高値から<b>−15%以下</b>の日だけ。</li>
@@ -180,8 +180,8 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <details class="fold"><summary>※「+○pt」の読み方</summary>
 <div class="rule"><ul>
 <li><strong>pt（ポイント）は、騰落率の％どうしの引き算</strong>。戦略の騰落率（％）から、同じ期間のTOPIXの騰落率（％）を引いた差。</li>
-<li><strong>例（C-2の2012年起点）</strong>：2012年1月の最初の営業日から2年間で、C-2は{ex_s*100:+.0f}%、同じ2年間のTOPIXは{ex_t*100:+.0f}%。差は {ex_s*100:.0f} − {ex_t*100:.0f} = <b>{(ex_s-ex_t)*100:+.0f}pt</b>。100万円で始めたなら、C-2は{(1+ex_s)*100:.0f}万円、TOPIXは{(1+ex_t)*100:.0f}万円になり、差の{(ex_s-ex_t)*100:.0f}万円が{(ex_s-ex_t)*100:.0f}ptにあたる（始めた金額に対する差）。</li>
-<li><strong>「○％多い」とは別物</strong>：上の例で、C-2の最後の資産はTOPIXの{(1+ex_s)/(1+ex_t):.2f}倍、つまり<b>{((1+ex_s)/(1+ex_t)-1)*100:.0f}%多い</b>。{(ex_s-ex_t)*100:.0f}ptとは数字が違う。このページの「pt」はすべて引き算のほう。</li>
+<li><strong>例（逆張り微反発売りの2012年起点）</strong>：2012年1月の最初の営業日から2年間で、逆張り微反発売りは{ex_s*100:+.0f}%、同じ2年間のTOPIXは{ex_t*100:+.0f}%。差は {ex_s*100:.0f} − {ex_t*100:.0f} = <b>{(ex_s-ex_t)*100:+.0f}pt</b>。100万円で始めたなら、逆張り微反発売りは{(1+ex_s)*100:.0f}万円、TOPIXは{(1+ex_t)*100:.0f}万円になり、差の{(ex_s-ex_t)*100:.0f}万円が{(ex_s-ex_t)*100:.0f}ptにあたる（始めた金額に対する差）。</li>
+<li><strong>「○％多い」とは別物</strong>：上の例で、逆張り微反発売りの最後の資産はTOPIXの{(1+ex_s)/(1+ex_t):.2f}倍、つまり<b>{((1+ex_s)/(1+ex_t)-1)*100:.0f}%多い</b>。{(ex_s-ex_t)*100:.0f}ptとは数字が違う。このページの「pt」はすべて引き算のほう。</li>
 <li><strong>年率ではない</strong>：起点ごとの数字は<b>2年間まるごと</b>の騰落率の差。1年あたりではない。</li>
 <li><strong>カードの「16起点の平均（対TOPIX）」</strong>：2010〜2025年の各年の初めから2年ずつ、16回分の「対TOPIX（pt）」を足して16で割ったもの。たとえば「+{s2[0]:.1f}pt」は、<b>2年持つと、TOPIXを持つより平均で始めた金額の{s2[0]:.1f}%ぶん多く増えた</b>という意味。</li>
 <li><strong>「勝ち ○/16」</strong>は対TOPIXがプラスだった起点の数、<strong>「最悪」</strong>は16起点のうち一番負けた起点の対TOPIX（pt）。<strong>「最大の下落」</strong>は、その2年の途中で資産が一番高かった時から一番下がった割合（％）。</li>
@@ -204,21 +204,21 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置までの騰落率を、グラフの右端と下の表に出す。表は騰落率の高い順に並び、順位が変わると行が動いて入れ替わる。縦の目盛りも、2本のバーの間に合わせて変わるグラフのどこを押しても、近い方のバーがそこへ動く（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 <div class="range" id="range"></div>
-<div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:#fff;height:6px"></i><b>TOPIX</b></span><span><i style="background:#ff3b30;height:6px"></i><b>日経平均</b></span></div>
-<p class="small">年末の値：C-2 {last["C2"]:.2f}倍、C-1 {last["C1"]:.2f}倍、A-1 {last["A1"]:.2f}倍、A-1を3割・C-1を7割 {last["B"]:.2f}倍、TOPIX {last["TOPIX"]:.2f}倍、日経平均 {last["N225"]:.2f}倍。</p>
+<div class="keys"><span><i style="background:var(--s1)"></i>逆張り微反発売り</span><span><i style="background:var(--s3)"></i>逆張り+30%売り</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:#fff;height:6px"></i><b>TOPIX</b></span><span><i style="background:#ff3b30;height:6px"></i><b>日経平均</b></span></div>
+<p class="small">年末の値：逆張り微反発売り {last["C2"]:.2f}倍、逆張り+30%売り {last["C1"]:.2f}倍、A-1 {last["A1"]:.2f}倍、A-1を3割・逆張り+30%売りを7割 {last["B"]:.2f}倍、TOPIX {last["TOPIX"]:.2f}倍、日経平均 {last["N225"]:.2f}倍。</p>
 </section>
 
 <section>
-<h2><span class="n">01</span>C-2：急落で個別株へ入れ替え、TOPIXが戻ったら全部TOPIXへ戻す</h2>
+<h2><span class="n">01</span>逆張り微反発売り：急落で個別株へ入れ替え、TOPIXが戻ったら全部TOPIXへ戻す</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「売りについて、買い値から 30% 上がるという条件を外し、250営業日経ったら売るという条件も外したいです」「新しい買いが入ってきたときに、古いものから順に売っていくっていうルールで、一旦試してみてほしい」</blockquote>
 <div class="rule"><ul>
-<li><strong>普段・買い</strong>：C-1（03）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
+<li><strong>普段・買い</strong>：逆張り+30%売り（03）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
 <li><strong>売り</strong>：TOPIXが250日高値から<b>−10%以内に戻った日</b>に、個別株を<b>全部</b>終値で売ってTOPIXに戻す。<span class="badge i">AIが試した</span>戻りの基準は0%・−5%・−10%で、−10%が一番良かった（0%：平均+19.1pt、−5%：+19.3pt）。</li>
 </ul></div>
 {table('c2','c2_t','c2_mdd')}
 <ul class="small">
-<li>C-1との差は16起点の平均で{d21:+.1f}pt。2010年からの通しは{(last["C2"]-1)*100:+.0f}%（C-1 {(last["C1"]-1)*100:+.0f}%、TOPIX {(last["TOPIX"]-1)*100:+.0f}%）。</li>
-<li>個別株を持つのは急落の最中だけで、持っていた日は全体の17%（平均の個別株の割合は22%）。C-1に大きく勝ったのは、下げが長かった起点（2012年+29pt、2019年+23pt、2018年+15pt）。2024年8月・2025年4月のようにすぐ戻った急落では、ほとんど持たないうちに全部売るので、2024年・2025年の起点はC-1に4〜7pt負けた。</li>
+<li>逆張り+30%売りとの差は16起点の平均で{d21:+.1f}pt。2010年からの通しは{(last["C2"]-1)*100:+.0f}%（逆張り+30%売り {(last["C1"]-1)*100:+.0f}%、TOPIX {(last["TOPIX"]-1)*100:+.0f}%）。</li>
+<li>個別株を持つのは急落の最中だけで、持っていた日は全体の17%（平均の個別株の割合は22%）。逆張り+30%売りに大きく勝ったのは、下げが長かった起点（2012年+29pt、2019年+23pt、2018年+15pt）。2024年8月・2025年4月のようにすぐ戻った急落では、ほとんど持たないうちに全部売るので、2024年・2025年の起点は逆張り+30%売りに4〜7pt負けた。</li>
 <li>本人の案「新しい買いが来たら古いものから順に売る」だけにすると、最初の急落で買った株を持ち続けてTOPIXに戻らず、通しは+135〜+355%に落ちた（全期間の88%の日でTOPIXが0%）。ほかに試した売り：銘柄が買った日の250日高値に戻ったら売る（平均+18.9pt、通し+496%）、買ってからTOPIXに20pt負けたら売る（+22.8pt、最悪−21pt、通し+614%）。</li>
 </ul>
 <h3>総資産に対するTOPIXと個別株の割合（毎日）</h3>
@@ -237,17 +237,17 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 {levtable()}
 <ul class="small">
 <li><b>どの形でも、2010〜2026年に委託保証金率が20%を割った日（追証）はなかった。</b>一番低かったのはどれも2016年7月8日（英国のEU離脱の投票の直後）。上限200%なのに建てが256〜279%になっているのは、買った株が下げると資産が減って、持っている株の割合が上がるため。</li>
-<li>その日からさらに全部が一律に下げると、C-2 200%は<b>あと約7%</b>、C-2 150%はあと約22%で追証にかかる（AIの概算）。データは2009年からなので、2008年のような下げは試せていない。</li>
+<li>その日からさらに全部が一律に下げると、逆張り微反発売り 200%は<b>あと約7%</b>、逆張り微反発売り 150%はあと約22%で追証にかかる（AIの概算）。データは2009年からなので、2008年のような下げは試せていない。</li>
 <li>普段のTOPIXもレバをかける形は、勝ちの数も最悪の起点も悪くなった。急落のときだけレバを上げる方が良い。</li>
-<li><span class="badge i">AIの見方</span>200%は数字は一番良いが、追証までの余裕が薄い。C-2 150%（太字）が、平均+28.4pt・15/16勝で、余裕も約22%あり、バランスが良い候補。</li>
+<li><span class="badge i">AIの見方</span>200%は数字は一番良いが、追証までの余裕が薄い。逆張り微反発売り 150%（太字）が、平均+28.4pt・15/16勝で、余裕も約22%あり、バランスが良い候補。</li>
 </ul>
 <h3>委託保証金率の推移（週ごとの最低、レバをかけていない日は100%として表示）</h3>
 <div class="chart" id="mchart"><div class="tip" id="mtip"></div></div>
-<div class="keys"><span><i style="background:var(--s1)"></i>C-2 150%</span><span><i style="background:var(--s2)"></i>C-2 200%</span><span><i style="background:var(--s3)"></i>C-1 200%</span><span><i style="background:var(--neg)"></i>20%（追証）</span><span><i style="background:var(--brass)"></i>31%（新規建ての下限）</span></div>
+<div class="keys"><span><i style="background:var(--s1)"></i>逆張り微反発売り 150%</span><span><i style="background:var(--s2)"></i>逆張り微反発売り 200%</span><span><i style="background:var(--s3)"></i>逆張り+30%売り 200%</span><span><i style="background:var(--neg)"></i>20%（追証）</span><span><i style="background:var(--brass)"></i>31%（新規建ての下限）</span></div>
 </section>
 
 <section>
-<h2><span class="n">03</span>C-1：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
+<h2><span class="n">03</span>逆張り+30%売り：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「優良株の逆張りみたいな方針でC案の試行錯誤もして」</blockquote>
 <div class="rule"><ul>
 <li><strong>普段</strong>：TOPIXを100%持つ。</li>
@@ -285,8 +285,8 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 </section>
 
 <section>
-<h2><span class="n">05</span>A-1とC-1を組み合わせる</h2>
-<p class="lead">毎月、A-1を3割・C-1を7割に戻す形で、16起点の平均+{sb[0]:.1f}pt（{sb[1]}/16勝、最悪{sb[2]:+.0f}pt）。半々だと+16.0pt（13/16勝、最悪−19pt）、A-1を7割にすると+14.8pt（10/16勝）。A-1が負けた2018年・2021年の起点をC-1が補うが、C-1だけ（最悪−5pt）より安定はしない。</p>
+<h2><span class="n">05</span>A-1と逆張り+30%売りを組み合わせる</h2>
+<p class="lead">毎月、A-1を3割・逆張り+30%売りを7割に戻す形で、16起点の平均+{sb[0]:.1f}pt（{sb[1]}/16勝、最悪{sb[2]:+.0f}pt）。半々だと+16.0pt（13/16勝、最悪−19pt）、A-1を7割にすると+14.8pt（10/16勝）。A-1が負けた2018年・2021年の起点を逆張り+30%売りが補うが、逆張り+30%売りだけ（最悪−5pt）より安定はしない。</p>
 {table('b','b_t','b_mdd')}
 <p class="small">この表のA-1は起点の日から測っている（03・04の表とは測り始めが違う）。</p>
 </section>
@@ -297,7 +297,7 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <tr><td>TOPIXが250日高値から−15%以上なら130%、25日線を上回ったら100%に戻す</td><td class="n pos">+4.2</td><td class="n">15/16</td><td class="n">−0.4</td></tr>
 <tr><td>株メモ「暴落時のリバウンドが3日続いたらイケイケで買う」：TOPIXが−10%下げた後に3日続伸したら20日間130%</td><td class="n pos">+3.7</td><td class="n">13/16</td><td class="n"></td></tr>
 </tbody></table></div>
-<p class="small">どちらもC-1と同じく「市場全体が大きく下げたときに多く持つ」形。</p>
+<p class="small">どちらも逆張り+30%売りと同じく「市場全体が大きく下げたときに多く持つ」形。</p>
 </section>
 
 <section>
@@ -306,8 +306,8 @@ td.pos{{color:var(--pos)}} td.neg{{color:var(--neg)}}
 <li><strong>B案（強い業種を持つ）</strong>：33業種の騰落率上位を月1回入れ替える形。2021〜25年の起点では勝ったが、2010〜19年の起点ではほぼ全形で負けた。200日線・100日線・120日騰落率で現金にする条件を足しても直らなかった。</li>
 <li><strong>株メモ「ジワ下げのときは買わない」「全面安の日は逃げる」「方向感のないボラ相場はポジションを落とす」</strong>：TOPIXの比率の上げ下げとして試して−1.5〜+1.4pt。</li>
 <li><strong>株メモ「好材料で下げ始めたら売り」</strong>：窓開けの始値割れで近似してA-1に足すと、良くならない（+15.3→+8〜15pt）。株探の開示（決算短信・業績修正・増配・自社株買い・分割）で判定する版は、2021〜25年の5起点では+8.7→+13.8ptに上がったが、2021年からの通しは+169%→+83%に下がり、評価は割れる。</li>
-<li><strong>信用買い残がN週連続で増えたら売り</strong>（株探の銘柄ごとの週次の買い残、2021年4月以降の696銘柄）：A-1に足すと5起点の平均は+11〜+26ptに上がるが、2021年からの通しは+101〜+223%（A-1は+169%）とNによってばらつく。銘柄ごとに見ると、連続で増えた後の株価はむしろやや強く、一部の大きな値上がりが平均を引き上げていた。C-1から除外すると+23.8→+18.8〜24.2pt。</li>
-<li><strong>信用買い残がN週連続で減ったら売り</strong>：A-1が良くならない。C-1が買う急落時には連続で減っている銘柄が1件もなかった。</li>
+<li><strong>信用買い残がN週連続で増えたら売り</strong>（株探の銘柄ごとの週次の買い残、2021年4月以降の696銘柄）：A-1に足すと5起点の平均は+11〜+26ptに上がるが、2021年からの通しは+101〜+223%（A-1は+169%）とNによってばらつく。銘柄ごとに見ると、連続で増えた後の株価はむしろやや強く、一部の大きな値上がりが平均を引き上げていた。逆張り+30%売りから除外すると+23.8→+18.8〜24.2pt。</li>
+<li><strong>信用買い残がN週連続で減ったら売り</strong>：A-1が良くならない。逆張り+30%売りが買う急落時には連続で減っている銘柄が1件もなかった。</li>
 </ul>
 </section>
 
@@ -323,7 +323,7 @@ const LM={json.dumps(D['levm'])};
   // 左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置で何倍かを出す
   const box=document.getElementById('chart'), tip=document.getElementById('tip'), rg=document.getElementById('range');
   const W=900,H=380,L=52,R=118,T=12,Bm=28;
-  const n=C.d.length, keys=[['C2','var(--s1)','C-2',''],['C1','var(--s3)','C-1',''],['A1','var(--s2)','A-1',''],['TOPIX','#ffffff','TOPIX',''],['N225','#ff3b30','日経平均','']], big=k=>k[0]==='TOPIX'||k[0]==='N225';
+  const n=C.d.length, keys=[['C2','var(--s1)','逆張り微反発売り',''],['C1','var(--s3)','逆張り+30%売り',''],['A1','var(--s2)','A-1',''],['TOPIX','#ffffff','TOPIX',''],['N225','#ff3b30','日経平均','']], big=k=>k[0]==='TOPIX'||k[0]==='N225';
   const x=i=>L+(W-L-R)*i/(n-1);
   let ia=0, ib=n-1, drag=null, y=null, base={{}}, raf=0;
   let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="資産の推移（左のバーの位置を1倍として表示）"><g class="grid ax" id="gy"></g><g class="grid ax">`;
@@ -402,7 +402,7 @@ const LM={json.dumps(D['levm'])};
 (function(){{
   const box=document.getElementById('mchart'), tip=document.getElementById('mtip'), D=LM, n=D.d.length;
   const W=900,L=48,R=14,H=280,T=10,B=24, x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(1-v/1.0);
-  const K=[['C2_150','var(--s1)','C-2 150%'],['C2_200','var(--s2)','C-2 200%'],['C1_200','var(--s3)','C-1 200%']];
+  const K=[['C2_150','var(--s1)','逆張り微反発売り 150%'],['C2_200','var(--s2)','逆張り微反発売り 200%'],['C1_200','var(--s3)','逆張り+30%売り 200%']];
   let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="委託保証金率の推移"><g class="grid ax">`;
   [0,0.2,0.31,0.5,1].forEach(v=>{{const st=v===0.2?'style="stroke:var(--neg);stroke-dasharray:4 3"':v===0.31?'style="stroke:var(--brass);stroke-dasharray:4 3"':'';s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y(v)}}" y2="${{y(v)}}" ${{st}}/><text x="${{L-6}}" y="${{y(v)+4}}" text-anchor="end">${{Math.round(v*100)}}%</text>`}});
   let py=null; D.d.forEach((d,i)=>{{const yr=d.slice(0,4); if(yr!==py){{if(+yr%2===0)s+=`<text x="${{x(i)}}" y="${{H-6}}" text-anchor="middle">${{yr}}</text>`; py=yr}}}});
@@ -421,7 +421,7 @@ const LM={json.dumps(D['levm'])};
   const box=document.getElementById('wchart'), tip=document.getElementById('wtip'), D=WD, n=D.d.length;
   const W=900,L=48,R=14,H=420,T1=10,H1=260,G=24,H2=96,B=24;
   const x=i=>L+(W-L-R)*i/(n-1), y1=v=>T1+H1*(1-v/1.4), y2=v=>T1+H1+G+H2*(-v/0.30);
-  let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="C-2のTOPIXと個別株の割合"><g class="grid ax">`;
+  let s=`<svg viewBox="0 0 ${{W}} ${{H}}" role="img" aria-label="逆張り微反発売りのTOPIXと個別株の割合"><g class="grid ax">`;
   [0,0.5,1,1.3].forEach(v=>{{s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y1(v)}}" y2="${{y1(v)}}"/><text x="${{L-6}}" y="${{y1(v)+4}}" text-anchor="end">${{Math.round(v*100)}}%</text>`}});
   [0,-0.10,-0.15,-0.3].forEach(v=>{{s+=`<line x1="${{L}}" x2="${{W-R}}" y1="${{y2(v)}}" y2="${{y2(v)}}" ${{(v===-0.15||v===-0.10)?'stroke-dasharray="4 4" style="stroke:var(--brass);opacity:.6"':''}}/><text x="${{L-6}}" y="${{y2(v)+4}}" text-anchor="end">${{Math.round(v*100)}}%</text>`}});
   let py=null; D.d.forEach((d,i)=>{{const yr=d.slice(0,4); if(yr!==py){{if(+yr%2===0)s+=`<text x="${{x(i)}}" y="${{H-6}}" text-anchor="middle">${{yr}}</text>`; py=yr}}}});

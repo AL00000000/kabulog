@@ -191,13 +191,13 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 <h1>バックテスト試行錯誤</h1>
 <p class="sub">TOPIXと日経平均にはっきり勝つ売買ルールを、A案（上場来高値の買い上がり）・B案（強い業種を持つ）・C案（優良株の逆張り）から試行錯誤した。そのうち<b>2010〜2025年の16起点で平均してTOPIXに勝ったもの</b>をまとめた。売買手数料0・信用の買方金利年2.8%（SBI）で計算。</p>
 <div class="cards">
- <div class="card" style="--c:var(--s1)"><div class="lbl">C-2 急落で個別株へ、戻ったら全部TOPIXへ<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+22.5<span style="font-size:16px">pt</span></div><div class="foot">勝ち 15/16・最悪 -7pt</div></div>
- <div class="card" style="--c:var(--s3)"><div class="lbl">C-1 急落時だけ優良株の押し目を買う<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+18.2<span style="font-size:16px">pt</span></div><div class="foot">勝ち 15/16・最悪 -5pt</div></div>
+ <div class="card" style="--c:var(--s1)"><div class="lbl">逆張り微反発売り 急落で個別株へ、戻ったら全部TOPIXへ<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+22.5<span style="font-size:16px">pt</span></div><div class="foot">勝ち 15/16・最悪 -7pt</div></div>
+ <div class="card" style="--c:var(--s3)"><div class="lbl">逆張り+30%売り 急落時だけ優良株の押し目を買う<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+18.2<span style="font-size:16px">pt</span></div><div class="foot">勝ち 15/16・最悪 -5pt</div></div>
  <div class="card" style="--c:var(--s2)"><div class="lbl">A-1 上場来高値の大型株を買い増す<br>16起点の平均（対TOPIX、2年間の騰落率の差）</div><div class="big">+15.3<span style="font-size:16px">pt</span></div><div class="foot">勝ち 10/16・最悪 -33pt</div></div>
- <div class="card" style="--c:var(--brass)"><div class="lbl">2010年1月から通しで持った場合<br>C-2 ／ TOPIX ／ 日経平均</div><div class="big">+1340<span style="font-size:16px">%</span></div><div class="foot">C-1 +1085% ・TOPIX +344% ・日経 +473%</div></div>
+ <div class="card" style="--c:var(--brass)"><div class="lbl">2010年1月から通しで持った場合<br>逆張り微反発売り ／ TOPIX ／ 日経平均</div><div class="big">+1340<span style="font-size:16px">%</span></div><div class="foot">逆張り+30%売り +1085% ・TOPIX +344% ・日経 +473%</div></div>
 </div>
 <div class="plans">
-<div class="plan" style="--c:var(--s1)"><div class="pn">C-2</div><div class="pt">急落したら優良株へ乗り換え、相場が戻ったら全部TOPIXに戻す</div>
+<div class="plan" style="--c:var(--s1)"><div class="pn">逆張り微反発売り</div><div class="pt">急落したら優良株へ乗り換え、相場が戻ったら全部TOPIXに戻す</div>
 <div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。TOPIXが高値から−10%以内に戻った日に全部売ってTOPIXへ。</div>
 <details class="more"><summary>詳しいルール</summary><ul>
 <li><b>買う日</b>：TOPIXが高値から<b>−15%以下</b>の日だけ。</li>
@@ -210,7 +210,7 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 <li><b>売り</b>：TOPIXが高値から<b>−10%以内</b>（高値の90%以上）に戻った日の終値で、個別株を<b>全部</b>売る。−15%〜−10%の間は、持っている株はそのままで、新しくは買わない。銘柄ごとの利確・損切り・期限はない。</li>
 </ul></details>
 <details class="more"><summary>いつ何を持っていたか（2010〜2026年の通し）</summary><p class="tl-n">個別株を持っていた日は全体の17%。それ以外の日はTOPIXを100%持っていた。下は個別株を持っていた期間ごとの中身。「割合」は総資産に対する割合で、100%を超えた分は信用。</p><ol class="tl"><li><b>2012/02〜2012/03</b>（30営業日）<br>個別株 平均120%（最大131%）・TOPIX 平均3%<br>買った銘柄16（うち利益16、平均+15%）：本田技研工業、小松製作所、ソフトバンクグループ、ディー・エヌ・エーなど<br>この間の資産 +21%（TOPIX +12%）</li><li><b>2012/05〜2012/12</b>（141営業日）<br>個別株 平均118%（最大132%）・TOPIX 平均2%<br>買った銘柄15（うち利益12、平均+16%）：グリーホールディングス、ディー・エヌ・エー、小松製作所、三菱電機など<br>この間の資産 +19%（TOPIX +4%）</li><li><b>2013/06</b>（17営業日）<br>個別株 平均129%（最大132%）・TOPIX 平均0%<br>買った銘柄17（うち利益14、平均+12%）：野村ホールディングス、ムニノバホールディングス、ガンホー・オンライン・エンターテイメント、三菱自動車工業など<br>この間の資産 +7%（TOPIX +4%）</li><li><b>2015/08</b>（3営業日）<br>個別株 平均129%（最大130%）・TOPIX 平均0%<br>買った銘柄14（うち利益14、平均+10%）：ソニーグループ、ファナック、村田製作所、ラオックスホールディングスなど<br>この間の資産 +5%（TOPIX +1%）</li><li><b>2015/09〜2015/10</b>（29営業日）<br>個別株 平均129%（最大132%）・TOPIX 平均0%<br>買った銘柄16（うち利益14、平均+8%）：ソフトバンクグループ、ソニーグループ、ファナック、村田製作所など<br>この間の資産 +7%（TOPIX +3%）</li><li><b>2016/01〜2016/11</b>（214営業日）<br>個別株 平均136%（最大146%）・TOPIX 平均0%<br>買った銘柄13（うち利益9、平均+5%）：三菱ＵＦＪフィナンシャル・グループ、ソフトバンクグループ、ファーストリテイリング、三井住友フィナンシャルグループなど<br>この間の資産 +1%（TOPIX -0%）</li><li><b>2018/10〜2019/04</b>（116営業日）<br>個別株 平均132%（最大139%）・TOPIX 平均0%<br>買った銘柄15（うち利益11、平均+14%）：任天堂、キーエンス、東京エレクトロン、東海カーボンなど<br>この間の資産 +9%（TOPIX -2%）</li><li><b>2019/05〜2019/10</b>（92営業日）<br>個別株 平均129%（最大132%）・TOPIX 平均0%<br>買った銘柄19（うち利益14、平均+20%）：ＺＯＺＯ、村田製作所、東京エレクトロン、安川電機など<br>この間の資産 +30%（TOPIX +3%）</li><li><b>2020/03〜2020/05</b>（54営業日）<br>個別株 平均130%（最大139%）・TOPIX 平均1%<br>買った銘柄20（うち利益18、平均+17%）：資生堂、安川電機、住友不動産、レゾナック・ホールディングスなど<br>この間の資産 +12%（TOPIX +3%）</li><li><b>2022/03</b>（7営業日）<br>個別株 平均129%（最大130%）・TOPIX 平均0%<br>買った銘柄14（うち利益14、平均+9%）：レーザーテック、ソフトバンクグループ、トヨタ自動車、ソニーグループなど<br>この間の資産 +3%（TOPIX +3%）</li><li><b>2024/08</b>（8営業日）<br>個別株 平均129%（最大131%）・TOPIX 平均0%<br>買った銘柄16（うち利益16、平均+28%）：ディスコ、東京エレクトロン、三菱重工業、三菱ＵＦＪフィナンシャル・グループなど<br>この間の資産 +17%（TOPIX +2%）</li><li><b>2025/04</b>（14営業日）<br>個別株 平均129%（最大132%）・TOPIX 平均0%<br>買った銘柄14（うち利益14、平均+24%）：三菱重工業、川崎重工業、ディスコ、フジクラなど<br>この間の資産 +18%（TOPIX +4%）</li></ol></details></div>
-<div class="plan" style="--c:var(--s3)"><div class="pn">C-1</div><div class="pt">急落したら優良株の押し目を買い、銘柄ごとに利益が出たら売る</div>
+<div class="plan" style="--c:var(--s3)"><div class="pn">逆張り+30%売り</div><div class="pt">急落したら優良株の押し目を買い、銘柄ごとに利益が出たら売る</div>
 <div class="pd">普段はTOPIXを100%。TOPIXが高値から−15%以上下げたら、大きく下げた優良株を買う。買値から+30%か、250営業日たったら、その銘柄を売ってTOPIXへ。</div>
 <details class="more"><summary>詳しいルール</summary><ul>
 <li><b>買う日</b>：TOPIXが高値から<b>−15%以下</b>の日だけ。</li>
@@ -244,8 +244,8 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 <details class="fold"><summary>※「+○pt」の読み方</summary>
 <div class="rule"><ul>
 <li><strong>pt（ポイント）は、騰落率の％どうしの引き算</strong>。戦略の騰落率（％）から、同じ期間のTOPIXの騰落率（％）を引いた差。</li>
-<li><strong>例（C-2の2012年起点）</strong>：2012年1月の最初の営業日から2年間で、C-2は+134%、同じ2年間のTOPIXは+76%。差は 134 − 76 = <b>+58pt</b>。100万円で始めたなら、C-2は234万円、TOPIXは176万円になり、差の58万円が58ptにあたる（始めた金額に対する差）。</li>
-<li><strong>「○％多い」とは別物</strong>：上の例で、C-2の最後の資産はTOPIXの1.33倍、つまり<b>33%多い</b>。58ptとは数字が違う。このページの「pt」はすべて引き算のほう。</li>
+<li><strong>例（逆張り微反発売りの2012年起点）</strong>：2012年1月の最初の営業日から2年間で、逆張り微反発売りは+134%、同じ2年間のTOPIXは+76%。差は 134 − 76 = <b>+58pt</b>。100万円で始めたなら、逆張り微反発売りは234万円、TOPIXは176万円になり、差の58万円が58ptにあたる（始めた金額に対する差）。</li>
+<li><strong>「○％多い」とは別物</strong>：上の例で、逆張り微反発売りの最後の資産はTOPIXの1.33倍、つまり<b>33%多い</b>。58ptとは数字が違う。このページの「pt」はすべて引き算のほう。</li>
 <li><strong>年率ではない</strong>：起点ごとの数字は<b>2年間まるごと</b>の騰落率の差。1年あたりではない。</li>
 <li><strong>カードの「16起点の平均（対TOPIX）」</strong>：2010〜2025年の各年の初めから2年ずつ、16回分の「対TOPIX（pt）」を足して16で割ったもの。たとえば「+22.5pt」は、<b>2年持つと、TOPIXを持つより平均で始めた金額の22.5%ぶん多く増えた</b>という意味。</li>
 <li><strong>「勝ち ○/16」</strong>は対TOPIXがプラスだった起点の数、<strong>「最悪」</strong>は16起点のうち一番負けた起点の対TOPIX（pt）。<strong>「最大の下落」</strong>は、その2年の途中で資産が一番高かった時から一番下がった割合（％）。</li>
@@ -268,21 +268,21 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 <p class="lead">週末ごとの資産。最初は2010年1月=1。目盛りは対数。グラフにカーソルを当てると各時点の値が出る。<b>両端の縦のバー（金色）は左右に動かせる。</b>左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置までの騰落率を、グラフの右端と下の表に出す。表は騰落率の高い順に並び、順位が変わると行が動いて入れ替わる。縦の目盛りも、2本のバーの間に合わせて変わるグラフのどこを押しても、近い方のバーがそこへ動く（キーボードでは、バーを選んで←→キー）。</p>
 <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 <div class="range" id="range"></div>
-<div class="keys"><span><i style="background:var(--s1)"></i>C-2</span><span><i style="background:var(--s3)"></i>C-1</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:#fff;height:6px"></i><b>TOPIX</b></span><span><i style="background:#ff3b30;height:6px"></i><b>日経平均</b></span></div>
-<p class="small">年末の値：C-2 14.40倍、C-1 11.85倍、A-1 6.69倍、A-1を3割・C-1を7割 10.43倍、TOPIX 4.44倍、日経平均 5.73倍。</p>
+<div class="keys"><span><i style="background:var(--s1)"></i>逆張り微反発売り</span><span><i style="background:var(--s3)"></i>逆張り+30%売り</span><span><i style="background:var(--s2)"></i>A-1</span><span><i style="background:#fff;height:6px"></i><b>TOPIX</b></span><span><i style="background:#ff3b30;height:6px"></i><b>日経平均</b></span></div>
+<p class="small">年末の値：逆張り微反発売り 14.40倍、逆張り+30%売り 11.85倍、A-1 6.69倍、A-1を3割・逆張り+30%売りを7割 10.43倍、TOPIX 4.44倍、日経平均 5.73倍。</p>
 </section>
 
 <section>
-<h2><span class="n">01</span>C-2：急落で個別株へ入れ替え、TOPIXが戻ったら全部TOPIXへ戻す</h2>
+<h2><span class="n">01</span>逆張り微反発売り：急落で個別株へ入れ替え、TOPIXが戻ったら全部TOPIXへ戻す</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「売りについて、買い値から 30% 上がるという条件を外し、250営業日経ったら売るという条件も外したいです」「新しい買いが入ってきたときに、古いものから順に売っていくっていうルールで、一旦試してみてほしい」</blockquote>
 <div class="rule"><ul>
-<li><strong>普段・買い</strong>：C-1（03）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
+<li><strong>普段・買い</strong>：逆張り+30%売り（03）と同じ。普段はTOPIXを100%持ち、TOPIXが250日高値から<b>−15%以上</b>下げている日だけ、優良株の<b>−25%以上</b>の押しを総資産の10%ずつ買う。買った分だけTOPIXを減らし、合計は130%まで。</li>
 <li><strong>売り</strong>：TOPIXが250日高値から<b>−10%以内に戻った日</b>に、個別株を<b>全部</b>終値で売ってTOPIXに戻す。<span class="badge i">AIが試した</span>戻りの基準は0%・−5%・−10%で、−10%が一番良かった（0%：平均+19.1pt、−5%：+19.3pt）。</li>
 </ul></div>
 <div class="scroll"><table><thead><tr><th>起点（各年の最初の営業日から2年）</th><th>戦略</th><th>TOPIX</th><th>対TOPIX（pt）<br><span style="font-weight:400">戦略％−TOPIX％</span></th><th>最大の下落</th></tr></thead><tbody><tr><td>2010年</td><td class="n">-20%</td><td class="n">-20%</td><td class="n ">+0</td><td class="n">-30%</td></tr><tr><td>2011年</td><td class="n">+16%</td><td class="n">-5%</td><td class="n pos">+22</td><td class="n">-28%</td></tr><tr><td>2012年</td><td class="n">+134%</td><td class="n">+76%</td><td class="n pos">+58</td><td class="n">-23%</td></tr><tr><td>2013年</td><td class="n">+72%</td><td class="n">+60%</td><td class="n pos">+12</td><td class="n">-18%</td></tr><tr><td>2014年</td><td class="n">+32%</td><td class="n">+21%</td><td class="n pos">+11</td><td class="n">-16%</td></tr><tr><td>2015年</td><td class="n">+21%</td><td class="n">+9%</td><td class="n pos">+12</td><td class="n">-42%</td></tr><tr><td>2016年</td><td class="n">+23%</td><td class="n">+20%</td><td class="n pos">+2</td><td class="n">-38%</td></tr><tr><td>2017年</td><td class="n">-10%</td><td class="n">-3%</td><td class="n neg">-7</td><td class="n">-32%</td></tr><tr><td>2018年</td><td class="n">+36%</td><td class="n">-5%</td><td class="n pos">+41</td><td class="n">-32%</td></tr><tr><td>2019年</td><td class="n">+112%</td><td class="n">+23%</td><td class="n pos">+88</td><td class="n">-36%</td></tr><tr><td>2020年</td><td class="n">+28%</td><td class="n">+18%</td><td class="n pos">+10</td><td class="n">-36%</td></tr><tr><td>2021年</td><td class="n">+10%</td><td class="n">+6%</td><td class="n pos">+4</td><td class="n">-16%</td></tr><tr><td>2022年</td><td class="n">+21%</td><td class="n">+17%</td><td class="n pos">+4</td><td class="n">-14%</td></tr><tr><td>2023年</td><td class="n">+76%</td><td class="n">+50%</td><td class="n pos">+26</td><td class="n">-23%</td></tr><tr><td>2024年</td><td class="n">+96%</td><td class="n">+44%</td><td class="n pos">+52</td><td class="n">-23%</td></tr><tr><td>2025年</td><td class="n">+66%</td><td class="n">+43%</td><td class="n pos">+23</td><td class="n">-18%</td></tr></tbody></table></div>
 <ul class="small">
-<li>C-1との差は16起点の平均で+4.3pt。2010年からの通しは+1340%（C-1 +1085%、TOPIX +344%）。</li>
-<li>個別株を持つのは急落の最中だけで、持っていた日は全体の17%（平均の個別株の割合は22%）。C-1に大きく勝ったのは、下げが長かった起点（2012年+29pt、2019年+23pt、2018年+15pt）。2024年8月・2025年4月のようにすぐ戻った急落では、ほとんど持たないうちに全部売るので、2024年・2025年の起点はC-1に4〜7pt負けた。</li>
+<li>逆張り+30%売りとの差は16起点の平均で+4.3pt。2010年からの通しは+1340%（逆張り+30%売り +1085%、TOPIX +344%）。</li>
+<li>個別株を持つのは急落の最中だけで、持っていた日は全体の17%（平均の個別株の割合は22%）。逆張り+30%売りに大きく勝ったのは、下げが長かった起点（2012年+29pt、2019年+23pt、2018年+15pt）。2024年8月・2025年4月のようにすぐ戻った急落では、ほとんど持たないうちに全部売るので、2024年・2025年の起点は逆張り+30%売りに4〜7pt負けた。</li>
 <li>本人の案「新しい買いが来たら古いものから順に売る」だけにすると、最初の急落で買った株を持ち続けてTOPIXに戻らず、通しは+135〜+355%に落ちた（全期間の88%の日でTOPIXが0%）。ほかに試した売り：銘柄が買った日の250日高値に戻ったら売る（平均+18.9pt、通し+496%）、買ってからTOPIXに20pt負けたら売る（+22.8pt、最悪−21pt、通し+614%）。</li>
 </ul>
 <h3>総資産に対するTOPIXと個別株の割合（毎日）</h3>
@@ -298,20 +298,20 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 <li><strong>SBIの決まり</strong>（<a href="https://search.sbisec.co.jp/v2/popwin/info/stock/m_setsu.pdf" target="_blank" rel="noopener">信用取引の説明書</a>、原文）：「大引け後のお客様の委託保証金率が 20％を下回った場合には、20％を回復するまで追加保証金を差入れていただきます」。解消は「発生日の翌営業日まで」で、「2 営業日後の 12：00 までに」解消できないと全部の建玉を決済される。新規建ては予定の委託保証金率が31%を超える部分まで。</li>
 <li><strong>委託保証金率の計算</strong> <span class="badge i">AIの判断で、実際より厳しめ</span>：全部を信用で建てたとみなし、（資産 − 銘柄ごとの含み益）÷ 建てた金額。SBIは評価損益を全部の建玉で合計して見るので、実際の率はこれより少し高い。毎日の終値で見ている（追証の判定も大引け）。</li>
 </ul></div>
-<div class="scroll"><table><thead><tr><th>形</th><th>上限</th><th>16起点の平均（対TOPIX）</th><th>勝ち</th><th>最悪</th><th>最大の下落</th><th>2010年から通し</th><th>委託保証金率の最低</th><th>20%割れ（追証）</th></tr></thead><tbody><tr><td>C-1</td><td>130%</td><td class="n pos">+18.2pt</td><td class="n">15/16</td><td class="n neg">-5pt</td><td class="n">-39%</td><td class="n">+1,085%</td><td class="n">53%<br><span class="small">2016-07-08・建て140%</span></td><td class="n">0日</td></tr><tr><td>C-1</td><td>150%</td><td class="n pos">+23.9pt</td><td class="n">15/16</td><td class="n neg">-11pt</td><td class="n">-42%</td><td class="n">+1,328%</td><td class="n">45%<br><span class="small">2016-07-08・建て170%</span></td><td class="n">0日</td></tr><tr><td>C-1</td><td>200%</td><td class="n pos">+34.2pt</td><td class="n">14/16</td><td class="n neg">-11pt</td><td class="n">-54%</td><td class="n">+1,969%</td><td class="n">29%<br><span class="small">2016-07-08・建て256%</span></td><td class="n">0日</td></tr><tr><td>C-2</td><td>130%</td><td class="n pos">+22.5pt</td><td class="n">15/16</td><td class="n neg">-7pt</td><td class="n">-42%</td><td class="n">+1,340%</td><td class="n">50%<br><span class="small">2016-07-08・建て146%</span></td><td class="n">0日</td></tr><tr style="font-weight:700"><td>C-2</td><td>150%</td><td class="n pos">+28.4pt</td><td class="n">15/16</td><td class="n neg">-12pt</td><td class="n">-44%</td><td class="n">+1,819%</td><td class="n">42%<br><span class="small">2016-07-08・建て177%</span></td><td class="n">0日</td></tr><tr><td>C-2</td><td>200%</td><td class="n pos">+44.3pt</td><td class="n">15/16</td><td class="n neg">-13pt</td><td class="n">-52%</td><td class="n">+3,630%</td><td class="n">27%<br><span class="small">2016-07-08・建て279%</span></td><td class="n">0日</td></tr><tr><td>C-1</td><td>150%（普段のTOPIXも150%）</td><td class="n pos">+23.8pt</td><td class="n">13/16</td><td class="n neg">-13pt</td><td class="n">-47%</td><td class="n">+1,209%</td><td class="n">45%<br><span class="small">2016-07-08・建て170%</span></td><td class="n">0日</td></tr><tr><td>C-1</td><td>200%（普段のTOPIXも200%）</td><td class="n pos">+33.5pt</td><td class="n">11/16</td><td class="n neg">-24pt</td><td class="n">-62%</td><td class="n">+1,367%</td><td class="n">29%<br><span class="small">2016-07-08・建て258%</span></td><td class="n">0日</td></tr><tr><td>C-2</td><td>150%（普段のTOPIXも150%）</td><td class="n pos">+27.8pt</td><td class="n">13/16</td><td class="n neg">-14pt</td><td class="n">-50%</td><td class="n">+1,550%</td><td class="n">42%<br><span class="small">2016-07-08・建て178%</span></td><td class="n">0日</td></tr><tr><td>C-2</td><td>200%（普段のTOPIXも200%）</td><td class="n pos">+42.8pt</td><td class="n">12/16</td><td class="n neg">-24pt</td><td class="n">-62%</td><td class="n">+2,493%</td><td class="n">27%<br><span class="small">2016-07-08・建て279%</span></td><td class="n">0日</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>形</th><th>上限</th><th>16起点の平均（対TOPIX）</th><th>勝ち</th><th>最悪</th><th>最大の下落</th><th>2010年から通し</th><th>委託保証金率の最低</th><th>20%割れ（追証）</th></tr></thead><tbody><tr><td>逆張り+30%売り</td><td>130%</td><td class="n pos">+18.2pt</td><td class="n">15/16</td><td class="n neg">-5pt</td><td class="n">-39%</td><td class="n">+1,085%</td><td class="n">53%<br><span class="small">2016-07-08・建て140%</span></td><td class="n">0日</td></tr><tr><td>逆張り+30%売り</td><td>150%</td><td class="n pos">+23.9pt</td><td class="n">15/16</td><td class="n neg">-11pt</td><td class="n">-42%</td><td class="n">+1,328%</td><td class="n">45%<br><span class="small">2016-07-08・建て170%</span></td><td class="n">0日</td></tr><tr><td>逆張り+30%売り</td><td>200%</td><td class="n pos">+34.2pt</td><td class="n">14/16</td><td class="n neg">-11pt</td><td class="n">-54%</td><td class="n">+1,969%</td><td class="n">29%<br><span class="small">2016-07-08・建て256%</span></td><td class="n">0日</td></tr><tr><td>逆張り微反発売り</td><td>130%</td><td class="n pos">+22.5pt</td><td class="n">15/16</td><td class="n neg">-7pt</td><td class="n">-42%</td><td class="n">+1,340%</td><td class="n">50%<br><span class="small">2016-07-08・建て146%</span></td><td class="n">0日</td></tr><tr style="font-weight:700"><td>逆張り微反発売り</td><td>150%</td><td class="n pos">+28.4pt</td><td class="n">15/16</td><td class="n neg">-12pt</td><td class="n">-44%</td><td class="n">+1,819%</td><td class="n">42%<br><span class="small">2016-07-08・建て177%</span></td><td class="n">0日</td></tr><tr><td>逆張り微反発売り</td><td>200%</td><td class="n pos">+44.3pt</td><td class="n">15/16</td><td class="n neg">-13pt</td><td class="n">-52%</td><td class="n">+3,630%</td><td class="n">27%<br><span class="small">2016-07-08・建て279%</span></td><td class="n">0日</td></tr><tr><td>逆張り+30%売り</td><td>150%（普段のTOPIXも150%）</td><td class="n pos">+23.8pt</td><td class="n">13/16</td><td class="n neg">-13pt</td><td class="n">-47%</td><td class="n">+1,209%</td><td class="n">45%<br><span class="small">2016-07-08・建て170%</span></td><td class="n">0日</td></tr><tr><td>逆張り+30%売り</td><td>200%（普段のTOPIXも200%）</td><td class="n pos">+33.5pt</td><td class="n">11/16</td><td class="n neg">-24pt</td><td class="n">-62%</td><td class="n">+1,367%</td><td class="n">29%<br><span class="small">2016-07-08・建て258%</span></td><td class="n">0日</td></tr><tr><td>逆張り微反発売り</td><td>150%（普段のTOPIXも150%）</td><td class="n pos">+27.8pt</td><td class="n">13/16</td><td class="n neg">-14pt</td><td class="n">-50%</td><td class="n">+1,550%</td><td class="n">42%<br><span class="small">2016-07-08・建て178%</span></td><td class="n">0日</td></tr><tr><td>逆張り微反発売り</td><td>200%（普段のTOPIXも200%）</td><td class="n pos">+42.8pt</td><td class="n">12/16</td><td class="n neg">-24pt</td><td class="n">-62%</td><td class="n">+2,493%</td><td class="n">27%<br><span class="small">2016-07-08・建て279%</span></td><td class="n">0日</td></tr></tbody></table></div>
 <ul class="small">
 <li><b>どの形でも、2010〜2026年に委託保証金率が20%を割った日（追証）はなかった。</b>一番低かったのはどれも2016年7月8日（英国のEU離脱の投票の直後）。上限200%なのに建てが256〜279%になっているのは、買った株が下げると資産が減って、持っている株の割合が上がるため。</li>
-<li>その日からさらに全部が一律に下げると、C-2 200%は<b>あと約7%</b>、C-2 150%はあと約22%で追証にかかる（AIの概算）。データは2009年からなので、2008年のような下げは試せていない。</li>
+<li>その日からさらに全部が一律に下げると、逆張り微反発売り 200%は<b>あと約7%</b>、逆張り微反発売り 150%はあと約22%で追証にかかる（AIの概算）。データは2009年からなので、2008年のような下げは試せていない。</li>
 <li>普段のTOPIXもレバをかける形は、勝ちの数も最悪の起点も悪くなった。急落のときだけレバを上げる方が良い。</li>
-<li><span class="badge i">AIの見方</span>200%は数字は一番良いが、追証までの余裕が薄い。C-2 150%（太字）が、平均+28.4pt・15/16勝で、余裕も約22%あり、バランスが良い候補。</li>
+<li><span class="badge i">AIの見方</span>200%は数字は一番良いが、追証までの余裕が薄い。逆張り微反発売り 150%（太字）が、平均+28.4pt・15/16勝で、余裕も約22%あり、バランスが良い候補。</li>
 </ul>
 <h3>委託保証金率の推移（週ごとの最低、レバをかけていない日は100%として表示）</h3>
 <div class="chart" id="mchart"><div class="tip" id="mtip"></div></div>
-<div class="keys"><span><i style="background:var(--s1)"></i>C-2 150%</span><span><i style="background:var(--s2)"></i>C-2 200%</span><span><i style="background:var(--s3)"></i>C-1 200%</span><span><i style="background:var(--neg)"></i>20%（追証）</span><span><i style="background:var(--brass)"></i>31%（新規建ての下限）</span></div>
+<div class="keys"><span><i style="background:var(--s1)"></i>逆張り微反発売り 150%</span><span><i style="background:var(--s2)"></i>逆張り微反発売り 200%</span><span><i style="background:var(--s3)"></i>逆張り+30%売り 200%</span><span><i style="background:var(--neg)"></i>20%（追証）</span><span><i style="background:var(--brass)"></i>31%（新規建ての下限）</span></div>
 </section>
 
 <section>
-<h2><span class="n">03</span>C-1：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
+<h2><span class="n">03</span>逆張り+30%売り：TOPIXが急落したときだけ、優良株の押し目を買う</h2>
 <blockquote class="req">本人の言葉（原文ママ）：「優良株の逆張りみたいな方針でC案の試行錯誤もして」</blockquote>
 <div class="rule"><ul>
 <li><strong>普段</strong>：TOPIXを100%持つ。</li>
@@ -349,8 +349,8 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 </section>
 
 <section>
-<h2><span class="n">05</span>A-1とC-1を組み合わせる</h2>
-<p class="lead">毎月、A-1を3割・C-1を7割に戻す形で、16起点の平均+17.0pt（13/16勝、最悪-11pt）。半々だと+16.0pt（13/16勝、最悪−19pt）、A-1を7割にすると+14.8pt（10/16勝）。A-1が負けた2018年・2021年の起点をC-1が補うが、C-1だけ（最悪−5pt）より安定はしない。</p>
+<h2><span class="n">05</span>A-1と逆張り+30%売りを組み合わせる</h2>
+<p class="lead">毎月、A-1を3割・逆張り+30%売りを7割に戻す形で、16起点の平均+17.0pt（13/16勝、最悪-11pt）。半々だと+16.0pt（13/16勝、最悪−19pt）、A-1を7割にすると+14.8pt（10/16勝）。A-1が負けた2018年・2021年の起点を逆張り+30%売りが補うが、逆張り+30%売りだけ（最悪−5pt）より安定はしない。</p>
 <div class="scroll"><table><thead><tr><th>起点（各年の最初の営業日から2年）</th><th>戦略</th><th>TOPIX</th><th>対TOPIX（pt）<br><span style="font-weight:400">戦略％−TOPIX％</span></th><th>最大の下落</th></tr></thead><tbody><tr><td>2010年</td><td class="n">-22%</td><td class="n">-20%</td><td class="n neg">-2</td><td class="n">-32%</td></tr><tr><td>2011年</td><td class="n">+4%</td><td class="n">-5%</td><td class="n pos">+9</td><td class="n">-32%</td></tr><tr><td>2012年</td><td class="n">+107%</td><td class="n">+76%</td><td class="n pos">+31</td><td class="n">-22%</td></tr><tr><td>2013年</td><td class="n">+73%</td><td class="n">+60%</td><td class="n pos">+13</td><td class="n">-19%</td></tr><tr><td>2014年</td><td class="n">+23%</td><td class="n">+21%</td><td class="n pos">+2</td><td class="n">-24%</td></tr><tr><td>2015年</td><td class="n">+12%</td><td class="n">+9%</td><td class="n pos">+3</td><td class="n">-36%</td></tr><tr><td>2016年</td><td class="n">+35%</td><td class="n">+20%</td><td class="n pos">+15</td><td class="n">-28%</td></tr><tr><td>2017年</td><td class="n">-5%</td><td class="n">-3%</td><td class="n neg">-2</td><td class="n">-31%</td></tr><tr><td>2018年</td><td class="n">+6%</td><td class="n">-5%</td><td class="n pos">+10</td><td class="n">-35%</td></tr><tr><td>2019年</td><td class="n">+87%</td><td class="n">+23%</td><td class="n pos">+63</td><td class="n">-35%</td></tr><tr><td>2020年</td><td class="n">+52%</td><td class="n">+18%</td><td class="n pos">+34</td><td class="n">-33%</td></tr><tr><td>2021年</td><td class="n">-5%</td><td class="n">+6%</td><td class="n neg">-11</td><td class="n">-24%</td></tr><tr><td>2022年</td><td class="n">+23%</td><td class="n">+17%</td><td class="n pos">+7</td><td class="n">-16%</td></tr><tr><td>2023年</td><td class="n">+83%</td><td class="n">+50%</td><td class="n pos">+33</td><td class="n">-29%</td></tr><tr><td>2024年</td><td class="n">+91%</td><td class="n">+44%</td><td class="n pos">+47</td><td class="n">-27%</td></tr><tr><td>2025年</td><td class="n">+63%</td><td class="n">+43%</td><td class="n pos">+20</td><td class="n">-20%</td></tr></tbody></table></div>
 <p class="small">この表のA-1は起点の日から測っている（03・04の表とは測り始めが違う）。</p>
 </section>
@@ -361,7 +361,7 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 <tr><td>TOPIXが250日高値から−15%以上なら130%、25日線を上回ったら100%に戻す</td><td class="n pos">+4.2</td><td class="n">15/16</td><td class="n">−0.4</td></tr>
 <tr><td>株メモ「暴落時のリバウンドが3日続いたらイケイケで買う」：TOPIXが−10%下げた後に3日続伸したら20日間130%</td><td class="n pos">+3.7</td><td class="n">13/16</td><td class="n"></td></tr>
 </tbody></table></div>
-<p class="small">どちらもC-1と同じく「市場全体が大きく下げたときに多く持つ」形。</p>
+<p class="small">どちらも逆張り+30%売りと同じく「市場全体が大きく下げたときに多く持つ」形。</p>
 </section>
 
 <section>
@@ -370,8 +370,8 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 <li><strong>B案（強い業種を持つ）</strong>：33業種の騰落率上位を月1回入れ替える形。2021〜25年の起点では勝ったが、2010〜19年の起点ではほぼ全形で負けた。200日線・100日線・120日騰落率で現金にする条件を足しても直らなかった。</li>
 <li><strong>株メモ「ジワ下げのときは買わない」「全面安の日は逃げる」「方向感のないボラ相場はポジションを落とす」</strong>：TOPIXの比率の上げ下げとして試して−1.5〜+1.4pt。</li>
 <li><strong>株メモ「好材料で下げ始めたら売り」</strong>：窓開けの始値割れで近似してA-1に足すと、良くならない（+15.3→+8〜15pt）。株探の開示（決算短信・業績修正・増配・自社株買い・分割）で判定する版は、2021〜25年の5起点では+8.7→+13.8ptに上がったが、2021年からの通しは+169%→+83%に下がり、評価は割れる。</li>
-<li><strong>信用買い残がN週連続で増えたら売り</strong>（株探の銘柄ごとの週次の買い残、2021年4月以降の696銘柄）：A-1に足すと5起点の平均は+11〜+26ptに上がるが、2021年からの通しは+101〜+223%（A-1は+169%）とNによってばらつく。銘柄ごとに見ると、連続で増えた後の株価はむしろやや強く、一部の大きな値上がりが平均を引き上げていた。C-1から除外すると+23.8→+18.8〜24.2pt。</li>
-<li><strong>信用買い残がN週連続で減ったら売り</strong>：A-1が良くならない。C-1が買う急落時には連続で減っている銘柄が1件もなかった。</li>
+<li><strong>信用買い残がN週連続で増えたら売り</strong>（株探の銘柄ごとの週次の買い残、2021年4月以降の696銘柄）：A-1に足すと5起点の平均は+11〜+26ptに上がるが、2021年からの通しは+101〜+223%（A-1は+169%）とNによってばらつく。銘柄ごとに見ると、連続で増えた後の株価はむしろやや強く、一部の大きな値上がりが平均を引き上げていた。逆張り+30%売りから除外すると+23.8→+18.8〜24.2pt。</li>
+<li><strong>信用買い残がN週連続で減ったら売り</strong>：A-1が良くならない。逆張り+30%売りが買う急落時には連続で減っている銘柄が1件もなかった。</li>
 </ul>
 </section>
 
@@ -387,7 +387,7 @@ const LM={"C2_150": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
   // 左のバーの位置を1倍（0%）として線を描き直し、右のバーの位置で何倍かを出す
   const box=document.getElementById('chart'), tip=document.getElementById('tip'), rg=document.getElementById('range');
   const W=900,H=380,L=52,R=118,T=12,Bm=28;
-  const n=C.d.length, keys=[['C2','var(--s1)','C-2',''],['C1','var(--s3)','C-1',''],['A1','var(--s2)','A-1',''],['TOPIX','#ffffff','TOPIX',''],['N225','#ff3b30','日経平均','']], big=k=>k[0]==='TOPIX'||k[0]==='N225';
+  const n=C.d.length, keys=[['C2','var(--s1)','逆張り微反発売り',''],['C1','var(--s3)','逆張り+30%売り',''],['A1','var(--s2)','A-1',''],['TOPIX','#ffffff','TOPIX',''],['N225','#ff3b30','日経平均','']], big=k=>k[0]==='TOPIX'||k[0]==='N225';
   const x=i=>L+(W-L-R)*i/(n-1);
   let ia=0, ib=n-1, drag=null, y=null, base={}, raf=0;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="資産の推移（左のバーの位置を1倍として表示）"><g class="grid ax" id="gy"></g><g class="grid ax">`;
@@ -466,7 +466,7 @@ const LM={"C2_150": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
 (function(){
   const box=document.getElementById('mchart'), tip=document.getElementById('mtip'), D=LM, n=D.d.length;
   const W=900,L=48,R=14,H=280,T=10,B=24, x=i=>L+(W-L-R)*i/(n-1), y=v=>T+(H-T-B)*(1-v/1.0);
-  const K=[['C2_150','var(--s1)','C-2 150%'],['C2_200','var(--s2)','C-2 200%'],['C1_200','var(--s3)','C-1 200%']];
+  const K=[['C2_150','var(--s1)','逆張り微反発売り 150%'],['C2_200','var(--s2)','逆張り微反発売り 200%'],['C1_200','var(--s3)','逆張り+30%売り 200%']];
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="委託保証金率の推移"><g class="grid ax">`;
   [0,0.2,0.31,0.5,1].forEach(v=>{const st=v===0.2?'style="stroke:var(--neg);stroke-dasharray:4 3"':v===0.31?'style="stroke:var(--brass);stroke-dasharray:4 3"':'';s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" ${st}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`});
   let py=null; D.d.forEach((d,i)=>{const yr=d.slice(0,4); if(yr!==py){if(+yr%2===0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${yr}</text>`; py=yr}});
@@ -485,7 +485,7 @@ const LM={"C2_150": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
   const box=document.getElementById('wchart'), tip=document.getElementById('wtip'), D=WD, n=D.d.length;
   const W=900,L=48,R=14,H=420,T1=10,H1=260,G=24,H2=96,B=24;
   const x=i=>L+(W-L-R)*i/(n-1), y1=v=>T1+H1*(1-v/1.4), y2=v=>T1+H1+G+H2*(-v/0.30);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="C-2のTOPIXと個別株の割合"><g class="grid ax">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="逆張り微反発売りのTOPIXと個別株の割合"><g class="grid ax">`;
   [0,0.5,1,1.3].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y1(v)}" y2="${y1(v)}"/><text x="${L-6}" y="${y1(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`});
   [0,-0.10,-0.15,-0.3].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y2(v)}" y2="${y2(v)}" ${(v===-0.15||v===-0.10)?'stroke-dasharray="4 4" style="stroke:var(--brass);opacity:.6"':''}/><text x="${L-6}" y="${y2(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`});
   let py=null; D.d.forEach((d,i)=>{const yr=d.slice(0,4); if(yr!==py){if(+yr%2===0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${yr}</text>`; py=yr}});
