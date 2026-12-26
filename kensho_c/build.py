@@ -108,7 +108,7 @@ def main():
         print("early", last, "TOPIX", round(tdd * 100, 1), "% buy", buy)
         return
 
-    good, cands, near = 0, [], []
+    good, cands, near, goods = 0, [], [], []
     for n, code in enumerate(sorted(univ)):
         rows = chart(code)
         time.sleep(0.25)
@@ -123,17 +123,18 @@ def main():
         rec = dict(code=code, name=names.get(code) or code, close=cs[-1], date=rows[-1][0], high250=h250,
                    high250_date=rows[len(rows) - 250 + cs[-250:].index(h250)][0], dd=round(dd, 4),
                    t20=round(t20 / 1e8, 1), r3y=round(cs[-1] / cs[-1 - YEARS_D] - 1, 4))
+        goods.append(rec)   # 点灯したときの買付候補（3年前より高い優良株）を全部載せる（本人の指示 2026-12-26）
         if dd <= STOCK_DD:
             cands.append(rec)
         elif dd <= -0.18:
             near.append(rec)
     cache_p = OUT / "shares.json"
     cache = json.loads(cache_p.read_text(encoding="utf-8")) if cache_p.exists() else {}
-    for r in cands + near:
+    for r in goods:
         s = shares(r["code"], cache)
         r["mcap"] = round(r["close"] * s / 1e8) if s else None
     cache_p.write_text(json.dumps(cache, ensure_ascii=False, indent=0), encoding="utf-8")
-    cands.sort(key=lambda r: r["dd"]); near.sort(key=lambda r: r["dd"])
+    cands.sort(key=lambda r: r["dd"]); near.sort(key=lambda r: r["dd"]); goods.sort(key=lambda r: r["dd"])
 
     prev_p = OUT / "new.json"
     prev = json.loads(prev_p.read_text(encoding="utf-8")) if prev_p.exists() else {}
@@ -144,7 +145,7 @@ def main():
     data = dict(updated=last, generated=datetime.now(JST).isoformat(timespec="minutes"), buy=buy, provisional=prov,
                 exit_line=EXIT_DD, rules=dict(tpx_dd=TPX_DD, stock_dd=STOCK_DD, turnover_oku=TURN / 1e8, years_days=YEARS_D),
                 topix=dict(close=tp[-1][1], high250=hi, dd=round(tdd, 4)), n_good=good, n_univ=len(univ),
-                candidates=cands, near=near, tpx_hist=hist[-500:])
+                candidates=cands, near=near, goods=goods, tpx_hist=hist[-500:])
     (OUT / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     if prov:
         data["early"] = dict(at=now.isoformat(timespec="minutes"), date=last, prov=True, close=tp[-1][1], high250=hi, dd=round(tdd, 4), buy=buy)
