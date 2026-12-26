@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上場廃止の理由の内訳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F6F6F2; --surface:#FFFFFF; --surface-2:#EFEFE9; --line:#DBDBD2; --line-soft:#E8E8E1;
+  --ink:#1B2026; --ink-2:#4E5560; --ink-3:#7C838D;
+  --brass:#9C6B18; --teal:#2F6A5C; --slate:#4E718D;
+  --pos:#2C6E4E; --neg:#A8443A; --band:#F2EDE0;
+  --shadow:0 1px 2px rgba(27,32,38,.05),0 6px 18px -10px rgba(27,32,38,.18);
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1c; --surface:#101830; --surface-2:#16203c; --line:#1e2a48; --line-soft:#17203a;
+  --ink:#dbe4f5; --ink-2:#9fb0cd; --ink-3:#7787a5;
+  --brass:#ffd166; --teal:#5fd3b4; --slate:#4da3ff;
+  --pos:#4da3ff; --neg:#ff5b6a; --band:#16203c;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px -12px rgba(0,0,0,.75);
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.85; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:100%;margin:0 auto;padding:0 4px 48px}
+h1,h2,h3{font-family:"Shippori Mincho B1",'Yu Mincho',serif;font-weight:700;text-wrap:balance;line-height:1.4;margin:0}
+header.top{border-bottom:1px solid var(--line);padding:20px 0 26px;margin-bottom:40px}
+.eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;font-family:"IBM Plex Mono",monospace;margin-bottom:16px}
+h1{font-size:clamp(28px,5.2vw,42px);letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:15px;margin-top:16px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:34px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px 20px 18px;box-shadow:var(--shadow);border-top:3px solid var(--c,var(--slate))}
+.card .lbl{font-size:12px;color:var(--ink-2);line-height:1.55;min-height:3.1em}
+.card .big{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:31px;font-weight:600;color:var(--c,var(--ink));letter-spacing:-.02em;margin-top:10px}
+.card .foot{font-size:11.5px;color:var(--ink-3);margin-top:4px;font-family:"IBM Plex Mono",monospace}
+section{margin-top:56px}
+h2{font-size:22px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px;display:flex;align-items:baseline;gap:12px}
+h2 .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--brass);font-weight:600;letter-spacing:.08em}
+h3{font-size:16px;margin:30px 0 10px}
+p{margin:14px 0}
+.lead{color:var(--ink-2)}
+.small{font-size:13px;color:var(--ink-3);line-height:1.7}
+.scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 13px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{background:var(--surface-2);font-weight:700;font-size:11.5px;letter-spacing:.04em;color:var(--ink-2);border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
+td.l,th.l{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tr.hl td{background:var(--band)}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:2px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);margin-right:8px;vertical-align:1px;white-space:nowrap}
+.badge.m{color:var(--teal);border-color:var(--teal)}
+.badge.i{color:var(--brass);border-color:var(--brass)}
+.badge.a{color:var(--slate);border-color:var(--slate)}
+ul{padding-left:1.15em;margin:12px 0}
+li{margin:7px 0;color:var(--ink-2);font-size:14px}
+li strong{color:var(--ink)}
+a{color:var(--brass);text-underline-offset:3px}
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);line-height:1.8}
+.note{background:var(--band);border:1px solid var(--line);border-radius:3px;padding:14px 18px;font-size:13.5px;color:var(--ink-2);line-height:1.75;margin:18px 0}
+.note strong{color:var(--ink)}
+.caveats{margin-top:22px;display:grid;gap:2px}
+.cv{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:0 3px 3px 0;padding:16px 20px}
+.cv h4{margin:0 0 6px;font-size:14.5px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+.cv p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+@media (max-width:620px){ td:first-child,th:first-child{min-width:140px} }
+
+/* ---- 表：左端の列を固定し、横スクロールできることを影で示す ---- */
+.scroll{position:relative;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(90deg,var(--surface) 30%,transparent) left/24px 100% no-repeat local,
+             linear-gradient(270deg,var(--surface) 30%,transparent) right/24px 100% no-repeat local,
+             radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.55),transparent) right/12px 100% no-repeat scroll,
+             var(--surface)}
+.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+.scroll th:first-child{background:var(--surface-2);z-index:2}
+.scroll tr.hl td:first-child{background:var(--band)}
+.scroll tr.sep td[colspan]{position:static;box-shadow:none}
+details.fold>summary{list-style:none;display:flex;align-items:baseline;gap:8px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"＋";margin-left:auto;color:var(--brass);font-family:"IBM Plex Mono",monospace;font-weight:600}
+details.fold[open]>summary::after{content:"−"}
+/* ---- スマホ ---- */
+@media (max-width:620px){
+  body{font-size:14.5px;line-height:1.8}
+  .wrap{padding:0 14px 40px}
+  header.top{padding:14px 0 18px;margin-bottom:24px}
+  .eyebrow{font-size:10.5px;letter-spacing:.08em;margin-bottom:10px}
+  h1{font-size:24px}
+  p.sub{font-size:13.5px;line-height:1.75;margin-top:12px}
+  .cards{grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 6px}
+  .card{padding:12px 12px 10px}
+  .card .lbl{font-size:11px;min-height:0;line-height:1.5}
+  .card .big{font-size:23px;margin-top:6px}
+  .card .big span{font-size:14px!important}
+  .card .foot{font-size:10.5px;line-height:1.5}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:14px 0 4px;font-size:11px}
+  .lg b{min-width:0;width:74px;flex:none;padding:2px 4px;font-size:10.5px}
+  section{margin-top:36px}
+  h2{font-size:18px;padding-bottom:8px}
+  h3{font-size:15px;margin:22px 0 8px}
+  li{font-size:13.5px}
+  .small{font-size:12.5px}
+  blockquote.req{padding:8px 12px;font-size:13.5px}
+  details.fold{padding:0 12px}
+  details.fold>summary{padding:12px 0;font-size:14.5px;line-height:1.5}
+  .scroll{margin:12px -14px;border-left:0;border-right:0;border-radius:0}
+  table{font-size:12.5px}
+  th,td{padding:7px 8px}
+  th{font-size:10.5px;letter-spacing:0;white-space:normal;min-width:4.8em;vertical-align:bottom}
+  td:first-child,th:first-child{min-width:7.5em;max-width:10.5em;font-size:12px;line-height:1.5}
+  th{min-width:5.5em}
+  span.sub{font-size:10.5px}
+  td.trd{min-width:240px;font-size:11px}
+  .tr{font-size:11px}
+  .cv{padding:12px 14px}
+  .cv h4{font-size:14px;line-height:1.55}
+  .cv p{font-size:13px}
+  footer{font-size:11.5px;margin-top:44px}
+}
+
+td.pos{color:var(--pos)} td.neg{color:var(--neg)}
+:root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--ctx:#8a8f98}
+:root[data-theme="dark"]{--s1:#338ced;--s2:#e76624;--s3:#00a888;--ctx:#7787a5}
+.chart svg{touch-action:pan-y}
+.chart .hd{cursor:ew-resize} .chart .hd:focus{outline:none} .chart .hd:focus-visible .knob{stroke:var(--ink);stroke-width:2}
+.range{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:10px 14px;margin:10px 0 4px}
+.range .rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;font-size:13px;color:var(--ink-2)}
+.range .rh b{color:var(--ink);font-family:"IBM Plex Mono",monospace}
+.range button{font:inherit;font-size:12px;color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:3px;padding:2px 10px;cursor:pointer}
+.range button:hover{color:var(--ink);border-color:var(--brass)}
+.range table{margin-top:6px} .range td:first-child,.range th:first-child{min-width:90px}
+.range i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.rk{font-size:13px;font-variant-numeric:tabular-nums}
+.folds{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0 6px;align-items:start}
+.plan{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:3px;padding:10px 14px}
+.plan .pn{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--c);font-size:14px}
+.plan .pt{font-weight:700;color:var(--ink);font-size:14px;margin:4px 0 6px;line-height:1.5}
+.plan .more{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.plan .more>summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--brass);padding:2px 0}
+.plan .more>summary::-webkit-details-marker{display:none}
+.plan .more>summary::after{content:" ▸"} .plan .more[open]>summary::after{content:" ▾"}
+.plan .more ul{margin:6px 0 0 1.1em;padding:0;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.plan .more li{margin:4px 0}
+.plan .tl-n{font-size:12px;color:var(--ink-3);margin:6px 0 4px;line-height:1.6}
+.plan ol.tl{list-style:none;margin:4px 0 0;padding:0}
+.plan ol.tl li{border-top:1px dashed var(--line);padding:6px 0;font-size:12px;line-height:1.65;color:var(--ink-2)}
+.plan ol.tl b{color:var(--ink)}
+@media (max-width:620px){.plans{grid-template-columns:1fr 1fr;gap:8px} .plan-pad{display:none} .plan{padding:10px 10px} .plan .pt{font-size:13px} .plan .pd,.plan .more ul{font-size:12px}}
+.plan .pd{font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.fold{flex:1 1 100%}
+.fold>summary{display:inline-block;cursor:pointer;list-style:none;font-size:13px;color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:5px 12px;background:var(--surface)}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:" ▸";color:var(--brass)}
+.fold[open]>summary::after{content:" ▾"}
+.fold>summary:hover{color:var(--ink);border-color:var(--brass)}
+.fold>summary:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.fold[open]>.rule{margin-top:8px}
+.rk .rkh,.rk .rkr{display:grid;grid-template-columns:3.2em minmax(5em,1.4fr) 1fr 1fr 1.3fr;align-items:center;gap:8px;padding:0 10px}
+.rk .rkh{font-size:11.5px;color:var(--ink-3);border-bottom:1px solid var(--line);padding-bottom:6px}
+.rk .rkh span:nth-child(n+3),.rk .rkr span:nth-child(n+3){text-align:right}
+.rk .rkb{position:relative}
+.rk .rkr{position:absolute;left:0;right:0;top:0;height:34px;border-bottom:1px solid var(--line);transition:transform .35s ease}
+.rk .rkn{color:var(--ink-3);font-family:"IBM Plex Mono",monospace}
+.rk .pos{color:var(--pos,#338ced)} .rk .neg{color:var(--neg,#e5484d)}
+@media (prefers-reduced-motion:reduce){.rk .rkr{transition:none}}
+.chart{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px 8px 6px;margin:18px 0}
+.chart svg{display:block;width:100%;height:auto}
+.chart .grid line{stroke:var(--line-soft);stroke-width:1}
+.chart .ax text{fill:var(--ink-3);font-size:11px;font-family:"IBM Plex Mono",monospace}
+.chart .lab{font-size:12px;fill:var(--ink);font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:3px;padding:8px 10px;font-size:12px;line-height:1.6;color:var(--ink);display:none;white-space:nowrap;box-shadow:var(--shadow)}
+.tip i{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:6px}
+.keys{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink-2);margin:6px 4px 0}
+.keys i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:6px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:6px 18px;margin:14px 0}
+.rule li{font-size:14px}
+
+table.t{border-collapse:collapse;font-size:13px;margin:8px 0 18px;min-width:100%}
+table.t th,table.t td{border-bottom:1px solid var(--line-soft);padding:5px 7px;text-align:right;white-space:nowrap}
+table.t th{color:var(--ink-2);font-weight:600} table.t td.l,table.t th.l{text-align:left}
+td.g1{background:rgba(255,209,102,.28);font-weight:700} td.g2{background:rgba(255,209,102,.14)} td.g3{background:rgba(255,209,102,.07)}
+td.part,th.part{border-left:2px dashed var(--ink-3)}
+.scroll{overflow-x:auto} section{margin:34px 0} h2{font-size:22px;margin-bottom:10px}
+.small{color:var(--ink-3);font-size:12.5px} .warn{border-left:3px solid var(--brass);padding:8px 12px;background:var(--surface);margin:14px 0;font-size:13.5px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin:6px 0} .lg label{cursor:pointer;white-space:nowrap}
+.lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+svg text{fill:var(--ink-3);font-size:11px}
+.strip td{padding:0;height:16px;min-width:3px;border:none}
+/* 表は右端まで一目で見えるように折り返す（本人の指示 2026-12-24） */
+:root{color-scheme:dark}
+table.fit{width:100%;min-width:0} table.fit th,table.fit td{white-space:normal;vertical-align:top;line-height:1.5}
+table.fit .v{white-space:nowrap;font-family:"IBM Plex Mono",monospace} table.fit .c{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.scroll td:first-child,.scroll th:first-child,table.fit td:first-child,table.fit th:first-child{min-width:0}
+.yy{white-space:nowrap} #ytbl tr.idx td{background:rgba(255,255,255,.06);font-weight:600;border-bottom:2px solid rgba(255,255,255,.25)} .ari{opacity:.75}
+.na{border-bottom:1px dotted var(--ink-3);cursor:help}
+.nm{border-bottom:1px dotted var(--ink-3);cursor:help} .nm:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.pdot{display:inline-block;position:relative;width:9px;height:9px;border-radius:50%;background:#4d7cfe;margin:0 3px 0 5px;vertical-align:1px} .pdot::after{content:"";position:absolute;inset:-8px} .pdot:hover{transform:scale(1.3)} .pdot:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+tr.grp td{background:var(--surface-2)!important;color:var(--ink-2);font-size:12px;font-weight:700;text-align:left}
+th.dv,td.dv{border-left:2px solid var(--line)}
+#pop{position:fixed;z-index:20;display:none;pointer-events:none;max-width:min(340px,calc(100vw - 16px));background:var(--surface-2);border:1px solid var(--brass);border-radius:4px;padding:8px 11px;font-size:12.5px;line-height:1.65;color:var(--ink);box-shadow:var(--shadow)}
+#ytbl td.l{white-space:nowrap}
+@media (max-width:959px){#ytbl td.l{white-space:normal}} #ixtbl .c{font-size:10px} #ytbl td.dv .c{white-space:normal;font-size:10px;line-height:1.35} @media (min-width:960px){#ytbl th,#ytbl td{padding-left:4px;padding-right:4px}}
+@media (max-width:620px){.pdot{margin:0 2px 0 3px} .t .yy{font-size:9.5px} table.fit{table-layout:fixed} table.fit th:first-child{width:11%} #ytbl th.l,#ixtbl th.l{width:23%!important} table.fit .c{white-space:normal} #ytbl td.l{width:23%} #ytbl th,#ytbl td{padding-left:1px;padding-right:1px} table.fit .small{font-size:10px} .lg label{white-space:normal} table.fit td .v,table.fit td.v{font-size:9.5px;letter-spacing:-.05em} table.fit th,table.fit td{overflow-wrap:anywhere} table.fit th,table.fit td{padding:5px 2px;font-size:10.5px} table.fit .c{font-size:9.5px} #strip th{font-size:10px;padding-right:4px} .strip td{min-width:0}}
+.strip th{font-weight:500;text-align:left;padding-right:8px;font-size:12px;white-space:nowrap}
+.srow{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;column-gap:8px} .snm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .scs{text-align:right;font-size:12px}
+@media (max-width:620px){.srow{grid-template-columns:92px 1fr 44px;column-gap:4px} .snm{font-size:10px;white-space:normal} .scs{font-size:10.5px}}
+.kbl{color:inherit;text-decoration:underline dotted;text-underline-offset:3px} .kbl:hover{color:var(--brass)}
+</style></head><body><div class='wrap'><header class='top'><div class='eyebrow'>DELISTING ・ 上場廃止の理由</div><h1>上場廃止の理由の内訳</h1><p class='sub'>上場廃止した株は、TOB・MBOのような「プレミアムが付く良い廃止」と、上場基準を満たさない・倒産のような「悪い廃止」の、どちらが多いか。JPX（日本取引所）の上場廃止銘柄一覧（東証の全市場・2017年〜、廃止の予定日が決まった分を含む）を、廃止の理由で分けて数えた。</p></header><section><h2>1. 全体（799件、2017年〜2027年の予定分まで）</h2><div class='scroll'><table class='t'><tr><th class=l>区分</th><th>件数</th><th>割合</th></tr><tr><td class=l><b>TOB・MBOなど、現金で買い取られて廃止（プレミアムが付く型）</b></td><td>511件</td><td><b>64%</b></td></tr><tr><td class=l>　うち他社による買収</td><td>99件</td><td>12%</td></tr><tr><td class=l>　うちMBO（経営陣による買収）</td><td>53件</td><td>7%</td></tr><tr><td class=l>　うち親会社など（支配株主）による買収</td><td>50件</td><td>6%</td></tr><tr><td class=l>　うち内訳不明（2024年までの一覧は「株式の併合」「株式等売渡請求」とだけ書かれる。ほぼTOBの後の手続き）</td><td>309件</td><td>39%</td></tr><tr><td class=l><b>株式交換・合併・持株会社化（相手の会社の株に替わる）</b></td><td>237件</td><td><b>30%</b></td></tr><tr><td class=l><b>悪い理由（上場維持基準の不適合・破産・民事再生・会社更生・虚偽記載・報告書の提出遅れ・内部管理体制の不備など）</b></td><td>45件</td><td><b>6%</b></td></tr><tr><td class=l><b>会社が自分から申請</b></td><td>6件</td><td><b>1%</b></td></tr></table></div><p class='small'>「TOB等」は、公開買付け・株式の併合・株式等売渡請求で、株主が現金で買い取られて廃止になったもの。「悪い理由」は、上場維持基準への不適合・時価総額が所要額未満・債務超過・破産・民事再生・会社更生・有価証券報告書の虚偽記載・報告書の提出遅延・内部管理体制の不備・新規上場時の宣誓書違反など。</p></section><section><h2>2. 年ごと</h2><div class='scroll'><table class='t'><tr><th class=l>廃止の年</th><th>件数</th><th>TOB等</th><th>株式交換・合併</th><th>悪い理由</th><th>申請</th></tr><tr><td class=l>2017</td><td>40</td><td>18（45%）</td><td>17（42%）</td><td>4（10%）</td><td>1</td></tr><tr><td class=l>2018</td><td>61</td><td>24（39%）</td><td>34（56%）</td><td>2（3%）</td><td>1</td></tr><tr><td class=l>2019</td><td>42</td><td>25（60%）</td><td>14（33%）</td><td>2（5%）</td><td>1</td></tr><tr><td class=l>2020</td><td>57</td><td>42（74%）</td><td>12（21%）</td><td>3（5%）</td><td>0</td></tr><tr><td class=l>2021</td><td>86</td><td>36（42%）</td><td>47（55%）</td><td>3（3%）</td><td>0</td></tr><tr><td class=l>2022</td><td>77</td><td>50（65%）</td><td>25（32%）</td><td>2（3%）</td><td>0</td></tr><tr><td class=l>2023</td><td>61</td><td>45（74%）</td><td>13（21%）</td><td>3（5%）</td><td>0</td></tr><tr><td class=l>2024</td><td>94</td><td>69（73%）</td><td>22（23%）</td><td>3（3%）</td><td>0</td></tr><tr><td class=l>2025</td><td>125</td><td>102（82%）</td><td>20（16%）</td><td>3（2%）</td><td>0</td></tr><tr><td class=l>2026※途中・予定含む</td><td>148</td><td>96（65%）</td><td>33（22%）</td><td>16（11%）</td><td>3</td></tr><tr><td class=l>2027※予定</td><td>8</td><td>4（50%）</td><td>0（0%）</td><td>4（50%）</td><td>0</td></tr></table></div><p class='small'>2026年の一覧は12月15日更新の時点のもの。悪い理由は2017〜2025年は毎年2〜4件だけで、2026年は16件（多くは上場維持基準への不適合。基準を満たさない会社への猶予が終わった影響とみている【推論】）。</p></section><section><h2>3. 市場ごと</h2><div class='scroll'><table class='t'><tr><th class=l>市場</th><th>件数</th><th>TOB等</th><th>株式交換・合併</th><th>悪い理由</th></tr><tr><td class=l>プライム</td><td>167</td><td>77%</td><td>23%</td><td>1%</td></tr><tr><td class=l>スタンダード</td><td>254</td><td>70%</td><td>20%</td><td>8%</td></tr><tr><td class=l>グロース</td><td>66</td><td>65%</td><td>23%</td><td>12%</td></tr><tr><td class=l>第一部</td><td>152</td><td>51%</td><td>45%</td><td>3%</td></tr><tr><td class=l>第二部</td><td>61</td><td>56%</td><td>38%</td><td>7%</td></tr><tr><td class=l>マザーズ</td><td>14</td><td>36%</td><td>64%</td><td>0%</td></tr><tr><td class=l>JQスタンダード</td><td>75</td><td>59%</td><td>35%</td><td>7%</td></tr><tr><td class=l>JQグロース</td><td>6</td><td>17%</td><td>67%</td><td>17%</td></tr></table></div><p class='small'>2022年4月の市場再編の前は第一部・第二部・マザーズ・JASDAQ。外国株（4件）は表から外した。小さい会社が多い市場ほど悪い理由が多いが、グロースでも9割近くは買収・統合。</p></section><section><h2>4. 悪い理由で廃止になった会社の一覧</h2><details class='fold'><summary>45件を開く</summary><div class='scroll'><table class='t'><tr><th class=l>廃止日</th><th>会社</th><th>コード</th><th>市場</th><th>理由</th></tr><tr><td class=l>2017/03/28</td><td>Ｔ＆Ｃメディカルサイエンス</td><td>3832</td><td>JQグロース</td><td>JASDAQ業績基準該当及び債務超過</td></tr><tr><td class=l>2017/05/29</td><td>フード・プラネット</td><td>7853</td><td>第二部</td><td>内部管理体制等について改善がなされなかったと当取引所が認める場合</td></tr><tr><td class=l>2017/07/27</td><td>タカタ</td><td>7312</td><td>第一部</td><td>民事再生手続き</td></tr><tr><td class=l>2017/09/11</td><td>郷鉄工所</td><td>6397</td><td>第二部</td><td>有価証券報告書提出遅延</td></tr><tr><td class=l>2018/07/23</td><td>日本海洋掘削</td><td>1606</td><td>第一部</td><td>会社更生手続き</td></tr><tr><td class=l>2018/09/03</td><td>ソルガム・ジャパン・ホールディングス</td><td>6636</td><td>JQスタンダード</td><td>有価証券報告書提出遅延</td></tr><tr><td class=l>2019/02/18</td><td>シベール</td><td>2228</td><td>JQスタンダード</td><td>民事再生手続き</td></tr><tr><td class=l>2019/11/01</td><td>花月園観光</td><td>9674</td><td>第二部</td><td>時価総額が所要額未満</td></tr><tr><td class=l>2020/03/29</td><td>小島鉄工所</td><td>6112</td><td>第二部</td><td>時価総額が所要額未満</td></tr><tr><td class=l>2020/06/16</td><td>レナウン</td><td>3606</td><td>第一部</td><td>公益・投資者保護（民事再生手続き開始の決定）</td></tr><tr><td class=l>2020/10/03</td><td>Ｎｕｔｓ</td><td>7612</td><td>JQスタンダード</td><td>公益・投資者保護（破産手続き開始の決定）</td></tr><tr><td class=l>2021/06/28</td><td>ワタベウェディング</td><td>4696</td><td>第一部</td><td>株式の併合・破産手続、再生手続又は更生手続に準ずる状態（債務免除）</td></tr><tr><td class=l>2021/07/26</td><td>五洋インテックス</td><td>7519</td><td>JQスタンダード</td><td>内部管理体制等の改善がなされず改善の見込みがなくなったと当取引所が認める場合</td></tr><tr><td class=l>2021/08/01</td><td>オンキヨーホームエンターテイメント</td><td>6628</td><td>JQスタンダード</td><td>債務超過</td></tr><tr><td class=l>2022/02/28</td><td>グレイステクノロジー</td><td>6541</td><td>第一部</td><td>四半期報告書提出遅延</td></tr><tr><td class=l>2022/08/23</td><td>テラ</td><td>2191</td><td>スタンダード</td><td>破産手続き</td></tr><tr><td class=l>2023/04/30</td><td>アジア開発キャピタル</td><td>9318</td><td>スタンダード</td><td>内部管理体制確認書が再提出され、内部管理体制等について改善がなされなかったと当取引所が認める場合</td></tr><tr><td class=l>2023/08/04</td><td>ディー・ディー・エス</td><td>3782</td><td>グロース</td><td>内部管理体制確認書の提出前で、内部管理体制等について改善の見込みがなくなったと当取引所が認める場合</td></tr><tr><td class=l>2023/12/30</td><td>ルーデン・ホールディングス</td><td>1400</td><td>グロース</td><td>内部管理体制確認書の提出前で、内部管理体制等について改善の見込みがなくなったと当取引所が認める場合</td></tr><tr><td class=l>2024/01/06</td><td>プロルート丸光</td><td>8256</td><td>スタンダード</td><td>会社更生手続</td></tr><tr><td class=l>2024/04/23</td><td>アルデプロ</td><td>8925</td><td>スタンダード</td><td>内部管理体制確認書の提出前で、内部管理体制等について改善の見込みがなくなったと当取引所が認める場合</td></tr><tr><td class=l>2024/12/28</td><td>日本電解</td><td>5759</td><td>グロース</td><td>民事再生手続き</td></tr><tr><td class=l>2025/08/31</td><td>（株）オルツ</td><td>260A</td><td>グロース</td><td>新規上場申請に係る宣誓書における重大な違反</td></tr><tr><td class=l>2025/09/06</td><td>（株）アルファクス・フード・システム</td><td>3814</td><td>グロース</td><td>半期報告書の提出遅延</td></tr><tr><td class=l>2025/09/19</td><td>（株）創建エース</td><td>1757</td><td>スタンダード</td><td>有価証券報告書等の虚偽記載</td></tr><tr><td class=l>2026/01/16</td><td>ピクセルカンパニーズ（株）</td><td>2743</td><td>スタンダード</td><td>内部管理体制確認書の提出前で、内部管理体制等が適切に整備される又は適切に運用される見込みがなくなったと当取引所が認める場合</td></tr><tr><td class=l>2026/06/01</td><td>（株）アクアライン</td><td>6173</td><td>グロース</td><td>内部管理体制確認書が提出され、内部管理体制等が適切に整備されていない又は適切に運用される見込みがなくなったと当取引所が認める場合</td></tr><tr><td class=l>2026/06/26</td><td>（株）エルアイイーエイチ</td><td>5856</td><td>スタンダード</td><td>内部管理体制確認書が提出され、内部管理体制等が適切に整備されていない又は適切に運用される見込みがなくなったと当取引所が認める場合</td></tr><tr><td class=l>2026/07/01</td><td>（株）ブイキューブ</td><td>3681</td><td>プライム</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/08/25</td><td>昭和ホールディングス（株）</td><td>5103</td><td>スタンダード</td><td>内部管理体制等が適切に整備される又は適切に運用される見込みがないと当取引所が認める場合</td></tr><tr><td class=l>2026/09/21</td><td>（株）植松商会</td><td>9914</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/09/26</td><td>Ａｂａｌａｎｃｅ（株）</td><td>3856</td><td>スタンダード</td><td>内部管理体制確認書の提出前で、内部管理体制等が適切に整備される又は適切に運用される見込みがなくなったと当取引所が認める場合</td></tr><tr><td class=l>2026/10/01</td><td>カワセコンピュータサプライ（株）</td><td>7851</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/10/01</td><td>クボテック（株）</td><td>7709</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/10/01</td><td>ネポン（株）</td><td>7985</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/10/01</td><td>協立情報通信（株）</td><td>3670</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/10/01</td><td>（株）テクノマセマティカル</td><td>3787</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/10/01</td><td>（株）ビーマップ</td><td>4316</td><td>グロース</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/10/01</td><td>（株）ヤマザキ</td><td>6147</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/10/01</td><td>（株）光陽社</td><td>7946</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2026/10/01</td><td>（株）桜井製作所</td><td>7255</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2027/01/01</td><td>（株）ホーブ</td><td>1382</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2027/03/01</td><td>（株）アルファ</td><td>4760</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2027/04/01</td><td>（株）まぐまぐ</td><td>4059</td><td>スタンダード</td><td>上場維持基準への不適合</td></tr><tr><td class=l>2027/04/01</td><td>（株）ウェッジホールディングス</td><td>2388</td><td>グロース</td><td>上場維持基準への不適合</td></tr></table></div></details></section><section><h2>5. バックテストの読み方への影響</h2><ul class='small' style='line-height:1.9'>
+<li>株ログのバックテストは、今も上場している株だけで計算していて、上場廃止した株は丸ごと抜けている。件数で見ると、抜けている株の大半（約64%）はTOB・MBOなどで、廃止の直前にプレミアムで株価が跳ねるので、その分は成績を<b>下に</b>ずらしている【推論】。</li>
+<li>悪い理由の廃止は約6%と少ないが、1件の損は大きい（破産ならほぼ0円）。廃止の前の何年かも株価が下がり続けていることが多い。件数で負けていても、損の大きさでどこまで打ち消すかは、株価を入れて測らないと分からない。</li>
+<li>株式交換・合併（約30%）は、相手の会社の株に替わるだけのことが多い。プレミアムが付く場合も、持株会社を作るだけの場合もある。</li>
+<li>「業績が良い株を約3か月持つ」小型決算見買い跨がず売りのような案では、持っている間に悪い理由で廃止になる株はさらに少ないはずで、上場廃止株が抜けていることで成績はむしろ悪く見えている方に寄っている見込みが強い【推論】。</li>
+<li>まだやっていないこと：2016年以前（この一覧に無い）、廃止の直前の株価を入れた検証。</li></ul></section><footer class='note' style='margin-top:40px'>出どころ：JPX「上場廃止銘柄一覧」（www.jpx.co.jp、2017〜2026年のバックナンバー、2026-12-26に取得）。区分けはClaude（理由の文言から機械的に分類）。自動更新なし。</footer></div></body></html>
