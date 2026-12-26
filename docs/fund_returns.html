@@ -32,6 +32,13 @@ td.since::after{content:"設";font-size:9px;font-style:normal;margin-left:1px;ve
 td.na{color:var(--mute)}
 tbody tr:hover td{background:var(--hit)}
 td.err{color:var(--mute);font-size:12px;text-align:left}
+.sw{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px;font-size:13px}
+.sw button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw button:disabled{opacity:.35;cursor:default}
+#yrnav{display:inline-flex;gap:6px;align-items:center}
+#yrlab{font-variant-numeric:tabular-nums;color:var(--mute)}
+th .s{display:block;font-weight:400;font-size:10px;color:var(--mute)}
 @media (max-width:640px){
   table{font-size:12px}
   th,td{padding:4px 2px}
@@ -44,38 +51,55 @@ td.err{color:var(--mute);font-size:12px;text-align:left}
 </style></head>
 <body><div class="wrap">
 <div class="bar"><h1>投資信託の年率リターン</h1><span id="upd"></span></div>
+<div class="sw" role="group" aria-label="表の切り替え"><button data-m="per" aria-pressed="true">期間の年率</button><button data-m="year" aria-pressed="false">年ごと（1〜12月）</button>
+<span id="yrnav" hidden><button id="yOld" title="古い5年">◀ 古い</button><span id="yrlab"></span><button id="yNew" title="新しい5年">新しい ▶</button></span></div>
 <details class="how"><summary>この表の見方</summary>
 <p><b>並んでいるファンド</b>：Yahoo!ファイナンスの「人気（資金流入）」ランキング上位50本。全販売会社の合計で、直近1か月に<b>買われた額から売られた額を引いた純流入額</b>の順です（買付金額そのものではありません。買付金額の上位50を無料で出している所が見つからなかったため）。</p>
 <p><b>年率</b>：その期間に年平均で何%増えたか。(終わりの値 ÷ 始めの値) を (365 ÷ 日数) 乗して 1 を引いたもの。例：17年で50倍なら 50^(1/17) − 1 ≒ 年+25.9%。6か月の列も年率に直しています（半年で+10%なら年率は約+21%）。</p>
+<p><b>年ごと（1〜12月）</b>：その年の1月〜12月の騰落率（前年最後の営業日 → その年最後の営業日、年率にはしない）。5年ずつ表示し、◀▶で古い年・新しい年へ切り替え。設定した年は設定日から（「設」の印）、今年は最新日まで（年初来）。その年にまだ無かったファンドは「—」。</p>
 <p><b>分配金</b>は受け取った日の基準価額で再投資したものとして計算しています。分配金を出すファンドと出さないファンドをそのまま比べられます（税金は引いていません）。</p>
 <p><b>斜体・薄い字（「設」の印）</b>は、期間の始まりより後に設定されたファンド。設定日からの年率を入れています。日数が短いほど年率は大きく振れます。カーソルを当てる（スマホは押す）と、起点の日・日数・累積の騰落率が出ます。</p>
 <p>基準価額と分配金は投資信託協会「投信総合検索ライブラリー」から。純資産は最新日の純資産総額、流入は Yahoo の直近1か月の資金流入額です。毎朝更新。</p>
 </details>
-<table id="t"><thead><tr>
-<th data-k="rank" title="Yahoo!ファイナンスの資金流入ランキングの順位">順位</th>
-<th class="nm" data-k="name">ファンド</th>
-<th class="c-aum" data-k="aum" title="純資産総額（最新日）">純資産</th>
-<th class="c-in" data-k="inflow" title="直近1か月の資金流入額（Yahoo!ファイナンス）">流入<br>1か月</th>
-<th data-k="6m" title="直近6か月の年率（分配金再投資）">6か月</th>
-<th data-k="1y" title="直近1年の年率（分配金再投資）">1年</th>
-<th data-k="3y" title="直近3年の年率（分配金再投資）">3年</th>
-<th data-k="5y" title="直近5年の年率（分配金再投資）">5年</th>
-<th data-k="10y" title="直近10年の年率（分配金再投資）">10年</th>
-<th data-k="all" title="設定日からの年率（分配金再投資）">設定来</th>
-</tr></thead><tbody></tbody></table>
+<table id="t"><thead><tr id="hd"></tr></thead><tbody></tbody></table>
 </div>
 <script>
 const PER = ["6m","1y","3y","5y","10y","all"];
-let D = null, sortK = "rank", asc = true;
+const PER_LABEL = {"6m":"6か月","1y":"1年","3y":"3年","5y":"5年","10y":"10年","all":"設定来"};
+const YN = 5;   // 年ごとの表は5年ずつ（本人の指示 2026-12-26）
+let D = null, sortK = "rank", asc = true, mode = "per", YEARS = [], yEnd = 0;   // yEnd = 表示中の一番新しい年の YEARS 内の位置
+function yearCols() { return YEARS.slice(Math.max(0, yEnd - YN + 1), yEnd + 1); }
+function head() {
+  let h = '<th data-k="rank" title="Yahoo!ファイナンスの資金流入ランキングの順位">順位</th><th class="nm" data-k="name">ファンド</th>' +
+    '<th class="c-aum" data-k="aum" title="純資産総額（最新日）">純資産</th><th class="c-in" data-k="inflow" title="直近1か月の資金流入額（Yahoo!ファイナンス）">流入<br>1か月</th>';
+  if (mode === "per") h += PER.map(k => '<th data-k="' + k + '" title="' + (k === "all" ? "設定日から" : "直近" + PER_LABEL[k]) + 'の年率（分配金再投資）">' + PER_LABEL[k] + '</th>').join("");
+  else h += yearCols().map(y => '<th data-k="y:' + y + '" title="' + y + '年1月〜12月の騰落率（分配金再投資・年率にしない）">' + y + (y === YEARS[YEARS.length - 1] && D.asof < y + "-12-31" ? '<span class="s">年初来</span>' : "") + '</th>').join("");
+  document.getElementById("hd").innerHTML = h;
+  document.querySelectorAll("#t th").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.k;
+    if (k === sortK) asc = !asc; else { sortK = k; asc = (k === "rank" || k === "name"); }
+    render();
+  }));
+  const nav = document.getElementById("yrnav");
+  nav.hidden = mode !== "year";
+  if (mode === "year") {
+    const c = yearCols();
+    document.getElementById("yrlab").textContent = c[0] + "〜" + c[c.length - 1] + "年";
+    document.getElementById("yOld").disabled = yEnd - YN < 0;
+    document.getElementById("yNew").disabled = yEnd >= YEARS.length - 1;
+  }
+}
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // 百万円 → 億円。1兆円以上は「兆」で出す
 const oku = v => v == null ? "—" : v >= 1e6 ? (v / 1e6).toFixed(1) + "兆" : Math.round(v / 100).toLocaleString("ja-JP") + "億";
 const pct = v => (v > 0 ? "+" : "") + v.toFixed(1);
 function val(f, k) {
   if (PER.includes(k)) return f.r && f.r[k] ? f.r[k].a : null;
+  if (k.startsWith("y:")) return f.y && f.y[k.slice(2)] ? f.y[k.slice(2)].t : null;
   return f[k];
 }
 function render() {
+  head();
   const fs = D.funds.slice().sort((a, b) => {
     const x = val(a, sortK), y = val(b, sortK);
     if (x == null && y == null) return a.rank - b.rank;
@@ -89,8 +113,15 @@ function render() {
     const tip = [f.cat, f.est ? "設定日 " + f.est : "", f.divs ? "分配 " + f.divs + "回" : "分配なし", f.asof ? "基準価額 " + f.asof : ""].filter(Boolean).join("・");
     const nm = '<td class="nm"><a href="' + url + '" target="_blank" rel="noopener" title="' + esc(tip) + '">' + esc(f.name) + '</a>' +
       '<span class="cat">' + esc(f.cat) + '</span><span class="mob">純資産' + oku(f.aum) + '・流入' + oku(f.inflow) + '</span></td>';
-    if (f.err) return '<tr><td class="rk">' + f.rank + '</td>' + nm + '<td class="c-aum">—</td><td class="c-in">' + oku(f.inflow) + '</td><td class="err" colspan="6">' + esc(f.err) + '</td></tr>';
-    const cells = PER.map(k => {
+    const ncol = mode === "per" ? PER.length : yearCols().length;
+    if (f.err) return '<tr><td class="rk">' + f.rank + '</td>' + nm + '<td class="c-aum">—</td><td class="c-in">' + oku(f.inflow) + '</td><td class="err" colspan="' + ncol + '">' + esc(f.err) + '</td></tr>';
+    const cells = mode === "year" ? yearCols().map(y => {
+      const r = f.y && f.y[y];
+      if (!r) return '<td class="na">—</td>';
+      const cls = (r.t > 0 ? "up" : r.t < 0 ? "dn" : "") + (r.p === "since" ? " since" : "");
+      const t = y + "年：" + (r.p === "since" ? "設定日 " : "") + r.from + "〜" + r.to + (r.p === "ytd" ? "（年初来）" : "") + " の騰落率 " + pct(r.t) + "%（分配金再投資）";
+      return '<td class="' + cls + '" title="' + esc(t) + '">' + pct(r.t) + '</td>';
+    }).join("") : PER.map(k => {
       const r = f.r[k];
       if (!r) return '<td class="na">—</td>';
       const cls = (r.a > 0 ? "up" : r.a < 0 ? "dn" : "") + (r.since && k !== "all" ? " since" : "");
@@ -103,11 +134,16 @@ function render() {
     if (th.dataset.k === sortK) th.setAttribute("aria-sort", asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
   });
 }
-document.querySelectorAll("#t th").forEach(th => th.addEventListener("click", () => {
-  const k = th.dataset.k;
-  if (k === sortK) asc = !asc; else { sortK = k; asc = (k === "rank" || k === "name"); }
+document.querySelectorAll(".sw [data-m]").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.m;
+  document.querySelectorAll(".sw [data-m]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (sortK !== "rank" && sortK !== "name" && sortK !== "aum" && sortK !== "inflow") { sortK = "rank"; asc = true; }
+  document.getElementById("upd").textContent = updText();
   render();
 }));
+document.getElementById("yOld").addEventListener("click", () => { yEnd = Math.max(YN - 1, yEnd - YN); render(); });
+document.getElementById("yNew").addEventListener("click", () => { yEnd = Math.min(YEARS.length - 1, yEnd + YN); render(); });
+const updText = () => "基準価額 " + D.asof + " 時点・ランキング " + D.rank_updated + " 更新・" + (mode === "per" ? "数字は年率%" : "数字はその年の騰落率%");
 // スマホは title が見えないので、数字を押したら説明を出す
 document.querySelector("#t tbody").addEventListener("click", e => {
   const td = e.target.closest("td[title]");
@@ -115,7 +151,9 @@ document.querySelector("#t tbody").addEventListener("click", e => {
 });
 fetch("./data_fund/returns.json?t=" + Math.floor(Date.now() / 6e5), {cache: "no-cache"}).then(r => r.json()).then(j => {
   D = j;
-  document.getElementById("upd").textContent = "基準価額 " + j.asof + " 時点・ランキング " + j.rank_updated + " 更新・数字は年率%";
+  const ys = new Set(); j.funds.forEach(f => Object.keys(f.y || {}).forEach(y => ys.add(y)));
+  YEARS = [...ys].sort(); yEnd = YEARS.length - 1;
+  document.getElementById("upd").textContent = updText();
   render();
 }).catch(e => { document.querySelector("#t tbody").innerHTML = '<tr><td colspan="10">読み込めませんでした</td></tr>'; });
 </script>

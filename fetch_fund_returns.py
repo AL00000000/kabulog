@@ -173,7 +173,31 @@ def returns(hist):
     for key, n in PERIODS:
         res[key] = one(months_ago(end_d, n), False)
     res["all"] = one(date(1900, 1, 1), True)
-    return res, end_d
+    return res, end_d, yearly(idx)
+
+
+def yearly(idx):
+    """暦年ごとの騰落率（分配金再投資・年率にしない）。本人の指示 2026-12-26「年初から年末までのリターン」。
+    起点 = 前年の最終営業日の値（設定した年は設定日の値 → p="since"）、終点 = その年の最終営業日の値（今年は最新日 → p="ytd"）。
+    1年に満たない年もそのままの騰落率（本人の回答）。"""
+    out = {}
+    last_of = {}
+    for d, v in idx:
+        last_of[d.year] = (d, v)
+    years = sorted(last_of)
+    end_year = idx[-1][0].year
+    for y in years:
+        if y - 1 in last_of:
+            s, p = last_of[y - 1], None
+        else:
+            s, p = idx[0], "since"
+        e = last_of[y]
+        if y == end_year:
+            p = p or "ytd"   # 今年は最新日まで（年初来）。年末を過ぎて翌年の値が無いあいだも年初来の扱い
+        if e[0] <= s[0]:
+            continue
+        out[str(y)] = {"t": round((e[1] / s[1] - 1) * 100, 2), "from": s[0].isoformat(), "to": e[0].isoformat(), **({"p": p} if p else {})}
+    return out
 
 
 def main():
@@ -199,11 +223,11 @@ def main():
         if len(h) < 2:
             funds.append({**r, "isin": info["isin"], "est": info["est"], "err": "基準価額が足りない"})
             continue
-        res, end_d = returns(h)
+        res, end_d, yr = returns(h)
         aum = next((x[2] for x in reversed(h) if x[2] is not None), None)
         funds.append({**r, "isin": info["isin"], "est": info["est"] or h[0][0].isoformat(), "nav": h[-1][1],
                       "aum": aum, "asof": end_d.isoformat(), "r": res,
-                      "divs": sum(1 for x in h if x[3] > 0)})
+                      "divs": sum(1 for x in h if x[3] > 0), "y": yr})
         print(f"  {r['rank']:>2} {r['name'][:24]:<24} 1y={res['1y'] and res['1y']['a']}%")
     if miss:
         print("協会の一覧に無い:", miss)
