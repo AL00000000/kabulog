@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投資信託の年率リターン</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--soft:light-dark(#f3f6f9,#16202b);--hit:light-dark(#fff6d6,#2a2a1a);--up:light-dark(#c8202f,#ff6b72);--dn:light-dark(#1f5fbf,#6aa5ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Noto Sans JP",sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:10px max(2vw,8px) 30px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 8px}
+h1{margin:0;font-size:17px;font-weight:800}
+#upd{font-size:12px;color:var(--mute)}
+details.how{font-size:12.5px;color:var(--mute);margin:0 0 8px}
+details.how summary{cursor:pointer;color:var(--ink);font-size:12.5px}
+details.how p{margin:6px 0;line-height:1.7}
+details.how b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;table-layout:auto}
+th,td{padding:5px 4px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{background:var(--soft);font-size:12px;font-weight:700;position:sticky;top:0;cursor:pointer;user-select:none;line-height:1.25;white-space:normal}
+th[aria-sort]::after{content:" ▼";font-size:9px}
+th[aria-sort=ascending]::after{content:" ▲"}
+td.rk{color:var(--mute);width:2em}
+td.nm,th.nm{text-align:left;white-space:normal}
+td.nm a{color:inherit;text-decoration:none;font-weight:600}
+td.nm a:hover{text-decoration:underline}
+td.nm .cat{display:block;color:var(--mute);font-size:11px;font-weight:400}
+td.nm .mob{display:none;color:var(--mute);font-size:11px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+td.since{font-style:italic;opacity:.6}
+td.since::after{content:"設";font-size:9px;font-style:normal;margin-left:1px;vertical-align:1px}
+td.na{color:var(--mute)}
+tbody tr:hover td{background:var(--hit)}
+td.err{color:var(--mute);font-size:12px;text-align:left}
+@media (max-width:640px){
+  table{font-size:12px}
+  th,td{padding:4px 2px}
+  .c-aum,.c-in{display:none}
+  td.nm .mob{display:block}
+  td.nm .cat{display:none}
+  td.nm a{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  td.since::after{content:""}
+}
+</style></head>
+<body><div class="wrap">
+<div class="bar"><h1>投資信託の年率リターン</h1><span id="upd"></span></div>
+<details class="how"><summary>この表の見方</summary>
+<p><b>並んでいるファンド</b>：Yahoo!ファイナンスの「人気（資金流入）」ランキング上位50本。全販売会社の合計で、直近1か月に<b>買われた額から売られた額を引いた純流入額</b>の順です（買付金額そのものではありません。買付金額の上位50を無料で出している所が見つからなかったため）。</p>
+<p><b>年率</b>：その期間に年平均で何%増えたか。(終わりの値 ÷ 始めの値) を (365 ÷ 日数) 乗して 1 を引いたもの。例：17年で50倍なら 50^(1/17) − 1 ≒ 年+25.9%。6か月の列も年率に直しています（半年で+10%なら年率は約+21%）。</p>
+<p><b>分配金</b>は受け取った日の基準価額で再投資したものとして計算しています。分配金を出すファンドと出さないファンドをそのまま比べられます（税金は引いていません）。</p>
+<p><b>斜体・薄い字（「設」の印）</b>は、期間の始まりより後に設定されたファンド。設定日からの年率を入れています。日数が短いほど年率は大きく振れます。カーソルを当てる（スマホは押す）と、起点の日・日数・累積の騰落率が出ます。</p>
+<p>基準価額と分配金は投資信託協会「投信総合検索ライブラリー」から。純資産は最新日の純資産総額、流入は Yahoo の直近1か月の資金流入額です。毎朝更新。</p>
+</details>
+<table id="t"><thead><tr>
+<th data-k="rank" title="Yahoo!ファイナンスの資金流入ランキングの順位">順位</th>
+<th class="nm" data-k="name">ファンド</th>
+<th class="c-aum" data-k="aum" title="純資産総額（最新日）">純資産</th>
+<th class="c-in" data-k="inflow" title="直近1か月の資金流入額（Yahoo!ファイナンス）">流入<br>1か月</th>
+<th data-k="6m" title="直近6か月の年率（分配金再投資）">6か月</th>
+<th data-k="1y" title="直近1年の年率（分配金再投資）">1年</th>
+<th data-k="3y" title="直近3年の年率（分配金再投資）">3年</th>
+<th data-k="5y" title="直近5年の年率（分配金再投資）">5年</th>
+<th data-k="10y" title="直近10年の年率（分配金再投資）">10年</th>
+<th data-k="all" title="設定日からの年率（分配金再投資）">設定来</th>
+</tr></thead><tbody></tbody></table>
+</div>
+<script>
+const PER = ["6m","1y","3y","5y","10y","all"];
+let D = null, sortK = "rank", asc = true;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// 百万円 → 億円。1兆円以上は「兆」で出す
+const oku = v => v == null ? "—" : v >= 1e6 ? (v / 1e6).toFixed(1) + "兆" : Math.round(v / 100).toLocaleString("ja-JP") + "億";
+const pct = v => (v > 0 ? "+" : "") + v.toFixed(1);
+function val(f, k) {
+  if (PER.includes(k)) return f.r && f.r[k] ? f.r[k].a : null;
+  return f[k];
+}
+function render() {
+  const fs = D.funds.slice().sort((a, b) => {
+    const x = val(a, sortK), y = val(b, sortK);
+    if (x == null && y == null) return a.rank - b.rank;
+    if (x == null) return 1; if (y == null) return -1;
+    if (typeof x === "string") return asc ? x.localeCompare(y, "ja") : y.localeCompare(x, "ja");
+    return asc ? x - y : y - x;
+  });
+  const tb = document.querySelector("#t tbody");
+  tb.innerHTML = fs.map(f => {
+    const url = "https://finance.yahoo.co.jp/quote/" + encodeURIComponent(f.code);
+    const tip = [f.cat, f.est ? "設定日 " + f.est : "", f.divs ? "分配 " + f.divs + "回" : "分配なし", f.asof ? "基準価額 " + f.asof : ""].filter(Boolean).join("・");
+    const nm = '<td class="nm"><a href="' + url + '" target="_blank" rel="noopener" title="' + esc(tip) + '">' + esc(f.name) + '</a>' +
+      '<span class="cat">' + esc(f.cat) + '</span><span class="mob">純資産' + oku(f.aum) + '・流入' + oku(f.inflow) + '</span></td>';
+    if (f.err) return '<tr><td class="rk">' + f.rank + '</td>' + nm + '<td class="c-aum">—</td><td class="c-in">' + oku(f.inflow) + '</td><td class="err" colspan="6">' + esc(f.err) + '</td></tr>';
+    const cells = PER.map(k => {
+      const r = f.r[k];
+      if (!r) return '<td class="na">—</td>';
+      const cls = (r.a > 0 ? "up" : r.a < 0 ? "dn" : "") + (r.since && k !== "all" ? " since" : "");
+      const t = (k === "all" || r.since ? "設定日 " : "") + r.from + "〜" + f.asof + "（" + r.days.toLocaleString() + "日）の年率 " + pct(r.a) + "%・累積 " + pct(r.t) + "%";
+      return '<td class="' + cls + '" title="' + esc(t) + '">' + pct(r.a) + '</td>';
+    }).join("");
+    return '<tr><td class="rk">' + f.rank + '</td>' + nm + '<td class="c-aum">' + oku(f.aum) + '</td><td class="c-in">' + oku(f.inflow) + '</td>' + cells + '</tr>';
+  }).join("");
+  document.querySelectorAll("#t th").forEach(th => {
+    if (th.dataset.k === sortK) th.setAttribute("aria-sort", asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+  });
+}
+document.querySelectorAll("#t th").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k;
+  if (k === sortK) asc = !asc; else { sortK = k; asc = (k === "rank" || k === "name"); }
+  render();
+}));
+// スマホは title が見えないので、数字を押したら説明を出す
+document.querySelector("#t tbody").addEventListener("click", e => {
+  const td = e.target.closest("td[title]");
+  if (td && matchMedia("(hover: none)").matches) alert(td.title);
+});
+fetch("./data_fund/returns.json?t=" + Math.floor(Date.now() / 6e5), {cache: "no-cache"}).then(r => r.json()).then(j => {
+  D = j;
+  document.getElementById("upd").textContent = "基準価額 " + j.asof + " 時点・ランキング " + j.rank_updated + " 更新・数字は年率%";
+  render();
+}).catch(e => { document.querySelector("#t tbody").innerHTML = '<tr><td colspan="10">読み込めませんでした</td></tr>'; });
+</script>
+</body></html>
