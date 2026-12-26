@@ -1647,8 +1647,8 @@ body.land #view-period td.name { max-width: 110px; }
   </div>
 
   <div id="view-kenshoc" hidden>
-    <div class="embed-note">C案（優良株の逆張り）を毎日判定。<b>TOPIXが250日高値から−15%以上下げた日</b>が買いの日で、その日はNEW欄に出ます。今の買付対象の銘柄一覧はアコ内（買いの日はアコ外）。点灯したときの買付候補（3年前より高く、売買代金20日平均50億円以上の優良株）も一覧にしています — <a href="./kensho_c.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
-    <iframe class="embed" title="C案：優良株の逆張り" data-src="./kensho_c.html" loading="lazy"></iframe>
+    <div class="embed-note">TOPIX逆張り優良株を毎日判定。<b>TOPIXが250日高値から−15%以上下げた日</b>が買いの日で、その日はNEW欄に出ます。今の買付対象の銘柄一覧はアコ内（買いの日はアコ外）。点灯したときの買付候補（3年前より高く、売買代金20日平均50億円以上の優良株）も一覧にしています — <a href="./kensho_c.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="TOPIX逆張り優良株" data-src="./kensho_c.html" loading="lazy"></iframe>
   </div>
 
   <div id="view-ixyearly" hidden>
@@ -1672,7 +1672,7 @@ body.land #view-period td.name { max-width: 110px; }
   </div>
 
   <div id="view-kenshobacktest" hidden>
-    <div class="embed-note">TOPIX・日経平均にはっきり勝つ売買ルールを、A案（上場来高値の買い上がり）・B案（強い業種）・C案（優良株の逆張り）から試行錯誤し、2010〜2025年の16起点（各2年）で<b>平均してTOPIXに勝ったもの</b>をまとめた。一番良かったのは<b>TOPIXが250日高値から−15%以上下げたときだけ、優良株の−25%押しを買う</b>形で、平均+18.2pt・15/16勝。手数料0・信用金利2.8%で計算（2026-12-23掲載、自動更新なし） — <a href="./kensho_backtest.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <div class="embed-note">TOPIX・日経平均にはっきり勝つ売買ルールを、A案（上場来高値の買い上がり）・B案（強い業種）・C案（優良株の逆張り＝今の「TOPIX逆張り優良株」）から試行錯誤し、2010〜2025年の16起点（各2年）で<b>平均してTOPIXに勝ったもの</b>をまとめた。一番良かったのは<b>TOPIXが250日高値から−15%以上下げたときだけ、優良株の−25%押しを買う</b>形で、平均+18.2pt・15/16勝。手数料0・信用金利2.8%で計算（2026-12-23掲載、自動更新なし） — <a href="./kensho_backtest.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="バックテスト試行錯誤 — 仮説検証レポート" data-src="./kensho_backtest.html?v=20261223i" loading="lazy"></iframe>
   </div>
 
@@ -5892,7 +5892,7 @@ const FEEDS = {
   miru: { kind: "field", url: "./data_miru/data.json", field: "updated", freq: "daily" },
   kobowari: { kind: "field", url: "./data_kobowari/data.json", field: "updated", freq: "daily", badge: true },
   fundret: { kind: "field", url: "./data_fund/returns.json", field: "asof", freq: "daily", badge: false },
-  kenshoc: { kind: "field", url: "./data_kenshoc/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // C案の買いの日になった日・買いの日に対象が増えた日だけNEW(本人の指示 2026-12-24)
+  kenshoc: { kind: "field", url: "./data_kenshoc/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // TOPIX逆張り優良株(旧C案)の買いの日になった日・買いの日に対象が増えた日だけNEW(本人の指示 2026-12-24)
   kessanread: { kind: "field", url: "./data_kessanread/data.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // セキュリティの該当か、AIの成果の会社・そのうち3%以上下げた会社が増えたときだけNEW
   kessanjump: { kind: "field", url: "./data_kessanjump/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // 新しい「決算で+10%」が出たらNEW。11:00の暫定で見つかった時点でも付く(本人の指示 2026-12-22)。   // updated は決算で+10%以上の銘柄が新しく入った日だけ進む   // updated は公募割れが新しく出た日だけ進む。出たらNEW(本人の指示 2026-12-10)
   turnover: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
