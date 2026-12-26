@@ -34,7 +34,9 @@
   const GAP_URL = new URL("data_athgap/gap.json", scriptSrc).href;
   let gaps = {};                          // 上場来高値との差(build_ath_gap.py)。銘柄名を金色・銀色に光らせる
   const PAGES_URL = new URL("data_memo/pages.json", scriptSrc).href;
-  let pages = {};                         // 銘柄ごとの個別ページ(data_memo/pages.json)。メモ画面にリンクを出し、●を赤にする
+  let pages = {};
+  const GROUPS_URL = new URL("data_memo/groups.json", scriptSrc).href;
+  let groupPages = {};                    // 銘柄グループの共通メモ(data_memo/groups.json)。メンバー全員の pages に同じリンクを足す(本人の指示 2026-12-26)                         // 銘柄ごとの個別ページ(data_memo/pages.json)。メモ画面にリンクを出し、●を赤にする
   let repo = { lists: {}, stocks: {} };   // memos.json の中身
   let loaded = false;
   const listeners = [];
@@ -51,7 +53,7 @@
   }
   function get(code) { return stocks()[code] || null; }
   function hasMemo(code) {
-    if ((pages[code] || []).length) return true;
+    if ((pages[code] || []).length || (groupPages[code] || []).length) return true;
     const s = get(code);
     return !!(s && ((s.notes && s.notes.length) || s.list || (s.reason && s.reason.trim()) || (s.doc && s.doc.trim())));
   }
@@ -523,7 +525,7 @@ a.smemo-klink:hover{opacity:.75}
       '<button class="x" title="閉じる">×</button>' +
       "<h3>" + esc(name) + ' <span class="sub">' + esc(cur.code) + "</span></h3>" +
       '<div class="sub"><a href="' + stockUrl(cur.code) + '" target="_blank" rel="noopener">株探で開く ↗</a></div>' +
-      ((pages[cur.code] || []).length ? '<div class="pages">' + pages[cur.code].map(pg =>
+      ((pages[cur.code] || []).concat(groupPages[cur.code] || []).length ? '<div class="pages">' + (pages[cur.code] || []).concat(groupPages[cur.code] || []).map(pg =>
         '<a href="' + esc(new URL(pg.url, PAGES_URL.replace(/data_memo\/pages\.json$/, "")).href) + '" target="_blank" rel="noopener">📄 ' + esc(pg.title) + ' ↗</a>' +
         (pg.date ? ' <span class="sub">' + esc(pg.date) + "</span>" : "")).join("<br>") + "</div>" : "") +
       '<div class="lists">' + ["", "avoid", "buy"].map(k =>
@@ -609,6 +611,14 @@ a.smemo-klink:hover{opacity:.75}
     .then(r => r.ok ? r.json() : null).then(j => { if (j && j.stocks) { pages = j.stocks; for (const d of docs) refreshDots(d); } }).catch(() => {});
   const loadNt = () => fetch(NT_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })
     .then(r => r.ok ? r.json() : null).then(j => { if (j && j.stocks) { ntAlert = j; for (const d of docs) markLocks(d); } }).catch(() => {});
-  const start = () => { attach(document); load(); loadLocks(); loadGaps(); loadPages(); loadNt(); };
+  const loadGroups = () => fetch(GROUPS_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || !j.groups) return;
+      const m = {};
+      for (const [id, g] of Object.entries(j.groups)) for (const c of g.codes || [])
+        (m[c] = m[c] || []).push({ title: g.title, url: "memo_group.html?g=" + encodeURIComponent(id), date: ((g.notes || []).slice(-1)[0] || {}).date || "" });
+      groupPages = m; for (const d of docs) refreshDots(d);
+    }).catch(() => {});
+  const start = () => { attach(document); load(); loadLocks(); loadGaps(); loadPages(); loadNt(); loadGroups(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
