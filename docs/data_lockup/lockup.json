@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "source": "https://www.ipokiso.com/company/",
  "note": "期限は上場日+期間の目安。正式な日は目論見書による。releaseは公開価格の何倍で解除か",
  "stocks": {
@@ -16,95 +16,6 @@
      "text": "180日間",
      "fund": false,
      "end": "2027-06-19",
-     "release": null
-    }
-   ]
-  },
-  "446A": {
-   "code": "446A",
-   "name": "ノースサンド",
-   "listed": "2025-11-21",
-   "offer": 1120,
-   "url": "https://www.ipokiso.com/company/2025/northsand.html",
-   "terms": [
-    {
-     "holder": "（株）グーニーズ",
-     "pct": "48.57％",
-     "text": "360日間",
-     "fund": false,
-     "end": "2026-11-16",
-     "release": null
-    },
-    {
-     "holder": "前田 知紘（社長）",
-     "pct": "10.48％",
-     "text": "360日間",
-     "fund": false,
-     "end": "2026-11-16",
-     "release": null
-    },
-    {
-     "holder": "佐々木 耕平",
-     "pct": "6.67％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-20",
-     "release": null
-    },
-    {
-     "holder": "加藤 博己",
-     "pct": "6.67％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-20",
-     "release": null
-    },
-    {
-     "holder": "小松 亮太",
-     "pct": "6.67％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-20",
-     "release": null
-    },
-    {
-     "holder": "河野 智晃",
-     "pct": "4.76％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-20",
-     "release": null
-    },
-    {
-     "holder": "コタエル信託（株）",
-     "pct": "4.76％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-20",
-     "release": null
-    },
-    {
-     "holder": "（株）ファン",
-     "pct": "3.81％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-20",
-     "release": null
-    },
-    {
-     "holder": "（株）リーフ",
-     "pct": "3.81％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-20",
-     "release": null
-    },
-    {
-     "holder": "（株）ノーヴェ",
-     "pct": "3.8％",
-     "text": "180日間",
-     "fund": false,
-     "end": "2026-05-20",
      "release": null
     }
    ]
