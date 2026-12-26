@@ -315,7 +315,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
       const v=YD[y][best];cx.setAttribute('x1',xx(i));cx.setAttribute('x2',xx(i));cx.setAttribute('visibility','visible');cd.setAttribute('cx',xx(i));cd.setAttribute('cy',sy(v));cd.setAttribute('stroke',CC3[best]);cd.setAttribute('visibility','visible');
       svg.querySelectorAll('.yl').forEach(p=>p.setAttribute('opacity',p.dataset.k===best||big(p.dataset.k)?1:.35));
       tip.innerHTML=`<b style="color:${CC3[best]}">${SHORT[best]||D.names[best]}</b> ${y==='2026前'?'2026年1〜6月':y==='2026後'?'2026年7月〜12月22日（途中）':y+'年'}：<b>${P(v)}</b><br><span class="small">TOPIX ${P(YD[y].TOPIX)}・日経平均 ${P(YD[y].N225)}</span>`;tip.style.display='block';
-      const bx=box.getBoundingClientRect();let lx=ev.clientX-bx.left+14;if(lx>bx.width-250)lx=ev.clientX-bx.left-254;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'};
+      const bx=box.getBoundingClientRect();tip.style.left='0px';const tw=tip.offsetWidth;let lx=ev.clientX-bx.left+14;if(lx+tw>bx.width-4)lx=ev.clientX-bx.left-tw-14;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'};
     hit.addEventListener('pointermove',mv);hit.addEventListener('pointerdown',mv);hit.addEventListener('pointerleave',()=>{tip.style.display='none';cx.setAttribute('visibility','hidden');cd.setAttribute('visibility','hidden');svg.querySelectorAll('.yl').forEach(p=>p.setAttribute('opacity',big(p.dataset.k)||CC3!==C?1:.75))});
     lg.querySelectorAll('input').forEach(e=>e.onchange=()=>{on[e.dataset.k]=e.checked;draw()});
     const all=b=>{lg.querySelectorAll('input').forEach(e=>{e.checked=b;on[e.dataset.k]=b});draw()};document.getElementById('ylon').onclick=()=>all(true);document.getElementById('yloff').onclick=()=>all(false);
@@ -398,7 +398,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
     lit(best);cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');cd.setAttribute('cx',x(i));cd.setAttribute('cy',ly(v(best,i)));cd.setAttribute('stroke',CC1[best]);cd.setAttribute('visibility','visible');
     const mi=D.md.indexOf(D.wd[i].slice(0,7)),w=mi>=0?D.mw[best][mi]:null;
     tip.innerHTML=`<b style="color:${CC1[best]}">${D.names[best]}</b><br>${D.wd[i]}：${v(best,i).toFixed(2)}倍（${D.start[best]>D.wd[ia]?D.start[best]:D.wd[ia]}から${P(v(best,i)-1)}）${w!=null?`<br>その月の株の割合 ${Math.round(w*100)}%`:''}<br><span class="small">${D.notes[best]}</span>`;
-    tip.style.display='block';const bx=box.getBoundingClientRect();let lx=ev.clientX-bx.left+14;if(lx>bx.width-340)lx=ev.clientX-bx.left-344;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'});
+    tip.style.display='block';const bx=box.getBoundingClientRect();tip.style.left='0px';const tw=tip.offsetWidth;let lx=ev.clientX-bx.left+14;if(lx+tw>bx.width-4)lx=ev.clientX-bx.left-tw-14;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'});
   document.getElementById('lg').innerHTML=K.map(k=>`<label data-k="${k}"><input type="checkbox" checked data-k="${k}"><i style="background:${C[k]}${BASE.includes(k)?';height:6px;width:22px':''}"></i><span${BASE.includes(k)?' style="font-weight:700;color:var(--ink)"':''}></span></label>`).join('');
   document.querySelectorAll('#lg input').forEach(e=>e.onchange=()=>{on[e.dataset.k]=e.checked;draw()});
   const setAll=b=>{document.querySelectorAll('#lg input').forEach(e=>{e.checked=b;on[e.dataset.k]=b});draw()};
@@ -418,7 +418,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
      const mvv=ev=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(M-1,Math.floor((ev.clientX-r.left)/r.width*M))),w=D.mw[k][i];
        ln.setAttribute('x1',sx(i));ln.setAttribute('x2',sx(i));ln.setAttribute('visibility','visible');
        tp.innerHTML=`<b style="color:${C[k]}">${SHORT[k]||D.names[k]}</b> ${D.md[i].replace('-','/')}：${w==null?'データなし':'株 '+Math.round(w*100)+'%'}`;tp.style.display='block';
-       const b=el.getBoundingClientRect();let lx=ev.clientX-b.left+12;if(lx>b.width-230)lx=ev.clientX-b.left-232;tp.style.left=Math.max(0,lx)+'px';tp.style.top=(r.top-b.top-26)+'px'};
+       const b=el.getBoundingClientRect();tp.style.left='0px';const tw=tp.offsetWidth;let lx=ev.clientX-b.left+12;if(lx+tw>b.width-4)lx=ev.clientX-b.left-tw-12;tp.style.left=Math.max(0,lx)+'px';tp.style.top=(r.top-b.top-26)+'px'};
      sv.addEventListener('pointermove',mvv);sv.addEventListener('pointerdown',mvv);sv.addEventListener('pointerleave',()=>{ln.setAttribute('visibility','hidden');tp.style.display='none'})});}
 }).catch(e=>document.getElementById('app').textContent='読めませんでした：'+e);
 </script></body></html>
