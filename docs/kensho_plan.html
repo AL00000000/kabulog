@@ -77,6 +77,34 @@ Promise.all([fetch('./data_kenshokekka/data.json',{cache:'no-cache'}).then(r=>r.
     <li><b>どれを目安にするか</b>：数字だけなら「〜300億」が一番良いが、その差の多くは上の理由で割り引いて見るべき部分。実際に運用するときは「100〜300億」か「〜300億 商い多め」の方が現実に近いと考えている【推論】。</li>
     <li><b>売買代金1億円の株の例</b>（時価総額と売買代金は株探の2026/12/25 15:30時点、20日平均は12/22まで）：テクニスコ（2962）時価総額99.1億円・20日平均約1.0億円・12/25は0.68億円／ワシントンホテル（4691）260億円・約1.1億円・1.18億円／帝国ホテル（9708）1,112億円・約0.99億円・1.06億円。12/22時点で20日平均が0.9〜1.1億円の株は73銘柄あり、時価総額の真ん中は約300億円。1日ごとの売買代金は上下が大きく（例：MORESCO〈5018〉時価総額302億円は20日平均約1.0億円だが12/25は2.3億円）、そのため20日平均で判定している。1日1億円の株を1銘柄5%買うと、運用額2,000万円なら100万円で、1日の売買代金の1%。大引けで買っても値段はほとんど動かない【推論】。</li></ul>`}
   $('app').innerHTML=h;
+  // 逆張りの2案：TOPIXのチャートに買った日の縦線（本人の指示 2026-12-26）
+  if(['C2','C1'].includes(key))fetch('./data_kenshoplan/cbuys.json',{cache:'no-cache'}).then(r=>r.json()).then(B=>{
+    const E=B[key],td=B.tpx.d,tv=B.tpx.v,n=td.length,wk=d=>{let i=td.findIndex(x=>x>=d);return i<0?n-1:i};
+    const bw={},sw={};E.buy.forEach(([d,c])=>{const i=wk(d);(bw[i]=bw[i]||[]).push([d,c])});if(key==='C2')E.sell.forEach(([d,c])=>{const i=wk(d);(sw[i]=sw[i]||[]).push([d,c])});
+    const box=document.createElement('section');box.innerHTML=`<h2>TOPIXと買った日</h2><p class="sm">白い線がTOPIX（週の終値。TOPIXに連動するETF〈1306〉の値を、各年末のTOPIXに合わせて直したもの）。縦の目盛りは対数。<b style="color:var(--brass)">金色の縦線</b>が個別株を買った週で、太いほど買った銘柄が多い。${key==='C2'?'<b style="color:var(--neg)">赤い点線</b>は全部売った週（TOPIXが高値から−10%以内に戻った日）。':'売りは銘柄ごと（買値から+30%か250営業日）なので線は引いていない。'}薄く色を付けた帯は、TOPIXが250日高値から−15%以下だった週（買ってよい期間）。縦線にカーソルを当てる（スマホは押す）と日付と銘柄数が出る。全${E.buy.reduce((a,b)=>a+b[1],0)}回の買い・${E.buy.length}日。</p><div class="cbx" style="position:relative"></div>`;
+    const st=document.querySelector('#app .st');(st?st:document.getElementById('app').firstChild).after(box);
+    const el=box.querySelector('.cbx');
+    const draw=()=>{const W=Math.max(320,el.clientWidth),H=W<620?260:320,L=44,R=10,T=10,Bm=22,lo=Math.min(...tv)*0.95,hi=Math.max(...tv)*1.03,x=i=>L+(W-L-R)*i/(n-1),y=v=>T+(H-T-Bm)*(1-(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo)));
+      let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="TOPIXと買った日">`;
+      [500,750,1000,1500,2000,2500,3000,3500,4000].filter(t=>t>lo&&t<hi).forEach(t=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-5}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--ink3)">${t}</text>`);
+      let st0=-1;B.dd.forEach((v,i)=>{const on=v!=null&&v<=-0.15;if(on&&st0<0)st0=i;if((!on||i===n-1)&&st0>=0){g+=`<rect x="${x(st0)-1}" y="${T}" width="${Math.max(2,x(i)-x(st0))}" height="${H-T-Bm}" fill="var(--brass)" opacity=".07"/>`;st0=-1}});
+      let py='';td.forEach((d,i)=>{const q=d.slice(0,4);if(q!==py&&(W>=620||+q%2===0))g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--ink3)">${q}</text>`;py=q});
+      Object.keys(sw).forEach(i=>g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-Bm}" stroke="var(--neg)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>`);
+      Object.entries(bw).forEach(([i,a])=>{const c=a.reduce((p,q)=>p+q[1],0);g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-Bm}" stroke="var(--brass)" stroke-width="${Math.min(5,1+c/3)}" opacity=".85"/>`});
+      g+=`<path d="${tv.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="#fff" stroke-width="1.8"/>`;
+      el.innerHTML=g+`<line class="cx" y1="${T}" y2="${H-Bm}" stroke="var(--ink3)" visibility="hidden"/></svg><div class="tip"></div>`;
+      const sv=el.querySelector('svg'),tip=el.querySelector('.tip'),ks=[...new Set([...Object.keys(bw),...Object.keys(sw)])].map(Number);
+      sv.onpointermove=sv.onpointerdown=e=>{const b=sv.getBoundingClientRect(),i=Math.round(((e.clientX-b.left)*W/b.width-L)/(W-L-R)*(n-1));let k=ks.reduce((p,q)=>Math.abs(q-i)<Math.abs(p-i)?q:p,ks[0]);if(Math.abs(x(k)-x(i))>14){tip.style.display='none';return}
+        tip.innerHTML=`<b>${td[k].replaceAll('-','/')}の週</b> TOPIX ${tv[k]}（250日高値から${B.dd[k]==null?'—':(B.dd[k]*100).toFixed(0)+'%'}）`+(bw[k]?'<br>'+bw[k].map(([d,c])=>`${d.replaceAll('-','/')}：${c}銘柄を買い`).join('<br>'):'')+(sw[k]?'<br><span style="color:var(--neg)">'+sw[k].map(([d,c])=>`${d.replaceAll('-','/')}：${c}銘柄を全部売り`).join('<br>')+'</span>':'');
+        tip.style.display='block';const px=x(k)*b.width/W;tip.style.left=Math.max(4,Math.min(px+12,b.width-tip.offsetWidth-4))+'px';if(px>b.width*.6)tip.style.left=Math.max(4,px-tip.offsetWidth-10)+'px'};
+      sv.onpointerleave=()=>{tip.style.display='none'}};
+    draw();let w0=el.clientWidth;new ResizeObserver(()=>{if(el.clientWidth!==w0){w0=el.clientWidth;draw()}}).observe(el);
+    // 買った日の一覧（アコ内）
+    const acc=document.createElement('details');acc.style.cssText='margin:8px 0 18px;border:1px solid var(--line);border-radius:3px;padding:0 12px';
+    const yrs={};E.buy.forEach(([d,c])=>{(yrs[d.slice(0,4)]=yrs[d.slice(0,4)]||[]).push(`${d.slice(5).replace('-','/')}（${c}）`)});
+    acc.innerHTML=`<summary style="padding:10px 0;font-size:14px;cursor:pointer">買った日の一覧（かっこ内は銘柄数）</summary><table><tr><th class="l">年</th><th class="l">買った日</th><th>銘柄数</th></tr>${Object.entries(yrs).map(([y,a])=>`<tr><td class="l">${y}</td><td class="l" style="white-space:normal">${a.join('、')}</td><td>${E.buy.filter(b=>b[0].startsWith(y)).reduce((p,q)=>p+q[1],0)}</td></tr>`).join('')}</table><p class="sm">売った日・現在まだ持っている株は、このページの下の表を参照。上場廃止した銘柄は入っていない。</p>`;
+    box.after(acc)});
+
   // 現金ではなく株の保有率を描く（本人の指示 2026-12-24）
   chart($('c1'),md,[{v:over,c:'var(--a)',area:1}],{min:0,max:Math.max(1,Math.ceil(mxw*10-.05)/10),h:200,label:'月ごとの株の保有率',ticks:()=>[0,.25,.5,.75,1],fmt:t=>t*100+'%',tip:i=>`株 ${Q(over[i])}${over[i]>1.005?'（借りて買っている）':''}<br>現金 ${Q(cash[i])}`+(J&&J.months.includes(md[i])?`<br>持っていた銘柄 平均${J.hn[J.months.indexOf(md[i])]}`:'')});
   chart($('c2'),wd,[{v:N,c:'var(--k)',w:4.5},{v:B,c:'var(--b)',w:4.5},{v:A,c:'var(--a)'}],{log:1,label:'資産の推移とTOPIX・日経平均',ticks:(a,b)=>[.5,.7,1,1.5,2,3,5,7,10,15,20].filter(t=>t>=a&&t<=b),fmt:t=>t+'倍',tip:i=>`${SHORT[key]} ${A[i]==null?'—':A[i].toFixed(2)+'倍'}<br>TOPIX ${B[i].toFixed(2)}倍<br>日経平均 ${N[i].toFixed(2)}倍`});
