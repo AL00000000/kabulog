@@ -28,7 +28,9 @@
   const CODE_RE = /^[0-9][0-9][0-9][0-9A-Z]$/;
 
   const LOCK_URL = new URL("data_lockup/lockup.json", scriptSrc).href;
-  let lockups = {};                       // IPOのロックアップ(build_lockup.py)。期限の31日前〜期限日に「!」を付ける
+  let lockups = {};
+  const NT_URL = new URL("data_alert/nontaishaku.json", scriptSrc).href;
+  let ntAlert = null;                     // 非貸借で年初来(1〜6月は前年6月末から)+200%以上(build_nontaishaku.py)。「！」を付ける                       // IPOのロックアップ(build_lockup.py)。期限の31日前〜期限日に「!」を付ける
   const GAP_URL = new URL("data_athgap/gap.json", scriptSrc).href;
   let gaps = {};                          // 上場来高値との差(build_ath_gap.py)。銘柄名を金色・銀色に光らせる
   const PAGES_URL = new URL("data_memo/pages.json", scriptSrc).href;
@@ -329,15 +331,27 @@ a.smemo-klink:hover{opacity:.75}
       "期限は上場日＋期間の目安（正式な日は目論見書）。株価条件は終値で判定（実際の条件は終値か場中かなど銘柄による）。ファンドかどうかは株主名で判定。出典 ipokiso.com"];
     return { urgent, title: lines.join("\n") };
   }
+  // 非貸借の急騰(本人の指示 2026-12-26)。ロックアップの「！」と同じ場所に出し、理由はつなげて出す
+  function ntInfo(code) {
+    const v = ntAlert && ntAlert.stocks && ntAlert.stocks[code];
+    if (!v) return null;
+    return { urgent: true, title: `${v.n}（${code}）：非貸借銘柄が${ntAlert.kind} +${v.r}%（${ntAlert.base} 終値 ${v.base.toLocaleString()}円 → ${ntAlert.asof} ${v.last.toLocaleString()}円）。` +
+      `信用区分は「${v.kubun}」で、制度信用での空売りができない。初めて「！」が付いた日 ${v.first}。\n` +
+      `判定：期間騰落率タブの銘柄で、1〜6月は前年6月末の終値から、7〜12月は前年の大納会の終値から +200%以上。貸借かどうかはJPXの一覧（${ntAlert.list_asof}）。` };
+  }
+  function mergeInfo(a, b) {
+    if (!a) return b; if (!b) return a;
+    return { urgent: a.urgent || b.urgent, title: b.title + "\n\n" + a.title };
+  }
   function markLocks(doc) {
     for (const b of doc.querySelectorAll(".smemo-dot")) {
-      const info = lockInfo(b.dataset.smemo);
+      const info = mergeInfo(lockInfo(b.dataset.smemo), ntInfo(b.dataset.smemo));
       let x = b.nextElementSibling && b.nextElementSibling.classList.contains("smemo-lock") ? b.nextElementSibling : null;
       if (!info) { if (x) x.remove(); continue; }
       if (!x) { x = doc.createElement("span"); x.className = "smemo-lock"; x.textContent = "!"; b.after(x); }
       x.classList.toggle("now", info.urgent);
       x.title = info.title;
-      x.setAttribute("aria-label", "ファンドが売れるようになる頃（押すと理由）");
+      x.setAttribute("aria-label", "注意（押すと理由）");
     }
   }
 
@@ -593,6 +607,8 @@ a.smemo-klink:hover{opacity:.75}
     }).catch(() => {});
   const loadPages = () => fetch(PAGES_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })
     .then(r => r.ok ? r.json() : null).then(j => { if (j && j.stocks) { pages = j.stocks; for (const d of docs) refreshDots(d); } }).catch(() => {});
-  const start = () => { attach(document); load(); loadLocks(); loadGaps(); loadPages(); };
+  const loadNt = () => fetch(NT_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null).then(j => { if (j && j.stocks) { ntAlert = j; for (const d of docs) markLocks(d); } }).catch(() => {});
+  const start = () => { attach(document); load(); loadLocks(); loadGaps(); loadPages(); loadNt(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

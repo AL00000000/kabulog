@@ -5895,7 +5895,7 @@ const FEEDS = {
   search: { kind: "field", url: "./data_search/data.json", field: "updated", freq: "daily" },
   event: { kind: "field", url: "./data_event/data.json", field: "updated", freq: "daily" },
   // prices.json は1MB近いので、最終更新日だけを書いた軽い index.json を見る
-  period:   { kind: "field", url: "./data_period/index.json", field: "updated", freq: "daily" },
+  period:   { kind: "field", url: "./data_alert/nontaishaku.json", field: "period_updated", badgeField: "new_at", freq: "daily", badge: true },   // 非貸借で+200%以上の銘柄に初めて「！」が付いた日だけNEW(本人の指示 2026-12-26)。更新日は期間騰落率の更新日を写したもの
   wk:       { kind: "field", url: "./data_weekly/index.json", field: "updated", freq: "weekly" },   // 週次の段を畳んだので、更新したら上のNEW欄に出す(本人の指示 2026-12-16。2026-12-07の「NEWなし」を上書き)
   fx:       { kind: "field", url: "/fx-commodity-5min/data/manifest.json", field: "updated", freq: "daily" },
   stoplow:  { kind: "field", url: "./data_stoplow/data.json", field: "updated", freq: "daily" },
@@ -6075,7 +6075,7 @@ markUpdates();
 <!-- 日付プルダウンに取得失敗日を赤く差し込む（売買代金ランキング / 15:24→引け分析） -->
 <script src="./fetchstatus.js" data-select="dateSel" defer></script>
 <script src="./fetchstatus.js" data-select="iaDateSel" defer></script>
-<script src="./stockmemo.js?v=20261223a"></script>
+<script src="./stockmemo.js?v=20261226a"></script>
 <script>
 // 埋め込みページからの「全画面にして／戻して」の合図（今は kessanjump.html だけが送る）
 window.addEventListener('message', function (e) {
