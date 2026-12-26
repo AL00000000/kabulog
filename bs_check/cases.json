@@ -1,0 +1,495 @@
+{
+ "fraud": [
+  {
+   "code": "7518",
+   "name": "ネットワンシステムズ",
+   "date": "2019-12-13",
+   "summary": "架空循環取引で売上を過大計上",
+   "periods": "取引2015/2〜2019/11",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/75180/140120200311478135.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2021/2021/20210611-1.html"
+   ]
+  },
+  {
+   "code": "2327",
+   "name": "日鉄ソリューションズ",
+   "date": "2019-12-13",
+   "summary": "実在性のない物品の仕入販売取引（ネットワンの件）",
+   "periods": "",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/23270/140120200206458459.pdf"
+   ]
+  },
+  {
+   "code": "6502",
+   "name": "東芝",
+   "date": "2020-01-18",
+   "summary": "子会社東芝ITサービスの架空循環取引（約200億円）",
+   "periods": "2020/3期(4〜9月)",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/65020/140120200117447930.pdf",
+    "https://www.tsr-net.co.jp/data/detail/1189721_1527.html"
+   ]
+  },
+  {
+   "code": "6504",
+   "name": "富士電機",
+   "date": "2020-01-24",
+   "summary": "子会社FSLの実在性に疑義のある取引（複数年）",
+   "periods": "",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www.fse.or.jp/files/lis_tkj/20012465040.pdf"
+   ]
+  },
+  {
+   "code": "6541",
+   "name": "グレイステクノロジー",
+   "date": "2021-11-09",
+   "summary": "架空売上と売上の前倒し",
+   "periods": "2016/3〜2021/3頃",
+   "delisted": true,
+   "delisted_on": "2022-02-28",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/65410/140120211109429058.pdf",
+    "https://www.jpx.co.jp/news/1023/20220127-11.html"
+   ]
+  },
+  {
+   "code": "260A",
+   "name": "オルツ",
+   "date": "2025-04-25",
+   "summary": "代理店経由の実態のないライセンス売上（資金は還流）",
+   "periods": "2021/12〜2024/12",
+   "delisted": true,
+   "delisted_on": "2025-08-31",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/260A0/140120250605582332.pdf",
+    "https://www.itmedia.co.jp/news/article/2507/28/1250728068/"
+   ]
+  },
+  {
+   "code": "9318",
+   "name": "アジア開発キャピタル",
+   "date": "2021-04-09",
+   "summary": "子会社が実在しない蓄電池で架空循環取引",
+   "periods": "",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www.fsa.go.jp/sesc/news/c_2022/2022/20220617-1.html",
+    "https://www2.jpx.co.jp/disc/93180/140120220617582081.pdf"
+   ]
+  },
+  {
+   "code": "9787",
+   "name": "イオンディライト",
+   "date": "2019-04-11",
+   "summary": "子会社カジタクの架空売上",
+   "periods": "2017/2期〜",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/97870/140120190524435158.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2020/2020/20201222-1.html"
+   ]
+  },
+  {
+   "code": "3647",
+   "name": "ジー・スリーHD",
+   "date": "2021-11-10",
+   "summary": "要件を満たさない太陽光の権利売上（前倒し）",
+   "periods": "2017/8期〜",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/36470/140120211110430726.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2022/2022/20220426-1.html"
+   ]
+  },
+  {
+   "code": "8925",
+   "name": "アルデプロ",
+   "date": "2023-07-19",
+   "summary": "経済的実質のない受益権売買で売上を過大計上",
+   "periods": "",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/89250/140120230719524130.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2024/2024/20240419-1.html"
+   ]
+  },
+  {
+   "code": "3782",
+   "name": "ディー・ディー・エス",
+   "date": "2022-05-12",
+   "summary": "買収先へのライセンス販売を不適切に売上計上",
+   "periods": "",
+   "delisted": true,
+   "delisted_on": "2023-08-04",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/37820/140120220512544766.pdf",
+    "https://www.jpx.co.jp/news/1023/20230703-12.html"
+   ]
+  },
+  {
+   "code": "3686",
+   "name": "ディー・エル・イー",
+   "date": "2018-09-14",
+   "summary": "映像事業の売上を過大計上",
+   "periods": "2013/6〜2018/6",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/36860/140120181129443154.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2019/2019/20190213-1.html"
+   ]
+  },
+  {
+   "code": "6192",
+   "name": "ハイアス・アンド・カンパニー",
+   "date": "2020-07-28",
+   "summary": "資金循環スキームによる架空売上",
+   "periods": "2015/4期〜",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/61920/140120200728468290.pdf",
+    "https://www.jpx.co.jp/news/1023/20201126-12.html"
+   ]
+  },
+  {
+   "code": "8089",
+   "name": "すてきナイスグループ",
+   "date": "2019-05-16",
+   "summary": "架空売上で営業利益を水増し（強制調査）",
+   "periods": "2014/3〜2019/3",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/80890/140120190516429147.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2019/2019/20190813-1.html"
+   ]
+  },
+  {
+   "code": "6615",
+   "name": "UMCエレクトロニクス",
+   "date": "2019-07-24",
+   "summary": "中国・タイ子会社の売上過大計上",
+   "periods": "2016/3〜2019/3",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/66150/140120190807484464.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2021/2021/20210129-5.html"
+   ]
+  },
+  {
+   "code": "7869",
+   "name": "日本フォームサービス",
+   "date": "2019-04-05",
+   "summary": "売上の前倒し・在庫の水増しなど",
+   "periods": "2014/9〜2018/9",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/78690/140120190405401081.pdf",
+    "https://data-max.co.jp/article/33962"
+   ]
+  },
+  {
+   "code": "8043",
+   "name": "スターゼン",
+   "date": "2023-11-08",
+   "summary": "営業拠点で取引先と架空売上を循環（決算の訂正なし）",
+   "periods": "決算訂正なし",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/80430/140120240115515347.pdf"
+   ]
+  },
+  {
+   "code": "7435",
+   "name": "ナ・デックス",
+   "date": "2024-12-09",
+   "summary": "元業務委託社員による架空商品の循環取引",
+   "periods": "",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/74350/140120241209535980.pdf",
+    "https://www2.jpx.co.jp/disc/74350/140120250214576207.pdf"
+   ]
+  },
+  {
+   "code": "8070",
+   "name": "東京産業",
+   "date": "2022-05-13",
+   "summary": "従業員による循環取引・架空取引",
+   "periods": "2022/3期",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/80700/140120220513545869.pdf",
+    "https://www2.jpx.co.jp/disc/80700/140120220728506635.pdf"
+   ]
+  },
+  {
+   "code": "3054",
+   "name": "ハイパー",
+   "date": "2022-02-14",
+   "summary": "売上の前倒しと架空売上",
+   "periods": "",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/30540/140120220218592677.pdf",
+    "https://www2.jpx.co.jp/disc/30540/140120220425527227.pdf"
+   ]
+  },
+  {
+   "code": "9238",
+   "name": "バリュークリエーション",
+   "date": "",
+   "summary": "他社が組んだ架空循環取引の商流に入っていた（最初の公表日は不明・調査報告書は2026-05）",
+   "periods": "2019/2〜2026/2",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www.jpx.co.jp/news/1023/20260626-11.html",
+    "https://rocket-boys.co.jp/?p=33546"
+   ]
+  },
+  {
+   "code": "8798",
+   "name": "アドバンスクリエイト",
+   "date": "2026-05-08",
+   "summary": "子会社の広告取引で売上を前倒し（約75億円）",
+   "periods": "2020/9〜2024/9",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/87980/140120260508520519.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2026/2026/20261218-1.html"
+   ]
+  },
+  {
+   "code": "2667",
+   "name": "イメージワン",
+   "date": "2023-10-16",
+   "summary": "実在性に疑義のある蓄電池取引で売上を過大計上",
+   "periods": "",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/26670/140120231016567329.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2025/2025/20250328-1.html"
+   ]
+  },
+  {
+   "code": "3814",
+   "name": "アルファクス・フード・システム",
+   "date": "2020-02-07",
+   "summary": "売上の前倒し（2025年に架空計上も判明）",
+   "periods": "2017/9期〜",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/38140/140120200207460521.pdf",
+    "https://www.fsa.go.jp/sesc/news/c_2025/2025/20250902-1.html"
+   ]
+  },
+  {
+   "code": "6228",
+   "name": "ジェイ・イー・ティ",
+   "date": "2026-02-06",
+   "summary": "装置の立ち上げ前に売上を前倒し計上",
+   "periods": "2023/12〜2024/12",
+   "delisted": false,
+   "delisted_on": "",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/62280/140120260429514062.pdf",
+    "https://www.jpx.co.jp/news/1023/20260618-12.html"
+   ]
+  }
+ ],
+ "goodwill": [
+  {
+   "code": "7752",
+   "name": "リコー",
+   "date": "2018-03-23",
+   "period": "2018/3",
+   "amount_oku": 1759,
+   "acquisition": "米IKON・mindSHIFTなど北米の販売網（のれんを含む固定資産の合計）",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/77520/140120180322494910.pdf",
+    "https://www2.jpx.co.jp/disc/77520/140120180426421601.pdf"
+   ]
+  },
+  {
+   "code": "8604",
+   "name": "野村HD",
+   "date": "2019-01-31",
+   "period": "2019/3",
+   "amount_oku": 814,
+   "acquisition": "インスティネット・リーマンの事業承継",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/86040/140120190131467427.pdf"
+   ]
+  },
+  {
+   "code": "8306",
+   "name": "三菱UFJ FG",
+   "date": "2019-12-30",
+   "period": "2020/3",
+   "amount_oku": 3433,
+   "acquisition": "ダナモン銀行・アユタヤ銀行（純利益への影響額の合計）",
+   "sources": [
+    "https://www.bk.mufg.jp/news/news2019/pdf/news1230.pdf",
+    "https://www.bk.mufg.jp/news/news2020/pdf/news0331_1.pdf"
+   ]
+  },
+  {
+   "code": "2432",
+   "name": "ディー・エヌ・エー",
+   "date": "2020-02-05",
+   "period": "2020/3",
+   "amount_oku": 402,
+   "acquisition": "米ngmoco（ゲーム）",
+   "sources": [
+    "https://the-shashi.com/tse/2432/financials/loss/2020-03/",
+    "https://www.businessinsider.jp/article/207409/"
+   ]
+  },
+  {
+   "code": "4324",
+   "name": "電通グループ",
+   "date": "2021-02-15",
+   "period": "2019/12〜2025/12",
+   "amount_oku": 3101,
+   "acquisition": "海外買収（イージスなど）。のれん減損は2019/12期702・2020/12期1,403・2024/12期2,101・2025/12期3,101億円（最大の年を表示、日付は確かめられた最初の公表）",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/43240/140120210215464513.pdf",
+    "https://www2.jpx.co.jp/disc/43240/140120250214575638.pdf",
+    "https://www.group.dentsu.com/jp/news/release/pdf-cms/2026004-0213.pdf"
+   ]
+  },
+  {
+   "code": "4541",
+   "name": "日医工",
+   "date": "2022-11-14",
+   "period": "2023/3",
+   "amount_oku": 474,
+   "acquisition": "米セージェント（のれん・有形・無形資産の合計）",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/45410/140120221108559247.pdf",
+    "https://nk.jiho.jp/article/178355"
+   ]
+  },
+  {
+   "code": "3407",
+   "name": "旭化成",
+   "date": "2023-03-08",
+   "period": "2023/3",
+   "amount_oku": 1850,
+   "acquisition": "米ポリポア（電池部材）",
+   "sources": [
+    "https://toyokeizai.net/articles/-/659185",
+    "https://the-shashi.com/tse/3407/financials/loss/2023-03/"
+   ]
+  },
+  {
+   "code": "4902",
+   "name": "コニカミノルタ",
+   "date": "2023-05-10",
+   "period": "2023/3",
+   "amount_oku": 1035,
+   "acquisition": "米アンブリー（遺伝子検査）など（のれんと無形資産の合計）",
+   "sources": [
+    "https://www.konicaminolta.com/jp-ja/newsroom/2023/pdf/0510-01-02-ja.pdf",
+    "https://toyokeizai.net/articles/-/674658"
+   ]
+  },
+  {
+   "code": "4506",
+   "name": "住友ファーマ",
+   "date": "2024-04-30",
+   "period": "2024/3",
+   "amount_oku": 359,
+   "acquisition": "北米の買収（旧サノビオン・マイオバント）",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/45060/140120240429579103.pdf",
+    "https://the-shashi.com/tse/4506/decisions/patent-cliff-restructuring-2023/"
+   ]
+  },
+  {
+   "code": "5201",
+   "name": "AGC",
+   "date": "2024-08-01",
+   "period": "2024/12",
+   "amount_oku": 606,
+   "acquisition": "米・デンマーク・伊のバイオ医薬受託拠点",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/52010/140120240731559638.pdf",
+    "https://the-shashi.com/tse/5201/financials/loss/2024-12/"
+   ]
+  },
+  {
+   "code": "5020",
+   "name": "ENEOS HD",
+   "date": "2025-03-28",
+   "period": "2025/3",
+   "amount_oku": 1602,
+   "acquisition": "東燃ゼネラルとの統合",
+   "sources": [
+    "https://www2.jpx.co.jp/disc/50200/140120250328503426.pdf",
+    "https://the-shashi.com/tse/5020/financials/loss/2025-03/"
+   ]
+  },
+  {
+   "code": "4911",
+   "name": "資生堂",
+   "date": "2025-11-10",
+   "period": "2025/12",
+   "amount_oku": 468,
+   "acquisition": "米ドランク・エレファント",
+   "sources": [
+    "https://president.jp/articles/-/105381",
+    "https://www.newsweekjapan.jp/investment/invest/2025/12/581469.php"
+   ]
+  },
+  {
+   "code": "9147",
+   "name": "NIPPON EXPRESS HD",
+   "date": "2025-11-12",
+   "period": "2025/12",
+   "amount_oku": 594,
+   "acquisition": "欧州事業（11月時点の見込み500、決算で594に確定）",
+   "sources": [
+    "https://www.logi-today.com/872903",
+    "https://www.gyokaidigest.com/companies/nippon-express/report/2025-FY"
+   ]
+  },
+  {
+   "code": "7731",
+   "name": "ニコン",
+   "date": "2026-02-05",
+   "period": "2026/3",
+   "amount_oku": 906,
+   "acquisition": "独SLM Solutions（金属3Dプリンタ・のれんと無形資産の合計）",
+   "sources": [
+    "https://www.jp.nikon.com/company/news/2026/20260205_02_j.pdf"
+   ]
+  }
+ ]
+}

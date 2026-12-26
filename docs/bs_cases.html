@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>売掛金の粉飾・のれん減損の過去事例</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="./bs_style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">CASE FILE · 過去事例</div>
+  <h1>売掛金の粉飾・のれん減損の過去事例</h1>
+  <p class="sub">売上・売掛金を膨らませる粉飾があとから明らかになった会社と、のれんの大きな減損を出した会社。粉飾の会社の数字は、<b>あとで訂正される前の、当時出た書類のまま</b>（当時の投資家が見た数字）。行を押すと、<b>発覚・公表の前に売掛金やのれんがどう積み上がっていたか</b>を、EDINETの有報・四半期報告書・半期報告書で並べる（発覚より後の書類は薄く表示）。</p>
+</header>
+
+<div class="cards" id="cards"></div>
+
+<div class="tabs2" id="sw"><button data-k="fraud" class="on">売掛金・売上の粉飾</button><button data-k="goodwill">のれんの大きな減損</button></div>
+
+<section style="margin-top:8px">
+  <table class="main" id="t">
+    <colgroup id="cg"></colgroup>
+    <thead></thead><tbody></tbody>
+  </table>
+  <div class="note" id="howto"></div>
+</section>
+
+<footer id="foot"></footer>
+</div>
+<script src="./bs_common.js"></script>
+<script>
+(async () => {
+  const d = await (await fetch("./data_bscheck/cases.json", { cache: "no-cache" })).json();
+  const { esc, num, oku, mkt, histTable } = BS;
+  document.getElementById("cards").innerHTML = [
+    ["売掛金・売上の粉飾", d.fraud.length, "社", "var(--neg)"], ["のれんの大きな減損", d.goodwill.length, "社", "var(--brass)"]
+  ].map(([l, v, f, c]) => `<div class="card" style="--c:${c}"><div class="lbl">${l}</div><div class="big">${v}</div><div class="foot">${f}</div></div>`).join("");
+  document.getElementById("foot").textContent = `更新 ${d.更新}。事例の一覧はAIがニュース・各社の開示で確かめて作った（出典は行を開くと出る）。数字はEDINET（2016年12月以降の提出分だけ）。時価総額と売買代金は株探（上場廃止した会社は「—」）。`;
+  const head = {
+    fraud: ['<th class="l">発覚</th><th class="l">銘柄</th><th class="l" title="手口">手口</th><th class="hide-s" title="影響した決算期">期</th><th title="時価総額">時価</th><th title="売買代金20日平均">代金</th>',
+      [13, 24, 33, 14, 8, 8]],
+    goodwill: ['<th class="l">公表</th><th class="l">銘柄</th><th class="l" title="何の買収ののれんか">対象</th><th title="減損額">減損額</th><th title="時価総額">時価</th><th title="売買代金20日平均">代金</th>',
+      [13, 24, 33, 14, 8, 8]],
+  };
+  const tb = document.querySelector("#t tbody");
+  let cur = [];
+  function render(k) {
+    cur = [...d[k]].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    document.querySelector("#t thead").innerHTML = `<tr>${head[k][0]}</tr>`;
+    document.getElementById("cg").innerHTML = ["w-d", "w-n", "w-x", k === "fraud" ? "w-c hide-s" : "w-c", "w-m", "w-m"].map(c => `<col class="${c}">`).join("");
+    tb.innerHTML = cur.map((x, i) => {
+      const c3 = k === "fraud" ? x.summary : x.acquisition;
+      const c4 = k === "fraud" ? (x.periods || "") : (x.amount_oku != null ? oku(x.amount_oku) : "");
+      return `<tr class="row" data-i="${i}" title="${esc(c3)}"><td class="l">${esc((x.date || "").slice(0, 7))}</td>
+        <td class="name">${esc(x.name)} <span class="meta">${esc(x.code)}${x.delisted ? "・上場廃止" + (x.delisted_on ? "（" + esc(x.delisted_on) + "）" : "") : ""}</span></td>
+        <td class="l desc">${esc(c3)}</td><td class="n${k === "fraud" ? " hide-s" : ""}" title="${esc(k === "fraud" ? x.periods : x.period)}">${esc(c4)}</td>${mkt(x)}</tr>
+        <tr class="detail" hidden><td colspan="6">${detail(x, k)}</td></tr>`;
+    }).join("");
+    document.getElementById("howto").innerHTML = k === "fraud"
+      ? "<strong>見どころ</strong>：線グラフで<b>売掛金（赤）が売上（青）より上に離れていく</b>形が、発覚の前に出ていたか。表の「回収」（売掛金÷売上×365）が年々のびていたか。"
+      : "<strong>見どころ</strong>：<b>のれん（金）が純資産に対してどこまで膨らんでいたか</b>（表の「の/純」）。減損の前に、買収でのれんが一気に増えた年があったか。";
+  }
+  function detail(x, k) {
+    const src = (x.sources || []).filter(u => /^https:\/\//.test(u)).map((u, j) => `<a href="${esc(u)}" target="_blank" rel="noopener">出典${j + 1} ↗</a>`).join("　");
+    const what = k === "fraud" ? `${esc(x.summary)}（影響した決算期 ${esc(x.periods || "不明")}）` : `${esc(x.acquisition)}・${esc(x.period || "")}・減損 ${oku(x.amount_oku)}円`;
+    return `<p class="small">${esc(x.date)}　${what}　${src}</p>${histTable(x.履歴, x.date)}`;
+  }
+  tb.addEventListener("click", e => {
+    const tr = e.target.closest("tr.row"); if (!tr || e.target.closest("a")) return;
+    tr.classList.toggle("open"); tr.nextElementSibling.hidden = !tr.classList.contains("open");
+  });
+  document.getElementById("sw").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#sw button").forEach(x => x.classList.toggle("on", x === b));
+    render(b.dataset.k);
+  });
+  render("fraud");
+})();
+</script>
+</body>
+</html>
