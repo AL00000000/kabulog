@@ -191,6 +191,8 @@ table.t{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
 table.t th,table.t td{border-bottom:1px solid var(--line-soft);padding:6px 8px;text-align:right;white-space:nowrap}
 table.t th{color:var(--ink-2);font-weight:600}
 table.t td.l,table.t th.l{text-align:left}
+table.t th.srt{cursor:pointer;user-select:none}
+table.t th.srt:hover{text-decoration:underline}
 @media (max-width:620px){table.t{font-size:12px} table.t th,table.t td{padding:5px 3px;min-width:0!important} table.t th{white-space:normal} table.t .hi{display:none} table.t td.l{white-space:normal;min-width:0!important;max-width:7.5em}}
 details.ac{border:1px solid var(--line);border-radius:4px;margin:14px 0;background:var(--surface)}
 details.ac>summary{cursor:pointer;padding:10px 14px;font-weight:700}
@@ -219,13 +221,21 @@ svg.sp{width:100%;height:150px}
 <script>
 const f=(x,d=1)=>x==null?'—':(x*100).toFixed(d)+'%';
 const oku=v=>v==null?'—':(v>=10000?(Math.floor(v/10000)+'兆'+(v%10000?Math.round(v%10000).toLocaleString()+'億':'')+'円'):Math.round(v).toLocaleString()+'億円');
-function table(rows){
+// 見出しを押すと並べ替え（1回目は大きい順・もう1回で小さい順）。本人の指示 2026-12-26「3年前からの騰落率で高い順にできるように」
+const TB=[]; const SK=[['code',1],['close',0],['dd',0],['high250',0],['r3y',0],['mcap',0],['t20',0]];
+function table(rows,ti,key,dir){
   if(!rows.length) return '<p class="note">該当なし</p>';
-  // スマホでは横に収まるよう「250日高値（日付）」の列を隠し、下げ率の数字の title に入れる（本人の指示 2026-12-24 表は横スクロールなし）
-  let h='<table class="t"><tr><th class="l">銘柄</th><th>終値</th><th>250日高値から</th><th class="hi">250日高値（日付）</th><th>3年前から</th><th>時価総額</th><th>売買代金<br>20日平均</th></tr>';
+  if(ti==null){ti=TB.length;TB.push({rows,key:null,dir:-1});}
+  const st=TB[ti]; if(key!=null){st.key=key;st.dir=dir;}
+  if(st.key){const k=st.key,d=st.dir;rows=rows.slice().sort((x,y)=>{const a=x[k],b=y[k];if(a==null)return 1;if(b==null)return -1;return (a<b?-1:a>b?1:0)*d;});}
+  const lab=['銘柄','終値','250日高値から','250日高値（日付）','3年前から','時価総額','売買代金<br>20日平均'];
+  const hd=lab.map((t,i)=>{const k=SK[i][0],on=st.key===k;return `<th class="srt${i==0?' l':''}${i==3?' hi':''}" data-t="${ti}" data-k="${k}" title="押すと並べ替え（大きい順⇔小さい順）">${t}${on?(st.dir<0?' ▼':' ▲'):''}</th>`;}).join('');
+  let h=`<table class="t" data-t="${ti}"><tr>${hd}</tr>`;
   for(const r of rows) h+=`<tr><td class="l">${r.code} ${r.name}</td><td>${r.close.toLocaleString()}</td><td class="neg" title="250日高値 ${r.high250.toLocaleString()}円（${r.high250_date}）">${f(r.dd)}</td><td class="hi">${r.high250.toLocaleString()}（${r.high250_date}）</td><td>${f(r.r3y,0)}</td><td>${oku(r.mcap).replace(/円$/,'')}</td><td>${r.t20.toLocaleString()}億</td></tr>`;
   return h+'</table>';
 }
+document.addEventListener('click',e=>{const th=e.target.closest('th.srt');if(!th)return;const ti=+th.dataset.t,k=th.dataset.k,st=TB[ti];
+  const dir=st.key===k?-st.dir:(k==='code'?1:-1);const tb=th.closest('table');const tmp=document.createElement('div');tmp.innerHTML=table(st.rows,ti,k,dir);tb.replaceWith(tmp.firstElementChild);});
 function spark(hist){
   const w=800,h=150,ys=hist.map(x=>x[1]),mn=Math.min(-0.3,...ys);
   const X=i=>i/(hist.length-1)*w, Y=v=>(0-v)/(0-mn)*h;
