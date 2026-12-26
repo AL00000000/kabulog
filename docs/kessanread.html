@@ -25,22 +25,39 @@ th{background:var(--soft);font-size:12px}
 td.n{text-align:right;font-variant-numeric:tabular-nums}.cd{color:var(--mute);font-size:12px;display:block}
 .up{color:var(--up)}.dn{color:var(--down)}a{color:var(--down)}
 @media(max-width:640px){.pc{display:none}.cd.sp{display:block}.c1{width:48px}.c2{width:104px}.c3{width:54px}.c5{width:56px}table{font-size:13px}th,td{padding:6px 4px}}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:3;border-bottom:1px solid var(--rule)}
+.ptabs button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--soft);color:var(--ink);cursor:pointer}
+.ptabs button.on{background:var(--band);color:#fff;border-color:var(--band);font-weight:700}
+@media(max-width:640px){.ptabs button{font-size:12.5px;padding:5px 9px}}
+.pn{margin-left:6px;font-size:12px;opacity:.8}
 </style></head><body>
 <header class="top band"><div class="wrap"><h1>決算資料の全読み</h1>
 <p>毎日出る決算短信と決算説明資料を、全社分・全ページ読んだ結果です。<span id="upd">読み込み中…</span></p></div></header>
 <main class="main band"><div class="wrap">
+<nav class="ptabs" id="ptabs" aria-label="見出しの切り替え">
+<button data-p="pStars" class="on">AIの成果が数字で分かる<span class="pn" id="nStars"></span></button><button data-p="pDrops">AIの成果があるのに下げた<span class="pn" id="nDrops"></span></button><button data-p="pSec">セキュリティ出費で急落<span class="pn" id="nSec"></span></button><button data-p="pStat">読んだ量</button>
+</nav>
+<section class="pane" id="pSec" hidden>
 <h2>セキュリティ強化の一過性の出費で急落した会社</h2>
 <p class="how">発表の次の取引（反応日）に10%以上下げ、資料に一過性の大きなセキュリティ出費が書いてある会社だけを載せます。</p>
 <div id="sec"></div>
+</section>
+<section class="pane" id="pDrops" hidden>
 <h2>AIの成果があるのに、発表後に3%以上下げた会社</h2>
 <p class="how">下の条件に合う会社のうち、反応日の終値が前日比-3%以下だったものです。下げた理由までは調べていません。</p>
 <div id="drops"></div>
+<p class="how">一言は Claude が資料を読んで書いた要約です。会社名の下は発表日、騰落は反応日の終値の前日比、業績は会社全体の前年同期比です。時価総額と売買代金（10日平均）は<span class="mas">最新</span>の値です。</p>
+</section>
+<section class="pane" id="pStars">
 <h2>AIの成果が数字で分かる会社</h2>
-<p class="how">載せる条件は、時価総額が100億円を超え、AIの成果が資料に数字で書いてあることです。会社全体の増収増益は条件にしていません。上の枠の会社はここには重ねて出しません。</p>
+<p class="how">載せる条件は、時価総額が100億円を超え、AIの成果が資料に数字で書いてあることです。会社全体の増収増益は条件にしていません。「AIの成果があるのに下げた」に出した会社は、ここには重ねて出しません。</p>
 <div id="stars"></div>
 <p class="how">一言は Claude が資料を読んで書いた要約です。会社名の下は発表日、騰落は反応日の終値の前日比、業績は会社全体の前年同期比です。時価総額と売買代金（10日平均）は<span id="mas">最新</span>の値です。</p>
+</section>
+<section class="pane" id="pStat" hidden>
 <h2>読んだ量</h2>
 <div id="stat"></div>
+</section>
 </div></main>
 <script>
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -66,12 +83,16 @@ function stars(){
   $("drops").innerHTML=d.length?tbl(d.map(row).join("")):none;
   $("stars").innerHTML=r.length?tbl([["使う","自社で使って改善した"],["売る","AIの製品・サービスが伸びている"]].map(([t,n])=>{const x=r.filter(e=>e.type===t);return x.length?`<tr class="grp"><td colspan="7">${n}（${x.length}社）</td></tr>${x.map(row).join("")}`:""}).join("")):none;
 }
+$("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#ptabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==b.dataset.p);});
 (async()=>{
   try{
     D=await (await fetch("./data_kessanread/data.json",{cache:"no-cache"})).json();
     $("upd").textContent=`最終更新 ${D.updated.slice(0,16).replace("T"," ")}`;
-    M=await (await fetch("./data_kessanread/mkt.json",{cache:"no-cache"})).json();$("mas").textContent=M.as_of.slice(0,16).replace("T"," ")+"時点";
+    M=await (await fetch("./data_kessanread/mkt.json",{cache:"no-cache"})).json();document.querySelectorAll(".mas").forEach(x=>x.textContent=M.as_of.slice(0,16).replace("T"," ")+"時点");$("mas").textContent=M.as_of.slice(0,16).replace("T"," ")+"時点";
     sec();stars();
+    const nd=D.stars.filter(e=>e.drop).length;$("nStars").textContent=D.stars.length-nd;$("nDrops").textContent=nd;$("nSec").textContent=D.sec.length;
     $("stat").innerHTML=`<table><thead><tr><th>発表日</th><th>会社</th><th>資料</th><th>ページ</th><th>紹介</th><th>読めない</th></tr></thead><tbody>${D.days.slice(0,30).map(d=>`<tr><td>${md(d.date)}</td><td>${d.companies}</td><td>${d.docs}</td><td>${d.pages.toLocaleString()}</td><td>${d.star||""}</td><td>${d.bad||""}</td></tr>`).join("")}</tbody></table><p class="how">全ページを機械で読んで言葉を拾い、拾った箇所を Claude が確かめます。「読めない」は文字の入っていない画像だけのPDFなどです。対象はTDnetに出た決算短信と決算説明資料で、投資信託と訂正は除きます。</p>`;
   }catch(e){$("upd").textContent="データを読めませんでした";console.error(e)}
 })();
