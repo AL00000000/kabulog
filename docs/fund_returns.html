@@ -37,8 +37,24 @@ td.err{color:var(--mute);font-size:12px;text-align:left}
 .sw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sw button:disabled{opacity:.35;cursor:default}
 #yrnav{display:inline-flex;gap:6px;align-items:center}
+#yrnav[hidden]{display:none}
 #yrlab{font-variant-numeric:tabular-nums;color:var(--mute)}
 th .s{display:block;font-weight:400;font-size:10px;color:var(--mute)}
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263)}
+#chart{position:relative}
+#chart svg{display:block;width:100%;height:auto;overflow:visible}
+#chart .grid line{stroke:var(--rule)}
+#chart .ax text{fill:var(--mute);font-size:11px}
+#chart .zero{stroke:var(--mute);stroke-width:1}
+#chart path.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#chart .cross{stroke:var(--mute);stroke-dasharray:3 3}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.5;box-shadow:0 2px 8px #0003;white-space:nowrap;z-index:2}
+#tip .sw2,.chip .sw2{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
+#picker{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0}
+.chip{font:inherit;font-size:12px;padding:2px 8px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.cnote{font-size:12px;color:var(--mute);margin:6px 0 0}
 @media (max-width:640px){
   table{font-size:12px}
   th,td{padding:4px 2px}
@@ -51,7 +67,7 @@ th .s{display:block;font-weight:400;font-size:10px;color:var(--mute)}
 </style></head>
 <body><div class="wrap">
 <div class="bar"><h1>投資信託の年率リターン</h1><span id="upd"></span></div>
-<div class="sw" role="group" aria-label="表の切り替え"><button data-m="per" aria-pressed="true">期間の年率</button><button data-m="year" aria-pressed="false">年ごと（1〜12月）</button>
+<div class="sw" role="group" aria-label="表の切り替え"><button data-m="per" aria-pressed="true">期間の年率</button><button data-m="year" aria-pressed="false">年ごと（表）</button><button data-m="chart" aria-pressed="false">年ごと（グラフ）</button>
 <span id="yrnav" hidden><button id="yOld" title="古い5年">◀ 古い</button><span id="yrlab"></span><button id="yNew" title="新しい5年">新しい ▶</button></span></div>
 <details class="how"><summary>この表の見方</summary>
 <p><b>並んでいるファンド</b>：Yahoo!ファイナンスの「人気（資金流入）」ランキング上位50本。全販売会社の合計で、直近1か月に<b>買われた額から売られた額を引いた純流入額</b>の順です（買付金額そのものではありません。買付金額の上位50を無料で出している所が見つからなかったため）。</p>
@@ -61,6 +77,9 @@ th .s{display:block;font-weight:400;font-size:10px;color:var(--mute)}
 <p><b>斜体・薄い字（「設」の印）</b>は、期間の始まりより後に設定されたファンド。設定日からの年率を入れています。日数が短いほど年率は大きく振れます。カーソルを当てる（スマホは押す）と、起点の日・日数・累積の騰落率が出ます。</p>
 <p>基準価額と分配金は投資信託協会「投信総合検索ライブラリー」から。純資産は最新日の純資産総額、流入は Yahoo の直近1か月の資金流入額です。毎朝更新。</p>
 </details>
+<div id="chart" hidden><div id="tip" hidden></div><svg id="cv" role="img" aria-label="年ごとの騰落率の折れ線グラフ"></svg>
+<p class="cnote">選んだファンドの、年ごと（1〜12月）の騰落率（分配金再投資）。白抜きの点は1年に満たない年（設定した年・今年の年初来）。下の名前を押すと線を足したり消したりできます（8本まで）。数字は「年ごと（表）」でも見られます。</p>
+<div id="picker"></div></div>
 <table id="t"><thead><tr id="hd"></tr></thead><tbody></tbody></table>
 </div>
 <script>
@@ -136,6 +155,9 @@ function render() {
 }
 document.querySelectorAll(".sw [data-m]").forEach(b => b.addEventListener("click", () => {
   mode = b.dataset.m;
+  document.getElementById("t").hidden = mode === "chart";
+  document.getElementById("chart").hidden = mode !== "chart";
+  if (mode === "chart") { document.getElementById("yrnav").hidden = true; document.getElementById("upd").textContent = updText(); drawChart(); return; }
   document.querySelectorAll(".sw [data-m]").forEach(x => x.setAttribute("aria-pressed", x === b));
   if (sortK !== "rank" && sortK !== "name" && sortK !== "aum" && sortK !== "inflow") { sortK = "rank"; asc = true; }
   document.getElementById("upd").textContent = updText();
@@ -143,7 +165,83 @@ document.querySelectorAll(".sw [data-m]").forEach(b => b.addEventListener("click
 }));
 document.getElementById("yOld").addEventListener("click", () => { yEnd = Math.max(YN - 1, yEnd - YN); render(); });
 document.getElementById("yNew").addEventListener("click", () => { yEnd = Math.min(YEARS.length - 1, yEnd + YN); render(); });
-const updText = () => "基準価額 " + D.asof + " 時点・ランキング " + D.rank_updated + " 更新・" + (mode === "per" ? "数字は年率%" : "数字はその年の騰落率%");
+/* ===== 年ごとの折れ線グラフ（本人の指示 2026-12-26） =====
+   色は選んだ順に固定の枠(1〜8)を割り当て、ほかを消しても塗り直さない */
+let SEL = [];          // [{code, slot}]
+function drawChart() {
+  const svg = document.getElementById("cv"), tip = document.getElementById("tip");
+  const W = Math.max(320, document.getElementById("chart").clientWidth), H = Math.round(Math.min(420, Math.max(240, W * 0.5)));
+  const m = {l: 40, r: W < 500 ? 10 : 130, t: 10, b: 24};
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const fs = SEL.map(s => ({...s, f: D.funds.find(f => f.code === s.code)})).filter(s => s.f);
+  const yrs = YEARS.filter(y => fs.some(s => s.f.y && s.f.y[y]));
+  const vals = fs.flatMap(s => yrs.map(y => s.f.y[y] && s.f.y[y].t).filter(v => v != null));
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  if (!vals.length) { lo = -10; hi = 10; }
+  const step = [5, 10, 20, 25, 50, 100, 200].find(st => (hi - lo) / st <= 7) || 500;
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const X = i => m.l + (yrs.length < 2 ? iw / 2 : i * iw / (yrs.length - 1)), Y = v => m.t + (hi - v) / (hi - lo) * ih;
+  let g = '<g class="grid">';
+  for (let v = lo; v <= hi; v += step) g += '<line x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>';
+  g += '</g><g class="ax">';
+  for (let v = lo; v <= hi; v += step) g += '<text x="' + (m.l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v > 0 ? "+" : "") + v + '%</text>';
+  const every = Math.ceil(yrs.length / Math.max(2, Math.floor(iw / 44)));
+  yrs.forEach((y, i) => { if ((yrs.length - 1 - i) % every === 0) g += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + y + '</text>'; });
+  g += '</g><line class="zero" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+  let lines = "", dots = "", labels = [];
+  for (const s of fs) {
+    const col = "var(--s" + s.slot + ")";
+    let d = "", pen = false;
+    yrs.forEach((y, i) => {
+      const r = s.f.y[y];
+      if (!r) { pen = false; return; }
+      d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(r.t).toFixed(1); pen = true;
+      const part = r.p === "since" || r.p === "ytd";
+      dots += '<circle cx="' + X(i) + '" cy="' + Y(r.t) + '" r="4" fill="' + (part ? "var(--bg)" : col) + '" stroke="' + col + '" stroke-width="2"/>';
+    });
+    lines += '<path class="ln" d="' + d + '" stroke="' + col + '"/>';
+    const li = yrs.map((y, i) => s.f.y[y] ? i : -1).filter(i => i >= 0).pop();
+    if (li != null && m.r > 20) labels.push({y: Y(s.f.y[yrs[li]].t), x: X(li), t: s.f.name, col});
+  }
+  // 右端の名前（4本まで・重なりはずらす）
+  let lab = "";
+  if (labels.length <= 4) {
+    labels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 13) labels[i].y = labels[i - 1].y + 13;
+    for (const L of labels) lab += '<text x="' + (L.x + 8) + '" y="' + (L.y + 4) + '" font-size="11" fill="currentColor">' + esc(L.t.length > 14 ? L.t.slice(0, 13) + "…" : L.t) + '</text>';
+  }
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.innerHTML = g + lines + dots + '<g class="ax" style="color:var(--ink)">' + lab + '</g><line class="cross" id="cx" y1="' + m.t + '" y2="' + (m.t + ih) + '" visibility="hidden"/><rect x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '" fill="transparent" id="hit"/>';
+  const hit = svg.getElementById("hit"), cx = svg.getElementById("cx");
+  const show = ev => {
+    const pt = svg.getBoundingClientRect(), sx = (ev.clientX - pt.left) * W / pt.width;
+    const i = Math.max(0, Math.min(yrs.length - 1, Math.round((sx - m.l) / (iw / Math.max(1, yrs.length - 1)))));
+    cx.setAttribute("x1", X(i)); cx.setAttribute("x2", X(i)); cx.setAttribute("visibility", "visible");
+    const rows = fs.map(s => ({s, r: s.f.y[yrs[i]]})).filter(o => o.r).sort((a, b) => b.r.t - a.r.t);
+    tip.innerHTML = '<b>' + yrs[i] + '年</b>' + rows.map(o => '<div><span class="sw2" style="background:var(--s' + o.s.slot + ')"></span>' + esc(o.s.f.name.slice(0, 22)) + '　<b>' + pct(o.r.t) + '%</b>' +
+      (o.r.p === "since" ? "（設定日 " + o.r.from + "〜）" : o.r.p === "ytd" ? "（年初来）" : "") + '</div>').join("") + (rows.length ? "" : "<div>この年のデータなし</div>");
+    tip.hidden = false;
+    const px = X(i) * pt.width / W;
+    tip.style.left = Math.min(px + 12, pt.width - tip.offsetWidth - 4) + "px"; tip.style.top = "8px";
+  };
+  hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show);
+  hit.addEventListener("pointerleave", () => { tip.hidden = true; cx.setAttribute("visibility", "hidden"); });
+  // 選ぶボタン（流入の順）
+  const used = new Set(SEL.map(s => s.code));
+  document.getElementById("picker").innerHTML = D.funds.filter(f => f.y).map(f => {
+    const s = SEL.find(x => x.code === f.code);
+    return '<button class="chip" data-c="' + f.code + '" aria-pressed="' + !!s + '"' + (!s && SEL.length >= 8 ? " disabled" : "") + ' title="' + esc(f.name) + '">' +
+      (s ? '<span class="sw2" style="background:var(--s' + s.slot + ')"></span>' : "") + f.rank + ". " + esc(f.name.length > 18 ? f.name.slice(0, 17) + "…" : f.name) + '</button>';
+  }).join("");
+  document.querySelectorAll("#picker .chip").forEach(b => b.onclick = () => {
+    const c = b.dataset.c, i = SEL.findIndex(x => x.code === c);
+    if (i >= 0) SEL.splice(i, 1);
+    else if (SEL.length < 8) { const taken = new Set(SEL.map(x => x.slot)); SEL.push({code: c, slot: [1,2,3,4,5,6,7,8].find(k => !taken.has(k))}); }
+    drawChart();
+  });
+}
+addEventListener("resize", () => { if (mode === "chart") drawChart(); });
+const updText = () => "基準価額 " + D.asof + " 時点・ランキング " + D.rank_updated + " 更新・" + (mode === "per" ? "数字は年率%" : "その年の騰落率%");
 // スマホは title が見えないので、数字を押したら説明を出す
 document.querySelector("#t tbody").addEventListener("click", e => {
   const td = e.target.closest("td[title]");
@@ -153,6 +251,7 @@ fetch("./data_fund/returns.json?t=" + Math.floor(Date.now() / 6e5), {cache: "no-
   D = j;
   const ys = new Set(); j.funds.forEach(f => Object.keys(f.y || {}).forEach(y => ys.add(y)));
   YEARS = [...ys].sort(); yEnd = YEARS.length - 1;
+  SEL = j.funds.filter(f => f.y).slice(0, 3).map((f, i) => ({code: f.code, slot: i + 1}));
   document.getElementById("upd").textContent = updText();
   render();
 }).catch(e => { document.querySelector("#t tbody").innerHTML = '<tr><td colspan="10">読み込めませんでした</td></tr>'; });
