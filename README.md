@@ -184,4 +184,5 @@ py fetch_watch.py --codes 6146  # 銘柄を追加した直後だけ
 - 見出しの金額は直近20営業日の売買代金の1日平均(`data_groups/prices.json` の `tv`、終値×出来高の概算・百万円)。
 - **平日昼の当日行**: GitHub Actions(`.github/workflows/attention-live.yml`)が 11:35 / 11:55 / 12:30 JST に `fetch_attention_live.py` を動かし、Yahooの日足から前引け時点の前日比%を `docs/data_groups/attention_live.json` に書く。その日の分が書けたら後の回は何もしない。ページは当日分が終値データより新しいときだけ一番上に「前引け」行として出す。
 - `bottom-up.json` の `timeseries_groups`(例: `{"theme":"LLMO関連"}`)に入れたテーマの銘柄は1列にまとめ、押すと開いて構成銘柄の列が出る。まとめ列の値は単純平均、売買代金は合計。開閉は端末ごとに覚える。
+- 表の上の「＋追加」から、ブラウザで銘柄の追加・まとめ列への登録・目標株価の設定ができる(保存は並べ替えと同じ GitHub トークン)。目標株価は items の `alert_price`・`alert_dir`(up=以上/down=以下)・`alert_set`(設定日)。設定日以降の終値(当日は前引け概算)が届いた日があれば、表の範囲(20営業日)にあるあいだ一番左へ出して桃色の枠で目立たせる。
 - 米国株など東証コードでない銘柄は表に出ない。
