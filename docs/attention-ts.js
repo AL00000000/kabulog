@@ -256,6 +256,157 @@
     }
   });
 
+  // ---- 目標株価(本人の指示 2026-12-27「事前に設定した株価に到達したら、今の新高値みたいな感じで左側に移りつつなんか目立つような処理」) ----
+  // bottom-up.json の items に alert_price(円・米国株はドル)・alert_dir(up=以上 / down=以下)・alert_set(設定日)を持つ。
+  // 設定日以降の終値(当日は前引け概算・始値)が目標に届いた日があれば、表の範囲(20営業日)にあるあいだ一番左へ出して桃色で目立たせる。
+  let alerts = new Map(), listData = null;
+  function loadAlerts(list) {
+    alerts = new Map();
+    for (const x of (list.items || [])) {
+      const v = Number(x.alert_price);
+      if (x.code && v > 0) alerts.set(String(x.code).toUpperCase(), { price: v, dir: x.alert_dir === 'down' ? 'down' : 'up', since: x.alert_set || '' });
+    }
+  }
+  const reached = (a, v) => v != null && (a.dir === 'down' ? v <= a.price : v >= a.price);
+  // 表の各日の終値を、直近の終値と前日比からさかのぼって出す
+  function closesOf(s, n) {
+    const c = new Array(n).fill(null);
+    if (s.close == null || !s.p) return c;
+    c[n - 1] = s.close;
+    for (let i = n - 1; i > 0; i--) c[i - 1] = c[i] != null && s.p[i] != null ? c[i] / (1 + s.p[i] / 100) : null;
+    return c;
+  }
+  // 到達した日(Set)。live(前引け・始値の行)は日本株だけ
+  function tgtDays(s, d, live) {
+    const a = alerts.get(s.code), out = new Set();
+    if (!a) return out;
+    const c = closesOf(s, d.dates.length);
+    d.dates.forEach((dt, i) => { if (dt >= a.since && reached(a, c[i] != null ? Math.round(c[i] * 10) / 10 : null)) out.add(dt); });
+    if (live && !live.morning && !s.us && live.p && live.p[s.code] != null && s.close && live.date >= a.since && reached(a, s.close * (1 + live.p[s.code] / 100))) out.add(live.date);
+    return out;
+  }
+  const tgtText = (s, a) => (s.us ? '$' : '') + a.price.toLocaleString('ja-JP', { maximumFractionDigits: 2 }) + (a.dir === 'down' ? '以下' : '');
+
+  // ---- 銘柄の追加・目標株価の設定(本人の指示 2026-12-27「注目銘柄タブの方に直接、銘柄を追加する機能」) ----
+  // 保存は並べ替えと同じ GitHub トークン(kabulog_gh_token)で bottom-up.json に直接コミットする。
+  // 新しい銘柄の株価は次の自動更新(平日夕方)から表に出る。既にある銘柄なら目標株価とまとめ列だけ書き換える
+  const addBar = root.querySelector('.ts-addbar');
+  const q = (sel) => addBar.querySelector(sel);
+  let names = null;   // コード→{n:銘柄名, c:直近終値}。期間騰落率の株価ファイル(約1,300銘柄)から引く
+  function loadNames() {
+    if (names) return Promise.resolve(names);
+    return get('./data_period/prices.json').then((j) => {
+      names = new Map();
+      for (const [code, s] of Object.entries(j.stocks || {})) names.set(code, { n: s.n, c: s.c ? s.c[s.c.length - 1] : null });
+      return names;
+    }).catch(() => (names = new Map()));
+  }
+  const curPrice = (code) => {
+    const s = last && last[0].stocks.find((x) => x.code === code);
+    return s && s.close != null ? s.close : names && names.get(code) ? names.get(code).c : null;
+  };
+  const addMsg = (t, err) => { const m = q('.add-msg'); m.textContent = t; m.classList.toggle('err', !!err); };
+  function fillGroups() {
+    const sel = q('.add-grp');
+    sel.replaceChildren(el('option', '', 'なし（単独の列）'));
+    sel.options[0].value = '';
+    for (const g of ((listData && listData.timeseries_groups) || [])) {
+      if (g.us) continue;
+      const o = el('option', '', g.label || g.theme);
+      o.value = g.theme;
+      sel.append(o);
+    }
+  }
+  function onCode() {
+    const code = q('.add-code').value.trim().toUpperCase();
+    const item = ((listData && listData.items) || []).find((x) => String(x.code).toUpperCase() === code);
+    const hint = q('.add-hint');
+    if (item) {
+      q('.add-name').value = item.name;
+      const a = alerts.get(code);
+      if (a) { q('.add-px').value = a.price; q('.add-dir').value = a.dir; }
+      hint.textContent = '登録済み：目標株価とまとめ列を変更します';
+    } else {
+      hint.textContent = '';
+      loadNames().then((m) => { const r = m.get(code); if (r && q('.add-code').value.trim().toUpperCase() === code) { if (!q('.add-name').value.trim()) q('.add-name').value = r.n; } });
+    }
+    onPx();
+  }
+  function onPx() {
+    const v = Number(q('.add-px').value), cur = curPrice(q('.add-code').value.trim().toUpperCase());
+    const now = q('.add-now');
+    now.textContent = cur != null ? `現在 ${cur.toLocaleString('ja-JP')}` : '';
+    if (v > 0 && cur != null) q('.add-dir').value = v < cur ? 'down' : 'up';
+  }
+  q('.add-code').addEventListener('input', onCode);
+  q('.add-px').addEventListener('input', onPx);
+  root.querySelector('.ts-add').addEventListener('click', () => {
+    const on = addBar.hidden;
+    addBar.hidden = !on;
+    root.querySelector('.ts-add').setAttribute('aria-expanded', String(on));
+    if (on) { fillGroups(); loadNames(); addMsg(token() ? '' : 'GitHub連携が未設定なので保存できません。銘柄名の横の ● → メモ画面の「GitHub連携」でトークンを入れてください。', !token()); q('.add-code').focus(); }
+  });
+  q('.add-close').addEventListener('click', () => { addBar.hidden = true; root.querySelector('.ts-add').setAttribute('aria-expanded', 'false'); });
+  async function commitList(edit, message) {
+    const api = `https://api.github.com/repos/${REPO}/contents/${LIST_PATH}`;
+    const h = { Authorization: 'Bearer ' + token(), Accept: 'application/vnd.github+json' };
+    for (let t = 0; t < 3; t++) {
+      const r = await fetch(api + '?ref=main&t=' + Date.now(), { headers: h, cache: 'no-store' });
+      if (!r.ok) throw Error('GitHub API ' + r.status);
+      const j = await r.json(), data = JSON.parse(b64dec(j.content));
+      edit(data);
+      const put = await fetch(api, { method: 'PUT', headers: h, body: JSON.stringify({
+        message, branch: 'main', sha: j.sha, content: b64enc(JSON.stringify(data, null, 2) + '\n') }) });
+      if (put.status === 409 || put.status === 422) continue;
+      if (!put.ok) throw Error('GitHub API ' + put.status);
+      return data;
+    }
+    throw Error('衝突が続きました');
+  }
+  q('.add-save').addEventListener('click', async () => {
+    const code = q('.add-code').value.trim().toUpperCase(), name = q('.add-name').value.trim();
+    const pxRaw = q('.add-px').value.trim(), px = Number(pxRaw), dir = q('.add-dir').value, grp = q('.add-grp').value, memo = q('.add-memo').value.trim();
+    if (!/^\d[0-9A-Z]{3}$/.test(code) && !/^[A-Z][A-Z0-9.]{0,7}$/.test(code)) return addMsg('コードは東証の4桁(例 5401)か米国のティッカー(例 NVDA)で入れてください。', true);
+    if (!name) return addMsg('銘柄名を入れてください（コードから自動で入らない銘柄があります）。', true);
+    if (pxRaw && !(px > 0)) return addMsg('目標株価は正の数で入れてください（空欄なら設定しない）。', true);
+    if (!token()) return addMsg('GitHub連携が未設定なので保存できません。', true);
+    const today = tokyoToday();
+    let isNew = false;
+    addMsg('保存中…');
+    q('.add-save').disabled = true;
+    try {
+      const data = await commitList((data) => {
+        data.items = data.items || [];
+        let item = data.items.find((x) => String(x.code).toUpperCase() === code);
+        if (!item) {
+          isNew = true;
+          item = { name, code, approach: '', theme: '', bullish: memo, bearish: '', facts: '', next_check: '',
+            source_url: /^\d/.test(code) ? `https://kabutan.jp/stock/?code=${code}` : `https://us.kabutan.jp/stocks/${code}`,
+            source_note: `本人が注目銘柄タブの「＋追加」から登録（${today}）`, recorded_at: today, checked_at: '', listed_from: '', listing_source_url: '' };
+          data.items.push(item);
+          data.timeseries_order = data.timeseries_order || [];
+          if (!data.timeseries_order.map((c) => String(c).toUpperCase()).includes(code)) data.timeseries_order.push(code);
+        } else if (memo) item.bullish = [item.bullish, memo].filter(Boolean).join('\n');
+        if (pxRaw) { item.alert_price = px; item.alert_dir = dir; item.alert_set = today; }
+        else { delete item.alert_price; delete item.alert_dir; delete item.alert_set; }
+        if (grp) {
+          const g = (data.timeseries_groups || []).find((x) => x.theme === grp);
+          if (g && Array.isArray(g.codes)) { if (!g.codes.map((c) => String(c).toUpperCase()).includes(code)) g.codes.push(code); }
+          else if (g) item.theme = grp;
+        }
+        data.updated = today;
+      }, (isNew ? 'Add ' : 'Update ') + code + ' to attention list (browser)');
+      listData = data;
+      loadAlerts(data);
+      if (last) render(...last);
+      addMsg(isNew ? `${name}（${code}）を追加しました。株価は次の自動更新（平日夕方）から表に出ます。` : `${name}（${code}）を更新しました。`);
+      for (const s of ['.add-code', '.add-name', '.add-px', '.add-memo']) q(s).value = '';
+      q('.add-hint').textContent = ''; q('.add-now').textContent = '';
+    } catch (e) {
+      addMsg('保存できませんでした（' + e.message + '）。', true);
+    } finally { q('.add-save').disabled = false; }
+  });
+
   const mean = (a) => { const v = a.filter((x) => x != null); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length * 100) / 100 : null; };
   const fmt = (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2);
 
@@ -343,7 +494,7 @@
   prevB.type = nextB.type = 'button';
   prevB.setAttribute('aria-label', '前のページ');
   pager.append(prevB, info, nextB);
-  root.querySelector('.ts-head').insertBefore(pager, root.querySelector('.ts-edit'));
+  root.querySelector('.ts-head').insertBefore(pager, root.querySelector('.ts-add'));
   function go(n) {
     if (!last || pages < 2) return;
     page = (n + pages) % pages;          // 最後のページの次は1ページ目に戻る(ボタン1個で回せるように)
@@ -435,6 +586,9 @@
     root.querySelector('.ts-status').textContent =
       `${d.dates[0].slice(5).replace('-', '/')}〜${d.dates[d.dates.length - 1].slice(5).replace('-', '/')}・${d.stocks.length}銘柄`;
     const athFirst = editing ? null : new Set(d.stocks.filter((s) => athOf(s.code, topDate, liveRow ? live : null)).map((s) => s.code));
+    // 目標株価に届いた銘柄も一番左へ(新高値と同じ扱い)
+    const tgt = new Map(d.stocks.filter((s) => alerts.has(s.code)).map((s) => [s.code, tgtDays(s, d, liveRow ? live : null)]));
+    if (athFirst) for (const [code, days] of tgt) if (days.size) athFirst.add(code);
     const allCols = columns(d, athFirst);
     // 10列ずつのページに分ける(本人の指示 2026-12-07。2026-12-20から開いた構成銘柄も1列と数え、画面に収まらなければ列を減らす)。
     // 並べ替え中はページをまたいで動かせるよう全部出す
@@ -554,11 +708,24 @@
           : `${s.code} ${s.name}（株探のチャートを開く）`;
         markName(th, topHits([s]));
         markRecent(th, [s], recentDays, liveRow ? live : null);
+        { const al = alerts.get(s.code), days = tgt.get(s.code);
+          if (al) {
+            const hit = days && days.size, newest = hit && days.has(topDate);
+            const b = el('span', 'tgtb' + (hit ? ' hit' : ''), (hit ? '目標到達 ' : '目標 ') + tgtText(s, al));
+            b.title = `目標株価 ${tgtText(s, al)}（${al.dir === 'down' ? '以下' : '以上'}で到達・${al.since} に設定）` + (hit ? `\n到達した日：${[...days].sort().join('、')}` : '');
+            th.append(b);
+            if (hit) { th.classList.add('tgt-name'); if (newest) th.classList.add('tgt-blink'); th.title += ' / ' + b.title; }
+          } }
         head.append(th);
       }
     }
     const val = (c, get) => c.kind === 'group' ? mean(c.m.map(get)) : get(c.s);
     const hitsAt = (c, date, lv) => (c.kind === 'group' ? c.m : [c.s]).map((s) => ({ name: s.name, e: athOf(s.code, date, lv) })).filter((h) => h.e);
+    const markTgt = (td, c, date) => {
+      if (c.kind !== 'stock' || !(tgt.get(c.s.code) || new Set()).has(date)) return;
+      td.classList.add('tgt');
+      td.title = (td.title ? td.title + '\n' : '') + `${c.s.name}：目標株価 ${tgtText(c.s, alerts.get(c.s.code))} に到達`;
+    };
     const body = table.createTBody();
     if (live && live.date > d.dates[d.dates.length - 1]) {
       const tr = body.insertRow();
@@ -573,7 +740,7 @@
       tr.append(td0);
       // 米国株だけの行では、日本株を含むまとめ列は平均を出さない(米国株だけの平均になってしまうため)
       const rowVal = (c) => live.morning && c.kind === 'group' && c.m.some((s) => live.p[s.code] == null) ? null : val(c, (s) => live.p[s.code]);
-      for (const c of cols) { const td = cell(rowVal(c)); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, live.date, live), true); tr.append(td); }
+      for (const c of cols) { const td = cell(rowVal(c)); if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, live.date, live), true); markTgt(td, c, live.date); tr.append(td); }
     }
     for (let i = d.dates.length - 1; i >= 0; i--) {
       const tr = body.insertRow();
@@ -582,7 +749,7 @@
       td0.scope = 'row';
       td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', WD[dt.getDay()]));
       tr.append(td0);
-      for (const c of cols) { const td = cell(val(c, (s) => s.p[i])); if (c.kind === 'stock' && c.s.ipo && c.s.ipo.i === i) { td.title = `上場日：初値 ${c.s.ipo.open.toLocaleString()}円 → 終値 ${c.s.ipo.close.toLocaleString()}円（前日の終値が無いので初値と比べた値）`; td.append(el('small', '', '初値比')); } if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, d.dates[i], null), d.dates[i] === topDate); tr.append(td); }
+      for (const c of cols) { const td = cell(val(c, (s) => s.p[i])); if (c.kind === 'stock' && c.s.ipo && c.s.ipo.i === i) { td.title = `上場日：初値 ${c.s.ipo.open.toLocaleString()}円 → 終値 ${c.s.ipo.close.toLocaleString()}円（前日の終値が無いので初値と比べた値）`; td.append(el('small', '', '初値比')); } if (c.kind === 'group') td.classList.add('grp'); if (c.member) td.classList.add('mem'); markAth(td, hitsAt(c, d.dates[i], null), d.dates[i] === topDate); markTgt(td, c, d.dates[i]); tr.append(td); }
     }
     const wrap = root.querySelector('.ts-wrap');
     const sl = wrap.scrollLeft, st = wrap.scrollTop;
@@ -658,6 +825,8 @@
   ]).then(([list, idx, ts, live, ath, mo, lg]) => {
     setAth(ath);
     longBase = (lg && lg.stocks) || {};
+    listData = list;
+    loadAlerts(list);
     listOrder = (list.timeseries_order || []).map((c) => String(c).toUpperCase());
     const codes = new Set((list.items || []).map((x) => String(x.code || '').toUpperCase()));
     const fresh = ts && (!idx || ts.updated >= idx.updated) &&
