@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T04:37+09:00",
+ "checked": "2026-12-28T05:37+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -116,6 +116,16 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "24ea4650563d",
+   "title": "(株)レゾナック・ホールディングス【4004】：決算情報",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9GSEpmOXFnV0FWclBuTnczdWxQQV9TakxwNEw1RWNaaDNJU1Zrb0Y4M2xRaHRLM3pBYW5uc2dQQ1lhMXRCeWRzTmRFZWwwMXE4SXVJS0pCbnFib09jZkpDNA?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-28T05:37+09:00",
+   "hit": []
   },
   {
    "watch": "resonac",
@@ -707,5 +717,7 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": []
+ "errors": [
+  "富士フイルム「富士フイルム CDMO」: <HTTPError 429: 'Too Many Requests'>"
+ ]
 }
