@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T07:07+09:00",
+ "checked": "2026-12-28T08:07+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -145,6 +145,16 @@
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9CM2x1ZXdhS1hlMzRlWENFUjNHZnhHX2ZYUjN4cWtIVVRyWUg4TFBfRVZBU29lYVlBMzBiMDNCZFozNmE3ZXJVNWxONnpGQkpOZGhvQXI1YWtfMVliR0hr?oc=5",
    "pub": "2026-12-25T17:00+09:00",
    "found": "2026-12-28T06:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "f7e308823b73",
+   "title": "(株)レゾナック・ホールディングス【4004】：ニュース・最新情報",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5jNzF6WU44SzN0cDVzZkEyc2NQMEVYNDR2dHNQZnB6X1dGZjJjZzNGQ0RxTW5MTjB2X3J2YXNhbDE2VXhpNDRyUzVnRXU2NEFiVWxCazBhaUU?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-28T08:07+09:00",
    "hit": []
   },
   {
