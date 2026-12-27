@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T00:48+09:00",
+ "checked": "2026-12-28T01:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -581,6 +581,16 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "e394df7a2c03",
+   "title": "インフィニオンとレゾナック、200 mm SiC材料の複数年供給契約",
+   "src": "Dellows News",
+   "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFBEcTgybVN5V3RVMmVpUHB2QmxaaHA3NnR3U1I0Vms2VWE5YkFDYjFrYlUtZm9LLWtUeFJYbU5pVE03d1pCRzVV?oc=5",
+   "pub": "2026-12-21T16:00+09:00",
+   "found": "2026-12-28T01:07+09:00",
+   "hit": []
   },
   {
    "watch": "resonac",
