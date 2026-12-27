@@ -82,7 +82,7 @@ table.hist tr.after td{opacity:.45}
 table.hist tr.fy td{font-weight:600}
 .chart svg{width:100%;max-width:640px;height:auto;display:block;margin:4px 0 8px}
 .kind{font-size:10.5px;padding:1px 6px;border-radius:2px;border:1px solid var(--line);white-space:nowrap}
-.kind.g{color:var(--brass);border-color:var(--brass)} .kind.a{color:var(--neg);border-color:var(--neg)}
+.kind.g{color:var(--brass);border-color:var(--brass)} .kind.a{color:var(--neg);border-color:var(--neg)} .kind.f{color:var(--teal);border-color:var(--teal)}
 .tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px}
 .tabs2 button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:3px;cursor:pointer}
 .tabs2 button.on{border-color:var(--brass);color:var(--brass);font-weight:700}

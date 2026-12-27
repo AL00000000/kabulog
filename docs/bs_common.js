@@ -29,9 +29,30 @@ const BS = (() => {
         <td class="n">${oku(r.純資産)}</td>
         <td class="n hide-s" title="減損損失（のれん以外の固定資産の分も含む合計）">${oku(r.減損損失)}</td></tr>`;
     }).join("");
-    return `<div class="chart">${chart(rows, evDate)}</div>
+    return `${cfTable(rows, evDate)}<div class="chart">${chart(rows, evDate)}</div>
       <table class="hist"><thead><tr><th class="l">期末</th><th title="売上">売上</th><th title="売上債権">売掛金</th><th title="回収日数">回収</th><th>のれん</th><th title="のれん÷純資産">の/純</th><th>純資産</th><th class="hide-s" title="減損損失">減損</th></tr></thead><tbody>${tr}</tbody></table>
       <p class="small">EDINETの有報・四半期報告書・半期報告書から（連結が無ければ単体）。${evDate ? "発覚・公表より後に出た書類は薄く表示。" : ""}訂正があった期は最新の訂正の数字。</p>`;
+  }
+
+  // お金の動き。通期(有報)の行だけ、利益と一緒にフリーCF(営業CF＋投資CF)を出す
+  const fcf = r => r.営業CF == null || r.投資CF == null ? null : r.営業CF + r.投資CF;
+  const fys = (rows, evDate) => (rows || []).filter(r => String(r.書類).startsWith("有報") && fcf(r) != null && !(evDate && r.提出日 > evDate));
+  // 直近2期: bad=2期とも黒字なのにFCF赤字で営業CFが利益の半分未満 / minus=2期ともFCF赤字 / mixed=片方だけ / ok=2期ともプラス
+  function fcfState(rows, evDate) {
+    const l = fys(rows, evDate).slice(-2);
+    if (l.length < 2) return null;
+    const neg = l.filter(r => fcf(r) < 0).length, p = l.map(r => r.純利益), s = l[0].営業CF + l[1].営業CF;
+    if (neg === 2 && p.every(v => v > 0) && s < 0.5 * (p[0] + p[1])) return "bad";
+    return ["ok", "mixed", "minus"][neg];
+  }
+  const FCF_TXT = { bad: "2期とも黒字なのにフリーCFは赤字で、営業CFも利益の半分に届かない", minus: "2期ともフリーCFが赤字", mixed: "2期のうち1期だけフリーCFが赤字", ok: "2期ともフリーCFが黒字" };
+  function cfTable(rows, evDate) {
+    const l = (rows || []).filter(r => String(r.書類).startsWith("有報") && fcf(r) != null);
+    if (!l.length) return "";
+    const c = v => `<td class="n${v < 0 ? " neg" : ""}">${oku(v)}</td>`, st = fcfState(rows, evDate);
+    return `<p class="small"><b>利益はお金になっているか</b>${st ? `：${evDate ? "発覚・公表の前の" : "直近の"}${FCF_TXT[st]}` : ""}</p>
+      <table class="hist"><thead><tr><th class="l">期末</th><th>純利益</th><th title="本業で入ってきたお金">営業CF</th><th title="設備や買収などに使ったお金">投資CF</th><th title="営業CF＋投資CF">フリーCF</th></tr></thead><tbody>${
+      l.map(r => `<tr class="${evDate && r.提出日 > evDate ? "after" : ""}"><td class="l">${esc(r.期末)}</td>${c(r.純利益)}${c(r.営業CF)}${c(r.投資CF)}${c(fcf(r))}</tr>`).join("")}</tbody></table>`;
   }
 
   // 有報の行で、売上・売掛金・のれんを最初の年=100として線にする
@@ -71,5 +92,5 @@ const BS = (() => {
     return s + "</svg>";
   }
 
-  return { esc, num, oku, pct, mkt, histTable };
+  return { esc, num, oku, pct, mkt, histTable, fcfState, FCF_TXT };
 })();

@@ -78,6 +78,17 @@ def code4(c):
     return c[:4] if len(c) == 5 else c
 
 
+def refill(x, new):
+    """履歴を入れ替える。EDINETが使えず空で返ったときは、前の履歴を残す。"""
+    if new or "履歴" not in x:
+        x["履歴"] = new
+
+
+def lacks_cf(x):
+    """キャッシュフローを足す前(2026-12-28より前)に作った履歴か、まだ空の履歴。"""
+    return not x.get("履歴") or any("営業CF" not in r for r in x["履歴"])
+
+
 def build_checks(a, idx):
     out = DOCS / "data.json"
     old = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"alerts": [], "days": []}
@@ -105,13 +116,14 @@ def build_checks(a, idx):
         if x.get("時価総額_億円") is None or x.get("市場_取得日") != today:
             mc, to = (None, None) if x.get("delisted") else market.mcap_turnover(c)
             x["時価総額_億円"], x["売買代金20日_億円"], x["市場_取得日"] = mc, to, today
-        if "履歴" not in x or a.refresh_hist:
-            x["履歴"] = history(c, idx, a.cache, since=str(int(x["日付"][:4]) - 5))
+        if lacks_cf(x) or a.refresh_hist:
+            refill(x, history(c, idx, a.cache, since=str(int(x["日付"][:4]) - 5)))
     data = {
         "更新": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
         "線": {
             "のれん": "増加額が前期末の純資産の10%以上、かつ前期末の1.5倍以上（AIの案・本人は未決）",
             "売掛金": "通期の決算短信だけ。売掛金の伸び−売上の伸びが30ポイント以上（本人決定 2026-12-25）、かつ増加額が前期末の純資産の5%以上（AIの案・本人は未決）",
+            "FCF": "通期の決算短信だけ。2期続けて純利益が黒字なのに、2期ともフリーCF（営業CF＋投資CF）が赤字、かつ2期合計の営業CFが純利益の半分未満（AIの案・本人は未決）",
         },
         "alerts": sorted(alerts.values(), key=lambda x: (x["日付"], x.get("時刻", "")), reverse=True),
         "days": sorted(days.values(), key=lambda x: x["日付"], reverse=True),
@@ -123,13 +135,16 @@ def build_checks(a, idx):
 
 def build_cases(a, idx):
     cases = json.loads(Path(a.cases).read_text(encoding="utf-8"))
+    out = DOCS / "cases.json"
+    old = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     today = dt.date.today().isoformat()
     for group in ("fraud", "goodwill"):
         for x in cases[group]:
             c = x["code"]
             ev = x.get("date") or today
             y = int(ev[:4])
-            x["履歴"] = history(c, idx, a.cache, since=f"{y - 6}-01-01", until=f"{y + 2}-12-31", original=(group == "fraud"))
+            x["履歴"] = next((o.get("履歴", []) for o in old.get(group, []) if o["code"] == c), [])
+            refill(x, history(c, idx, a.cache, since=f"{y - 6}-01-01", until=f"{y + 2}-12-31", original=(group == "fraud")))
             x["事件日"] = ev
             mc, to = (None, None) if x.get("delisted") else market.mcap_turnover(c)
             x["時価総額_億円"], x["売買代金20日_億円"], x["市場_取得日"] = mc, to, today
@@ -150,6 +165,11 @@ def main():
     a = ap.parse_args()
     idx = load_index(a.edlist)
     build_checks(a, idx)
+    if not a.cases and idx:   # 過去事例の履歴にキャッシュフローがまだ無ければ、1回だけ作り直す
+        c = DOCS / "cases.json"
+        if c.exists() and any("営業CF" not in r for g in ("fraud", "goodwill")
+                              for x in json.loads(c.read_text(encoding="utf-8"))[g] for r in x.get("履歴", [])):
+            a.cases = str(HERE / "cases.json")
     if a.cases:
         build_cases(a, idx)
 

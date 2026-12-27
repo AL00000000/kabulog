@@ -32,6 +32,17 @@ ONE = {
     "減損損失": ("jppfs_cor:ImpairmentLossEL", "jppfs_cor:ImpairmentLoss", "jpigp_cor:ImpairmentLossesIFRS",
               "jppfs_cor:ImpairmentLossOpeCF", "jpigp_cor:ImpairmentLossesOpeCFIFRS"),
 }
+CF = {
+    "純利益": ("jppfs_cor:ProfitLoss", "jpigp_cor:ProfitLossIFRS", "jppfs_cor:ProfitLossAttributableToOwnersOfParent",
+            "jpcrp_cor:ProfitLossAttributableToOwnersOfParentSummaryOfBusinessResults", "jpcrp_cor:NetIncomeLossSummaryOfBusinessResults",
+            "jpcrp_cor:ProfitLossAttributableToOwnersOfParentIFRSSummaryOfBusinessResults"),
+    "営業CF": ("jppfs_cor:NetCashProvidedByUsedInOperatingActivities", "jpigp_cor:NetCashProvidedByUsedInOperatingActivitiesIFRS",
+             "jpcrp_cor:NetCashProvidedByUsedInOperatingActivitiesSummaryOfBusinessResults",
+             "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults"),
+    "投資CF": ("jppfs_cor:NetCashProvidedByUsedInInvestmentActivities", "jpigp_cor:NetCashProvidedByUsedInInvestingActivitiesIFRS",
+             "jpcrp_cor:NetCashProvidedByUsedInInvestingActivitiesSummaryOfBusinessResults",
+             "jpcrp_cor:CashFlowsFromUsedInInvestingActivitiesIFRSSummaryOfBusinessResults"),
+}
 KIND = {"120": "有報", "130": "有報（訂正）", "140": "四半期", "150": "四半期（訂正）", "160": "半期", "170": "半期（訂正）"}
 
 
@@ -98,6 +109,8 @@ def extract(body, kind):
     }
     for k, names in ONE.items():
         out[k] = pick(v, names, dur if k == "減損損失" else inst)
+    for k, names in CF.items():
+        out[k] = pick(v, names, dur)
     out["前期末のれん"] = pick(v, ONE["のれん"], pinst)
     return {k: (round(x / 1e8, 2) if x is not None else None) for k, x in out.items()}
 

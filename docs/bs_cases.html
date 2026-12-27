@@ -35,7 +35,7 @@
 <script>
 (async () => {
   const d = await (await fetch("./data_bscheck/cases.json", { cache: "no-cache" })).json();
-  const { esc, num, oku, mkt, histTable } = BS;
+  const { esc, num, oku, mkt, histTable, fcfState, FCF_TXT } = BS;
   document.getElementById("cards").innerHTML = [
     ["売掛金・売上の粉飾", d.fraud.length, "社", "var(--neg)"], ["のれんの大きな減損", d.goodwill.length, "社", "var(--brass)"]
   ].map(([l, v, f, c]) => `<div class="card" style="--c:${c}"><div class="lbl">${l}</div><div class="big">${v}</div><div class="foot">${f}</div></div>`).join("");
@@ -56,14 +56,17 @@
       const c3 = k === "fraud" ? x.summary : x.acquisition;
       const c4 = k === "fraud" ? (x.periods || "") : (x.amount_oku != null ? oku(x.amount_oku) : "");
       return `<tr class="row" data-i="${i}" title="${esc(c3)}"><td class="l">${esc((x.date || "").slice(0, 7))}</td>
-        <td class="name">${esc(x.name)} <span class="meta">${esc(x.code)}${x.delisted ? "・上場廃止" + (x.delisted_on ? "（" + esc(x.delisted_on) + "）" : "") : ""}</span></td>
+        <td class="name">${esc(x.name)} <span class="meta">${esc(x.code)}${x.delisted ? "・上場廃止" + (x.delisted_on ? "（" + esc(x.delisted_on) + "）" : "") : ""}</span>${mark(x, k)}</td>
         <td class="l desc">${esc(c3)}</td><td class="n${k === "fraud" ? " hide-s" : ""}" title="${esc(k === "fraud" ? x.periods : x.period)}">${esc(c4)}</td>${mkt(x)}</tr>
         <tr class="detail" hidden><td colspan="6">${detail(x, k)}</td></tr>`;
     }).join("");
+    const S = cur.map(x => fcfState(x.履歴, x.date)).filter(Boolean), cnt = (...k) => S.filter(s => k.includes(s)).length;
+    const fcfSum = S.length ? `<b>発覚の前の2期のフリーCF</b>が分かる${S.length}社のうち、2期とも赤字は${cnt("bad", "minus")}社、1期だけ赤字は${cnt("mixed")}社、2期とも黒字は${cnt("ok")}社。今の線（2期黒字なのに2期ともフリーCF赤字、営業CFが利益の半分未満）にかかったのは${cnt("bad")}社。` : "";
     document.getElementById("howto").innerHTML = k === "fraud"
-      ? "<strong>見どころ</strong>：線グラフで<b>売掛金（赤）が売上（青）より上に離れていく</b>形が、発覚の前に出ていたか。表の「回収」（売掛金÷売上×365）が年々のびていたか。"
+      ? `<strong>見どころ</strong>：${fcfSum}線グラフで<b>売掛金（赤）が売上（青）より上に離れていく</b>形が、発覚の前に出ていたか。表の「回収」（売掛金÷売上×365）が年々のびていたか。`
       : "<strong>見どころ</strong>：<b>のれん（金）が純資産に対してどこまで膨らんでいたか</b>（表の「の/純」）。減損の前に、買収でのれんが一気に増えた年があったか。";
   }
+  const mark = (x, k) => { const s = k === "fraud" && fcfState(x.履歴, x.date); return s === "bad" || s === "minus" ? ` <span class="kind f" title="発覚の前の${FCF_TXT[s]}">フリーCF赤字</span>` : ""; };
   function detail(x, k) {
     const src = (x.sources || []).filter(u => /^https:\/\//.test(u)).map((u, j) => `<a href="${esc(u)}" target="_blank" rel="noopener">出典${j + 1} ↗</a>`).join("　");
     const what = k === "fraud" ? `${esc(x.summary)}（影響した決算期 ${esc(x.periods || "不明")}）` : `${esc(x.acquisition)}・${esc(x.period || "")}・減損 ${oku(x.amount_oku)}円`;
