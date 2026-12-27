@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T06:37+09:00",
+ "checked": "2026-12-28T07:07+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -189,6 +189,16 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "d209c6ae7177",
+   "title": "レゾナック・ホールディングスの保有銘柄一覧",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1GdmV5WlJuTmlMREtQSVloSTVwSGNESzZ4dmtQVEQ2b3FGblFRaUFVaFdZYlgxZGpEZXhWX0pjQ2lSZkxGVVJmdDZ6MXlyR194WVp2Wm10U0lTeWhB?oc=5",
+   "pub": "2026-12-25T08:04+09:00",
+   "found": "2026-12-28T07:07+09:00",
+   "hit": []
   },
   {
    "watch": "resonac",
