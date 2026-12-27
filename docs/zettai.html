@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>絶対確認</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--band:light-dark(#1d3a5c,#132a44);--hot:light-dark(#c8202f,#ff6b72);--card:light-dark(#f5f7fa,#16202b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-wrap:anywhere}
+.top{background:var(--band);color:#fff;padding:20px max(5vw,16px) 14px}
+.top h1{margin:0;font-size:28px;line-height:1.2}.top p{margin:6px 0 0;color:#c9d6e4;font-size:13.5px}
+main{max-width:900px;margin:0 auto;padding:12px 16px 40px}
+h2{font-size:17px;margin:20px 0 8px}
+article{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin:0 0 10px;background:var(--card)}
+article.hit{border:2px solid var(--hot)}
+h3{margin:0 0 4px;font-size:17px;line-height:1.45}
+p{margin:4px 0;white-space:pre-line}
+.m{color:var(--mute);font-size:13px}.st{color:var(--hot);font-weight:700}.late{color:var(--hot);font-weight:700}
+a{color:inherit}
+</style></head>
+<body>
+<header class="top"><h1>絶対確認</h1><p>見張っている会社に動きがあったら、ここに載ってタブに NEW が付きます。</p></header>
+<main>
+<h2>お知らせ</h2><div id="al"><p class="m">読み込み中…</p></div>
+<h2>見張り中</h2><div id="wt"></div>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cap=o=>o==null?'不明':o>=10000?(o/10000).toFixed(2)+'兆円':o.toLocaleString()+'億円';
+const quote=w=>`時価総額 ${cap(w.cap_oku)}・売買代金 ${w.tv_oku==null?'不明':w.tv_oku.toLocaleString()+'億円/日'}（20日平均${w.asof?'・'+w.asof.replaceAll('-','/')+'時点':''}）`;
+fetch('./data_zettai/data.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  const by=Object.fromEntries(d.watches.map(w=>[w.id,w]));
+  $('al').replaceChildren(...(d.alerts.length?d.alerts.map(a=>{
+    const w=by[a.watch]||{},c=el('article','hit');
+    c.append(el('p','m',`${w.name||''}（${w.code||''}）　${a.date.replaceAll('-','/')}`),el('h3','',a.title));
+    const p=el('p');p.append(el('span','st',a.status));c.append(p,el('p','',a.detail),el('p','m',quote(w)));
+    const s=el('p','m','出どころ：');
+    a.src.filter(u=>/^https?:/.test(u)).forEach((u,i)=>{const k=el('a','',(i?'、':'')+new URL(u).hostname);k.href=u;k.target='_blank';k.rel='noopener';s.append(k)});
+    c.append(s);return c}):[el('p','m','まだお知らせはありません。')]));
+  $('wt').replaceChildren(...d.watches.map(w=>{
+    const c=el('article');
+    c.append(el('h3','',`${w.name}（${w.code}）`),el('p','',w.what),el('p','','いまの状況：'+w.now),el('p','m',quote(w)));
+    const late=Date.now()-Date.parse(w.checked)>4*864e5;
+    c.append(el('p',late?'late':'m','最終確認：'+w.checked.slice(0,16).replaceAll('-','/').replace('T',' ')+(late?'（4日以上止まっています）':'')));
+    return c}));
+}).catch(()=>{$('al').replaceChildren(el('p','late','データを読み込めませんでした。'))});
+</script>
+</body></html>
