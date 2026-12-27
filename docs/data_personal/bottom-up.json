@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "items": [
     {
       "name": "トグルHD",
@@ -754,6 +754,71 @@
       "checked_at": "2026-12-26",
       "listed_from": "",
       "listing_source_url": ""
+    },
+    {
+      "name": "バークシャー・ハサウェイ（Berkshire Hathaway B株）",
+      "code": "BRK-B",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "NYSE上場。B株（BRK-B）を使った（A株は1株が高すぎて出来高が少ないため・AIの判断）。",
+      "next_check": "",
+      "source_url": "https://finance.yahoo.com/quote/BRK-B",
+      "source_note": "本人の指示（2026-12-27・「海外株についても、一部の指定した銘柄の騰落率を一覧化できるようにしてほしい。バークシャー、サンディスク、MiniMax、コアウィーブ」）。注目銘柄の海外株の枠に入れた（置き場所はAIが決めた）。",
+      "recorded_at": "2026-12-27",
+      "checked_at": "2026-12-27",
+      "listed_from": "",
+      "listing_source_url": ""
+    },
+    {
+      "name": "サンディスク（Sandisk）",
+      "code": "SNDK",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "NASDAQ上場。2025年2月にウエスタンデジタルから分離したNAND型フラッシュメモリーの会社。",
+      "next_check": "",
+      "source_url": "https://finance.yahoo.com/quote/SNDK",
+      "source_note": "本人の指示（2026-12-27・「海外株についても、一部の指定した銘柄の騰落率を一覧化できるようにしてほしい。バークシャー、サンディスク、MiniMax、コアウィーブ」）。注目銘柄の海外株の枠に入れた（置き場所はAIが決めた）。",
+      "recorded_at": "2026-12-27",
+      "checked_at": "2026-12-27",
+      "listed_from": "",
+      "listing_source_url": ""
+    },
+    {
+      "name": "MiniMax（稀宇科技）",
+      "code": "MINIMAX",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "香港取引所上場（0100.HK・香港ドル）。中国の生成AIの会社。",
+      "next_check": "",
+      "source_url": "https://finance.yahoo.com/quote/0100.HK",
+      "source_note": "本人の指示（2026-12-27・「海外株についても、一部の指定した銘柄の騰落率を一覧化できるようにしてほしい。バークシャー、サンディスク、MiniMax、コアウィーブ」）。注目銘柄の海外株の枠に入れた（置き場所はAIが決めた）。",
+      "recorded_at": "2026-12-27",
+      "checked_at": "2026-12-27",
+      "listed_from": "",
+      "listing_source_url": "",
+      "yahoo": "0100.HK"
+    },
+    {
+      "name": "コアウィーブ（CoreWeave）",
+      "code": "CRWV",
+      "approach": "",
+      "theme": "",
+      "bullish": "",
+      "bearish": "",
+      "facts": "NASDAQ上場。AI向けのGPUクラウドの会社。",
+      "next_check": "",
+      "source_url": "https://finance.yahoo.com/quote/CRWV",
+      "source_note": "本人の指示（2026-12-27・「海外株についても、一部の指定した銘柄の騰落率を一覧化できるようにしてほしい。バークシャー、サンディスク、MiniMax、コアウィーブ」）。注目銘柄の海外株の枠に入れた（置き場所はAIが決めた）。",
+      "recorded_at": "2026-12-27",
+      "checked_at": "2026-12-27",
+      "listed_from": "",
+      "listing_source_url": ""
     }
   ],
   "timeseries_order": [
@@ -840,10 +905,10 @@
     },
     {
       "theme": "米国株",
-      "label": "米国株",
+      "label": "海外株",
       "sort": "tv",
       "us": true,
-      "note": "東証コードでない銘柄（米国のティッカー）は全部この枠にまとめる（本人の指示・2026-12-07）。値は米国の取引日の前日比で、東証の日付Dの行には「Dの朝までに終わった米国の取引」を入れる。売買代金はドル×その日のドル円で円にした概算"
+      "note": "東証コードでない銘柄（米国のティッカー）は全部この枠にまとめる（本人の指示・2026-12-07）。値は米国の取引日の前日比で、東証の日付Dの行には「Dの朝までに終わった米国の取引」を入れる。売買代金はドル×その日のドル円で円にした概算。2026-12-27に香港のMiniMaxを入れたので、見出しを「海外株」に変えた（themeは米国株のまま・AIの判断）"
     },
     {
       "theme": "アーカイブ",

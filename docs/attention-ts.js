@@ -162,7 +162,7 @@
     const gs = groups || [];
     // 米国株は全部「米国株」の枠(us:true のまとめ列)にまとめる(本人の指示 2026-12-07)
     // 米国以外の海外株(韓国など)は codes で指定したまとめ列へ
-    const usg = s.us && (s.cur || 'USD') === 'USD' && gs.find((g) => g.us);
+    const usg = s.us && !gs.some((g) => Array.isArray(g.codes) && g.codes.map((c) => String(c).toUpperCase()).includes(s.code)) && gs.find((g) => g.us);   // 2026-12-27 香港のMiniMaxを足したので見出しを「海外株」にし、米国以外もこの枠へ(codesで別の列を指定した銘柄はそちら)
     if (usg) return usg.theme;
     const byCode = gs.find((g) => Array.isArray(g.codes) && g.codes.map((c) => String(c).toUpperCase()).includes(s.code));
     if (byCode) return byCode.theme;
