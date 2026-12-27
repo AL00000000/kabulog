@@ -2,48 +2,154 @@
 <html lang="ja"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>絶対確認</title>
+<title>ニュース監視</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--band:light-dark(#1d3a5c,#132a44);--hot:light-dark(#c8202f,#ff6b72);--card:light-dark(#f5f7fa,#16202b)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--band:light-dark(#1d3a5c,#132a44);--hot:light-dark(#c8202f,#ff6b72);--card:light-dark(#f5f7fa,#16202b);--chip:light-dark(#e8eef5,#1f2c3a);--acc:light-dark(#1d5fa8,#7db3ff)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-wrap:anywhere}
 .top{background:var(--band);color:#fff;padding:20px max(5vw,16px) 14px}
 .top h1{margin:0;font-size:28px;line-height:1.2}.top p{margin:6px 0 0;color:#c9d6e4;font-size:13.5px}
 main{max-width:900px;margin:0 auto;padding:12px 16px 40px}
-h2{font-size:17px;margin:20px 0 8px}
-article{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin:0 0 10px;background:var(--card)}
+h2{font-size:17px;margin:22px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+article{border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin:0 0 10px;background:var(--card)}
 article.hit{border:2px solid var(--hot)}
-h3{margin:0 0 4px;font-size:17px;line-height:1.45}
+article.old{border-color:var(--rule);border-width:1px}
+h3{margin:0 0 4px;font-size:16.5px;line-height:1.45}
 p{margin:4px 0;white-space:pre-line}
 .m{color:var(--mute);font-size:13px}.st{color:var(--hot);font-weight:700}.late{color:var(--hot);font-weight:700}
+.fresh{display:inline-block;background:var(--hot);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:2px}
+.chip{display:inline-block;background:var(--chip);border-radius:4px;padding:0 6px;margin:2px 4px 2px 0;font-size:13px}
 a{color:inherit}
+details{margin-top:6px}summary{cursor:pointer;color:var(--acc);font-size:13.5px}
+ul.news{margin:6px 0 0;padding-left:18px;font-size:14px}ul.news li{margin:3px 0}ul.news li.h{font-weight:700;color:var(--hot)}
+button{font:inherit;font-size:13.5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;padding:3px 10px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+form{border:1px solid var(--acc);border-radius:8px;padding:12px 14px;margin:0 0 12px;background:var(--card)}
+label{display:block;font-size:13.5px;font-weight:700;margin:8px 0 2px}
+label small{font-weight:400;color:var(--mute)}
+input,textarea{width:100%;font:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink)}
+textarea{min-height:4.6em}
+#msg{font-size:13.5px;margin:6px 0}
 </style></head>
 <body>
-<header class="top"><h1>絶対確認</h1><p>見張っている会社に動きがあったら、ここに載ってタブに NEW が付きます。</p></header>
+<header class="top"><h1>ニュース監視</h1><p>登録した会社・話題のニュースを30分ごとに集めます。条件に当たったニュースが出たときだけタブに NEW が付き、Discordに通知します（ニュースが増えただけでは付きません）。</p></header>
 <main>
-<h2>お知らせ</h2><div id="al"><p class="m">読み込み中…</p></div>
-<h2>見張り中</h2><div id="wt"></div>
+<h2>条件に当たったニュース</h2><div id="al"><p class="m">読み込み中…</p></div>
+<h2>監視中 <button type="button" class="pri" id="addBtn">＋監視を追加</button></h2>
+<div id="msg" class="m"></div>
+<div id="formBox"></div>
+<div id="wt"></div>
+<p class="m" id="foot"></p>
 </main>
 <script>
+const REPO='AL00000000/kabulog',WPATH='docs/data_zettai/watches.json',LS_TOKEN='kabulog_gh_token';
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const token=()=>{try{return localStorage.getItem(LS_TOKEN)||''}catch(e){return ''}};
 const cap=o=>o==null?'不明':o>=10000?(o/10000).toFixed(2)+'兆円':o.toLocaleString()+'億円';
-const quote=w=>`時価総額 ${cap(w.cap_oku)}・売買代金 ${w.tv_oku==null?'不明':w.tv_oku.toLocaleString()+'億円/日'}（20日平均${w.asof?'・'+w.asof.replaceAll('-','/')+'時点':''}）`;
-fetch('./data_zettai/data.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  const by=Object.fromEntries(d.watches.map(w=>[w.id,w]));
-  $('al').replaceChildren(...(d.alerts.length?d.alerts.map(a=>{
-    const w=by[a.watch]||{},c=el('article','hit');
-    c.append(el('p','m',`${w.name||''}（${w.code||''}）　${a.date.replaceAll('-','/')}`),el('h3','',a.title));
-    const p=el('p');p.append(el('span','st',a.status));c.append(p,el('p','',a.detail),el('p','m',quote(w)));
-    const s=el('p','m','出どころ：');
-    a.src.filter(u=>/^https?:/.test(u)).forEach((u,i)=>{const k=el('a','',(i?'、':'')+new URL(u).hostname);k.href=u;k.target='_blank';k.rel='noopener';s.append(k)});
-    c.append(s);return c}):[el('p','m','まだお知らせはありません。')]));
-  $('wt').replaceChildren(...d.watches.map(w=>{
+const quote=q=>q?`時価総額 ${cap(q.cap_oku)}・売買代金 ${q.tv_oku==null?'不明':q.tv_oku.toLocaleString()+'億円/日'}（20日平均${q.asof?'・'+q.asof.replaceAll('-','/')+'時点':''}）`:'';
+const fmt=s=>s?s.slice(0,16).replaceAll('-','/').replace('T',' '):'';
+const link=(u,t)=>{const a=el('a','',t);if(/^https?:/.test(u)){a.href=u;a.target='_blank';a.rel='noopener'}return a};
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const b64enc=s=>{let x='';for(const c of new TextEncoder().encode(s))x+=String.fromCharCode(c);return btoa(x)};
+let W=null,D=null;
+
+async function load(){
+  const [w,d]=await Promise.all(['watches','data'].map(n=>fetch(`./data_zettai/${n}.json?t=`+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()})));
+  W=w;D=d;render();
+}
+function render(){
+  const by=Object.fromEntries(W.watches.map(w=>[w.id,w])),q=D.quotes||{};
+  const day=Date.now()-864e5;
+  // 手で載せたお知らせ(alerts)と、自動で当たったニュース(news の hit)を新しい順に
+  const items=[...(D.alerts||[]).map(a=>({k:'a',t:a.at,a})),...(D.news||[]).filter(n=>n.hit&&n.hit.length&&by[n.watch]).map(n=>({k:'n',t:n.pub||n.found,n}))].sort((x,y)=>y.t<x.t?-1:1);
+  $('al').replaceChildren(...(items.length?items.map(({k,a,n})=>{
+    if(k==='a'){const w=by[a.watch]||{},c=el('article','hit');
+      c.append(el('p','m',`${w.name||''}${w.code?'（'+w.code+'）':''}　${a.date.replaceAll('-','/')}　手で確認したお知らせ`),el('h3','',a.title));
+      const p=el('p');p.append(el('span','st',a.status));c.append(p,el('p','',a.detail),el('p','m',quote(q[a.watch])));
+      const s=el('p','m','出どころ：');a.src.forEach((u,i)=>{s.append(i?'、':'',link(u,/^https?:/.test(u)?new URL(u).hostname:u))});c.append(s);return c}
+    const w=by[n.watch],c=el('article',n.before?'hit old':'hit'),h=el('h3');
+    if(!n.before&&Date.parse(n.found)>day)h.append(el('span','fresh','新着'));
+    h.append(link(n.url,n.title));
+    c.append(el('p','m',`${w.name}${w.code?'（'+w.code+'）':''}　${fmt(n.pub)}　${n.src||''}${n.before?'　※監視を始める前から出ていたニュース':''}`),h,
+      el('p','m','当たった条件：'+n.hit.join(' ／ ')));
+    if(w.code)c.append(el('p','m',quote(q[n.watch])));
+    return c}):[el('p','m','まだ条件に当たったニュースはありません。')]));
+  $('wt').replaceChildren(...W.watches.map(w=>{
     const c=el('article');
-    c.append(el('h3','',`${w.name}（${w.code}）`),el('p','',w.what),el('p','','いまの状況：'+w.now),el('p','m',quote(w)));
-    const late=Date.now()-Date.parse(w.checked)>4*864e5;
-    c.append(el('p',late?'late':'m','最終確認：'+w.checked.slice(0,16).replaceAll('-','/').replace('T',' ')+(late?'（4日以上止まっています）':'')));
+    c.append(el('h3','',`${w.name}${w.code?'（'+w.code+'）':''}`));
+    if(w.code)c.append(el('p','m',quote(q[w.id])));
+    if(w.what)c.append(el('p','',w.what));
+    if(w.now)c.append(el('p','','いまの状況：'+w.now));
+    const r=el('p','m','条件：');(w.rules||[]).forEach(x=>r.append(el('span','chip',x)));c.append(r);
+    const s=el('p','m','集める語：');(w.queries||[w.name]).forEach(x=>s.append(el('span','chip',x)));c.append(s);
+    if(!(D.started||{})[w.id])c.append(el('p','late','まだ1回も集めていません（次の取得で始まります）'));
+    const ns=(D.news||[]).filter(n=>n.watch===w.id);
+    if(ns.length){const dt=el('details');dt.append(el('summary','',`最近のニュース ${ns.length}件（条件に当たったものは赤）`));
+      const ul=el('ul','news');ns.forEach(n=>{const li=el('li',n.hit&&n.hit.length?'h':'');li.append(link(n.url,n.title),el('span','m',`　${n.src||''} ${fmt(n.pub)}`));ul.append(li)});
+      dt.append(ul);c.append(dt)}
+    const b=el('div','btns'),e=el('button','','編集'),x=el('button','','削除');
+    e.type=x.type='button';e.onclick=()=>openForm(w);x.onclick=()=>removeWatch(w);b.append(e,x);c.append(b);
     return c}));
-}).catch(()=>{$('al').replaceChildren(el('p','late','データを読み込めませんでした。'))});
+  const late=D.checked&&Date.now()-Date.parse(D.checked)>12*36e5;
+  $('foot').className=late?'late':'m';
+  $('foot').textContent='最終確認：'+fmt(D.checked)+(late?'（12時間以上止まっています）':'')+((D.errors||[]).length?'　取得できなかった語：'+D.errors.join('、'):'');
+}
+
+function openForm(w){
+  const f=el('form'),v=w||{};
+  const field=(lab,sub,name,val,area)=>{const l=el('label','',lab);if(sub)l.append(' ',el('small','',sub));const i=el(area?'textarea':'input');i.name=name;i.value=val||'';f.append(l,i);return i};
+  f.append(el('p','',w?`「${w.name}」を編集`:'監視を追加'));
+  field('名前','（例：レゾナック、利上げ）','name',v.name);
+  field('銘柄コード','（任意。入れると時価総額・売買代金を添えます）','code',v.code);
+  field('集める語','（Googleニュースで検索する語。1行に1つ）','queries',(v.queries||[]).join('\n'),1);
+  field('条件','（1行に1つ。スペース区切り＝全部含む、|区切り＝どれか。例「レゾナック 社長|髙橋秀仁」。どれか1行に当たれば通知）','rules',(v.rules||[]).join('\n'),1);
+  field('説明','（任意。何を見張るか）','what',v.what,1);
+  if(w&&w.now)field('いまの状況','（任意）','now',w.now,1);
+  if(!token()){const t=field('GitHubトークン','（保存に使います。銘柄メモ・並べ替えと共通。この端末にだけ覚えます）','token','');t.type='password'}
+  const b=el('div','btns'),ok=el('button','pri','保存'),cancel=el('button','','やめる');cancel.type='button';
+  cancel.onclick=()=>$('formBox').replaceChildren();b.append(ok,cancel);f.append(b);
+  f.onsubmit=async ev=>{ev.preventDefault();
+    const g=n=>(f.elements[n]?.value||'').trim(),lines=n=>g(n).split(/\n/).map(s=>s.trim()).filter(Boolean);
+    if(f.elements.token&&g('token')){try{localStorage.setItem(LS_TOKEN,g('token'))}catch(e){}}
+    const nw={id:w?w.id:'w'+Date.now().toString(36),name:g('name'),code:g('code').toUpperCase(),queries:lines('queries'),rules:lines('rules'),what:g('what'),added:w?.added||new Date(Date.now()+9*36e5).toISOString().slice(0,10)};
+    if(f.elements.now)nw.now=g('now');
+    if(!nw.name){$('msg').textContent='名前を入れてください。';return}
+    if(!nw.queries.length)nw.queries=[nw.name];
+    if(!nw.rules.length){$('msg').textContent='条件を1行以上入れてください（例：'+nw.name+' 社長|買収）。';return}
+    if(nw.code&&!/^[0-9][0-9][0-9][0-9A-Z]$/.test(nw.code)){$('msg').textContent='銘柄コードは4桁（例 4004・285A）で入れてください。';return}
+    if(!nw.code)delete nw.code;
+    await commit(ws=>{const i=ws.findIndex(x=>x.id===nw.id);if(i>=0)ws[i]=nw;else ws.push(nw)},(w?'Edit':'Add')+' news watch '+nw.name+' (browser)');
+  };
+  $('formBox').replaceChildren(f);f.scrollIntoView({block:'nearest'});
+}
+async function removeWatch(w){
+  if(!confirm(`「${w.name}」の監視をやめますか？（集めたニュースも次の取得で消えます）`))return;
+  await commit(ws=>{const i=ws.findIndex(x=>x.id===w.id);if(i>=0)ws.splice(i,1)},'Remove news watch '+w.name+' (browser)');
+}
+// watches.json を GitHub に直接コミットする(並べ替え・銘柄メモと同じトークン)。他の更新と衝突したら取り直す
+async function commit(change,message){
+  if(!token()){$('msg').textContent='GitHubトークンが未設定です。「＋監視を追加」の欄で入れてから保存してください。';return}
+  $('msg').textContent='保存中…';
+  const api=`https://api.github.com/repos/${REPO}/contents/${WPATH}`,h={Authorization:'Bearer '+token(),Accept:'application/vnd.github+json'};
+  try{
+    for(let t=0;t<3;t++){
+      const r=await fetch(api+'?ref=main&t='+Date.now(),{headers:h,cache:'no-store'});
+      if(!r.ok)throw Error('GitHub API '+r.status);
+      const j=await r.json(),data=JSON.parse(b64dec(j.content));
+      change(data.watches);
+      const put=await fetch(api,{method:'PUT',headers:h,body:JSON.stringify({message,branch:'main',sha:j.sha,content:b64enc(JSON.stringify(data,null,1)+'\n')})});
+      if(put.status===409||put.status===422)continue;
+      if(!put.ok)throw Error('GitHub API '+put.status);
+      W=data;$('formBox').replaceChildren();render();
+      $('msg').textContent='保存しました。ニュースは次の取得（30分ごと）から集めます。最初の1回で見つかったものは「監視前」として載せるだけで、NEW・通知は出しません。';
+      return;
+    }
+    throw Error('衝突が続きました');
+  }catch(e){$('msg').textContent='保存できませんでした（'+e.message+'）。'}
+}
+$('addBtn').onclick=()=>openForm(null);
+load().catch(()=>{$('al').replaceChildren(el('p','late','データを読み込めませんでした。'))});
 </script>
 </body></html>

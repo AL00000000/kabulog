@@ -186,3 +186,11 @@ py fetch_watch.py --codes 6146  # 銘柄を追加した直後だけ
 - `bottom-up.json` の `timeseries_groups`(例: `{"theme":"LLMO関連"}`)に入れたテーマの銘柄は1列にまとめ、押すと開いて構成銘柄の列が出る。まとめ列の値は単純平均、売買代金は合計。開閉は端末ごとに覚える。
 - 表の上の「＋追加」から、ブラウザで銘柄の追加・まとめ列への登録・目標株価の設定ができる(保存は並べ替えと同じ GitHub トークン)。目標株価は items の `alert_price`・`alert_dir`(up=以上/down=以下)・`alert_set`(設定日)。設定日以降の終値(当日は前引け概算)が届いた日があれば、表の範囲(20営業日)にあるあいだ一番左へ出して桃色の枠で目立たせる。
 - 米国株など東証コードでない銘柄は表に出ない。
+
+## ニュース監視タブ（`zettai.html`・旧「絶対確認」）
+
+- 監視の設定は `docs/data_zettai/watches.json`。タブの「＋監視を追加」「編集」「削除」から GitHub トークン（銘柄メモ・並べ替えと共通の `kabulog_gh_token`）で直接書き換えられる。
+- 条件は1行1つ。スペース区切り＝全部含む、`|` 区切り＝どれか。見出しだけで判定（全角半角・髙/高は同じ扱い）。
+- `zettai.py collect` が Google ニュースの RSS（直近7日）を集めて `docs/data_zettai/data.json` に書く。Windows タスク `\StockAutomation\news-watch`（30分ごと、`install_news_watch_task.ps1` で登録）。
+- NEW（`new_at`）と Discord 通知（`webhooks.json` の `zettai`）は、監視を始めた後に初めて見つけた条件ヒットのときだけ。ニュースが増えただけでは付けない。監視を足した直後の1回目に見つかったものは「監視前」として載せるだけ。
+- 手で確かめたお知らせは `python zettai.py add ID --title … --detail … --status 正式発表 --date YYYY-MM-DD --src URL`。

@@ -1,18 +1,671 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "new_at": "",
- "watches": [
+ "alerts": [],
+ "checked": "2026-12-28T00:48+09:00",
+ "news": [
   {
-   "id": "fujifilm-split",
-   "code": "4901",
-   "name": "富士フイルム",
-   "what": "次の2つの事業を切り離したら知らせる。\n・バイオCDMO（薬の受託製造）\n・ビジネスイノベーション（オフィスの複合機・プリンター・企業向けIT）",
-   "now": "ビジネスイノベーション（オフィスの複合機・プリンター）は、2026/8/6に分離・上場の検討開始を発表。正式決定はまだ。バイオCDMO（薬の受託製造）は、売却・撤退の発表なし（2026/12/27時点）。",
-   "asof": "2026-12-25",
-   "cap_oku": 52822,
-   "tv_oku": 161,
-   "checked": "2026-12-27T23:43+09:00"
+   "watch": "resonac",
+   "id": "a7dac77bf850",
+   "title": "【どうなる半導体業界】2027年も爆発的な成長が続く？／大注目の「後工程」とは？ イビデン、レゾナックなど日本勢にも勝機／市場を揺さぶる3つの“リスク”／「国策」ラピダスの量産は始まる？",
+   "src": "東洋経済オンライン",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5vam41N05tQzdheE05MkVRUUhWS204YWZkVzFMT0duWEVORXZYdHNQLWtDOFJXSFJMTUVIWE54RVlvZXQxbHlrU2V5TTNnbUVaZUYxRzZONVJSdk1yeTJR?oc=5",
+   "pub": "2026-12-28T00:05+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "de725c8e3bb4",
+   "title": "(株)レゾナック・ホールディングス【SHWDY】：株価・株式情報",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1DRm5uSWswMVdLd1ZHVXN5SjV0X3ppUHg2bzlTdEpUMzVobmFBQlpKRFNaX3l0bnVOLTlleFd1UWJsTGFQQ0NZeHZlOS1TcmI0?oc=5",
+   "pub": "2026-12-27T23:36+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "0e2ad28d5804",
+   "title": "レゾナック高橋社長を導いた、NVIDIAフアン氏の「一言」 “脱・ケミカル“で目指すものは？（ITmedia ビジネスオンライン）",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1BRmlUUldJS2hjckJFT0lUWGVLdEhpcjlWZDBpTUFkdVRQM1pGLVpXTkdBSE00bjQySWhGUEpGMHVRNG9SY0ZkeGhvZlJNMVJCbXptSnJ1OEhBT3Y1aHk1RlhMeW1SaHBBZjlsMUQzTHRJV2xkZEJZVTdibzJyMjA?oc=5",
+   "pub": "2026-12-27T06:05+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [
+    "レゾナック 社長|髙橋秀仁|ceo|トップ交代"
+   ],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "aa1cd9720aa5",
+   "title": "データセンター投資熱は「そもそも無理筋」 半導体材料大手レゾナック、社長が明かす業界のリアル（ITmedia ビジネスオンライン）",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE8wUTV5dDBpN3lOdno3QUVDQ1RNV2tqRkItNXBJUi1weEtFdFJBWUNhNnJGQlV4ZkFqOUxkN1AtejYtSXpLRU05QTJMZVlndWxxTTQyT2piVXdsNHlYVm11RHFHeE11S01IMm5wbFhSbzZDOXVELTdVYndhZm95UGc?oc=5",
+   "pub": "2026-12-26T13:05+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [
+    "レゾナック 社長|髙橋秀仁|ceo|トップ交代"
+   ],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "82e123ba2ece",
+   "title": "経団連をやめて､あとで困ったらどうするのか…退会を決めた大手化学メーカー社長が口にした｢土下座｣の3文字",
+   "src": "PRESIDENT Online（プレジデントオンライン）",
+   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5PRWVxR1cxa01hZF9nWjVWN0E4blJQOGtQcWNpQ3h6MXhkVm9FN29UVHRVZWc5NFVaT0RYd20yQWVOT21lZ2JSc291akVTcXp6Tm9oY2tSTFA?oc=5",
+   "pub": "2026-12-25T19:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "9f9166f37055",
+   "title": "(株)レゾナック・ホールディングス【4004】：株価・株式情報（夜間PTS含む）",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9TTWV6NXJpWjU1Skg4dGVOWVlkY2NBUUtRX3duSWZJNXhyVjBCZ1Nia2xpSG1aNDRwVFlZQlczZFZuUjJBYV9UcGhSMWNSakh5OWc?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "99c2b2317147",
+   "title": "(株)レゾナック・ホールディングス【4004】：掲示板",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBxazVzaDVtSHJ4LXVYT2hxMGEwdlRHbnBsTm5ZTldpV2IyVkVhZXlTaWJEUk4zSHhNMVN1VE41TjMweHNzOFJTNFR5UDdTTTZET2JNMV9IckV3Zw?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "04c81fb8ec62",
+   "title": "富士フイルムホールディングス(株)【4901】：掲示板",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1JR3RaYTFXYTd0UGdqb1BDNk1VMGg4SS1CRW1jS1dvTmhRVHJEZ2hOeU5KaHF5akt0bUtEeTNKSjQ0enB1YWhHcWxPQWY0N0FZQWhnT09qYlpldw?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "9b418c77c650",
+   "title": "富士フイルムホールディングス(株)【4901】：株価・株式情報（夜間PTS含む）",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9VZEx4b2hOYjNkb19xWU1aMmhLemdVWkRSUldrQWxqVW1SY1k2UDR5c0J2UmRpWTVBZjY1RmpYMVBTTWI5UENQNTRHYl9CNnBJWWc?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "7248ff5f3403",
+   "title": "半導体グレードアンモニア市場規模2026-2032：成長率6.2%で大幅拡大",
+   "src": "ニコニコニュース",
+   "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFAtUjdVd2xOU0dBUEEzTHpKRDdKQy1vSmx2cFA5RS1xVG5IZjdjLWdKS1NOaUx4b3RnQ1ZDSVNJUWlRSEVwMHBDejNvWDhPSm1TaW01SC1zRHl5ZnhObEItTmpZNU5hY19z?oc=5",
+   "pub": "2026-12-25T16:09+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "cf4809932dac",
+   "title": "(株)レゾナック・ホールディングス【4004】：今の株価の理由は？値動きの背景をAIが解説",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBUeDl2SFIzeFBncUJWNmtJd2NIZndRV3cxVTVRekVWRFFPWmFfUDNienRzSFlDZVRadm02bHQwbi14S1ViRzBLZVhNLU1ZNFp0Z1c4R0RpMW1mbEhicGdF?oc=5",
+   "pub": "2026-12-25T15:54+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "02e758d13b2a",
+   "title": "加速する製薬ファブレス化、成長戦略「創薬・先端医療」で国策投資が進む医薬品株",
+   "src": "Infoseek",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9tRWd1cW5NaGVIWHk5cmNqUzN5UUIydmVmcWJhaU1iQWFaRjVEdXVuUVNhcXJlWUl3WEg0MG93U2NCMDY5NG5ZWlg1M0Fhd1owS2Z6eGVfUTk3ZWJWY2J4aw?oc=5",
+   "pub": "2026-12-25T11:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "e029e342738b",
+   "title": "(株)レゾナック・ホールディングス【4004】：企業情報（決算時期・代表者名・大株主情報・IR動画など）",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5KTWJWOTFrX1BoRnBORGRraVZ0emtVNDJPckExVllERkZ2eEFuOUtvNTgwQXhWVndsOUZ0NE9PbnpzaDdLamlZcm5nQjlIR2o2cU8zMzZHWjdUX292?oc=5",
+   "pub": "2026-12-24T19:02+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "9aad4be6a9a2",
+   "title": "富士フイルムビジネスイノベーション、サイバー攻撃で停止していたクラウドサービスを一部再開 2027年2月から多要素認証を必須化へ|セキュリティニュースのセキュリティ対策Lab",
+   "src": "合同会社ロケットボーイズ",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQNWZvOWdjV3ZlZkc3OWVTclpGaUl3SDlxRGNCeDRNV29zNVNtbDlJR29DRDVaUUxnT3FoZnFhVjZUd2VFNnpfcXFxaWxQTzdRMWlZSlh4b1VJVzltbHM2QndxdU9aZEpfUlZsYXZ4NGRrekxTODJ2RlZoWjk5ZmY0bmVCT2ZXVnRVV1JORDZ1b0k4NXpSOS1HT21INWw0bHVPbWZuRmJLMVZYREF3NjI4OA?oc=5",
+   "pub": "2026-12-24T15:34+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "dc44fba4266c",
+   "title": "投資額は約180億円…富士フイルム、ArFレジスト増強",
+   "src": "ニュースイッチ by 日刊工業新聞社",
+   "url": "https://news.google.com/rss/articles/CBMiQkFVX3lxTE80NjVyMUhRV190UDhCRVY3YlJhdzdRU01VbElYdnE5bzJ3cDdEUm1jaFVxZk90WkNsbl80TmxSeDNpdw?oc=5",
+   "pub": "2026-12-24T12:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "0069dc28573f",
+   "title": "旭化成、野口研究所からADCのリンカー結合位置を制御する技術を導入",
+   "src": "日経バイオテクONLINE",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1XdjF1d3RYRDVoVl9oVHlyMjM1Z2JUTjVyU3FJNXgxWkFwTWdhYmNpbHNqZ1VDWXlrUGg4cGo1TFdTWkZSVDU5NU9UMGtVU3Fwc3hkRWdrd0VjeUJWTWhFdW5idUE1UQ?oc=5",
+   "pub": "2026-12-24T11:57+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "fc881aec75f7",
+   "title": "富士フイルム、CDMO事業での抗体医薬製造の状況をAIでモニタリング",
+   "src": "日経バイオテクONLINE",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1nN2ZwYnN3cUl6SWVuZkhpRlRTeDBpUzYzaXZZX0l2Nk50WWdyUGZhcWZBNndSRkxnRmo1M2lSYmtUZUl1dHFNVzlSSklDNDhWYWhoRXM5LXhpVjR2V3F1WVdDT1BFdw?oc=5",
+   "pub": "2026-12-24T11:27+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "b3de76b85c14",
+   "title": "レゾナックの2026年を振り返る 後工程で業績躍進、パッケージ内蔵電源",
+   "src": "EE Times Japan",
+   "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBuV0RzbndHR1ptQkhpREQyemFvYzhZTkF2SE5ISkJ5eUNOckF5LU5pbGt1d056dkdvSDB2ZUtYeEloNjZteWluZGFiVkNfakowdDJIMGpxOGlTZjB3WGlsXzVZYTk2ck90YndlaHNJOA?oc=5",
+   "pub": "2026-12-24T11:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "f7160ed3a4d1",
+   "title": "北海道で働く女性たちが会社を越えて語り合った「キャリアの選択肢」 - 働き方の工夫、管理職への一歩",
+   "src": "au Webポータル",
+   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBwRnZFWkNhajdRSW5FODEyemxnb1RVem5nRy13MUNHZGE1RHVOUUZsSHJoR0ZYT0JBX2cyc1hMa1h2ZzZEcFJKbnRyTXJMSnRqOU5PenNFekFMRmRMVkpFMm5lei1DdFZ0ZVZfRjRn?oc=5",
+   "pub": "2026-12-24T09:30+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "c18570bc15c4",
+   "title": "レゾナック、インフィニオンに200mm SiCエピタキシャル材料を供給へ…電動モビリティなどの需要に対応",
+   "src": "レスポンス（Response.jp）",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1HR3NmR3lGVGtDOFNKeWdSLWJuU1NyMGFINVNwR3NGMHdpaERMNGtOQTFVeEc0Ul9Fa2NqTXlxb1ZseFRxZEc5VGFHZVMtSGU3eVllaEhGX19CeGwyNzJj?oc=5",
+   "pub": "2026-12-24T06:30+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "335de1d4d47f",
+   "title": "(株)レゾナック・ホールディングス【4004】：株主優待",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFB2LWhIeE55SmdpWVFqSG1Hc25NLVUwYlFpRm5UUkR1M3l0a3g1dUgzNVZZejZPcFQxd3YxRjY2ZmxoRnRfZGJYUHZvUzd6UXZLRGxjalloMmdEazdaT2Jv?oc=5",
+   "pub": "2026-12-24T03:02+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "35fc010eaa9f",
+   "title": "富士フイルムホールディングス(株)【4901】：株主優待",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE05cGdCUzRERmNTTGFXdFBEcUhXajYxdFY1ZWZMNnRUVTRnOTFrM0t2WmNwbE9kQkVac3pHektYVHpNNmVRWkVXS1I4Qk44dExwdUMwLU5DcFZMYnpKMlkw?oc=5",
+   "pub": "2026-12-24T03:02+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "04b016592e35",
+   "title": "独インフィニオン、レゾナックとSiC材料の複数年供給契約 AI需要視野に200ミリウエハーへの移行加速",
+   "src": "電波新聞デジタル",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1UMnBPdHVpQlYzTm16UVpwRXRTSFpjYldBSVdzcHdlMFNkUFFRbGl5RnluNzFrNU1mbzZ3SmpyZ3dNeW5XSmpNbjQ2R3hiX21NZGc?oc=5",
+   "pub": "2026-12-24T00:15+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "3e85cc4de769",
+   "title": "富士フイルムBI、認証トークンなどの無効化を管理者に依頼 DocuWorksは23日夜復旧 (ビジネス＋IT)",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQa1ByZm96bENFcXNNSkJlNk5rRFdiSXFsaXZ1OVZMcGNoN2NUb0lKVlBQTUJZX245MTFocFJJMjRzTnozWG9VakxtXzd3dnNTOW82aWFFOWRuZmpLWk5uMFZQRFl1T2Q4YU5zRDFmUlViSkFBeXhGYUlkNkpWYmN0Q00wWjFDVkF5SmphNnBB?oc=5",
+   "pub": "2026-12-23T17:55+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "b858761f44ab",
+   "title": "令和８年度【中小企業向け】脱炭素化・サーキュラーエコノミーセミナー",
+   "src": "横浜市",
+   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQaTMxQ3VLUUh3TmRvTzQ2UUtqUFJlRG5yZ3M3VktJY1pxU3JRWnlHbnBDbUJTVnVJclh1RWwxeHZ2aFlOSGY3ek8tNFlLRFhRaFF1N1pGc1QyaUc5MVhQSTdhb3lZd0dFdGw2MWJ5Si1YUS12X1Rjd1dzZnQwNGEtdmlHYWFYbDQ?oc=5",
+   "pub": "2026-12-23T17:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "0f9f3085a3e5",
+   "title": "富士フイルムビジネスイノベーションにサイバー攻撃、認証トークン15,761件など流出の恐れ 外部連携用の認証情報も対象",
+   "src": "合同会社ロケットボーイズ",
+   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOWHFnOWlMaG4yRTZoX1hDcS0yYlJtM1pwY0IwV3RFZGFOMURqMGhseFljWGxlbzZxMi1hSzVld3RwLVJKLVFvcWxjQTd4TUUyc01fNWtpT1ExczVCcG8wazY5R3M4TDBpNmN4OEtwR000TFNFMnBvQlNCUWpFS0Z4MkVSTzFZWXJVUXRac0NCSEVEUEZXMjNHQm5BUFBOaE1BMVdqMEQxa0hwSTByWFFLSW5Ndw?oc=5",
+   "pub": "2026-12-23T15:25+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "ae4b012560ad",
+   "title": "米ヘッジファンドのインダス、日本の電子材料株に熱視線－再編期待",
+   "src": "Bloomberg.com",
+   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5EYTl4bmYzQnYzU2FtdzhweVZsblV0eU1BOXRrcTdOcVhyMmxVdEo4OVZpMVhCRERSci02dmVtQ194dTlwVEJScUNUX0ZVVFp1dExyMjY0aTE1cmdMUHRqeUwzX1ZWYkVkNTZNTHZrY0lFTC1ELWw0?oc=5",
+   "pub": "2026-12-23T14:37+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "ffbb415763e1",
+   "title": "小型軽量の新ミラーレス 富士フイルム",
+   "src": "日本海新聞",
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1IZno1eG5XSWx5Z2huTmVucG14SU53N0R1a2ZRZEZ0NDNaTW1NUVNrLS1OSXhneUlYZ3p3eV9kcnlfa1duZzNhQkE4NFU4S0VH?oc=5",
+   "pub": "2026-12-23T13:19+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "d1d9393ea41d",
+   "title": "新製品レビュー：FUJIFILM X-T6 進化したトラッキングAFと心地良いアナログ操作 新しいフィルムシミュレーションも実写チェック",
+   "src": "ライブドアニュース",
+   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1zSW94WEpfTlhjc0ktS29XNnZqckxTTWVWYlo5WVJZd2dHR0poVDE2SHp6MHJGMGlhRGVBamN2cGtJVzcycXZfbnJDWnFNRW04Vm55dWE1ZGdzQ0dCd0E?oc=5",
+   "pub": "2026-12-23T08:07+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "5c7d5022a564",
+   "title": "揚羽[9330]：揚羽、〈レゾナック〉の「キャリア自律」を促す、SharePoint社内ポータル構築を伴走支援 2026年12月23日(適時開示) ：日経会社情報DIGITAL",
+   "src": "日本経済新聞",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9UZzlBemVPcmhOc0c3TDRpTGo5Ty1YRFd1VzZqZWRfdUxiMXRpTVVQQmpDaERodWJFUVhJVldBVUxVdlJEZnJUMHpTMktOT1RmR2lQVnNBcy0xUl9wRkdGM3ZUcGNPaDR6Znc?oc=5",
+   "pub": "2026-12-23T08:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "a2cc10411c3b",
+   "title": "レゾナックＨＤ・真岡氏 改革、成長モードへ軸足",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5LZmk1REQ0N1ctNzJ3RW5WMHBfcng3TW1yVHQxYlgtWlVWaVJXaEhNX1kwdTlmSWRna3dvWm9Hb0ktd3hCbkN2YjB0dk9RdnBhYnpB?oc=5",
+   "pub": "2026-12-23T05:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "65e2f8afe0c0",
+   "title": "〈レゾナック〉社内ポータルで「キャリア自律」を推進",
+   "src": "PR TIMES",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5jRmJYd0JPY29tVlpZWll2dEVtUnh0ZDRqM25YSUdqSkpDNEt4TnFkN256bVl0aWNZMG9qdFJxZWJNV3JlVFpDNWg0OVQ0SmpiazExblJBaERVX0xSTnNQeWZLT09EclNDbGNv?oc=5",
+   "pub": "2026-12-23T00:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "0ad09215de2f",
+   "title": "MARUWAが大幅反落、前日比3.59%安で取引を終える",
+   "src": "재경일보",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1nTk9Dd0JQX3FFQWpidGM4X1FzYTRhc3hhMTRpUDVCTlNXSVQ1TDhWLTk4Z3FNbWhKUVY3ZG1ybkRMVGduQVBFRVFmdUxjR0k2aGxVSnU5WUVPd0ZVV2NKN1FjYw?oc=5",
+   "pub": "2026-12-22T19:57+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "806c67aff94d",
+   "title": "富士フイルム、光学40倍ズームのレンズ一体型遠望カメラ「SX802」を発売",
+   "src": "千葉テレビ放送株式会社",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9NXzNiSG1TXzdyampUQ01MTnJiVmJZSDl3VVlIckRzc2hUbk96RXNad1pSLTdYTEtvU0U3UW9hZjZyN1hXQkl6dVlJWFZSNV91ZEtvZzdQeFpZOFNoVXMw?oc=5",
+   "pub": "2026-12-22T18:39+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "1d59a5468c26",
+   "title": "三菱地所が大幅反発、前日比4.79%高の4328円で取引を終える",
+   "src": "재경일보",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE8zRUZnV25Pb09acVhwQmtUczFVcDFxb3NNM0FGcFJVS0FQbVM4cXVveTA0NkZZTkVIOVV2Q1pGMDRldEtQN0dUbEZDYllXRFZIZkhXWnZ4M1dzc0NJVlV2WU96aw?oc=5",
+   "pub": "2026-12-22T17:28+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "69ca88403732",
+   "title": "富士フイルムホールディングス株が大幅反発、バイオCDMO事業の展望改善や証券会社の投資判断引き上げ報道で",
+   "src": "재경일보",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBZalZIMlJleGFOWnB3cnRaN0kxamNyNll1UTB0ek5POWxNM2RqVC1uRUxEZWxURjJlQUhEZTJraFNnM3ZjMnVVMERaeUhsMGJhUVpUVXZ5R2FKdV9vVlRFdmdQUQ?oc=5",
+   "pub": "2026-12-22T17:16+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "fd3c4793c0ea",
+   "title": "後場コメント No.2 富士フイルム、コムチュア、プラップＪ、東ガス、神戸物産、ムゲンエステト(トレーダーズ・ウェブ)",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPem5tVHRVa3RCbEM5dWJBdG9YS2FoUXg0LTFPMC1Ld3dfazVBM2hFdV9QOUdYSExwYVNyOUVJZDRDWVpyR01pMmdnM051RWJIdVBuTDBxQUV2LXpHV0tzRnBOQ0hRcjJmaDRJelh3TkI3SUFYbVFmVGtNWG9MSmhRUXZLR2NiNUk?oc=5",
+   "pub": "2026-12-22T15:31+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "ef30259208cc",
+   "title": "富士フイルム－みずほが投資判断引き上げ バイオCDMO事業の中長期展望が改善〔DZH 個別株情報〕(時事通信)",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOUnVLUnVBcFMzLTBLci1vbGM4SVE1OG1FckljdGdmT3l2UkpkZ0hkeTZhQ0F6XzJHalp6ejVFWXhXcVpxRnplVGZpX2JpVUJOMGQ1aDRJd1Bia1BIWG83b0hQXzZ4czUwRFNXZDFGRmNtbTVIaXdRc1lrM3Q5SUdUdldYeC1ZQzA?oc=5",
+   "pub": "2026-12-22T13:54+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "ce25df874461",
+   "title": "富士フイルム、光学40倍ズームの遠望カメラ刷新 防振とAFを強化",
+   "src": "BigGo ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE0yTDc3UkVJU0ZfSkVKOWZWd29mREZNMS1NTzlLU3VNbkFyRlRzSU03anY4bWJlRjlta2Q0M0RKMWZVbkY4SVZfUi02WEd5elZZR3RpTXFTYlRKNWZ4eFdscVpROGRHZEY3ZWdCdUg2ZWl6cGdX?oc=5",
+   "pub": "2026-12-22T12:35+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "b7259e52a39a",
+   "title": "富士フイルム、20-800mm相当・光学40倍ズームの遠望カメラをリニューアル Xシリーズの技術も利用 炎・霞の軽減も",
+   "src": "ライブドアニュース",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE52LWRCV3ZqTlpndHBJR05oNld3RUdkU2tOODJuemdybWhOQnN6RmF4YmluSEtTcWF3MHJrbUdDUUJWN1FpNUVQUGVnQW5MY2lQRkNsMURQTFlnMkdTT3h3?oc=5",
+   "pub": "2026-12-22T12:07+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "be4d0f18dc8e",
+   "title": "富士フイルム---大幅続伸、バイオCDMO事業の中長期改善織り込み国内証券が格上げ",
+   "src": "株探",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9KYmRQeThPY0VaWl9pY0ItbDlBM1RkamFkblJtVFJwQTlHTlVxOHlxYzRrMkdCYzFHRkFMX3FERW1xVTk2OHkxdjVFVVBpamN0ZnoxQi1sX0MxTmh0dmNoUg?oc=5",
+   "pub": "2026-12-22T11:12+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "b59d2ade9921",
+   "title": "日経平均は41円安でスタート、レゾナックやルネサスなどが下落 執筆 Fisco",
+   "src": "Investing.com - FX | 株式市場 | ファイナンス | 金融ニュース",
+   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE4tODlNUGJaNnNxdV9OaUNIV0tNc05nTUFLQjRzSV96ZWh4a3FfTFZTY3hMMUFkV0dTNnFITGVEbWVLRVJELWl6RnZuUEdacXJZVWFxUnlsMXppdmxvdWJOT2xQd1VGdl9lU21JT2labWE?oc=5",
+   "pub": "2026-12-22T09:45+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "bd4e064e4568",
+   "title": "日経平均は41円安でスタート、レゾナックやルネサスなどが下落",
+   "src": "TradingView",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE85Wnp3ODF1UEtuVENvM1kxMEpGMGdvVS1LcnlNdWp5Y3lGRjJURGFkaGc0MzZPYW1sSlNZa3pHT0tHbWJiaUNodGw2UGtnOTV3c3VWZFRDMWN6OC1TM0RzeDRhRlRUdw?oc=5",
+   "pub": "2026-12-22T09:34+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "06b016f01d05",
+   "title": "インフィニオン、レゾナックと200mm SiCエピ材料の複数年供給契約 EV・AI電源需要に対応",
+   "src": "BigGo ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFA3YmMwOVN2M0FHc0NSd0ltOEYwVGRpVS1zMDNFQVVscFhIeWR2aXEySmtLSVBrMVUxMUNpeFF5cllUSTFuRkt3Y3NPTHZDSHpVbnhXdDhJRGFVdWxEemFlSHk2dV9hdzR4Sm1vTElJMGZ4bEw4?oc=5",
+   "pub": "2026-12-22T09:25+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "5070685f2966",
+   "title": "富士フイルムHDは年間配当75円で17期連続増配の予想。新NISAで2024年1月に買った100株、1回の受取額は8000円から「1万1250円」に（LIMO）",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZXVmX0owRWt0RTJFQjJ2WmZLYWdpYWN4MGN1ckVpV1VPbHpkUVVzZUY5akxtdEVyRFgxQ3EyNkg1cDRMdUswY1pTMTlPQ3haOW9DRWF4dl9iZWdRejhlV1RCd1ExS2ktcXh5TXlXVGg4NzZjaG9mbDFVYTlZUFB5ME12MEZUMEN3?oc=5",
+   "pub": "2026-12-22T07:50+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "463269566f06",
+   "title": "レゾナックがシリコンバレーに設けた半導体研究開発拠点、米企業も期待を寄せる理由",
+   "src": "JBpress",
+   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE93eV9SUnpkQmZBOGdEQk5nQzZiRDd5ZmVHU2tYTEV2Tk5fUTR3bnh1Z3Rmd1NlQWh1dkpHVlVlQjZGUE9qRElVLVhLX3ZMR1h6TXpEVDNB?oc=5",
+   "pub": "2026-12-22T06:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "2810c30b8b79",
+   "title": "レゾナック高橋社長、中国半導体「巨大な市場」 ファーウェイ技術力を評価",
+   "src": "日経クロステック",
+   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBqcGRpTXNwa0ZVZTZkRmVCN090RkdYTE94QjZ5MkNjQWxjX1EyWlJOMHRuSkNVYXlQeml2My05Z3FGZnBwYWk0SWZxNkFpMzg4SEJjYi1mcE1zbjV5MEZqQ3BwaDQtdU0?oc=5",
+   "pub": "2026-12-22T05:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [
+    "レゾナック 社長|髙橋秀仁|ceo|トップ交代"
+   ],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "38df793632d4",
+   "title": "レゾナック、インフィニオンと200mm SiC材料の複数年契約 AI電源の需要にも対応（ビジネス＋IT）",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SMDFLclVrRC12TmJaeWFyYkxNMW0yenpyMm5fNEJ5RDdHeFpEWFZpVXltdGVfYnpoQWZ1WndoVGpoaGFDcGFYNWpWNE1zdnl3eS1wQWo3QUtocGtLV0tLeTI0cXZsUjZqRUpnLWJvVXJzMjdqbUZRYzdicEhuN0E?oc=5",
+   "pub": "2026-12-22T00:05+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "4b3904041e23",
+   "title": "インフィニオンテクノロジーズとレゾナック、200mm SiC技術への移行を支援する新たな複数年契約を締結",
+   "src": "日本経済新聞",
+   "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1zVFR5V3Z6WTFGUHRpTXhGNVFXV29lazQ1eUFfakNLSGRxQ1NPMEgtV2hkU19nMHh4SkhfU1JyYWRzV1ZPaWRhYVZfdnFXbVM5RlRwaTZpMHFRTVV4d2dqR09HYl9oT0daT1Z1Nw?oc=5",
+   "pub": "2026-12-21T17:42+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "bc8f3a9224a1",
+   "title": "Infineonとレゾナック、200mm SiCエピ材料で複数年供給契約",
+   "src": "EE Times Japan",
+   "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5sUHBjQjVhMEFUM3hSQl9fWWIyMnFLTVZLOTBXcFRuSDBxb2xkQWxCejQxMGxHQmZWTkpFYmtMdDVESVFNSEJtSW82SzNTVUZXSWZDR1dwUS15ZkNDNTJsaDN3QS1jVDdaWXBUdHZlUQ?oc=5",
+   "pub": "2026-12-21T17:40+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "56d7066698f7",
+   "title": "SiCウェハの200mm化を加速、レゾナックがInfineonと複数年の供給契約を締結 | TECH+（テックプラス）",
+   "src": "マイナビニュース",
+   "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0wenZxNzh3UE54Q0ZVVDNUWEJHTktLSlZfTF9xQnJzU3pfbDdkcWstT29EQkMtSmFGekd3UnBCeG1Hb3c4Vk1BNW1ZVUJKeDh3bmZ4N1p5WXQyaG4xZmFnZm1TVjNlUkNi?oc=5",
+   "pub": "2026-12-21T17:04+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "9adaba57146b",
+   "title": "インフィニオンとレゾナック、200 mm SiC技術への移行を支援する新たな複数年契約を締結し、パートナーシップを強化",
+   "src": "PR TIMES",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE95RVBneVB4bXYwWWlYQ2FrQUIwOXhpVGhpWFYtOHZkTnN5M0FuWkJJcFpMVnV4VkdmdVc2bGhobmlXQnNzQ0xaTk1sRWlIeThrQXg1MjBxLU12aUF3ZVpveVBwNkFDMkRGamFr?oc=5",
+   "pub": "2026-12-21T16:00+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "c28043a02df8",
+   "title": "レゾナックの株価が急落した理由は？今後・将来性と配当まで徹底解説！",
+   "src": "かぶリッジ",
+   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1SaUR6czB1NGNxTEpUY01sdnNDOUt4OWktM1BKVHF1MWFMYXNtMDRoYTF1TF9UR1dzRF9Xcmh3a1dZWWxyQlF1WW1jaEZCZk9KakhweEZB?oc=5",
+   "pub": "2026-12-21T15:37+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [
+    "レゾナック ストップ高|ストップ安|急騰|急落"
+   ],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "1245e6db3b64",
+   "title": "米Biosecure Act初の規制対象リスト公表が遅延…WuXi訴訟で韓国CDMOの恩恵期待は不透明に",
+   "src": "BigGo ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5fcGkyWkRnbUxVMjlmT2JNaFlCMV9oNGZsRWxodEdqbFBXU2dQYzYzamVFM2RSYTdpN0U0OWVfYmluVm5OMjZhb2otQzEyV1NRN3JBWjg4SmNkSGFQbjBPMV9oM0JHbkVIMThQOWRWcEVNMHNm?oc=5",
+   "pub": "2026-12-21T15:05+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "2a998c65c16e",
+   "title": "人的資本経営の実践と課題【問われる人材投資の効果 必要な職務と能力を見極め】",
+   "src": "日本人材ニュースONLINE",
+   "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE9lSlpMejhLQTdQWmtOUnd3a1pzZU1pVVdMVURzVml0NDFMX3FMSnJMblk2eFNNT3A1Q0MtR0xsY3liUWFTbmhR?oc=5",
+   "pub": "2026-12-21T12:27+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "3cc55347a00b",
+   "title": "理論を組み合わせて出す答え 「物理」が経営の基礎 本多電子・本多洋介社長 (AERA DIGITAL)",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNZHhMZC1yZzdVd1VRWGtnQ3k1UUg1MnlsbFBLc0VJQjVjTTZURVJyR2Eybnk3Vk5VM1M5Y001YlA2RGIxOHMwUkRLNVlCWGcxaVIyWWFFSWVibmM3aVJNNlFRbGstQ2VUMWVBOGhBOVFUSjMwbXJFcVJkSktKQzRFWk1remt0NmlLZ2NXTmhB?oc=5",
+   "pub": "2026-12-21T07:20+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "fd626fb41eff",
+   "title": "京都の大学でも続けた弾き語り 歌も物理も高校から 本多電子・本多洋介社長 (AERA DIGITAL)",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQYmFicGduT2w1QnFjbENPRks0VkRXc3NEM084b1hzLV9Qb3BhWERxbTJEWmtvTWZ2d00wbUtvMFdBbExpYXpfdUdDN0c5UWozY1hQQURjQkNlQmZqYU1ZM04xYU9wcWlOdTVTNDl6cXZuN2JEeXplNWFJXy1XUC1qVHdVLTctZHhXVlBDREtB?oc=5",
+   "pub": "2026-12-21T07:17+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "5dc51e930267",
+   "title": "レゾナック、INPEX、日本郵船…エネルギー革命の切り札「グリーンアンモニア」で日本が世界をリードする!?主役候補7銘柄も紹介！ | 先読み！企業業績 株式相場の歩き方",
+   "src": "ダイヤモンド・オンライン",
+   "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE5EaDExX19GcmtzMXQ1V0FjeGhlNk1OVXlJVFU5Vy1fSmRqcEhRdkRQUUMyRkxLMG9sRVpYNWVZenllemhzbU5feTRyemc?oc=5",
+   "pub": "2026-12-21T04:05+09:00",
+   "found": "2026-12-28T00:48+09:00",
+   "hit": [],
+   "before": true
   }
  ],
- "alerts": []
+ "quotes": {
+  "resonac": {
+   "asof": "2026-12-25",
+   "cap_oku": 27200,
+   "tv_oku": 526
+  },
+  "fujifilm-split": {
+   "asof": "2026-12-25",
+   "cap_oku": 52822,
+   "tv_oku": 161
+  }
+ },
+ "started": {
+  "resonac": "2026-12-28T00:48+09:00",
+  "fujifilm-split": "2026-12-28T00:48+09:00"
+ },
+ "errors": []
 }

@@ -1,38 +1,76 @@
 # -*- coding: utf-8 -*-
-"""株ログの「絶対確認」タブ(NEW欄に常に置く通知用タブ)に出す内容を書く。
+"""株ログの「ニュース監視」タブ(旧「絶対確認」。NEW欄に常に置く)のニュースを集め、監視条件に当たったものだけ知らせる。
 
-本人の言葉(2026-12-27、原文ママ)：「カブログのニューのところに絶対確認っていう通知用のタブを追加して、そこに出すようにしてほしいな。」
-最初の見張り：富士フイルムの バイオCDMO(薬の受託製造)・ビジネスイノベーション(複合機・プリンター)の切り離し。
+本人の言葉(原文ママ)：
+  2026-12-27「カブログのニューのところに絶対確認っていう通知用のタブを追加して、そこに出すようにしてほしいな。」
+  2026-12-28「それを、ニュース監視にして、で、監視するキーワードや話題について、カブログ側からも追加できるような UI にしてほしい。
+             で、ニュースが追加されたことについては new にならずに、監視対象のニュースが出た時だけ new になるようにしてほしい。」
+  2026-12-28「このタブに、レゾナックの社長に関する話題、大きなニュースが出たら通知と追加。」
 
-  python3 zettai.py check fujifilm-split                     … 確認したが動きなし(最終確認日だけ進む。NEWは付かない)
-  python3 zettai.py add fujifilm-split --title "…" --detail "…" --status 正式発表|報道・未確定 --date YYYY-MM-DD --src URL [URL…]
-                                                             … お知らせを載せる。タブに NEW が付く
-  python3 zettai.py watch ID --code 4901 --name 富士フイルム --what "…" --now "…"   … 見張りを足す/書き換える
-  共通: --no-push で commit/push しない
+しくみ(以下はAIが決めたもの):
+  監視の設定  docs/data_zettai/watches.json … タブの「＋監視を追加」から GitHub トークンで直接書き換えられる。ここでも手で直せる。
+    {id, name, code(任意), queries:[Googleニュースで集める語], rules:[条件], what(説明), now(いまの状況・任意)}
+    条件は1行1つ。スペース区切りは「全部含む」、| 区切りは「どれか」。例「レゾナック 社長|髙橋秀仁」。どれか1行に当たれば監視ヒット。
+    見出し(とRSSの説明文)だけで判定する。全角半角・大小文字・髙/高 の違いは無視。
+  集めたニュース  docs/data_zettai/data.json … 監視ごとの最近のニュース(ヒットでないものも見せる)と、ヒットの一覧。
+    new_at は「監視を始めた後に初めて見つけたヒット」があったときだけ進む(index.html のNEWの判定)。ニュースが増えただけでは進まない。
+    監視を足した直後の1回目に見つかったものは「監視前から出ていたニュース」として載せるだけで、NEWも通知も出さない。
+  通知  Discord(webhooks.json の "zettai")。ヒット1件ずつ。時価総額・売買代金(20日平均)を添える。
 
-同じ見張り・同じ題名のお知らせは二重に載せない。出力: docs/data_zettai/data.json
-  updated … 最後に確認した日 / new_at … 最後にお知らせを載せた日時(index.html のNEWの判定に使う。確認だけでは進まない)
-時価総額・売買代金は docs/data_period/prices.json の終値と20日平均、docs/data_kenshoc/shares.json の株数から入れる。
+  python zettai.py collect [--no-notify] [--no-pull]   … ニュースを集める(タスク \\StockAutomation\\news-watch が30分ごと)
+  python zettai.py add ID --title … --detail … --status 正式発表|報道・未確定 --date YYYY-MM-DD --src URL…
+                                                        … 手で確かめたお知らせを載せる(ヒット扱い・NEWが付く)。--no-push で push しない
 """
 import argparse
 import datetime as dt
+import email.utils
+import hashlib
 import json
+import re
 import subprocess
 import sys
+import unicodedata
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT / "docs" / "data_zettai" / "data.json"
+DIR = ROOT / "docs" / "data_zettai"
+OUT = DIR / "data.json"
+WATCHES = DIR / "watches.json"
 JST = dt.timezone(dt.timedelta(hours=9))
+KEEP_PLAIN = 40          # 監視ごとに残すヒットでないニュースの件数
+KEEP_HIT_DAYS = 365
+CHECK_EVERY = dt.timedelta(hours=3)   # 何も変わらないときに「最終確認」を書き直す間隔(コミットを増やしすぎない)
+UA = {"User-Agent": "Mozilla/5.0 (kabulog news-watch)"}
 
 
 def git(*a):
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
 
 
+def norm(s):
+    s = unicodedata.normalize("NFKC", s or "").lower()
+    return s.replace("髙", "高").replace("﨑", "崎")
+
+
+def rule_hit(rule, text):
+    """rule: 'A B|C' → A を含み、かつ B か C を含む"""
+    terms = [t for t in norm(rule).split() if t]
+    return bool(terms) and all(any(o and o in text for o in t.split("|")) for t in terms)
+
+
+def match(w, title, desc=""):
+    text = norm(title + " " + desc)
+    return [r for r in w.get("rules", []) if rule_hit(r, text)]
+
+
 def quote(code):
-    """時価総額(億円)と20日平均売買代金(億円)。取れないものは None(画面では「不明」)"""
+    """時価総額(億円)と20日平均売買代金(億円)。取れないものは None(画面・通知では「不明」)"""
     q = {"asof": None, "cap_oku": None, "tv_oku": None}
+    if not code:
+        return q
     try:
         p = json.loads((ROOT / "docs/data_period/prices.json").read_text(encoding="utf-8"))
         s = p["stocks"][code]
@@ -43,61 +81,191 @@ def quote(code):
         last = next(c for c in reversed(s["c"]) if c is not None)
         q["cap_oku"] = round(last * float(n) / 1e8) if n else None
     except (OSError, KeyError, TypeError, ValueError, StopIteration) as e:
-        print(f"時価総額・売買代金の一部が取れない: {e!r}", file=sys.stderr)
+        print(f"{code}: 時価総額・売買代金の一部が取れない: {e!r}", file=sys.stderr)
     return q
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("check"); p.add_argument("id")
-    p = sub.add_parser("add"); p.add_argument("id")
-    p.add_argument("--title", required=True); p.add_argument("--detail", required=True)
-    p.add_argument("--status", required=True, choices=["正式発表", "報道・未確定"])
-    p.add_argument("--date", required=True); p.add_argument("--src", nargs="+", required=True)
-    p = sub.add_parser("watch"); p.add_argument("id")
-    for k in ("code", "name", "what", "now"):
-        p.add_argument("--" + k, required=True)
-    for sp in sub.choices.values():
-        sp.add_argument("--no-push", action="store_true")
-    a = ap.parse_args()
+def quote_text(q):
+    cap = "不明" if q.get("cap_oku") is None else (f"{q['cap_oku'] / 10000:.2f}兆円" if q["cap_oku"] >= 10000 else f"{q['cap_oku']:,}億円")
+    tv = "不明" if q.get("tv_oku") is None else f"{q['tv_oku']:,}億円/日"
+    return f"時価総額 {cap}・売買代金 {tv}(20日平均{'・' + q['asof'] + '時点' if q.get('asof') else ''})"
+
+
+def google_news(q):
+    u = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:7d") + "&hl=ja&gl=JP&ceid=JP:ja"
+    raw = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read()
+    out = []
+    for it in ET.fromstring(raw).iter("item"):
+        title, src = it.findtext("title") or "", it.findtext("source") or ""
+        if src and title.endswith(" - " + src):
+            title = title[: -len(src) - 3]
+        try:
+            pub = email.utils.parsedate_to_datetime(it.findtext("pubDate")).astimezone(JST).isoformat(timespec="minutes")
+        except (TypeError, ValueError):
+            pub = ""
+        desc = re.sub(r"<[^>]+>", " ", it.findtext("description") or "")
+        out.append({"title": title.strip(), "src": src, "url": it.findtext("link") or "", "pub": pub, "desc": desc})
+    return out
+
+
+def story_key(title):
+    """同じ記事の転載(Yahoo!ニュース等)をまとめる鍵。かっこ書きの媒体名・記号を落とした頭30字"""
+    t = re.sub(r"[(（][^()（）]{1,30}[)）]\s*$", "", norm(title))
+    return re.sub(r"[\W_]+", "", t)[:30]
+
+
+def notify(lines):
+    sys.path.insert(0, str(ROOT))
+    from webhook_config import get_webhook
+    for chunk in lines:
+        body = json.dumps({"content": chunk[:1990], "flags": 4}).encode("utf-8")   # flags=4: リンクの埋め込みを出さない
+        req = urllib.request.Request(get_webhook("zettai"), data=body,
+                                     headers={"Content-Type": "application/json", **UA})
+        urllib.request.urlopen(req, timeout=30).read()
+
+
+def load():
+    d = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    d.setdefault("updated", ""); d.setdefault("new_at", ""); d.setdefault("checked", "")
+    d.setdefault("alerts", []); d.setdefault("news", []); d.setdefault("quotes", {}); d.setdefault("started", {})
+    d.pop("watches", None)   # 旧形式(監視の設定を data.json に持っていた)。いまは watches.json
+    return d
+
+
+def save(d):
+    OUT.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def collect(a):
+    if not a.no_pull:
+        git("pull", "--rebase", "--autostash")
+    watches = json.loads(WATCHES.read_text(encoding="utf-8"))["watches"]
+    d = load()
+    before = json.dumps({k: d[k] for k in ("news", "quotes", "started", "new_at")}, ensure_ascii=False, sort_keys=True)
+    now = dt.datetime.now(JST)
+    nowiso = now.isoformat(timespec="minutes")
+    by_id = {(n["watch"], n["id"]): n for n in d["news"]}
+    seen_story = {(n["watch"], story_key(n["title"])) for n in d["news"]}
+    fresh_hits, errors = [], []
+    for w in watches:
+        first = w["id"] not in d["started"]
+        got = {}
+        for q in w.get("queries") or [w["name"]]:
+            try:
+                for it in google_news(q):
+                    got.setdefault(hashlib.sha1(it["url"].encode()).hexdigest()[:12], it)
+            except Exception as e:   # 1つの語が取れなくても他は続ける
+                errors.append(f"{w['name']}「{q}」: {e!r}")
+        for nid, it in got.items():
+            hits = match(w, it["title"], it["desc"])
+            n = by_id.get((w["id"], nid))
+            if n:
+                n["hit"] = hits   # 条件を書き換えたら既存のニュースも判定し直す
+                continue
+            sk = story_key(it["title"])
+            dup = (w["id"], sk) in seen_story
+            seen_story.add((w["id"], sk))
+            if dup:
+                continue
+            n = {"watch": w["id"], "id": nid, "title": it["title"], "src": it["src"], "url": it["url"], "pub": it["pub"],
+                 "found": nowiso, "hit": hits}
+            if first:
+                n["before"] = True   # 監視を始める前から出ていたもの。NEW・通知の対象外
+            d["news"].append(n)
+            by_id[(w["id"], nid)] = n
+            if hits and not first:
+                fresh_hits.append((w, n))
+        if first and not any(e.startswith(w["name"] + "「") for e in errors):
+            d["started"][w["id"]] = nowiso
+        if w.get("code"):
+            d["quotes"][w["id"]] = quote(w["code"])
+    ids = {w["id"] for w in watches}
+    d["started"] = {k: v for k, v in d["started"].items() if k in ids}
+    d["quotes"] = {k: v for k, v in d["quotes"].items() if k in ids}
+    # ヒットは1年、ヒットでないものは監視ごとに新しい順 KEEP_PLAIN 件だけ残す
+    cut = (now - dt.timedelta(days=KEEP_HIT_DAYS)).isoformat()
+    d["news"].sort(key=lambda n: n["pub"] or n["found"], reverse=True)
+    kept, plain = [], {}
+    for n in d["news"]:
+        if n["watch"] not in ids:
+            continue
+        if n["hit"]:
+            if (n["pub"] or n["found"]) >= cut:
+                kept.append(n)
+        elif plain.setdefault(n["watch"], 0) < KEEP_PLAIN:
+            plain[n["watch"]] += 1
+            kept.append(n)
+    d["news"] = kept
+    if fresh_hits:
+        d["new_at"] = now.strftime("%Y-%m-%dT%H:%M")
+    changed = json.dumps({k: d[k] for k in ("news", "quotes", "started", "new_at")}, ensure_ascii=False, sort_keys=True) != before
+    stale = not d["checked"] or now - dt.datetime.fromisoformat(d["checked"]) >= CHECK_EVERY
+    if errors:
+        print("取得できなかった語:\n  " + "\n  ".join(errors), file=sys.stderr)
+    if changed or stale:
+        d["checked"] = nowiso
+        d["updated"] = now.date().isoformat()
+        d["errors"] = errors
+        save(d)
+    print(f"監視{len(watches)}件・ニュース{len(d['news'])}件・新しいヒット{len(fresh_hits)}件・{'書き込み' if changed or stale else '変化なし'}")
+    if fresh_hits and not a.no_notify:
+        msgs = []
+        for w, n in fresh_hits:
+            q = d["quotes"].get(w["id"])
+            msgs.append(f"🔔 **ニュース監視：{w['name']}**{'(' + w['code'] + ')' if w.get('code') else ''}\n"
+                        f"{n['title']}({n['src']}・{n['pub'][5:16].replace('T', ' ')})\n"
+                        f"当たった条件：{' / '.join(n['hit'])}\n"
+                        + (quote_text(q) + "\n" if q else "") + f"<{n['url']}>")
+        notify(msgs)
+        print(f"Discordに{len(msgs)}件送った")
+    if errors and len(errors) == sum(len(w.get("queries") or [1]) for w in watches):
+        sys.exit("すべての語で取得に失敗")
+
+
+def add(a):
     if not a.no_push and git("pull", "--rebase", "--autostash").returncode:
         sys.exit("pull に失敗")
+    watches = json.loads(WATCHES.read_text(encoding="utf-8"))["watches"]
+    if not any(w["id"] == a.id for w in watches):
+        sys.exit(f"監視が無い: {a.id}")
+    dt.date.fromisoformat(a.date)
+    if any(not u.startswith(("https://", "http://")) for u in a.src):
+        sys.exit("--src は http(s) のアドレスだけ")
+    d = load()
     now = dt.datetime.now(JST)
-    d = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"updated": "", "new_at": "", "watches": [], "alerts": []}
-    w = next((x for x in d["watches"] if x["id"] == a.id), None)
-    if a.cmd == "watch":
-        if not w:
-            w = {"id": a.id}
-            d["watches"].append(w)
-        w.update(code=a.code, name=a.name, what=a.what, now=a.now)
-    elif not w:
-        sys.exit(f"見張りが無い: {a.id}")
-    if a.cmd == "add":
-        dt.date.fromisoformat(a.date)
-        if any(not u.startswith(("https://", "http://")) for u in a.src):
-            sys.exit("--src は http(s) のアドレスだけ")
-        if any(x["watch"] == a.id and x["title"] == a.title for x in d["alerts"]):
-            print("同じお知らせが既にある。載せない")
-            a.cmd = "check"
-        else:
-            d["alerts"].insert(0, {"watch": a.id, "at": now.isoformat(timespec="minutes"), "date": a.date,
-                                   "status": a.status, "title": a.title, "detail": a.detail, "src": a.src})
-            d["new_at"] = now.strftime("%Y-%m-%dT%H:%M")
-    w.update(quote(w["code"]), checked=now.isoformat(timespec="minutes"))
+    if any(x["watch"] == a.id and x["title"] == a.title for x in d["alerts"]):
+        sys.exit("同じお知らせが既にある。載せない")
+    d["alerts"].insert(0, {"watch": a.id, "at": now.isoformat(timespec="minutes"), "date": a.date,
+                           "status": a.status, "title": a.title, "detail": a.detail, "src": a.src})
+    d["new_at"] = now.strftime("%Y-%m-%dT%H:%M")
     d["updated"] = now.date().isoformat()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    save(d)
     if a.no_push:
         return
     git("add", str(OUT.relative_to(ROOT)))
-    git("commit", "-m", f"zettai: {a.cmd} {a.id}")
+    git("commit", "-m", f"news-watch: add alert {a.id}")
     for _ in range(3):
         if git("push").returncode == 0:
             print("pushed")
             return
         git("pull", "--rebase", "--autostash")
     sys.exit("push に失敗")
+
+
+def main():
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("collect")
+    p.add_argument("--no-notify", action="store_true"); p.add_argument("--no-pull", action="store_true")
+    p = sub.add_parser("add"); p.add_argument("id")
+    p.add_argument("--title", required=True); p.add_argument("--detail", required=True)
+    p.add_argument("--status", required=True, choices=["正式発表", "報道・未確定"])
+    p.add_argument("--date", required=True); p.add_argument("--src", nargs="+", required=True)
+    p.add_argument("--no-push", action="store_true")
+    a = ap.parse_args()
+    collect(a) if a.cmd == "collect" else add(a)
 
 
 if __name__ == "__main__":

@@ -480,7 +480,7 @@ body.land #view-period td.name { max-width: 110px; }
   <nav class="tabs" id="tabNav" aria-label="タブの一覧" hidden>
     <div class="tabgroup tabgroup-new" id="newGroup">
       <span class="tabgroup-label">NEW</span>
-      <div class="tabgroup-items" id="newTabs"><button class="tab" data-tab="zettai" title="見張っている会社に動きがあったらNEW・NEW欄に常に表示">絶対確認</button></div>
+      <div class="tabgroup-items" id="newTabs"><button class="tab" data-tab="zettai" title="登録した会社・話題のニュースを集め、条件に当たったものが出たときだけNEW・NEW欄に常に表示">ニュース監視</button></div>
     </div>
     <div class="tabgroup">
       <span class="tabgroup-label">毎日更新</span>
@@ -1461,8 +1461,8 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="投資信託の年率リターン" data-src="./fund_returns.html" loading="lazy"></iframe>
   </div>
   <div id="view-zettai" hidden>
-    <div class="embed-note">絶対確認：見張っている会社に動きがあったときのお知らせ — <a href="./zettai.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
-    <iframe class="embed" title="絶対確認" data-src="./zettai.html" loading="lazy"></iframe>
+    <div class="embed-note">ニュース監視：登録した会社・話題のニュース。条件に当たったものだけNEW・Discord通知 — <a href="./zettai.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="ニュース監視" data-src="./zettai.html" loading="lazy"></iframe>
   </div>
   <div id="view-kobowari" hidden>
     <div class="embed-note">公募割れ：IPOの初値が公募価格を下回った銘柄の履歴(2001年〜・毎日確認) — <a href="./kobowari.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
@@ -5901,7 +5901,7 @@ document.querySelectorAll("#view-gainersyearly .subtab").forEach(btn => btn.addE
    badge:true のタブは freq によらず更新のたびに出す。badge:false は週次でも出さない(本人の指示で外したタブ)。
    最終更新日のツールチップは3分類とも付ける。 */
 const FEEDS = {
-  zettai: { kind: "field", url: "./data_zettai/data.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // お知らせが増えたときだけNEW。タブ自体はNEW欄に常に置く(本人の指示 2026-12-27)
+  zettai: { kind: "field", url: "./data_zettai/data.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // 監視の条件に当たったニュースが新しく出たときだけNEW(ニュースが増えただけでは付けない・本人の指示 2026-12-28)。タブ自体はNEW欄に常に置く(2026-12-27)
   itayose: { kind: "field", url: "./data_itayose/data.json", field: "updated", freq: "daily" },   // NEWは本人の指示で出さない(2026-12-07)
   congestion: { kind: "field", url: "./data_congestion/data.json", field: "updated", freq: "daily" },
   ranking:  { kind: "index", url: "./data/index.json", freq: "daily" },
@@ -6125,7 +6125,7 @@ window.addEventListener('message', function (e) {
   });
 });
 </script>
-<script src="./tabsearch.js?v=20261227a"></script>
+<script src="./tabsearch.js?v=20261228a"></script>
 <script src="./recent.js?v=20261223b"></script>
 </body>
 </html>
