@@ -38,10 +38,12 @@ CF = {
             "jpcrp_cor:ProfitLossAttributableToOwnersOfParentIFRSSummaryOfBusinessResults"),
     "営業CF": ("jppfs_cor:NetCashProvidedByUsedInOperatingActivities", "jpigp_cor:NetCashProvidedByUsedInOperatingActivitiesIFRS",
              "jpcrp_cor:NetCashProvidedByUsedInOperatingActivitiesSummaryOfBusinessResults",
-             "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults"),
+             "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesIFRSSummaryOfBusinessResults",
+             "jpcrp_cor:CashFlowsFromUsedInOperatingActivitiesUSGAAPSummaryOfBusinessResults"),
     "投資CF": ("jppfs_cor:NetCashProvidedByUsedInInvestmentActivities", "jpigp_cor:NetCashProvidedByUsedInInvestingActivitiesIFRS",
              "jpcrp_cor:NetCashProvidedByUsedInInvestingActivitiesSummaryOfBusinessResults",
-             "jpcrp_cor:CashFlowsFromUsedInInvestingActivitiesIFRSSummaryOfBusinessResults"),
+             "jpcrp_cor:CashFlowsFromUsedInInvestingActivitiesIFRSSummaryOfBusinessResults",
+             "jpcrp_cor:CashFlowsFromUsedInInvestingActivitiesUSGAAPSummaryOfBusinessResults"),
 }
 KIND = {"120": "有報", "130": "有報（訂正）", "140": "四半期", "150": "四半期（訂正）", "160": "半期", "170": "半期（訂正）"}
 
