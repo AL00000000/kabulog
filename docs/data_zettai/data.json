@@ -2,8 +2,18 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T05:37+09:00",
+ "checked": "2026-12-28T06:07+09:00",
  "news": [
+  {
+   "watch": "fujifilm-split",
+   "id": "998f412c40b3",
+   "title": "富士フイルム、英にバイオ医薬Ｒ＆Ｄ拠点 ＣＤＭＯテコ入れへ",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5JQ00wcDBFMU5nY1NROE9tRk91MlpyVWRZOTlLeUlLSGM5ZWxianFNNUtzVTZrbTVRWmVDZk1BRTNFVXY5ZTVEa2Vnd2R5UmF3ZF9R?oc=5",
+   "pub": "2026-12-28T05:01+09:00",
+   "found": "2026-12-28T06:07+09:00",
+   "hit": []
+  },
   {
    "watch": "resonac",
    "id": "a7dac77bf850",
@@ -717,7 +727,5 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": [
-  "富士フイルム「富士フイルム CDMO」: <HTTPError 429: 'Too Many Requests'>"
- ]
+ "errors": []
 }
