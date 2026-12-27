@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T02:37+09:00",
+ "checked": "2026-12-28T03:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -138,6 +138,16 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "1c0aa090db94",
+   "title": "富士フイルムホールディングス(株)【4901】：今の株価の理由は？値動きの背景をAIが解説",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE52Y3ZNOWtPaXJJVll0QlRKcXA4VUZ5SThJR3FCaXYxUEMxREpJdmFmM3VDRWFmX2lZT2F0U2c3cDZLbDRwdm5wRWFjOTJBbmwzdXpJSXdXODhGZjJoQy1r?oc=5",
+   "pub": "2026-12-25T15:54+09:00",
+   "found": "2026-12-28T03:07+09:00",
+   "hit": []
   },
   {
    "watch": "fujifilm-split",
