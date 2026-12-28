@@ -41,7 +41,7 @@ BASE = Path(__file__).parent
 DOCS = BASE / "docs" / "data_newhigh"
 CACHE = BASE / "cache_bars_hist"
 CACHE_MO = BASE / "cache_bars_mo"
-JPX_FILES = [BASE / "cache_jpx" / "data_j_latest.xls",
+JPX_FILES = [BASE / "cache_jpx" / "data_j.xlsx",  # 2026-12-28 data_j_latest.xls(10月版)は消失。JPXは今xlsxで配布
              BASE / "cache_jpx" / "data_j_202606.xls"]
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>個別銘柄紹介</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--band:light-dark(#1d3a5c,#132a44);--card:light-dark(#f5f7fa,#16202b);--acc:light-dark(#1d5fa8,#7db3ff);--up:light-dark(#0b7a3b,#5fd08f);--dn:light-dark(#c8202f,#ff6b72);--ai:light-dark(#8a5a00,#f0c060);--aibg:light-dark(#fff6e0,#2a2410)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-wrap:anywhere}
+.top{background:var(--band);color:#fff;padding:18px max(4vw,14px) 12px}
+.top h1{margin:0;font-size:25px;line-height:1.25}.top p{margin:5px 0 0;color:#c9d6e4;font-size:13px}
+.top a{color:#fff}
+main{max-width:920px;margin:0 auto;padding:10px 14px 40px}
+h2{font-size:17px;margin:24px 0 8px;padding-bottom:3px;border-bottom:2px solid var(--rule)}
+.m{color:var(--mute);font-size:13px}
+a{color:var(--acc)}
+.hl{border:1px solid var(--rule);border-radius:8px;padding:10px 14px;background:var(--card);margin:12px 0}
+.hl .row{display:flex;gap:8px;align-items:baseline}
+.hl .lab{flex:none;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px}
+.lab.img{background:var(--aibg);color:var(--ai)}.lab.act{background:var(--acc);color:#fff}
+.hl .row+.row{margin-top:4px}
+.hl .act-t{font-weight:700;font-size:16px}
+.ai{background:var(--aibg);color:var(--ai);font-size:11.5px;font-weight:700;border-radius:3px;padding:0 4px;margin-right:4px;white-space:nowrap}
+.co{background:light-dark(#e6f0fb,#18304a);color:var(--acc);font-size:11.5px;font-weight:700;border-radius:3px;padding:0 4px;margin-right:4px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0}
+th,td{border-bottom:1px solid var(--rule);padding:5px 4px;text-align:right;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:700;cursor:pointer;user-select:none;line-height:1.3;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+th.on::after{content:" ▼"}th.on.asc::after{content:" ▲"}
+td.nm{min-width:7.5em}td.nm small{display:block;color:var(--mute);font-size:12px;line-height:1.4}
+tr.sum td{font-weight:700;border-top:2px solid var(--rule)}
+tr.adj td{color:var(--mute)}
+.neg{color:var(--dn)}.pos{color:var(--up)}
+.na{color:var(--mute);font-size:12px}
+ul{margin:4px 0;padding-left:20px}li{margin:4px 0}
+.cards{display:grid;gap:10px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:10px 14px;background:var(--card);display:block;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)}
+.card h3{margin:0;font-size:16px}.card h3 small{font-weight:400;color:var(--mute);font-size:12.5px;margin-left:6px}
+.card p{margin:3px 0 0;font-size:14px}
+.newb{display:inline-block;background:var(--dn);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:2px}
+.rev td:first-child{white-space:nowrap}
+.rev td{text-align:left}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:3px;padding:0 5px;color:#fff}
+.tag.up{background:var(--up)}.tag.dn{background:var(--dn)}.tag.eq{background:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);margin:4px 0}
+table.seg td:not(.nm){white-space:nowrap}
+tr.nmrow{display:none}
+th .sm{display:none}
+@media (max-width:640px){body{font-size:14.5px}table{font-size:12.5px}th{font-size:10.5px}th,td{padding:3px 2px}.top h1{font-size:21px}
+ tr.nmrow{display:table-row}table.seg tr.nmrow td{white-space:normal;border-bottom:0;padding:6px 2px 0;text-align:left;font-weight:700}tr.nmrow td small{font-weight:400;color:var(--mute)}
+ td.nm,th.nmh{display:none}th .lg{display:none}th .sm{display:inline}}
+</style></head>
+<body>
+<header class="top" id="top"><h1>個別銘柄紹介</h1><p>会社のイメージと、実際の稼ぎ頭が違う会社を、事業別の売上と利益で紹介します。</p></header>
+<main id="main"><p class="m">読み込み中…</p></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const oku=v=>v==null?'不明':(v>=10000?(v/10000).toFixed(2)+'兆円':Math.round(v).toLocaleString()+'億円');
+// 金額(単位: 百万円)を億円で。1億未満は小数1桁
+const fm=v=>{if(v==null)return '<span class="na">不明</span>';const o=v/100;const s=(Math.abs(o)>=10?Math.round(o).toLocaleString():o.toFixed(1));return (v<0?'<span class="neg">△'+s.replace('-','')+'億</span>':s+'億')};
+const pct=(v,d=1)=>v==null||!isFinite(v)?'<span class="na">—</span>':(v<0?'<span class="neg">'+v.toFixed(d)+'%</span>':v.toFixed(d)+'%');
+const pt=v=>v==null?'':(v>0?'<span class="pos">+'+v.toFixed(1)+'</span>':v<0?'<span class="neg">'+v.toFixed(1)+'</span>':'±0');
+const quoteText=q=>q?`時価総額 ${oku(q.cap_oku)}・売買代金 ${q.tv_oku==null?'不明':q.tv_oku.toLocaleString()+'億円/日'}（${q.tv_days||20}日平均・${(q.asof||'').replaceAll('-','/')}時点）`:'時価総額 不明・売買代金 不明';
+// 本文の目印: [AI]…はAIの解釈、[会社]…は会社の記載
+const mark=s=>esc(s).replace(/^\[AI\]/,'<span class="ai">AIの解釈</span>').replace(/^\[会社\]/,'<span class="co">会社の記載</span>');
+const segName=s=>`${esc(s.name)}（${esc(s.product)}）`;
+const code=new URLSearchParams(location.search).get('code');
+
+async function getJSON(u){const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+
+function segTable(t){
+  const L=(lg,sm)=>`<span class="lg">${lg}</span><span class="sm">${sm}</span>`;   // 見出し: 広い画面は長く、スマホは短く
+  // t: {label, unit, profit_def, total_sales, segments:[{name,product,sales,profit,gpm,share_then,share_note}], adjust:{profit,note}, then_label}
+  const tot=t.total_sales||t.segments.reduce((a,s)=>a+(s.sales||0),0);
+  const ptot=t.segments.reduce((a,s)=>a+Math.max(s.profit||0,0),0);   // 黒字の事業の利益の合計(赤字の事業と本社費用などの調整は入れない)
+  const rows=t.segments.map(s=>({s,share:s.sales!=null?s.sales/tot*100:null,pshare:ptot>0&&s.profit!=null?s.profit/ptot*100:null,margin:s.sales&&s.profit!=null?s.profit/s.sales*100:null,
+    chg:s.share_then!=null&&s.sales!=null?s.sales/tot*100-s.share_then:null}));
+  const cols=[
+    {k:'name',h:'事業（商品）',v:r=>r.s.name,f:r=>`<td class="nm">${esc(r.s.name)}<small>（${esc(r.s.product)}）</small></td>`},
+    {k:'sales',h:'売上',v:r=>r.s.sales,f:r=>`<td>${fm(r.s.sales)}</td>`},
+    {k:'share',h:L('売上比率','売上比'),v:r=>r.share,f:r=>`<td>${pct(r.share,r.share!=null&&Math.abs(r.share)<1?1:0)}</td>`},
+    {k:'profit',h:L(esc(t.profit_short||'営業利益'),'利益'),t:(t.profit_short||'営業利益')+'。',v:r=>r.s.profit,f:r=>`<td>${fm(r.s.profit)}</td>`},
+    {k:'pshare',h:L('利益比率','利益比'),v:r=>r.pshare,f:r=>`<td title="黒字の事業の利益の合計に占める割合（赤字の事業と本社費用などは分母に入れない）">${pct(r.pshare,r.pshare!=null&&Math.abs(r.pshare)<1?1:0)}</td>`},
+    {k:'margin',h:'利益率',v:r=>r.margin,f:r=>`<td>${r.margin>100?'<span title="利益が売上より大きい（出資先の利益の取り分など、売上に出ない利益が大きいため）">100%超</span>':pct(r.margin)}</td>`},
+    {k:'gpm',h:'粗利率',v:r=>r.s.gpm,f:r=>`<td>${r.s.gpm==null?'<span class="na" title="会社が事業別の粗利率を出していない">非開示</span>':pct(r.s.gpm)}</td>`},
+    {k:'chg',t:'売上比率の変化（'+(t.then_label||'5年前から')+'・ポイント）。',h:L(`売上比率の変化<br><small>${esc(t.then_label||'5年前から')}</small>`,'比率の変化'),v:r=>r.chg,f:r=>`<td>${r.chg!=null?pt(r.chg)+'<small class="na">pt</small>':`<span class="na" title="${esc(r.s.share_note||'')}">${esc(r.s.share_note?(r.s.share_note==='基準の年'?'基準':'区分変更'):'—')}</span>`}</td>`}];
+  const box=document.createElement('div');
+  let sortK='profit',asc=false;
+  const draw=()=>{
+    const rs=[...rows].sort((a,b)=>{const x=cols.find(c=>c.k===sortK).v,av=x(a),bv=x(b);if(av==null)return 1;if(bv==null)return -1;return (typeof av==='string'?av.localeCompare(bv):av-bv)*(asc?1:-1)});
+    const adj=t.adjust?`<tr class="adj"><td class="nm">調整（${esc(t.adjust.note)}）</td><td>${t.adjust.sales!=null?fm(t.adjust.sales):''}</td><td></td><td>${fm(t.adjust.profit)}</td><td></td><td></td><td></td><td></td></tr>`:'';
+    const sum=t.total?`<tr class="sum"><td class="nm">会社全体</td><td>${fm(t.total.sales)}</td><td>100%</td><td>${fm(t.total.profit)}</td><td></td><td>${pct(t.total.profit/t.total.sales*100)}</td><td>${t.total.gpm!=null?pct(t.total.gpm):'<span class="na">—</span>'}</td><td></td></tr>`:'';
+    const nmrow=(t,sub)=>`<tr class="nmrow"><td colspan="${cols.length-1}">${t}${sub?`<small>（${sub}）</small>`:''}</td></tr>`;   // スマホでは名前を数字の行の上に出す
+    box.innerHTML=`<table class="seg"><thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${(c.k==='name'?'nmh ':'')+(c.k===sortK?'on'+(asc?' asc':''):'')}" title="${esc(c.t||'')}押すと並べ替え">${c.h}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>nmrow(esc(r.s.name),esc(r.s.product))+`<tr>${cols.map(c=>c.f(r)).join('')}</tr>`).join('')}${t.adjust?nmrow(`調整（${esc(t.adjust.note)}）`):''}${adj}${t.total?nmrow('会社全体'):''}${sum}</tbody></table>`;
+    box.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(k===sortK)asc=!asc;else{sortK=k;asc=k==='name'}draw()});
+  };
+  draw();
+  return box;
+}
+
+async function detail(){
+  const j=await getJSON(`./data_shoukai/${encodeURIComponent(code)}.json`);
+  document.title=`${j.name}（${j.code}）｜個別銘柄紹介`;
+  $('#top').innerHTML=`<h1>${esc(j.name)} <small style="font-size:15px;font-weight:400">${esc(j.code)}</small></h1><p>${esc(quoteText(j.quote))}</p><p><a href="https://kabutan.jp/stock/?code=${esc(j.code)}" target="_blank" rel="noopener">株探で開く ↗</a>　<a href="./shoukai.html">← 紹介した会社の一覧</a>　掲載 ${esc(j.added)}</p>`;
+  const m=$('#main');m.innerHTML='';
+  m.insertAdjacentHTML('beforeend',`<div class="hl"><div class="row"><span class="lab img" title="世間や社名からのイメージ。AIの解釈で、会社の記載ではない">イメージ（AIの解釈）</span><span>${esc(j.headline.image)}</span></div><div class="row"><span class="lab act">実際</span><span class="act-t">${esc(j.headline.actual)}</span></div></div>`);
+  for(const t of j.tables){
+    m.insertAdjacentHTML('beforeend',`<h2>${esc(t.label)}</h2><p class="note">${esc(t.note||'')}</p>`);
+    m.appendChild(segTable(t));
+    if(t.foot)m.insertAdjacentHTML('beforeend',`<p class="note">${esc(t.foot)}</p>`);
+  }
+  for(const s of j.sections||[]){
+    m.insertAdjacentHTML('beforeend',`<h2>${esc(s.h)}</h2><ul>${s.items.map(x=>`<li>${mark(x)}</li>`).join('')}</ul>`);
+  }
+  if(j.revisions&&j.revisions.length){
+    const tg=d=>d==='上方'?'<span class="tag up">上方</span>':d==='下方'?'<span class="tag dn">下方</span>':`<span class="tag eq">${esc(d)}</span>`;
+    m.insertAdjacentHTML('beforeend',`<h2>業績予想の修正の履歴</h2>${j.revisions_note?`<p class="note">${mark(j.revisions_note)}</p>`:''}<table class="rev"><tbody>${j.revisions.map(r=>`<tr><td>${esc(r.date)}</td><td>${tg(r.dir)}</td><td>${mark(r.text)}</td></tr>`).join('')}</tbody></table>`);
+  }
+  if(j.events&&j.events.length)m.insertAdjacentHTML('beforeend',`<h2>事業の売却・分離・再編</h2><ul>${j.events.map(e=>`<li>${esc(e.date)} ${mark(e.text)}</li>`).join('')}</ul>`);
+  m.insertAdjacentHTML('beforeend',`<h2>数字の出どころ</h2><p class="note">${esc(j.fy_note||'')}</p><ul>${j.sources.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul><p class="note">時価総額＝最新の終値×発行済株式数（株探・自己株式を含む）。売買代金＝終値×出来高の直近${j.quote&&j.quote.tv_days||20}営業日の平均（Yahoo）。「AIの解釈」と付いたところ以外は会社の資料にある数字・記載です。</p>`);
+}
+
+async function list(){
+  const d=await getJSON('./data_shoukai/index.json');
+  const latest=(d.companies[0]||{}).added;
+  $('#top').innerHTML=`<h1>個別銘柄紹介</h1><p>「イメージ → 実際」で、会社の本当の稼ぎ頭を紹介します。新しく載せた順。全${d.companies.length}社・更新 ${esc(d.updated)}</p><p>各タブの銘柄名の横の「紹介」からも開けます。イメージの部分はAIの解釈です。</p>`;
+  const m=$('#main');
+  m.innerHTML=`<div class="cards">${d.companies.map(c=>`<a class="card" href="./shoukai.html?code=${esc(c.code)}"><h3>${c.added===latest?'<span class="newb">NEW</span>':''}${esc(c.name)}<small>${esc(c.code)}・${esc(c.added)}掲載</small></h3><p><span class="ai">イメージ</span>${esc(c.image)}</p><p>→ <b>${esc(c.actual)}</b></p><p class="m">${esc(quoteText(c.quote))}</p></a>`).join('')}</div>`;
+}
+(code?detail():list()).catch(e=>{$('#main').innerHTML=`<p class="m">読み込めませんでした（${esc(e.message)}）</p>`});
+</script>
+<script src="./stockmemo.js"></script>
+</body></html>

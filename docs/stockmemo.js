@@ -178,6 +178,9 @@ a.smemo-klink:hover{opacity:.75}
 .smemo-lock{display:inline-block;min-width:14px;height:14px;line-height:14px;border-radius:7px;margin:0 0 0 3px;padding:0 3px;
   font:700 11px/14px system-ui,sans-serif;text-align:center;color:#1a1000;background:#ffb020;vertical-align:middle;cursor:pointer;flex:none;position:relative;top:-1px}
 .smemo-lock.now{background:#ff5a36;color:#fff}
+a.smemo-sk{display:inline-block;margin:0 0 0 3px;padding:0 3px;border-radius:3px;font:700 10px/13px system-ui,sans-serif;color:#fff!important;
+  background:#2f7d5b;text-decoration:none!important;vertical-align:middle;position:relative;top:-1px;white-space:nowrap;flex:none}
+a.smemo-sk:hover{background:#3a9b70}
 .smemo-gold,.smemo-silver{background-image:linear-gradient(var(--smg),var(--smg))!important}
 .smemo-gold{--smg:rgba(255,196,0,.2);box-shadow:inset 0 0 0 1px rgba(255,211,77,.85);animation:smemoGold 2.4s ease-in-out infinite}
 .smemo-silver{--smg:rgba(170,190,220,.17);box-shadow:inset 0 0 0 1px rgba(176,194,220,.6);animation:smemoSilver 3.2s ease-in-out infinite}
@@ -345,10 +348,12 @@ a.smemo-klink:hover{opacity:.75}
     if (!a) return b; if (!b) return a;
     return { urgent: a.urgent || b.urgent, title: b.title + "\n\n" + a.title };
   }
+  // ● のすぐ後ろに並ぶ「!」「紹介」のうち、指定のクラスのものを探す(並び順に左右されない)
+  const sib = (b, cls) => { for (let n = b.nextElementSibling; n && (n.classList.contains("smemo-lock") || n.classList.contains("smemo-sk")); n = n.nextElementSibling) if (n.classList.contains(cls)) return n; return null; };
   function markLocks(doc) {
     for (const b of doc.querySelectorAll(".smemo-dot")) {
       const info = mergeInfo(lockInfo(b.dataset.smemo), ntInfo(b.dataset.smemo));
-      let x = b.nextElementSibling && b.nextElementSibling.classList.contains("smemo-lock") ? b.nextElementSibling : null;
+      let x = sib(b, "smemo-lock");
       if (!info) { if (x) x.remove(); continue; }
       if (!x) { x = doc.createElement("span"); x.className = "smemo-lock"; x.textContent = "!"; b.after(x); }
       x.classList.toggle("now", info.urgent);
@@ -408,12 +413,28 @@ a.smemo-klink:hover{opacity:.75}
     }
   }
 
+  // 個別銘柄紹介(docs/shoukai.html)がある銘柄だけ、● の右に小さな「紹介」リンク(本人の指示を別のClaudeが具体化・2026-12-28)
+  const BASE_URL = PAGES_URL.replace(/data_memo\/pages\.json$/, "");
+  function markShoukai(doc) {
+    for (const b of doc.querySelectorAll(".smemo-dot")) {
+      const pg = (pages[b.dataset.smemo] || []).find(x => x.kind === "shoukai");
+      let x = sib(b, "smemo-sk");
+      if (!pg) { if (x) x.remove(); continue; }
+      if (x) continue;
+      x = doc.createElement("a"); x.className = "smemo-sk"; x.textContent = "紹介";
+      x.href = new URL(pg.url, BASE_URL).href; x.target = "_blank"; x.rel = "noopener";
+      x.title = "個別銘柄紹介：事業別の売上・利益（" + b.dataset.smemo + "）";
+      b.after(x);
+    }
+  }
+
   function refreshDots(doc) {
     for (const b of doc.querySelectorAll(".smemo-dot")) {
       const h = hasMemo(b.dataset.smemo);
       b.classList.toggle("has", h);
       b.title = (h ? "メモあり" : "メモを書く") + "(" + b.dataset.smemo + ")";
     }
+    markShoukai(doc);
     markLocks(doc);
     markGaps(doc);
   }
@@ -431,9 +452,9 @@ a.smemo-klink:hover{opacity:.75}
       open(b.dataset.smemo, b.dataset.smemoName);
     }, true);
     let timer = null;
-    const run = () => { timer = null; try { decorate(doc); markLocks(doc); markGaps(doc); } catch (e) { console.error(e); } };
+    const run = () => { timer = null; try { decorate(doc); markShoukai(doc); markLocks(doc); markGaps(doc); } catch (e) { console.error(e); } };
     new MutationObserver(muts => {
-      if (muts.every(m => [...m.addedNodes].every(n => n.classList && (n.classList.contains("smemo-dot") || n.classList.contains("smemo-lock"))))) return;
+      if (muts.every(m => [...m.addedNodes].every(n => n.classList && (n.classList.contains("smemo-dot") || n.classList.contains("smemo-lock") || n.classList.contains("smemo-sk"))))) return;
       if (!timer) timer = setTimeout(run, 250);
     }).observe(doc.body, { childList: true, subtree: true, characterData: true });
     run();
