@@ -2,8 +2,28 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T15:07+09:00",
+ "checked": "2026-12-28T16:07+09:00",
  "news": [
+  {
+   "watch": "resonac",
+   "id": "503cfb70fe35",
+   "title": "クラサスケミカル(株)【646A】：株価・株式情報（夜間PTS含む）",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE44LUVXTWV3RVAxeTNQUzUzbWNjUVdocDRmVXAxWGJsck9pWE9VeEZsWHpEU2lLcnkxakVZWVJLRWw1am5zOWMyZnFmMFlWT3BzU2c?oc=5",
+   "pub": "2026-12-28T16:05+09:00",
+   "found": "2026-12-28T16:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "1ebc475cd100",
+   "title": "アーサー・ディ・リトル・ジャパン、AI時代の企業変革とCXOの役割に関する記事をNewsPicksで公開",
+   "src": "PR TIMES",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE4wX2QtUS02QzJyS3FXUzRsRDk2N1hJUG5ScWE2d0JJMzI1bmJBYmZZZ0VmTUJycGwyY1pKV2RLazZxNV9VeDU0TUJ4VU1VeURTS0pSRjNqX3dzWVVnWW9pdDE2cGk0YWhoU2hv?oc=5",
+   "pub": "2026-12-28T13:00+09:00",
+   "found": "2026-12-28T16:07+09:00",
+   "hit": []
+  },
   {
    "watch": "fujifilm-split",
    "id": "998f412c40b3",
@@ -343,6 +363,16 @@
   },
   {
    "watch": "fujifilm-split",
+   "id": "b96c698103cf",
+   "title": "新品スマホに中古メモリ、それは「新品」か｜富士フイルムの複合機が名乗れる理由",
+   "src": "innovaTopia",
+   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBlUk41eEwyZFdkS2U4VU5pUTNzUnk4REhFNUg4emR5SG0wM3V6YklEd3VSZ1VvUW8zV0V4YS01RjlvODN5c25NLUE1aXdHWFh6SXZZcEluczJRVDhCcnc?oc=5",
+   "pub": "2026-12-23T20:34+09:00",
+   "found": "2026-12-28T16:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
    "id": "3e85cc4de769",
    "title": "富士フイルムBI、認証トークンなどの無効化を管理者に依頼 DocuWorksは23日夜復旧 (ビジネス＋IT)",
    "src": "Yahoo!ニュース",
@@ -547,6 +577,16 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "3e8d667cc732",
+   "title": "注目銘柄ダイジェスト（前場）:GMOコマース、リニカル、タムロンなど",
+   "src": "ｄメニューニュース",
+   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNTF9mZjFHV0hqYnBfVS01dlRyYUJ1QnhKUlhPN3ZjeGxPS1JGUHJZUGRxaUlHTDNsaFNRNmV0ZllhUEZfd01rcG0zTmlPampFdm4tYVl6NnpCR2pzOEMzb0lkeEM5eTA4ZU5NMXNpR090V21tVmFPTTRJTWtkM3VIX0FJUVUyNjdlU2Z1ZFR5MGXSAYwBQVVfeXFMTlFfU1hiSDJyS2VWWUM3ZGhxTFZTdFpsV0l4bWw0QTRBM3hZMjhBNVEtN1BHcDcxYW1KUGRmcTEwS1V1V0tUME05cVpyZlVMNEVTcW5ZYVNrVzMyUlVmb3JZQjIxY29OLWN1VndXY2tTQmJ2akQwVTZaVGRWTENrLTVDV0dCTXFuSWM2QVc?oc=5",
+   "pub": "2026-12-22T11:40+09:00",
+   "found": "2026-12-28T16:07+09:00",
+   "hit": []
   },
   {
    "watch": "fujifilm-split",
@@ -777,5 +817,7 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": []
+ "errors": [
+  "富士フイルム「富士フイルム 売却」: <HTTPError 429: 'Too Many Requests'>"
+ ]
 }
