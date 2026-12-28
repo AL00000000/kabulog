@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T01:07+09:00",
+ "checked": "2026-12-29T01:37+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -298,6 +298,16 @@
    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1GdmV5WlJuTmlMREtQSVloSTVwSGNESzZ4dmtQVEQ2b3FGblFRaUFVaFdZYlgxZGpEZXhWX0pjQ2lSZkxGVVJmdDZ6MXlyR194WVp2Wm10U0lTeWhB?oc=5",
    "pub": "2026-12-25T08:04+09:00",
    "found": "2026-12-28T07:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "4cd19f593157",
+   "title": "ＡＧＣ・村野忠之新社長、信頼のブランド回復へ",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBGQ2lEc1hadWRxaXRPblpISUFpQXNjRkNjNXBSRTRwUDBTSnJxeUp1Q29yMUxDb2dRNGJ5YmNHSVY3b2s0OVlDcWlkeGFNVmhLak9R?oc=5",
+   "pub": "2026-12-25T05:03+09:00",
+   "found": "2026-12-29T01:37+09:00",
    "hit": []
   },
   {
@@ -816,17 +826,6 @@
    "src": "EE Times Japan",
    "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5sUHBjQjVhMEFUM3hSQl9fWWIyMnFLTVZLOTBXcFRuSDBxb2xkQWxCejQxMGxHQmZWTkpFYmtMdDVESVFNSEJtSW82SzNTVUZXSWZDR1dwUS15ZkNDNTJsaDN3QS1jVDdaWXBUdHZlUQ?oc=5",
    "pub": "2026-12-21T17:40+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "56d7066698f7",
-   "title": "SiCウェハの200mm化を加速、レゾナックがInfineonと複数年の供給契約を締結 | TECH+（テックプラス）",
-   "src": "マイナビニュース",
-   "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0wenZxNzh3UE54Q0ZVVDNUWEJHTktLSlZfTF9xQnJzU3pfbDdkcWstT29EQkMtSmFGekd3UnBCeG1Hb3c4Vk1BNW1ZVUJKeDh3bmZ4N1p5WXQyaG4xZmFnZm1TVjNlUkNi?oc=5",
-   "pub": "2026-12-21T17:04+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
