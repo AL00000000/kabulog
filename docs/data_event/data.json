@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "events": [
   {
    "date": "2021-01-28",
@@ -1568,6 +1568,15 @@
    "url": "https://finance.yahoo.com/quote/ARM/"
   },
   {
+   "date": "2027-02-04",
+   "time": "上場日",
+   "name": "IPO （株）キーストーン・パートナース",
+   "country": "JP",
+   "note": "722A・上場承認 2026/12/28",
+   "source": "ipo",
+   "url": "https://www.jpx.co.jp/listing/stocks/new/index.html"
+  },
+  {
    "date": "2027-02-05",
    "time": "22:30",
    "name": "米雇用統計",
@@ -1575,6 +1584,24 @@
    "note": "January 2027分",
    "source": "us_empsit",
    "url": "https://www.bls.gov/schedule/news_release/empsit.htm"
+  },
+  {
+   "date": "2027-02-05",
+   "time": "上場日",
+   "name": "IPO （株）スリーシェイク",
+   "country": "JP",
+   "note": "723A・上場承認 2026/12/28",
+   "source": "ipo",
+   "url": "https://www.jpx.co.jp/listing/stocks/new/index.html"
+  },
+  {
+   "date": "2027-02-09",
+   "time": "上場日",
+   "name": "IPO （株）ヴィタ",
+   "country": "JP",
+   "note": "721A・上場承認 2026/12/28",
+   "source": "ipo",
+   "url": "https://www.jpx.co.jp/listing/stocks/new/index.html"
   },
   {
    "date": "2027-02-11",
