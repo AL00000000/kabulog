@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T22:07+09:00",
+ "checked": "2026-12-29T00:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -56,6 +56,16 @@
   },
   {
    "watch": "resonac",
+   "id": "4c8dd3c53e1a",
+   "title": "米ヘッジファンドのインダス、日本の電子材料株に熱視線－再編期待 フォトギャラリー | TBS CROSS DIG with Bloomberg",
+   "src": "TBS NEWS DIG",
+   "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPc0xaMFNPdXl3ejFERUNEbFVBU1FCWVFtRWlPMmxoQU1rTEVLQmJCR1g2ZUs5VUpQWm9rdWt3T3hzWDdRdXBDSmFUcGRiUTluSnAxSzZVT2taSXk0Zk9iUGZtdGx4OUJMWGZTajlzNGxYQzdTMV95dTA5SWN6aFl0MjU3QU9ISXc?oc=5",
+   "pub": "2026-12-28T02:43+09:00",
+   "found": "2026-12-29T00:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
    "id": "a7dac77bf850",
    "title": "【どうなる半導体業界】2027年も爆発的な成長が続く？／大注目の「後工程」とは？ イビデン、レゾナックなど日本勢にも勝機／市場を揺さぶる3つの“リスク”／「国策」ラピダスの量産は始まる？",
    "src": "東洋経済オンライン",
@@ -101,6 +111,16 @@
   },
   {
    "watch": "resonac",
+   "id": "a37b66918dea",
+   "title": "クラサスケミカル(株)【646A】：株つぶやき",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1zZUQ0dThucHdxbDd4VzBjUnFUQWxZX0NGRm53RzFnYVU3WDhrQVRmdklRRGI3ekxDNmNsMXZNMW0ySDRlRkNybWItTGtzSDZnMWc2Qm5ndU4?oc=5",
+   "pub": "2026-12-27T04:40+09:00",
+   "found": "2026-12-29T00:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
    "id": "aa1cd9720aa5",
    "title": "データセンター投資熱は「そもそも無理筋」 半導体材料大手レゾナック、社長が明かす業界のリアル（ITmedia ビジネスオンライン）",
    "src": "Yahoo!ニュース",
@@ -122,6 +142,16 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "69ec60dc7ad8",
+   "title": "笹戸千津子さんによる「ブロンズ像にふれる」を開催しました！",
+   "src": "山口県周南市",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1ZcnBTNXRwNmFKWHR0WGI4UjkyOV9jMDIwdXdCc2RYaldFcjNSMEIyR0YtQzRPckpacG9ya3NZeHJKWElxVURpak1qOGxGMlhuUUxRUlNtMk5uRUk0ZlhwZlNtMA?oc=5",
+   "pub": "2026-12-25T18:35+09:00",
+   "found": "2026-12-29T00:07+09:00",
+   "hit": []
   },
   {
    "watch": "resonac",
@@ -491,6 +521,16 @@
   },
   {
    "watch": "resonac",
+   "id": "1cb5f47c49c6",
+   "title": "トヨタ、箱根駅伝の運営車をＥＶ化",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5uSGFjdFAyc0RkV3RNaVF0aURBU0NXYTc3U0U1R3BwTG5jT2JnUEx0VUQ0RzhISWZ2TWNwOUdZdE9Kd241MzJQNjVYWmdJRWE4dE1F?oc=5",
+   "pub": "2026-12-23T05:00+09:00",
+   "found": "2026-12-29T00:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
    "id": "65e2f8afe0c0",
    "title": "〈レゾナック〉社内ポータルで「キャリア自律」を推進",
    "src": "PR TIMES",
@@ -796,39 +836,6 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "3cc55347a00b",
-   "title": "理論を組み合わせて出す答え 「物理」が経営の基礎 本多電子・本多洋介社長 (AERA DIGITAL)",
-   "src": "Yahoo!ニュース",
-   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNZHhMZC1yZzdVd1VRWGtnQ3k1UUg1MnlsbFBLc0VJQjVjTTZURVJyR2Eybnk3Vk5VM1M5Y001YlA2RGIxOHMwUkRLNVlCWGcxaVIyWWFFSWVibmM3aVJNNlFRbGstQ2VUMWVBOGhBOVFUSjMwbXJFcVJkSktKQzRFWk1remt0NmlLZ2NXTmhB?oc=5",
-   "pub": "2026-12-21T07:20+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "fd626fb41eff",
-   "title": "京都の大学でも続けた弾き語り 歌も物理も高校から 本多電子・本多洋介社長 (AERA DIGITAL)",
-   "src": "Yahoo!ニュース",
-   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQYmFicGduT2w1QnFjbENPRks0VkRXc3NEM084b1hzLV9Qb3BhWERxbTJEWmtvTWZ2d00wbUtvMFdBbExpYXpfdUdDN0c5UWozY1hQQURjQkNlQmZqYU1ZM04xYU9wcWlOdTVTNDl6cXZuN2JEeXplNWFJXy1XUC1qVHdVLTctZHhXVlBDREtB?oc=5",
-   "pub": "2026-12-21T07:17+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "5dc51e930267",
-   "title": "レゾナック、INPEX、日本郵船…エネルギー革命の切り札「グリーンアンモニア」で日本が世界をリードする!?主役候補7銘柄も紹介！ | 先読み！企業業績 株式相場の歩き方",
-   "src": "ダイヤモンド・オンライン",
-   "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE5EaDExX19GcmtzMXQ1V0FjeGhlNk1OVXlJVFU5Vy1fSmRqcEhRdkRQUUMyRkxLMG9sRVpYNWVZenllemhzbU5feTRyemc?oc=5",
-   "pub": "2026-12-21T04:05+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
   }
  ],
  "quotes": {
@@ -847,7 +854,5 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": [
-  "レゾナック「髙橋秀仁」: <HTTPError 429: 'Too Many Requests'>"
- ]
+ "errors": []
 }
