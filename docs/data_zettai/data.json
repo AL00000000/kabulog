@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T03:37+09:00",
+ "checked": "2026-12-29T05:37+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -351,6 +351,16 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "f64eb9c52ef3",
+   "title": "フッ素含有半導体洗浄・エッチングガスの世界市場（2026年～2032年）、市場規模（NF3、CF4、SF6、その他）・分析レポートを発表",
+   "src": "アットプレス",
+   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA5VktBOXE1akxlQnBTeUZUZ1cySjNob24taS1vVHBfMDZ3RXdSTHV6b3FFdWtSal9hd0c3bkFKaElubnc4Uy01WXJMeURiQQ?oc=5",
+   "pub": "2026-12-24T14:00+09:00",
+   "found": "2026-12-29T05:37+09:00",
+   "hit": []
   },
   {
    "watch": "fujifilm-split",
@@ -831,17 +841,6 @@
   },
   {
    "watch": "resonac",
-   "id": "bc8f3a9224a1",
-   "title": "Infineonとレゾナック、200mm SiCエピ材料で複数年供給契約",
-   "src": "EE Times Japan",
-   "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5sUHBjQjVhMEFUM3hSQl9fWWIyMnFLTVZLOTBXcFRuSDBxb2xkQWxCejQxMGxHQmZWTkpFYmtMdDVESVFNSEJtSW82SzNTVUZXSWZDR1dwUS15ZkNDNTJsaDN3QS1jVDdaWXBUdHZlUQ?oc=5",
-   "pub": "2026-12-21T17:40+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
    "id": "c28043a02df8",
    "title": "レゾナックの株価が急落した理由は？今後・将来性と配当まで徹底解説！",
    "src": "かぶリッジ",
@@ -892,5 +891,7 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": []
+ "errors": [
+  "富士フイルム「富士フイルム CDMO」: <HTTPError 429: 'Too Many Requests'>"
+ ]
 }
