@@ -819,13 +819,13 @@
   })();
 
   // ---- 今の値に更新(本人の依頼 2026-12-28) ----
-  // 押すと attention_refresh.json をコミット → Actions が現在値を attention_now.json に書く → それを API で待って表を描き直す。
+  // トークンが無ければ PC の受け口(kabulog_local_server.py)を窓で開いて取る。トークンがあれば attention_refresh.json をコミット → PCのタスクが現在値を attention_now.json に書く → それを API で待って表を描き直す。
   let nowOverride = null;
   const newer = (a, b) => (!a ? b : !b ? a : (b.date > a.date || (b.date === a.date && b.as_of > a.as_of)) ? b : a);
   (function () {
     const btn = el('button', 'ts-now', '今の値に更新');
     btn.type = 'button';
-    btn.title = 'Yahoo!ファイナンスから日本株の現在値(ザラバ)を取り直す。平日9:00〜15:40・1〜2分かかる。PCのタスクが受け取るのでPCが動いている必要がある。GitHub連携のトークンが要る';
+    btn.title = 'Yahoo!ファイナンスから日本株の現在値(ザラバ)を取り直す。平日9:00〜15:40・1〜2分かかる。このPCで押すとトークン無しで動く(受け口 127.0.0.1:8853)。スマホ等から押すにはGitHub連携のトークンが要り、PCのタスクが1分おきに受け取る';
     root.querySelector('.ts-head').append(btn);
     const status = (t) => { root.querySelector('.ts-status').textContent = t; };
     const REQ = 'docs/data_groups/attention_refresh.json', NOW = 'docs/data_groups/attention_now.json';
@@ -835,10 +835,35 @@
       const r = await fetch(api(NOW) + '?ref=main&t=' + Date.now(), { headers: { ...h, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
       return r.ok ? r.json() : null;
     }
+    // トークンが無い端末: この PC の受け口(127.0.0.1:8853、kabulog_local_server.py)を小さな窓で開く。
+    // 受け口が取り終えると window.opener に結果を postMessage してくるので、それで描き直す(GitHub を待たない)。
+    let pcTimer = null;
+    function viaPc() {
+      const w = window.open('http://127.0.0.1:8853/now', 'kabulognow', 'width=420,height=150');
+      if (!w) { status('窓を開けませんでした(ポップアップが止められている)。'); return; }
+      btn.disabled = true;
+      const t0 = Date.now();
+      clearInterval(pcTimer);
+      pcTimer = setInterval(() => {
+        const sec = Math.round((Date.now() - t0) / 1000);
+        if (sec > 240) { clearInterval(pcTimer); btn.disabled = false;
+          status('届きませんでした。このPC以外から押したか、PCの受け口(127.0.0.1:8853)が止まっています。スマホ等から使うにはGitHub連携(● → メモ画面)のトークンが要ります。'); return; }
+        status(`現在値を取得中…（${sec}秒・このPCで取得）`);
+      }, 1000);
+    }
+    window.addEventListener('message', (e) => {
+      if (e.origin !== 'http://127.0.0.1:8853' || !e.data || e.data.type !== 'kabulog-now') return;
+      clearInterval(pcTimer); btn.disabled = false;
+      const n = e.data.data;
+      if (!e.data.ok || !n || !n.p) { status('取得に失敗しました（PCの automation\\logs\\attention-now.log を参照）'); return; }
+      nowOverride = n;
+      status(`${n.as_of.slice(11)} の現在値に更新しました`);
+      load();
+    });
     btn.addEventListener('click', async () => {
       const jt = new Date(Date.now() + 9 * 3600e3), hm = jt.getUTCHours() * 100 + jt.getUTCMinutes(), wd = jt.getUTCDay();
       if (wd === 0 || wd === 6 || hm < 900 || hm > 1540) { status('現在値の取得は平日の9:00〜15:40だけ動きます（PCのタスクが受け取るため）。'); return; }
-      if (!token()) { status('GitHub連携が未設定なので更新できません。銘柄名の横の ● → メモ画面の「GitHub連携」でトークンを入れてください。'); return; }
+      if (!token()) return viaPc();
       const h = { Authorization: 'Bearer ' + token(), Accept: 'application/vnd.github+json' };
       btn.disabled = true;
       const t0 = Date.now();

@@ -21,6 +21,7 @@ OUT = "docs/data_groups/attention_now.json"
 STATE = Path.home() / "automation" / "logs" / "attention_now_state.json"
 LOG = Path.home() / "automation" / "logs" / "attention-now.log"
 JST = timezone(timedelta(hours=9))
+LOCK = Path.home() / "automation" / "logs" / "attention_now.lock"
 GAP = 90          # 前の取得から空ける秒数
 STALE = 600       # これより古い依頼は捨てる(PCが寝ていた等)
 
@@ -65,6 +66,39 @@ def main():
         st["done"], st["pending"] = req, False
         STATE.write_text(json.dumps(st), encoding="utf-8")
         return 0
+    return fetch_and_push(st, req)
+
+
+def lock():
+    """1分おきのタスクと PC の受け口(kabulog_local_server.py)が同時に取らないようにする。"""
+    import os
+    for _ in range(150):
+        try:
+            os.close(os.open(LOCK, os.O_CREAT | os.O_EXCL))
+            return True
+        except FileExistsError:
+            if time.time() - LOCK.stat().st_mtime > 300:   # 落ちて残ったもの
+                LOCK.unlink(missing_ok=True)
+                continue
+            time.sleep(1)
+    return False
+
+
+def fetch_and_push(st, req):
+    if not lock():
+        log("ほかの取得が終わらないのでやめた")
+        return 1
+    try:
+        return _fetch_and_push(st, req)
+    finally:
+        LOCK.unlink(missing_ok=True)
+
+
+def _fetch_and_push(st, req):
+    try:                                                    # 鍵を待つ間にほかが取っていたら、その時刻から数える
+        st["last_fetch"] = max(st.get("last_fetch", 0), json.loads(STATE.read_text(encoding="utf-8")).get("last_fetch", 0))
+    except Exception:                                       # noqa: BLE001
+        pass
     wait = GAP - (time.time() - st.get("last_fetch", 0))
     if wait > 0:
         log(f"前の取得から{GAP}秒たっていないので {wait:.0f}秒待つ")
@@ -94,11 +128,26 @@ def main():
     return 1
 
 
+def local():
+    """PC の受け口から呼ばれる(トークン無しのボタン)。GitHub の依頼を経ずにすぐ取って push する。
+    前の取得から GAP 秒たっていなければ取らずに今のファイルを使う(Yahoo に弾かれないため)。"""
+    try:
+        st = json.loads(STATE.read_text(encoding="utf-8"))
+    except Exception:                                       # noqa: BLE001
+        st = {}
+    if time.time() - st.get("last_fetch", 0) < GAP:
+        log("受け口: 前の取得から90秒たっていないので取らない")
+        return 0
+    git("pull", "--rebase", "--autostash", "-q", check=False)
+    log("受け口から依頼")
+    return fetch_and_push(st, datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))
+
+
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
-        sys.exit(main())
+        sys.exit(local() if "--local" in sys.argv else main())
     except Exception as e:                                  # noqa: BLE001
         log(f"ERROR {e}")
         sys.exit(1)
