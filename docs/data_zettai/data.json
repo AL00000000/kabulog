@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T01:37+09:00",
+ "checked": "2026-12-29T03:37+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -22,6 +22,16 @@
    "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE44LUVXTWV3RVAxeTNQUzUzbWNjUVdocDRmVXAxWGJsck9pWE9VeEZsWHpEU2lLcnkxakVZWVJLRWw1am5zOWMyZnFmMFlWT3BzU2c?oc=5",
    "pub": "2026-12-28T16:05+09:00",
    "found": "2026-12-28T16:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "fa0d48690608",
+   "title": "生成AIによるカメラのファームウェア改変が相次ぐなか、富士フイルムが注意喚起。故障や保証対象外の恐れ",
+   "src": "Excite エキサイト",
+   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5fWE9KZWxEN3IyakRQLXNGZmRMbWdwdUZSYVVXajNpSl8xSUJhWGFGbUY0RGVsLUVvb3pIeTdDcmN5emNnNlhXWnNKQ291Mkd0RDV0V3VOR1NFM3BsdTJxUzhB?oc=5",
+   "pub": "2026-12-28T13:46+09:00",
+   "found": "2026-12-29T03:37+09:00",
    "hit": []
   },
   {
