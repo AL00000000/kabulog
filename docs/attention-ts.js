@@ -4,6 +4,8 @@
 // 平日昼は data_groups/attention_live.json(GitHub Actions が11:35ごろ書く)から当日の前引け行を一番上に足す。
 // 寄り付き後〜前引けまでは同じファイルに始値の前日比(stage="open")が入り、仮の値として「始値」の行で出す(本人の依頼 2026-12-15)。
 // 朝は data_groups/us_morning.json(GitHub Actions が米国の引け後6:15以降に書く)から、米国株の前夜の値動きを次の東証の日の行として一番上に足す。
+// 「今の値に更新」ボタン(本人の依頼 2026-12-28)を押すと attention_refresh.json を書き、PCのタスク attention-now(attention_now_poll.py・1分おき)が
+// Yahoo!ファイナンス日本版から現在値を取って data_groups/attention_now.json(stage="now")に書く。live と now は取得時刻が新しい方を使う。
 // 普段は data_groups/attention_ts.json(毎日 build_attention_ts.py が作る小さいファイル)を読む。
 // それが data_groups の更新日より古い/無いときは data_groups/prices.json から同じ計算をする。
 (function () {
@@ -627,9 +629,10 @@
     tv0.append(el('span', '', '売買代金'), el('small', '', '20日平均'));
     r1.append(tv0);
     const midday = liveRow && !live.morning;
-    const atOpen = midday && live.stage === 'open';
-    const px0 = el('th', 'ts-date tvl', atOpen ? '株価(始値・仮)' : midday ? '株価(前引け概算)' : '株価');
+    const atOpen = midday && live.stage === 'open', atNow = midday && live.stage === 'now';
+    const px0 = el('th', 'ts-date tvl', atOpen ? '株価(始値・仮)' : atNow ? '株価(現在値)' : midday ? '株価(前引け概算)' : '株価');
     px0.title = atOpen ? `当日の始値（仮の値。前引け・終値で置き換わる。取得 ${live.as_of}）`
+      : atNow ? `現在値から計算（Yahoo!ファイナンス・取得 ${live.as_of}）`
       : midday ? `前引け時点の前日比から計算（取得 ${live.as_of}）`
       : liveRow ? `日本株は ${d.dates[d.dates.length - 1]} の終値、米国株は最新の終値（取得 ${live.as_of}）`
       : `${d.dates[d.dates.length - 1]} の終値`;
@@ -733,9 +736,10 @@
       const dt = new Date(live.date + 'T00:00:00');
       const td0 = el('th', 'ts-date');
       td0.scope = 'row';
-      td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', live.morning ? '米国' : live.stage === 'open' ? '始値' : '前引け'));
+      td0.append(el('span', '', `${dt.getMonth() + 1}/${dt.getDate()}`), el('small', '', live.morning ? '米国' : live.stage === 'open' ? '始値' : live.stage === 'now' ? live.as_of.slice(11) : '前引け'));
       td0.title = live.morning ? `米国株の前夜の値動き（取得 ${live.as_of}）。日本株は寄り付き後に始値が出る`
         : live.stage === 'open' ? `始値の前日比（仮の値。前引け・終値で置き換わる。取得 ${live.as_of}${live.us_as_of ? `・米国株は ${live.us_as_of}` : ''}）`
+        : live.stage === 'now' ? `${live.as_of.slice(11)} 時点の現在値の前日比（Yahoo!ファイナンス${live.delay ? `・一部 ${live.delay}分遅れ` : '・リアルタイム'}。終値で置き換わる${live.us_as_of ? `・米国株は ${live.us_as_of}` : ''}）`
         : '取得 ' + live.as_of + (live.us_as_of ? `（米国株は ${live.us_as_of}）` : '');
       tr.append(td0);
       // 米国株だけの行では、日本株を含むまとめ列は平均を出さない(米国株だけの平均になってしまうため)
@@ -814,7 +818,59 @@
     wrap.addEventListener('dragstart', (e) => e.preventDefault());
   })();
 
-  Promise.all([
+  // ---- 今の値に更新(本人の依頼 2026-12-28) ----
+  // 押すと attention_refresh.json をコミット → Actions が現在値を attention_now.json に書く → それを API で待って表を描き直す。
+  let nowOverride = null;
+  const newer = (a, b) => (!a ? b : !b ? a : (b.date > a.date || (b.date === a.date && b.as_of > a.as_of)) ? b : a);
+  (function () {
+    const btn = el('button', 'ts-now', '今の値に更新');
+    btn.type = 'button';
+    btn.title = 'Yahoo!ファイナンスから日本株の現在値(ザラバ)を取り直す。平日9:00〜15:40・1〜2分かかる。PCのタスクが受け取るのでPCが動いている必要がある。GitHub連携のトークンが要る';
+    root.querySelector('.ts-head').append(btn);
+    const status = (t) => { root.querySelector('.ts-status').textContent = t; };
+    const REQ = 'docs/data_groups/attention_refresh.json', NOW = 'docs/data_groups/attention_now.json';
+    const api = (p) => `https://api.github.com/repos/${REPO}/contents/${p}`;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    async function readNow(h) {
+      const r = await fetch(api(NOW) + '?ref=main&t=' + Date.now(), { headers: { ...h, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+      return r.ok ? r.json() : null;
+    }
+    btn.addEventListener('click', async () => {
+      const jt = new Date(Date.now() + 9 * 3600e3), hm = jt.getUTCHours() * 100 + jt.getUTCMinutes(), wd = jt.getUTCDay();
+      if (wd === 0 || wd === 6 || hm < 900 || hm > 1540) { status('現在値の取得は平日の9:00〜15:40だけ動きます（PCのタスクが受け取るため）。'); return; }
+      if (!token()) { status('GitHub連携が未設定なので更新できません。銘柄名の横の ● → メモ画面の「GitHub連携」でトークンを入れてください。'); return; }
+      const h = { Authorization: 'Bearer ' + token(), Accept: 'application/vnd.github+json' };
+      btn.disabled = true;
+      const t0 = Date.now();
+      try {
+        const before = await readNow(h).catch(() => null);
+        const cur = await fetch(api(REQ) + '?ref=main&t=' + Date.now(), { headers: h, cache: 'no-store' });
+        const sha = cur.ok ? (await cur.json()).sha : undefined;
+        const body = JSON.stringify({ requested: new Date().toISOString() }) + '\n';
+        const put = await fetch(api(REQ), { method: 'PUT', headers: h, body: JSON.stringify({
+          message: 'Request attention now prices', content: btoa(body), branch: 'main', ...(sha ? { sha } : {}) }) });
+        if (!put.ok) throw Error('依頼の保存に失敗(' + put.status + ')');
+        for (;;) {
+          const sec = Math.round((Date.now() - t0) / 1000);
+          if (sec > 300) { status('5分待っても届きませんでした。GitHub Actions の混雑か、取得に失敗した可能性があります。'); break; }
+          status(`現在値を取得中…（${sec}秒）`);
+          await sleep(8000);
+          const n = await readNow(h).catch(() => null);
+          if (n && (!before || n.as_of !== before.as_of || n.date !== before.date)) {
+            nowOverride = n;
+            status(`${n.as_of.slice(11)} の現在値に更新しました`);
+            load();
+            break;
+          }
+        }
+      } catch (e) {
+        status('更新できませんでした: ' + e.message);
+      }
+      btn.disabled = false;
+    });
+  })();
+
+  function load() { return Promise.all([
     get('./data_personal/bottom-up.json'),
     get('./data_groups/index.json').catch(() => null),
     get('./data_groups/attention_ts.json').catch(() => null),
@@ -822,7 +878,9 @@
     get('./data_ath/events.json').catch(() => null),
     get('./data_groups/us_morning.json').catch(() => null),
     get('./data_groups/attention_long.json').catch(() => null),
-  ]).then(([list, idx, ts, live, ath, mo, lg]) => {
+    nowOverride ? Promise.resolve(nowOverride) : get('./data_groups/attention_now.json').catch(() => null),
+  ]).then(([list, idx, ts, live, ath, mo, lg, nw]) => {
+    live = newer(live, nw && nw.p && Object.keys(nw.p).length ? nw : null);
     setAth(ath);
     longBase = (lg && lg.stocks) || {};
     listData = list;
@@ -847,5 +905,6 @@
       .then(([pr, us]) => show(fromPrices(list, pr, us)));
   }).catch(() => {
     root.querySelector('.ts-status').textContent = '取得できませんでした。再読み込みしてください。';
-  });
+  }); }
+  load();
 })();
