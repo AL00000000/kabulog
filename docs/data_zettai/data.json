@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T18:07+09:00",
+ "checked": "2026-12-28T19:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -32,6 +32,16 @@
    "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE5GNm90REhYbFpIWjd4YXBiYllBWUViM2U5bmZ2a2pHejZTSW9yemhHSDVhcUZVa3ZwQ1RCVHg3OGVqcl9kTFpJ?oc=5",
    "pub": "2026-12-28T13:00+09:00",
    "found": "2026-12-28T18:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "d0d12c5c52fe",
+   "title": "(2ページ目)アジアでみた裸足の少年らに「豊かになり日本へ」 沖縄ツーリスト・東良和会長",
+   "src": "AERA DIGITAL",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5uWW5uX2pZUUpwRUtOLTFpckdYSEp3RWVHNldmM3JIbHBIczNGMU1GNjI4WTVwa1RIWmJWQ2dBLUVQbzJLWjdBVF9tVXJkS3NOZWFQWDVNQTg2QQ?oc=5",
+   "pub": "2026-12-28T06:30+09:00",
+   "found": "2026-12-28T19:07+09:00",
    "hit": []
   },
   {
@@ -435,6 +445,16 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "9c97cd0227a0",
+   "title": "人事専門誌『日本人材ニュース 12月特別号』を発行 「人的資本経営の実践と課題」を特集",
+   "src": "PR TIMES",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBPa3ZVZlRmY29xcnhlVEtpbkFmUnpfWE1yVzU3S2JmWlFxdEJmbm9LeHVudmpidUpTMkFvUkZOMDJkb210TTdmZ25ldGlqRzdkZnZRRm1VSWlwZVNqWllEN3FSeXl6Ny1VR3dV?oc=5",
+   "pub": "2026-12-23T10:48+09:00",
+   "found": "2026-12-28T19:07+09:00",
+   "hit": []
   },
   {
    "watch": "fujifilm-split",
