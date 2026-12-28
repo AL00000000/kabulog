@@ -857,8 +857,7 @@
       const n = e.data.data;
       if (!e.data.ok || !n || !n.p) { status('取得に失敗しました（PCの automation\\logs\\attention-now.log を参照）'); return; }
       nowOverride = n;
-      status(`${n.as_of.slice(11)} の現在値に更新しました`);
-      load();
+      load().then(() => status(`${n.as_of.slice(11)} の現在値に更新しました`));
     });
     btn.addEventListener('click', async () => {
       const jt = new Date(Date.now() + 9 * 3600e3), hm = jt.getUTCHours() * 100 + jt.getUTCMinutes(), wd = jt.getUTCDay();
@@ -883,8 +882,7 @@
           const n = await readNow(h).catch(() => null);
           if (n && (!before || n.as_of !== before.as_of || n.date !== before.date)) {
             nowOverride = n;
-            status(`${n.as_of.slice(11)} の現在値に更新しました`);
-            load();
+            load().then(() => status(`${n.as_of.slice(11)} の現在値に更新しました`));
             break;
           }
         }
