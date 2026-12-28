@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T08:07+09:00",
+ "checked": "2026-12-28T09:07+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -155,6 +155,16 @@
    "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5jNzF6WU44SzN0cDVzZkEyc2NQMEVYNDR2dHNQZnB6X1dGZjJjZzNGQ0RxTW5MTjB2X3J2YXNhbDE2VXhpNDRyUzVnRXU2NEFiVWxCazBhaUU?oc=5",
    "pub": "2026-12-25T17:00+09:00",
    "found": "2026-12-28T08:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "5457d313d3ba",
+   "title": "富士フイルムホールディングス(株)【4901】：ニュース・最新情報",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9PbVI0VWJtUG5QRFJKcnB2ekNiWlVUZ2Ftb2RKeG5hNm11cWlsd1FnekdGdmZvc0J3bzVlaDRUNlZzejd5ZFRJcEJUNmxjQnljRlVoZUx6RlI?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-28T09:07+09:00",
    "hit": []
   },
   {
@@ -757,5 +767,7 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": []
+ "errors": [
+  "富士フイルム「富士フイルム 売却」: <HTTPError 429: 'Too Many Requests'>"
+ ]
 }
