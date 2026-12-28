@@ -618,6 +618,7 @@ body.land #view-period td.name { max-width: 110px; }
         </div>
         <div class="tabgroup-cat">
           <span class="tabgroup-cat-label">その他の検証</span>
+        <button class="tab" data-tab="kenshobuyback" title="2026-12-28掲載・自動更新なし・2017年〜の通常型の自社株買い5,303件を時価総額比5%刻みで。10%以上の114件の一覧つき">大きな自社株買いは上がるか</button>
         <button class="tab" data-tab="kenshohalf" title="2026-12-25掲載・自動更新なし・2000年からの4,912件。信用評価損益率との関係と、新しい順の銘柄一覧つき">半値になった株は戻るか</button>
         <button class="tab" data-tab="kenshonottori" title="2026-12-22掲載・自動更新なし・9423の11/19と同じ形の動きを月ごとに数えた">口座乗っ取り型の急騰は月に何回あったか</button>
         <button class="tab" data-tab="kenshonintendo" title="2026-12-22掲載・自動更新なし・過去5年29回">任天堂ダイレクトの前後で任天堂株は下がるか</button>
@@ -1603,6 +1604,10 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="FOMC直前の株価と事前確率 — 仮説検証レポート" data-src="./kensho_fomc.html" loading="lazy"></iframe>
   </div>
 
+  <div id="view-kenshobuyback" hidden>
+    <div class="embed-note">取得枠が時価総額の10%以上の自社株買いを5%刻みで分け、<b>発表→1か月</b>・<b>取得開始→5営業日</b>・<b>四半期末（自粛入り）→5営業日</b>の騰落率を見た。10%以上の一覧つき。</div>
+    <iframe class="embed" title="大きな自社株買いは上がるか — 仮説検証レポート" data-src="./kensho_buyback.html" loading="lazy"></iframe>
+  </div>
   <div id="view-kenshohalf" hidden>
     <div class="embed-note">終値が1年高値の半分以下に初めてなった株4,912件が、<b>元の高値を回復したか</b>を期間別に数えた。市場全体の信用評価損益率との関係と、新しい順の銘柄一覧つき。</div>
     <iframe class="embed" title="半値になった株は戻るか — 仮説検証レポート" data-src="./kensho_half.html" loading="lazy"></iframe>
@@ -5777,7 +5782,7 @@ const VIEW_ID = {
   selran: "view-selran", baibai: "view-baibai", search: "view-search",
   event: "view-event", kensho: "view-kensho", kenshopbr: "view-kenshopbr", kensho1up: "view-kensho1up", kenshokaiun: "view-kenshokaiun", kenshokessan: "view-kenshokessan", kenshoshosha: "view-kenshoshosha",
   tsetop5: "view-tsetop5", karauri5: "view-karauri5",
-  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", seasonal: "view-seasonal", kenshonintendo: "view-kenshonintendo", kenshoma25: "view-kenshoma25", kenshoma25x: "view-kenshoma25x", kenshohalf: "view-kenshohalf", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshostophighall: "view-kenshostophighall", kenshokessanstop: "view-kenshokessanstop", kenshonottori: "view-kenshonottori", kenshobacktest: "view-kenshobacktest", kenshoc: "view-kenshoc", kenshogood: "view-kenshogood", kenshokekka: "view-kenshokekka", kenshong: "view-kenshong", kenshoipo3m: "view-kenshoipo3m", kenshobio: "view-kenshobio", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", ixyearly: "view-ixyearly", delisted: "view-delisted", kabumemosum: "view-kabumemosum", shirabetai: "view-shirabetai", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
+  kenshotob: "view-kenshotob", kenshopts: "view-kenshopts", kenshoscore: "view-kenshoscore", kenshoscore2: "view-kenshoscore2", kenshopo: "view-kenshopo", kenshopyramid: "view-kenshopyramid", kenshonewhigh: "view-kenshonewhigh", kenshosize: "view-kenshosize", kenshoroundtrip: "view-kenshoroundtrip", kenshofomc: "view-kenshofomc", kenshostoplow2: "view-kenshostoplow2", kenshosemiday: "view-kenshosemiday", seasonal: "view-seasonal", kenshonintendo: "view-kenshonintendo", kenshoma25: "view-kenshoma25", kenshoma25x: "view-kenshoma25x", kenshohalf: "view-kenshohalf", kenshobuyback: "view-kenshobuyback", kenshotopixout: "view-kenshotopixout", kenshostoploss: "view-kenshostoploss", kenshozouhai: "view-kenshozouhai", kenshostophighall: "view-kenshostophighall", kenshokessanstop: "view-kenshokessanstop", kenshonottori: "view-kenshonottori", kenshobacktest: "view-kenshobacktest", kenshoc: "view-kenshoc", kenshogood: "view-kenshogood", kenshokekka: "view-kenshokekka", kenshong: "view-kenshong", kenshoipo3m: "view-kenshoipo3m", kenshobio: "view-kenshobio", kenshoshinshin3y: "view-kenshoshinshin3y", gainersyearly: "view-gainersyearly", ixyearly: "view-ixyearly", delisted: "view-delisted", kabumemosum: "view-kabumemosum", shirabetai: "view-shirabetai", kenshofermi: "view-kenshofermi", missedjt: "view-missedjt", missedrakuten: "view-missedrakuten", congestion: "view-congestion", soxhistory: "view-soxhistory",
   zettai: "view-zettai", shoukai: "view-shoukai", bottomup: "view-bottomup", fusei: "view-fusei", itayose: "view-itayose", minrec: "view-minrec", activist: "view-activist", po: "view-po", ret500: "view-ret500", consensus: "view-consensus", shinshin: "view-shinshin", kessanjump: "view-kessanjump", kessanread: "view-kessanread", bscheck: "view-bscheck", bscases: "view-bscases", miru: "view-miru", mirustock: "view-mirustock", theme: "view-theme", kobowari: "view-kobowari", fundret: "view-fundret",
 };
 // 埋め込みページはブラウザに古い版が残りやすい(本人の画面で直す前のページが出ていた 2026-12-21)ので、10分ごとに変わる印を付けて取り直す
