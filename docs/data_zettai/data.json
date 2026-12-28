@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T09:07+09:00",
+ "checked": "2026-12-28T12:07+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -768,6 +768,6 @@
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
  "errors": [
-  "富士フイルム「富士フイルム 売却」: <HTTPError 429: 'Too Many Requests'>"
+  "レゾナック「髙橋秀仁」: <HTTPError 429: 'Too Many Requests'>"
  ]
 }
