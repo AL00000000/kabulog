@@ -2,7 +2,7 @@
  "updated": "2026-12-28",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-28T16:07+09:00",
+ "checked": "2026-12-28T18:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -22,6 +22,16 @@
    "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE4wX2QtUS02QzJyS3FXUzRsRDk2N1hJUG5ScWE2d0JJMzI1bmJBYmZZZ0VmTUJycGwyY1pKV2RLazZxNV9VeDU0TUJ4VU1VeURTS0pSRjNqX3dzWVVnWW9pdDE2cGk0YWhoU2hv?oc=5",
    "pub": "2026-12-28T13:00+09:00",
    "found": "2026-12-28T16:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "f18a6c443595",
+   "title": "NewsPicks、AI時代の企業変革とCXOの役割を扱う記事を公開",
+   "src": "Dellows News",
+   "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE5GNm90REhYbFpIWjd4YXBiYllBWUViM2U5bmZ2a2pHejZTSW9yemhHSDVhcUZVa3ZwQ1RCVHg3OGVqcl9kTFpJ?oc=5",
+   "pub": "2026-12-28T13:00+09:00",
+   "found": "2026-12-28T18:07+09:00",
    "hit": []
   },
   {
@@ -803,14 +813,14 @@
  ],
  "quotes": {
   "resonac": {
-   "asof": "2026-12-25",
-   "cap_oku": 27200,
-   "tv_oku": 526
+   "asof": "2026-12-28",
+   "cap_oku": 27344,
+   "tv_oku": 509
   },
   "fujifilm-split": {
-   "asof": "2026-12-25",
-   "cap_oku": 52822,
-   "tv_oku": 161
+   "asof": "2026-12-28",
+   "cap_oku": 52760,
+   "tv_oku": 153
   }
  },
  "started": {
@@ -818,6 +828,6 @@
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
  "errors": [
-  "富士フイルム「富士フイルム 売却」: <HTTPError 429: 'Too Many Requests'>"
+  "富士フイルム「富士フイルム 分離」: <HTTPError 429: 'Too Many Requests'>"
  ]
 }
