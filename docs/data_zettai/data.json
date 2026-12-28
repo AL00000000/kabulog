@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T06:07+09:00",
+ "checked": "2026-12-29T06:37+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -255,6 +255,16 @@
    "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9PbVI0VWJtUG5QRFJKcnB2ekNiWlVUZ2Ftb2RKeG5hNm11cWlsd1FnekdGdmZvc0J3bzVlaDRUNlZzejd5ZFRJcEJUNmxjQnljRlVoZUx6RlI?oc=5",
    "pub": "2026-12-25T17:00+09:00",
    "found": "2026-12-28T09:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "a6511647741a",
+   "title": "ポジション調整の反動は一巡か 好決算銘柄への順張りが進む展開へ 野村證券ストラテジストが解説",
+   "src": "野村證券",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBVSF95eFVISnJWT0VEM1ZKcnl2Sy1QRC15OXlfZzdLYWVtOGxHZ19uVUN3V1NRdkd2UHh5OWZsbmNRTGxMQm5HdWFJVDBZZ1JheE8tWWZ1VDg4ZVM2SDI0?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-29T06:37+09:00",
    "hit": []
   },
   {
@@ -826,17 +836,6 @@
    "pub": "2026-12-22T05:00+09:00",
    "found": "2026-12-29T01:07+09:00",
    "hit": []
-  },
-  {
-   "watch": "resonac",
-   "id": "38df793632d4",
-   "title": "レゾナック、インフィニオンと200mm SiC材料の複数年契約 AI電源の需要にも対応（ビジネス＋IT）",
-   "src": "Yahoo!ニュース",
-   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1SMDFLclVrRC12TmJaeWFyYkxNMW0yenpyMm5fNEJ5RDdHeFpEWFZpVXltdGVfYnpoQWZ1WndoVGpoaGFDcGFYNWpWNE1zdnl3eS1wQWo3QUtocGtLV0tLeTI0cXZsUjZqRUpnLWJvVXJzMjdqbUZRYzdicEhuN0E?oc=5",
-   "pub": "2026-12-22T00:05+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
   },
   {
    "watch": "resonac",
