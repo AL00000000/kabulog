@@ -75,7 +75,7 @@ function segTable(t){
   // t: {label, unit, profit_def, total_sales, segments:[{name,product,sales,profit,gpm,share_then,share_note}], adjust:{profit,note}, then_label}
   const tot=t.total_sales||t.segments.reduce((a,s)=>a+(s.sales||0),0);
   const ptot=t.segments.reduce((a,s)=>a+Math.max(s.profit||0,0),0);   // 黒字の事業の利益の合計(赤字の事業と本社費用などの調整は入れない)
-  const rows=t.segments.map(s=>({s,share:s.sales!=null?s.sales/tot*100:null,pshare:ptot>0&&s.profit!=null?s.profit/ptot*100:null,margin:s.sales&&s.profit!=null?s.profit/s.sales*100:null,
+  const rows=t.segments.map(s=>({s,share:s.sales!=null?s.sales/tot*100:null,pshare:ptot>0&&s.profit!=null?s.profit/ptot*100:null,margin:(s.margin_base||s.sales)&&s.profit!=null?s.profit/(s.margin_base||s.sales)*100:null,
     chg:s.share_then!=null&&s.sales!=null?s.sales/tot*100-s.share_then:null}));
   const cols=[
     {k:'name',h:'事業（商品）',v:r=>r.s.name,f:r=>`<td class="nm">${esc(r.s.name)}<small>（${esc(r.s.product)}）</small></td>`},
@@ -83,7 +83,7 @@ function segTable(t){
     {k:'share',h:L('売上比率','売上比'),v:r=>r.share,f:r=>`<td>${pct(r.share,r.share!=null&&Math.abs(r.share)<1?1:0)}</td>`},
     {k:'profit',h:L(esc(t.profit_short||'営業利益'),'利益'),t:(t.profit_short||'営業利益')+'。',v:r=>r.s.profit,f:r=>`<td>${fm(r.s.profit)}</td>`},
     {k:'pshare',h:L('利益比率','利益比'),v:r=>r.pshare,f:r=>`<td title="黒字の事業の利益の合計に占める割合（赤字の事業と本社費用などは分母に入れない）">${pct(r.pshare,r.pshare!=null&&Math.abs(r.pshare)<1?1:0)}</td>`},
-    {k:'margin',h:'利益率',v:r=>r.margin,f:r=>`<td>${r.margin>100?'<span title="利益が売上より大きい（出資先の利益の取り分など、売上に出ない利益が大きいため）">100%超</span>':pct(r.margin)}</td>`},
+    {k:'margin',h:'利益率',v:r=>r.margin,f:r=>`<td>${r.margin>100?'<span title="利益が売上より大きい（出資先の利益の取り分など、売上に出ない利益が大きいため）">100%超</span>':r.s.margin_base?`<span title="グループ内の売上も含めた売上（${Math.round(r.s.margin_base/100).toLocaleString()}億円）で割った利益率">${pct(r.margin)}</span>`:pct(r.margin)}</td>`},
     {k:'gpm',h:'粗利率',v:r=>r.s.gpm,f:r=>`<td>${r.s.gpm==null?'<span class="na" title="会社が事業別の粗利率を出していない">非開示</span>':pct(r.s.gpm)}</td>`},
     {k:'chg',t:'売上比率の変化（'+(t.then_label||'5年前から')+'・ポイント）。',h:L(`売上比率の変化<br><small>${esc(t.then_label||'5年前から')}</small>`,'比率の変化'),v:r=>r.chg,f:r=>`<td>${r.chg!=null?pt(r.chg)+'<small class="na">pt</small>':`<span class="na" title="${esc(r.s.share_note||'')}">${esc(r.s.share_note?(r.s.share_note==='基準の年'?'基準':'区分変更'):'—')}</span>`}</td>`}];
   const box=document.createElement('div');
