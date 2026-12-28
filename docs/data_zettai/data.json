@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T06:37+09:00",
+ "checked": "2026-12-29T08:07+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -461,6 +461,16 @@
    "before": true
   },
   {
+   "watch": "fujifilm-split",
+   "id": "7f94b3a619f5",
+   "title": "【広瀬すず×横浜流星×池端杏慈×M!LK】 『富士フィルム』新TVCM「お正月を写そう♪2027 ビジュいいチェキ™」篇公開！ メイキング＆インタビューも！！（TREND NEWS CASTER）",
+   "src": "ｄメニューニュース",
+   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNanhNSHRaOG0yR1JJbXFBTXdZNTdUVS05eTBhTTQtVktCaVA2RnF0d2N2V0hBdGpfRk9RTHE5Ykd3UG9hS1NkNFBJQVdPUTJfdEt1Q2lZZkhYZ1UtQlRGaVZxU1cwVWoyUElkQk5pZFFyeGQzWi0zanBpLVUzVEY2eXpYZDBKbjBzOGdmaG9FM1FCRThrRVN3?oc=5",
+   "pub": "2026-12-24T02:05+09:00",
+   "found": "2026-12-29T08:07+09:00",
+   "hit": []
+  },
+  {
    "watch": "resonac",
    "id": "04b016592e35",
    "title": "独インフィニオン、レゾナックとSiC材料の複数年供給契約 AI需要視野に200ミリウエハーへの移行加速",
@@ -889,5 +899,7 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": []
+ "errors": [
+  "富士フイルム「富士フイルム 分離」: <HTTPError 429: 'Too Many Requests'>"
+ ]
 }
