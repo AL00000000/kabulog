@@ -1,0 +1,37 @@
+{
+ "date": "2026-12-28",
+ "as_of": "2026-12-28 20:30",
+ "counts": {
+  "all": 156,
+  "hit": 1,
+  "weak": 1
+ },
+ "items": [
+  {
+   "id": "1303444",
+   "time": "12:00",
+   "code": "3696",
+   "name": "セレス",
+   "title": "個別決算における特別損失の計上に関するお知らせ",
+   "url": "https://www.release.tdnet.info/inbs/140120261225503664.pdf",
+   "market": "東",
+   "cats": [
+    "損失計上"
+   ],
+   "pdf": {
+    "amounts": [
+     {
+      "k": "特別損失",
+      "v": "495百万円"
+     }
+    ],
+    "scale": [],
+    "impact": null,
+    "excerpt": null,
+    "chars": 695
+   },
+   "conf": "低",
+   "repeat": 1
+  }
+ ]
+}
