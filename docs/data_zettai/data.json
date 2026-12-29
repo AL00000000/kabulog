@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T17:07+09:00",
+ "checked": "2026-12-29T18:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -893,22 +893,19 @@
  ],
  "quotes": {
   "resonac": {
-   "asof": "2026-12-28",
-   "cap_oku": 27344,
-   "tv_oku": 509
+   "asof": "2026-12-29",
+   "cap_oku": 27699,
+   "tv_oku": 495
   },
   "fujifilm-split": {
-   "asof": "2026-12-28",
-   "cap_oku": 52760,
-   "tv_oku": 153
+   "asof": "2026-12-29",
+   "cap_oku": 52908,
+   "tv_oku": 150
   }
  },
  "started": {
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": [
-  "富士フイルム「富士フイルム 分離」: <HTTPError 429: 'Too Many Requests'>",
-  "富士フイルム「富士フイルム ビジネスイノベーション」: <HTTPError 429: 'Too Many Requests'>"
- ]
+ "errors": []
 }
