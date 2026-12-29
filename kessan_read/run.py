@@ -7,6 +7,9 @@
   セキュリティ … 反応日に10%以上急落し、かつ一過性の大きなセキュリティ出費があった会社だけを伝える。
                  そうでない会社は一切出さない（本人の指示 2026-12-24）。出費の判定は Claude（judge.py）
 
+  構造の違い   … 同業と稼ぎ方・費用の構造が決定的に違う会社（例：ミラティブは配信者への還元が売上の約10%）を紹介する
+                 （本人の依頼 2026-12-30）。「事業計画及び成長可能性に関する事項」も読む。時価総額の下限は設けない
+
   python run.py                平日17:00と21:00。直近の開示を読み、反応日が今日までの会社の株価を見る
   python run.py --since DATE   DATE の開示からやり直す（TDnet本家のPDFは約1か月で消える）
 
@@ -24,6 +27,10 @@ import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import pymupdf
+
+pymupdf.TOOLS.mupdf_display_errors(False)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -57,6 +64,14 @@ _N = r"\d[\d,.]*(?:%|割|時間|分|日|人月|人|名|億円|百万円|万円|�
 _W = r"(?:削減|短縮|減少|向上|改善|増加|増収|伸長|成長|効率|創出|自動化|内製化|低減|上昇|拡大|売上|受注|導入)"
 EFFECT = re.compile(f"{_N}[^。]{{0,40}}{_W}|{_W}[^。]{{0,40}}{_N}")
 
+# 同業と儲け方の構造が違うという説明（同業の語の近くに、違いの語・採算の語・数字がそろう文か、構造そのものを言う語と数字）
+ST_PEER = re.compile(r"他社|同業|競合|一般的な|一般の|従来型|従来の|通常の|業界平均|業界水準|類似")
+ST_DIFF = re.compile(r"異な|違い|一線を画|ユニーク|希有|稀有|差別化|対比|比較|比べ|よりも|唯一|高い|低い|少ない|不要|優位")
+ST_MON = re.compile(r"利益率|粗利|原価|コスト|還元|手数料|テイクレート|(?:収益|利益|費用|事業)構造|ビジネスモデル|収益モデル|マージン|獲得単価|解約率|継続率|リピート率|稼働率|回転|前受金")
+ST_SELF = re.compile(r"高い?(?:利益率|収益性|収益率|マージン)(?:体質|構造|モデル|を実現|の(?:理由|背景|要因|源泉))|(?:低コスト|低原価|高収益|高利益率|ローコスト)な?(?:体質|構造|モデル|体制)"
+                     r"|コスト[がは](?:低|かから|不要|少な)|(?:ユニーク|独自|独特|特異)[なの](?:収益|事業|コスト|利益|ビジネス)(?:構造|モデル)")
+ST_NUM = re.compile(r"\d[\d,.]*(?:%|割|倍)")
+
 
 def norm(s):
     return unicodedata.normalize("NFKC", s)
@@ -68,6 +83,8 @@ def kind(title):
         return None
     if IS_DOC.search(t):
         return "資料"
+    if "成長可能性" in t:
+        return "成長"
     return "短信" if "決算短信" in t else None
 
 
@@ -112,6 +129,21 @@ def ai_passages(pages, limit=8):
     return out[:limit], len(out)
 
 
+def st_passages(pages, limit=8):
+    """同業と儲け方の構造が違うという説明らしい文 [ページ, 文] と、その数"""
+    out = []
+    for n, p in enumerate(pages, 1):
+        flat, last = re.sub(r"\s+", "", norm(p)), -999
+        for m in sorted([*ST_PEER.finditer(flat), *ST_SELF.finditer(flat)], key=lambda m: m.start()):
+            if m.start() - last < 220:
+                continue
+            s = flat[max(0, m.start() - 130):m.end() + 170]
+            if ST_NUM.search(s) and (m.re is ST_SELF or (ST_DIFF.search(s) and ST_MON.search(s))):
+                out.append([n, s])
+                last = m.start()
+    return out[:limit], len(out)
+
+
 def read_doc(d):
     """PDFを落として全ページを読む。失敗は err に残し、次の実行でやり直す"""
     txt = LOCAL / d["date"] / f"{d['code']}_{d['id']}.txt"
@@ -122,6 +154,13 @@ def read_doc(d):
             pdf.write_bytes(fj.http(d["url"], timeout=60))
             subprocess.run([PDFTOTEXT, "-layout", "-enc", "UTF-8", str(pdf), str(txt)], check=True,
                            capture_output=True, timeout=120, creationflags=NO_WINDOW)
+            # pdftotext は一部の日本語フォントを読めず、図の中の文の順も崩れることがあるので、pymupdf でも読む
+            with pymupdf.open(pdf) as doc:
+                alt = "\f".join(p.get_text() for p in doc)
+            n_chars = lambda t: len(re.sub(r"\s", "", t))  # noqa: E731
+            if n_chars(alt) > 1.1 * n_chars(txt.read_text(encoding="utf-8", errors="replace")):
+                txt.write_text(alt, encoding="utf-8")
+            d["st_alt"] = st_passages(alt.split("\f"))[0]
             pdf.unlink()
             time.sleep(0.5)
         body = txt.read_text(encoding="utf-8", errors="replace")
@@ -130,8 +169,12 @@ def read_doc(d):
             pages.pop()
         chars = len(re.sub(r"\s", "", body))
         d.update(pages=len(pages), chars=chars, file=str(txt.relative_to(LOCAL)).replace("\\", "/"))
-        d["ai"], d["ai_n"] = ai_passages(pages)
-        d["sec"], d["sec_n"] = passages(pages, SEC, 8, COST)
+        if d["kind"] != "成長":     # 成長可能性の資料は構造の違いを見るためだけに読む
+            d["ai"], d["ai_n"] = ai_passages(pages)
+            d["sec"], d["sec_n"] = passages(pages, SEC, 8, COST)
+        d["st"] = st_passages(pages)[0]
+        d["st"] += [q for q in d.pop("st_alt", []) if q[0] not in {x[0] for x in d["st"]}]     # 片方でしか拾えないページを足す
+        d["st_n"] = len(d["st"])
         d.pop("err", None)
         if chars < 40 * max(1, len(pages)):
             d["err"] = "文字が取れない（画像のPDF）"
@@ -178,7 +221,7 @@ def is_drop(ev):
 
 def sec_todo(ev):
     """セキュリティ出費の判定に回す会社：急落していて、資料にセキュリティの語がある（か、資料の文字が読めない）"""
-    return is_drop(ev) and any(d.get("sec_n") or d.get("err") for d in ev["docs"])
+    return is_drop(ev) and any(d.get("sec_n") or d.get("err") for d in ev["docs"] if d["kind"] != "成長")
 
 
 def ai_drop(ev):
@@ -237,14 +280,20 @@ def publish(evs, now, mkt=None):
     days += [d for d in old.get("days", []) if d["date"] not in by]     # 記録を整理した古い日の件数は残す
     # new_at はセキュリティの該当か、AIの成果の会社・下げた会社が増えたときだけ進む（タブのNEW）
     keys = sorted([e["key"] for e in sec] + ["ai:" + k for k, ev in evs.items() if ev.get("ai_star")]
-                  + ["drop:" + k for k, ev in evs.items() if ai_drop(ev)])
+                  + ["drop:" + k for k, ev in evs.items() if ai_drop(ev)] + ["st:" + k for k, ev in evs.items() if ev.get("st")])
     new_at = now if set(keys) - set(old.get("keys", [])) else old.get("new_at")
     stars = [dict(code=ev["code"], name=ev["name"], date=ev["date"], react=ev["react"], chg=(ev.get("px") or {}).get("chg"),
                   say=ev["ai_say"], type=ev["ai_type"], fin=ev["ai_fin"], drop=ai_drop(ev), after=ev.get("after", {}),
                   docs=[dict(title=x["title"], url=x["url"], p=n) for x in ev["docs"] for n in ev["ai_src"].get(x["id"], [])])
              for ev in evs.values() if ev.get("ai_star")]
     stars.sort(key=lambda e: (e["date"], e["code"]), reverse=True)
-    f.write_text(json.dumps(dict(updated=now, new_at=new_at, keys=keys, days=days, sec=sec, stars=stars),
+    st = [dict(code=ev["code"], name=ev["name"], date=ev["date"], **{x: ev["st"][x] for x in ("diff", "num", "peer", "caution")},
+               # TDnet本家のリンクは約1か月で切れるので、東証の保管先のリンクにする
+               docs=[dict(title=x["title"], url=re.sub(r"^https://www\.release\.tdnet\.info/inbs/", f"https://www2.jpx.co.jp/disc/{ev['code']}0/", x["url"]), p=n)
+                     for x in ev["docs"] for n in ev["st"]["src"].get(x["id"], [])])
+          for ev in evs.values() if ev.get("st")]
+    st.sort(key=lambda e: (e["date"], e["code"]), reverse=True)
+    f.write_text(json.dumps(dict(updated=now, new_at=new_at, keys=keys, days=days, sec=sec, stars=stars, st=st),
                             ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -289,13 +338,17 @@ def main():
             if n % 100 == 0:
                 print(f"  {n}/{len(todo)}")
                 save(evs)
+    # 構造の違いを拾う前に読んだ資料は、残っている本文から拾う
+    for d in (d for ev in evs.values() for d in ev["docs"]):
+        if "st" not in d and d.get("file") and (LOCAL / d["file"]).exists():
+            d["st"], d["st_n"] = st_passages((LOCAL / d["file"]).read_text(encoding="utf-8", errors="replace").split("\f"))
     save(evs)
     last = today if now.strftime("%H:%M") >= "15:50" else today - dt.timedelta(days=1)
     recent = (today - dt.timedelta(days=45)).isoformat()
     for ev in evs.values():
         if ev["react"] > last.isoformat() or ev["react"] < recent:
             continue
-        if not (ai_n(ev) or any(d.get("sec_n") or d.get("err") for d in ev["docs"])):
+        if not (ai_n(ev) or any(d.get("sec_n") or d.get("err") for d in ev["docs"] if d["kind"] != "成長")):
             continue
         # 初めての会社と、セキュリティで該当した会社・AIの成果があるのに下げた会社（その後の値動きが20営業日ぶん埋まるまで）
         if not ev.get("px") or (((ev.get("judge") or {}).get("verdict") == "該当" or ai_drop(ev)) and "20" not in ev.get("after", {})):
@@ -306,7 +359,7 @@ def main():
                 ev["px_tries"] = ev.get("px_tries", 0) + 1
     # 60日より古い会社は、紹介したもの（該当・注目）だけ残す。日ごとの一覧は docs に残る
     old = (today - dt.timedelta(days=60)).isoformat()
-    evs = {k: e for k, e in evs.items() if e["date"] >= old or e.get("ai_star") or (e.get("judge") or {}).get("verdict") == "該当"}
+    evs = {k: e for k, e in evs.items() if e["date"] >= old or e.get("ai_star") or e.get("st") or (e.get("judge") or {}).get("verdict") == "該当"}
     save(evs)
     publish(evs, now.isoformat(timespec="minutes"), market())
     for p in LOCAL.glob("20*"):
@@ -315,7 +368,8 @@ def main():
     docs = [d for ev in evs.values() for d in ev["docs"]]
     print(f"累計 {len(evs)}社 {len(docs)}件 {sum(d.get('pages', 0) for d in docs)}ページ / 読めない {sum(1 for d in docs if d.get('err'))}件"
           f" / AIの成果の候補 {sum(1 for e in evs.values() if ai_n(e))}社"
-          f" / セキュリティの判定待ち {sum(1 for e in evs.values() if sec_todo(e) and not e.get('judge'))}社")
+          f" / セキュリティの判定待ち {sum(1 for e in evs.values() if sec_todo(e) and not e.get('judge'))}社"
+          f" / 構造の違いの候補 {sum(1 for d in docs if d.get('st_n') and not d.get('st_done'))}件")
     if failed:
         print("開示一覧が取れなかった日:", failed)
         return 1

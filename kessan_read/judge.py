@@ -6,6 +6,8 @@
 JSON: {"sec": {"code|反応日": {"verdict": "該当|違う", "cost": "...", "profit": "...", "oneoff": "...", "why": "..."}},
        "ai":  {"code|反応日": {"say": "一言", "type": "使う|売る", "fin": {"sales": 会社全体の増減率か言葉, "op": 同じ},
                                "src": {"資料のID": [根拠のページ]}}}}   ai にはAIの成果が数字で分かる会社だけを入れる
+       "st":  {"code|反応日": {"diff": "同業と何が違うか", "num": "根拠の数字", "peer": "同業の数字", "caution": "注意点",
+                               "src": {"資料のID": [根拠のページ]}}}}   st には構造の違いが理由と数字で分かる会社だけを入れる
 """
 import datetime as dt
 import json
@@ -16,6 +18,7 @@ import run
 
 TODO = run.LOCAL / "todo.txt"
 KEYS = run.LOCAL / "todo_ai_keys.json"
+ST_KEYS = run.LOCAL / "todo_st_ids.json"
 
 
 def todo():
@@ -46,11 +49,20 @@ def todo():
     drop = [(k, e) for k, e in evs.items() if run.ai_drop(e) and not e.get("drop_told")]
     L.append(f"\n=== AIの成果があるのに下げた会社（新しい分）{len(drop)}社 ===")
     L += [f"{k} {e['name']} {cap(e)} 反応日の終値 {e['px']['chg']:+}% 会社全体 {e['ai_fin']} | {e['ai_say']}" for k, e in drop]
+    st = [(k, e, [d for d in e["docs"] if d.get("st_n") and not d.get("st_done")]) for k, e in evs.items()]
+    st = [x for x in st if x[2]]
+    L.append(f"\n=== 同業と儲け方の構造が違う会社の候補 {len(st)}社 ===")
+    for k, e, ds in st:
+        L.append(f"\n## {k} {e['name']} {cap(e)}" + ("（紹介済み）" if e.get("st") else ""))
+        for d in ds:
+            L.append(f"  {d['kind']} ID{d['id']} | {d['title']} | 本文 local/{d.get('file')} | {d['url']}")
+            L += [f"    p{q[0]} {q[1]}" for q in d["st"]]
+    ST_KEYS.write_text(json.dumps([d["id"] for *_, ds in st for d in ds]), encoding="utf-8")
     keys = [k for k, _ in ai]
     TODO.write_text("\n".join(L), encoding="utf-8")
     KEYS.write_text(json.dumps(keys), encoding="utf-8")
     days = json.loads((run.OUT / "data.json").read_text(encoding="utf-8"))
-    print(f"取り込みの最終更新 {days['updated']} / セキュリティ {len(sec)}社 / AIの成果の候補 {len(ai)}社 / 下げた会社 {len(drop)}社 → {TODO}")
+    print(f"取り込みの最終更新 {days['updated']} / セキュリティ {len(sec)}社 / AIの成果の候補 {len(ai)}社 / 下げた会社 {len(drop)}社 / 構造の違いの候補 {len(st)}社 → {TODO}")
 
 
 def merge(path):
@@ -69,6 +81,16 @@ def merge(path):
         if (mk.get(evs[k]["code"], [0])[0] or 0) <= run.MIN_CAP:
             raise SystemExit(f"時価総額が{run.MIN_CAP}億円以下: {k}")
         evs[k].update(ai_star=True, ai_say=j["say"], ai_type=j["type"], ai_fin=j["fin"], ai_src=j["src"])
+    for k, j in js.get("st", {}).items():
+        if set(j) != {"diff", "num", "peer", "caution", "src"} or not all(j.values()):
+            raise SystemExit(f"diff・num・peer・caution・src をすべて書く: {k}")
+        if set(j["src"]) - {d["id"] for d in evs[k]["docs"]}:
+            raise SystemExit(f"src の資料IDが違う: {k}")
+        evs[k]["st"] = j
+    done = set(json.loads(ST_KEYS.read_text(encoding="utf-8"))) if ST_KEYS.exists() else set()
+    for d in (d for e in evs.values() for d in e["docs"]):
+        if d["id"] in done:
+            d["st_done"] = True
     for k in json.loads(KEYS.read_text(encoding="utf-8")):
         evs[k]["ai_done"] = True
     for e in evs.values():

@@ -494,7 +494,7 @@ body.land #view-period td.name { max-width: 110px; }
         <div class="tabgroup-sub" id="dailyTabs" hidden>
           <div class="tabgroup-cat">
             <span class="tabgroup-cat-label">決算</span>
-          <button class="tab" data-tab="kessanread" title="毎日の決算短信と決算説明資料を全社分読み、AIの成果が数字で分かる会社（時価総額100億円超）と、一過性のセキュリティ出費で10%以上急落した会社を紹介・平日夕方更新">決算資料の全読み</button>
+          <button class="tab" data-tab="kessanread" title="毎日の決算短信と決算説明資料を全社分読み、AIの成果が数字で分かる会社（時価総額100億円超）と、同業と儲け方の構造が違う会社、一過性のセキュリティ出費で10%以上急落した会社を紹介・平日夕方更新">決算資料の全読み</button>
           <button class="tab" data-tab="kessanjump" title="決算で+10%以上上げ、3か月後(次の決算の前まで)にさらに+20%以上の銘柄(2013年11月〜・20日平均売買代金30億円以上)・平日16:30更新">決算で上げてその後も上げた株</button>
           <button class="tab" data-tab="bscheck" title="毎晩更新・決算短信のXBRLで、のれんが一気に増えた会社と、売上より売掛金が速く増えた会社と、黒字なのにフリーCFが出ていない会社を探す。チェックの履歴と、各社の過去の推移（EDINET）つき">売掛金・のれん・フリーCFチェック</button>
           <button class="tab" data-tab="bscases" title="売上・売掛金の粉飾があとから明らかになった会社と、のれんの大きな減損を出した会社。発覚・公表の前に売掛金やのれんがどう積み上がっていたか（EDINET）">売掛金の粉飾・のれん減損の過去事例</button>
@@ -1491,7 +1491,7 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="日ごとの騰落率ランキング(500億以上)" data-src="./ret500.html" loading="lazy"></iframe>
   </div>
   <div id="view-kessanread" hidden>
-    <div class="embed-note">決算資料の全読み：毎日の決算短信と決算説明資料を全社分読み、AIの成果が数字で分かる会社（時価総額100億円超）と、一過性のセキュリティ出費で急落した会社を紹介(毎営業日更新) — <a href="./kessanread.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <div class="embed-note">決算資料の全読み：毎日の決算短信と決算説明資料を全社分読み、AIの成果が数字で分かる会社（時価総額100億円超）と、同業と儲け方の構造が違う会社、一過性のセキュリティ出費で急落した会社を紹介(毎営業日更新) — <a href="./kessanread.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="決算資料の全読み" data-src="./kessanread.html" loading="lazy"></iframe>
   </div>
   <div id="view-bscheck" hidden>
@@ -5936,7 +5936,7 @@ const FEEDS = {
   kobowari: { kind: "field", url: "./data_kobowari/data.json", field: "updated", freq: "daily", badge: true },
   fundret: { kind: "field", url: "./data_fund/returns.json", field: "asof", freq: "daily", badge: false },
   kenshoc: { kind: "field", url: "./data_kenshoc/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // TOPIX逆張り優良株(旧C案)の買いの日になった日・買いの日に対象が増えた日だけNEW(本人の指示 2026-12-24)
-  kessanread: { kind: "field", url: "./data_kessanread/data.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // セキュリティの該当か、AIの成果の会社・そのうち3%以上下げた会社が増えたときだけNEW
+  kessanread: { kind: "field", url: "./data_kessanread/data.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // セキュリティの該当か、AIの成果の会社・そのうち3%以上下げた会社・儲け方の構造が違う会社が増えたときだけNEW
   kessanjump: { kind: "field", url: "./data_kessanjump/new.json", field: "updated", badgeField: "new_at", freq: "daily", badge: true },   // 新しい「決算で+10%」が出たらNEW。11:00の暫定で見つかった時点でも付く(本人の指示 2026-12-22)。   // updated は決算で+10%以上の銘柄が新しく入った日だけ進む   // updated は公募割れが新しく出た日だけ進む。出たらNEW(本人の指示 2026-12-10)
   turnover: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
   baibai: { kind: "field", url: "./data_turnover/data.json", field: "updated", freq: "daily" },
