@@ -2,7 +2,7 @@
  "updated": "2026-12-30",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-30T00:07+09:00",
+ "checked": "2026-12-30T01:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -295,6 +295,16 @@
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBVSF95eFVISnJWT0VEM1ZKcnl2Sy1QRC15OXlfZzdLYWVtOGxHZ19uVUN3V1NRdkd2UHh5OWZsbmNRTGxMQm5HdWFJVDBZZ1JheE8tWWZ1VDg4ZVM2SDI0?oc=5",
    "pub": "2026-12-25T17:00+09:00",
    "found": "2026-12-29T06:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "31de46e52849",
+   "title": "プレスリリース：〈レゾナック〉社内ポータルで「キャリア自律」を推進（PR TIMES）",
+   "src": "毎日新聞",
+   "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5nU0lSc3FRcUVaMUN6dnFiQkplSkhvRU0xbXFvNmxlSjVmS3M5RmduTTRFTkVTUWVnbjhORXZzSk1IN1YwYnBJNmhwUnJNS0pQbjd0eVYtSVZsS0ZsaG81QURCYllZaUh1?oc=5",
+   "pub": "2026-12-25T16:23+09:00",
+   "found": "2026-12-30T01:07+09:00",
    "hit": []
   },
   {
@@ -811,17 +821,6 @@
    "before": true
   },
   {
-   "watch": "resonac",
-   "id": "bd4e064e4568",
-   "title": "日経平均は41円安でスタート、レゾナックやルネサスなどが下落",
-   "src": "TradingView",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE85Wnp3ODF1UEtuVENvM1kxMEpGMGdvVS1LcnlNdWp5Y3lGRjJURGFkaGc0MzZPYW1sSlNZa3pHT0tHbWJiaUNodGw2UGtnOTV3c3VWZFRDMWN6OC1TM0RzeDRhRlRUdw?oc=5",
-   "pub": "2026-12-22T09:34+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
    "watch": "fujifilm-split",
    "id": "5070685f2966",
    "title": "富士フイルムHDは年間配当75円で17期連続増配の予想。新NISAで2024年1月に買った100株、1回の受取額は8000円から「1万1250円」に（LIMO）",
@@ -907,8 +906,5 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": [
-  "レゾナック「レゾナック」: <HTTPError 429: 'Too Many Requests'>",
-  "レゾナック「髙橋秀仁」: <HTTPError 429: 'Too Many Requests'>"
- ]
+ "errors": []
 }
