@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T12:37+09:00",
+ "checked": "2026-12-29T14:37+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -460,6 +460,16 @@
   },
   {
    "watch": "resonac",
+   "id": "0d769747c136",
+   "title": "ルネサス、米ＰＬＭ企業買収 エコシステム拡大狙う",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9Bb3VHRk1IQVl0eWpiTjZmZTBhU1Nmckc2VFlkV3dsT1d0UzYyX2tKMFkyWFFxVWF2cHpwdmsyaG9yWVdoNzlSN0ZnckZfSjA2cUxj?oc=5",
+   "pub": "2026-12-24T05:03+09:00",
+   "found": "2026-12-29T14:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
    "id": "335de1d4d47f",
    "title": "(株)レゾナック・ホールディングス【4004】：株主優待",
    "src": "Yahoo!ファイナンス",
@@ -627,6 +637,16 @@
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9ZTW9QcExuTUhSVmhnZzh3NzlNaFlIcml0TnJLQlRoVjJ2QkMydDY1RkZ0ODNfNHR3bHNwLVRmMjlabE16cFRLcFhTa1kwVzlJNXA0?oc=5",
    "pub": "2026-12-23T05:00+09:00",
    "found": "2026-12-29T01:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "1230c2be4d7b",
+   "title": "ブリヂストンなど、月面探査車用タイヤで地上実証",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE85QkNMbXhaOFBFNUoxTWlWdzFHU25RWkhBZlJuNHRlRzBNWmtNUG1yS0hVNHZrdms5VXRKU25TYjZyZ25hMVZJUjVFeTJNMTgxbll3?oc=5",
+   "pub": "2026-12-23T05:00+09:00",
+   "found": "2026-12-29T14:37+09:00",
    "hit": []
   },
   {
@@ -802,27 +822,6 @@
    "hit": []
   },
   {
-   "watch": "resonac",
-   "id": "06b016f01d05",
-   "title": "インフィニオン、レゾナックと200mm SiCエピ材料の複数年供給契約 EV・AI電源需要に対応",
-   "src": "BigGo ファイナンス",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFA3YmMwOVN2M0FHc0NSd0ltOEYwVGRpVS1zMDNFQVVscFhIeWR2aXEySmtLSVBrMVUxMUNpeFF5cllUSTFuRkt3Y3NPTHZDSHpVbnhXdDhJRGFVdWxEemFlSHk2dV9hdzR4Sm1vTElJMGZ4bEw4?oc=5",
-   "pub": "2026-12-22T09:25+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "dcef90b9b4ce",
-   "title": "Infineonとレゾナック、200mm SiCエピ材料で複数年供給契約（EE Times Japan）",
-   "src": "Yahoo!ニュース",
-   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5fYkw1MlVBeEhxeWd2V2ZGdmZYZ1F4SnV0LUhJSTNDYTFTbVpza0EyNHhNQ20ydVo0UHNzc2hxU3AwcTRteVFZM1lod3hOUkVOUWVzX0NpRmZ3RXFRSmg5U1hzNVpMbUFnX1NsOHZlWlJCN0lBSkhvMWVKQWJ3bUE?oc=5",
-   "pub": "2026-12-22T08:58+09:00",
-   "found": "2026-12-29T06:07+09:00",
-   "hit": []
-  },
-  {
    "watch": "fujifilm-split",
    "id": "5070685f2966",
    "title": "富士フイルムHDは年間配当75円で17期連続増配の予想。新NISAで2024年1月に買った100株、1回の受取額は8000円から「1万1250円」に（LIMO）",
@@ -908,7 +907,5 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": [
-  "富士フイルム「富士フイルム ビジネスイノベーション」: <HTTPError 429: 'Too Many Requests'>"
- ]
+ "errors": []
 }
