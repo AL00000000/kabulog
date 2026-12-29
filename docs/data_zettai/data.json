@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T08:07+09:00",
+ "checked": "2026-12-29T10:07+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -52,6 +52,16 @@
    "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE5GNm90REhYbFpIWjd4YXBiYllBWUViM2U5bmZ2a2pHejZTSW9yemhHSDVhcUZVa3ZwQ1RCVHg3OGVqcl9kTFpJ?oc=5",
    "pub": "2026-12-28T13:00+09:00",
    "found": "2026-12-28T18:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "55befba3d393",
+   "title": "【日本株】2026年の｢大型株の株価上昇率ランキング｣ベスト10！ AI株だけでなく消費や人材関連なども上位にランクインし、投資判断が“強気”の銘柄も多数！",
+   "src": "ダイヤモンド・オンライン",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9IaUdYUnFOMndwa0l2WmlQZmktQTYtNl80RldmVmNXVEJTX0xZSjJKeGhDZVViblNlUjN0aG1iLVd5dlNWc0xyU3FjeEVrX0xZYTMw?oc=5",
+   "pub": "2026-12-28T08:00+09:00",
+   "found": "2026-12-29T10:07+09:00",
    "hit": []
   },
   {
@@ -815,17 +825,6 @@
   },
   {
    "watch": "resonac",
-   "id": "463269566f06",
-   "title": "レゾナックがシリコンバレーに設けた半導体研究開発拠点、米企業も期待を寄せる理由",
-   "src": "JBpress",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE93eV9SUnpkQmZBOGdEQk5nQzZiRDd5ZmVHU2tYTEV2Tk5fUTR3bnh1Z3Rmd1NlQWh1dkpHVlVlQjZGUE9qRElVLVhLX3ZMR1h6TXpEVDNB?oc=5",
-   "pub": "2026-12-22T06:00+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
    "id": "2810c30b8b79",
    "title": "レゾナック高橋社長、中国半導体「巨大な市場」 ファーウェイ技術力を評価",
    "src": "日経クロステック",
@@ -900,6 +899,6 @@
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
  "errors": [
-  "富士フイルム「富士フイルム 分離」: <HTTPError 429: 'Too Many Requests'>"
+  "富士フイルム「富士フイルム 売却」: <HTTPError 429: 'Too Many Requests'>"
  ]
 }
