@@ -2,8 +2,18 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T14:37+09:00",
+ "checked": "2026-12-29T17:07+09:00",
  "news": [
+  {
+   "watch": "resonac",
+   "id": "2efd578e3458",
+   "title": "saasinsider｜世界のクラウドｘ経済、IoTｘ経済、ソフトウェアｘ経済の記事とニュースをまとめて掲載",
+   "src": "Howl.Link",
+   "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTFBrWFJuYVUtaEhjU3RwUWdBaGRiajgtSXE5NXNDOUw0NUlOaG1KU2hHMjFWNk16SGlkQnZ3?oc=5",
+   "pub": "2026-12-29T11:45+09:00",
+   "found": "2026-12-29T17:07+09:00",
+   "hit": []
+  },
   {
    "watch": "fujifilm-split",
    "id": "db8555b73908",
@@ -812,16 +822,6 @@
    "before": true
   },
   {
-   "watch": "resonac",
-   "id": "6420ab88a6dd",
-   "title": "日経平均は41円安でスタート、レゾナックやルネサスなどが下落／寄り付き概況",
-   "src": "株探",
-   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9mQ09tVURHYVpDNEdqS2hOUlpfWkhYSkVENWxRRjhZZnNueS1sTUhtd1J3cC1idjRBUTByYk1IdWg5T0tSaEZ6Vk9SYjdYNlUyOXhGVUVuRHFrRnpDbE9scg?oc=5",
-   "pub": "2026-12-22T09:34+09:00",
-   "found": "2026-12-29T01:07+09:00",
-   "hit": []
-  },
-  {
    "watch": "fujifilm-split",
    "id": "5070685f2966",
    "title": "富士フイルムHDは年間配当75円で17期連続増配の予想。新NISAで2024年1月に買った100株、1回の受取額は8000円から「1万1250円」に（LIMO）",
@@ -907,5 +907,8 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": []
+ "errors": [
+  "富士フイルム「富士フイルム 分離」: <HTTPError 429: 'Too Many Requests'>",
+  "富士フイルム「富士フイルム ビジネスイノベーション」: <HTTPError 429: 'Too Many Requests'>"
+ ]
 }
