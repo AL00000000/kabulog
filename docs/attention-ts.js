@@ -303,10 +303,6 @@
       return names;
     }).catch(() => (names = new Map()));
   }
-  const curPrice = (code) => {
-    const s = last && last[0].stocks.find((x) => x.code === code);
-    return s && s.close != null ? s.close : names && names.get(code) ? names.get(code).c : null;
-  };
   const addMsg = (t, err) => { const m = q('.add-msg'); m.textContent = t; m.classList.toggle('err', !!err); };
   function fillGroups() {
     const sel = q('.add-grp');
@@ -325,28 +321,73 @@
     const hint = q('.add-hint');
     if (item) {
       q('.add-name').value = item.name;
-      const a = alerts.get(code);
-      if (a) { q('.add-px').value = a.price; q('.add-dir').value = a.dir; }
-      hint.textContent = '登録済み：目標株価とまとめ列を変更します';
+      hint.textContent = '登録済み：まとめ列とメモを更新します';
     } else {
       hint.textContent = '';
       loadNames().then((m) => { const r = m.get(code); if (r && q('.add-code').value.trim().toUpperCase() === code) { if (!q('.add-name').value.trim()) q('.add-name').value = r.n; } });
     }
-    onPx();
-  }
-  function onPx() {
-    const v = Number(q('.add-px').value), cur = curPrice(q('.add-code').value.trim().toUpperCase());
-    const now = q('.add-now');
-    now.textContent = cur != null ? `現在 ${cur.toLocaleString('ja-JP')}` : '';
-    if (v > 0 && cur != null) q('.add-dir').value = v < cur ? 'down' : 'up';
   }
   q('.add-code').addEventListener('input', onCode);
-  q('.add-px').addEventListener('input', onPx);
+
+  // ---- 銘柄名の予測変換(本人の指示 2026-12-29「銘柄名を入れたら予測変換から入力できるように」) ----
+  // 候補は docs/data_names/stocks.json(build_stock_names.py が作る。JPXの上場銘柄一覧＋株探の略称)。
+  // ひらがなはカタカナに、全角英数は半角にそろえて部分一致。コードの先頭一致でも出る。選ぶとコードと名前(略称があれば略称)が入る
+  let nameList = null;
+  const kana = (t) => t.normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/\s+/g, '');
+  function loadNameList() {
+    if (nameList) return Promise.resolve(nameList);
+    return get('./data_names/stocks.json').then((j) => (nameList = (j.stocks || []).map(([c, n, a]) => ({ c, n, a, k: kana(n + ' ' + (a || '')) }))))
+      .catch(() => (nameList = []));
+  }
+  const ac = q('.add-ac'), nameIn = q('.add-name');
+  let acRows = [], acOn = -1;
+  function acClose() { ac.hidden = true; nameIn.setAttribute('aria-expanded', 'false'); acRows = []; acOn = -1; }
+  function acMark() { [...ac.children].forEach((li, i) => li.classList.toggle('on', i === acOn)); if (acOn >= 0) ac.children[acOn].scrollIntoView({ block: 'nearest' }); }
+  function acPick(r) {
+    q('.add-code').value = r.c;
+    onCode();
+    nameIn.value = r.a || r.n;
+    acClose();
+    q('.add-grp').focus();
+  }
+  function acShow() {
+    const t = kana(nameIn.value);
+    if (!t || !nameList) return acClose();
+    const T = t.toUpperCase(), hit = [];
+    for (const r of nameList) {
+      // 並び：略称か正式名が入力どおり → 先頭一致 → 途中一致 → コード一致。同じ段では株探の略称がある(よく売買される)銘柄、短い名前を先に
+      const i = r.k.indexOf(t);
+      const exact = kana(r.a || '') === t || kana(r.n) === t;
+      if (i >= 0) hit.push([exact ? -1 : i === 0 ? 0 : 1, r.a ? 0 : 1, r.n.length, r]);
+      else if (r.c.startsWith(T)) hit.push([2, 0, 0, r]);
+    }
+    hit.sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
+    acRows = hit.slice(0, 12).map((h) => h[3]);
+    if (!acRows.length) return acClose();
+    ac.replaceChildren(...acRows.map((r) => {
+      const li = el('li');
+      li.setAttribute('role', 'option');
+      li.append(el('span', 'c', r.c), el('span', '', r.n));
+      if (r.a) li.append(el('span', 'a', r.a));
+      li.addEventListener('mousedown', (e) => { e.preventDefault(); acPick(r); });
+      return li;
+    }));
+    acOn = -1; ac.hidden = false; nameIn.setAttribute('aria-expanded', 'true');
+  }
+  nameIn.addEventListener('input', () => { if (nameList) acShow(); else loadNameList().then(acShow); });
+  nameIn.addEventListener('keydown', (e) => {
+    if (e.isComposing || ac.hidden) return;
+    if (e.key === 'ArrowDown') { acOn = (acOn + 1) % acRows.length; acMark(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { acOn = (acOn - 1 + acRows.length) % acRows.length; acMark(); e.preventDefault(); }
+    else if (e.key === 'Enter') { acPick(acRows[acOn >= 0 ? acOn : 0]); e.preventDefault(); }
+    else if (e.key === 'Escape') acClose();
+  });
+  nameIn.addEventListener('blur', () => setTimeout(acClose, 150));
   root.querySelector('.ts-add').addEventListener('click', () => {
     const on = addBar.hidden;
     addBar.hidden = !on;
     root.querySelector('.ts-add').setAttribute('aria-expanded', String(on));
-    if (on) { fillGroups(); loadNames(); addMsg(token() ? '' : 'GitHub連携が未設定なので保存できません。銘柄名の横の ● → メモ画面の「GitHub連携」でトークンを入れてください。', !token()); q('.add-code').focus(); }
+    if (on) { fillGroups(); loadNames(); loadNameList(); addMsg(token() ? '' : 'GitHub連携が未設定なので保存できません。銘柄名の横の ● → メモ画面の「GitHub連携」でトークンを入れてください。', !token()); q('.add-code').focus(); }
   });
   q('.add-close').addEventListener('click', () => { addBar.hidden = true; root.querySelector('.ts-add').setAttribute('aria-expanded', 'false'); });
   async function commitList(edit, message) {
@@ -367,10 +408,9 @@
   }
   q('.add-save').addEventListener('click', async () => {
     const code = q('.add-code').value.trim().toUpperCase(), name = q('.add-name').value.trim();
-    const pxRaw = q('.add-px').value.trim(), px = Number(pxRaw), dir = q('.add-dir').value, grp = q('.add-grp').value, memo = q('.add-memo').value.trim();
+    const grp = q('.add-grp').value, memo = q('.add-memo').value.trim();
     if (!/^\d[0-9A-Z]{3}$/.test(code) && !/^[A-Z][A-Z0-9.]{0,7}$/.test(code)) return addMsg('コードは東証の4桁(例 5401)か米国のティッカー(例 NVDA)で入れてください。', true);
     if (!name) return addMsg('銘柄名を入れてください（コードから自動で入らない銘柄があります）。', true);
-    if (pxRaw && !(px > 0)) return addMsg('目標株価は正の数で入れてください（空欄なら設定しない）。', true);
     if (!token()) return addMsg('GitHub連携が未設定なので保存できません。', true);
     const today = tokyoToday();
     let isNew = false;
@@ -389,8 +429,6 @@
           data.timeseries_order = data.timeseries_order || [];
           if (!data.timeseries_order.map((c) => String(c).toUpperCase()).includes(code)) data.timeseries_order.push(code);
         } else if (memo) item.bullish = [item.bullish, memo].filter(Boolean).join('\n');
-        if (pxRaw) { item.alert_price = px; item.alert_dir = dir; item.alert_set = today; }
-        else { delete item.alert_price; delete item.alert_dir; delete item.alert_set; }
         if (grp) {
           const g = (data.timeseries_groups || []).find((x) => x.theme === grp);
           if (g && Array.isArray(g.codes)) { if (!g.codes.map((c) => String(c).toUpperCase()).includes(code)) g.codes.push(code); }
@@ -402,8 +440,8 @@
       loadAlerts(data);
       if (last) render(...last);
       addMsg(isNew ? `${name}（${code}）を追加しました。株価は次の自動更新（平日夕方）から表に出ます。` : `${name}（${code}）を更新しました。`);
-      for (const s of ['.add-code', '.add-name', '.add-px', '.add-memo']) q(s).value = '';
-      q('.add-hint').textContent = ''; q('.add-now').textContent = '';
+      for (const s of ['.add-code', '.add-name', '.add-memo']) q(s).value = '';
+      q('.add-hint').textContent = '';
     } catch (e) {
       addMsg('保存できませんでした（' + e.message + '）。', true);
     } finally { q('.add-save').disabled = false; }
