@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T21:07+09:00",
+ "checked": "2026-12-30T00:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -907,5 +907,8 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": []
+ "errors": [
+  "レゾナック「レゾナック」: <HTTPError 429: 'Too Many Requests'>",
+  "レゾナック「髙橋秀仁」: <HTTPError 429: 'Too Many Requests'>"
+ ]
 }
