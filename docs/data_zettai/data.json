@@ -2,7 +2,7 @@
  "updated": "2026-12-29",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-29T10:07+09:00",
+ "checked": "2026-12-29T12:37+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -52,6 +52,16 @@
    "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE5GNm90REhYbFpIWjd4YXBiYllBWUViM2U5bmZ2a2pHejZTSW9yemhHSDVhcUZVa3ZwQ1RCVHg3OGVqcl9kTFpJ?oc=5",
    "pub": "2026-12-28T13:00+09:00",
    "found": "2026-12-28T18:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "cfe4115627fc",
+   "title": "Yamaa! (@YamaaJAPAN) on X",
+   "src": "Howl.Link",
+   "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE9CYkh5U3ZwUm1VZU9sRGYyaWpzaDAtSjktSUdGdDVFV21IOEdabUJnODFrWFNBWGM2UWMw?oc=5",
+   "pub": "2026-12-28T11:33+09:00",
+   "found": "2026-12-29T12:37+09:00",
    "hit": []
   },
   {
@@ -899,6 +909,6 @@
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
  "errors": [
-  "富士フイルム「富士フイルム 売却」: <HTTPError 429: 'Too Many Requests'>"
+  "富士フイルム「富士フイルム ビジネスイノベーション」: <HTTPError 429: 'Too Many Requests'>"
  ]
 }
