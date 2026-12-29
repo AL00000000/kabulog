@@ -2,7 +2,7 @@
  "updated": "2026-12-30",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-30T01:07+09:00",
+ "checked": "2026-12-30T03:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -102,6 +102,16 @@
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5JQ00wcDBFMU5nY1NROE9tRk91MlpyVWRZOTlLeUlLSGM5ZWxianFNNUtzVTZrbTVRWmVDZk1BRTNFVXY5ZTVEa2Vnd2R5UmF3ZF9R?oc=5",
    "pub": "2026-12-28T05:01+09:00",
    "found": "2026-12-28T06:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "ac82bd5fcef6",
+   "title": "Ｍｅｉｊｉ、新抗菌薬が承認 既存薬併用で世界展開",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1HUUVOSEU5MHoxcEt4WXRMMm03T1diTWFZSDNoMERoWHhtRTlzdUxtc1VWUFpGM3E5ajE3d19aMGkxcHRKMXNyb3Z6cUYwVDRxb1Vz?oc=5",
+   "pub": "2026-12-28T05:01+09:00",
+   "found": "2026-12-30T03:07+09:00",
    "hit": []
   },
   {
@@ -670,6 +680,16 @@
    "hit": []
   },
   {
+   "watch": "fujifilm-split",
+   "id": "d588611b1f13",
+   "title": "森永乳業、インドネシアで乳飲料拡大 合弁が新工場",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFA5QnhLelhlVXEwbmZVYUpZeXdmS1JtSFVwakduWUJ2bWhHc3lZRkg1Wk1VWXRHa09hU1pRbEZtTzFWRENnQjBWcjdlWUUwTTRnVTJF?oc=5",
+   "pub": "2026-12-23T05:00+09:00",
+   "found": "2026-12-30T03:07+09:00",
+   "hit": []
+  },
+  {
    "watch": "resonac",
    "id": "65e2f8afe0c0",
    "title": "〈レゾナック〉社内ポータルで「キャリア自律」を推進",
@@ -874,17 +894,6 @@
    "src": "BigGo ファイナンス",
    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5fcGkyWkRnbUxVMjlmT2JNaFlCMV9oNGZsRWxodEdqbFBXU2dQYzYzamVFM2RSYTdpN0U0OWVfYmluVm5OMjZhb2otQzEyV1NRN3JBWjg4SmNkSGFQbjBPMV9oM0JHbkVIMThQOWRWcEVNMHNm?oc=5",
    "pub": "2026-12-21T15:05+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "2a998c65c16e",
-   "title": "人的資本経営の実践と課題【問われる人材投資の効果 必要な職務と能力を見極め】",
-   "src": "日本人材ニュースONLINE",
-   "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE9lSlpMejhLQTdQWmtOUnd3a1pzZU1pVVdMVURzVml0NDFMX3FMSnJMblk2eFNNT3A1Q0MtR0xsY3liUWFTbmhR?oc=5",
-   "pub": "2026-12-21T12:27+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
