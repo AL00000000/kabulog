@@ -95,6 +95,11 @@ def main():
         build_cds.main()
     except Exception as e:  # noqa: BLE001
         print(f"cds.json の作成に失敗: {e}", flush=True)
+    try:
+        import build_ramp_tokens
+        build_ramp_tokens.main()
+    except BaseException as e:  # noqa: BLE001  SystemExit も握りつぶして他を止めない
+        print(f"ramp.json の作成に失敗: {e}", flush=True)
 
 
 if __name__ == "__main__":

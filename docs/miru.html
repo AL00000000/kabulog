@@ -16,7 +16,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP
 .wrap{max-width:1240px;margin:0 auto}
 .main{padding-block:16px 40px}
 .ctrl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 14px}
-.chips{display:flex;gap:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.mini button{font-size:12px;padding:3px 10px;min-height:28px}
 .chips button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;min-height:32px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--head);border-color:var(--head);color:#fff}
 #upd{font-size:13px;color:var(--mute)}
@@ -38,7 +39,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
 <body>
 <header class="top band"><div class="wrap">
 <h1>見るべきその他指数</h1>
-<p>AI関連企業のCDS（5年）・金・原油・ビットコインの日々の動き。毎朝 9:30 更新（前日の米国の取引まで）</p>
+<p>AI関連企業のCDS（5年）・AIトークンの会社別シェア・金・原油・ビットコインの日々の動き。毎朝 9:30 更新（前日の米国の取引まで）</p>
 </div></header>
 <main class="main band"><div class="wrap">
 <div class="ctrl">
@@ -46,6 +47,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
     <button type="button" data-r="92" aria-pressed="true">直近3か月</button>
     <button type="button" data-r="183" aria-pressed="false">6か月</button>
     <button type="button" data-r="366" aria-pressed="false">1年</button>
+    <button type="button" data-r="1100" aria-pressed="false">全期間</button>
   </div>
   <span id="upd">読み込み中…</span>
 </div>
@@ -53,6 +55,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
 <p class="note">
 <b>CDS（5年）</b>：その会社が倒産したときに損失を肩代わりしてもらう保険料（年率・bp＝0.01%）。<b>上がる＝市場がその会社の倒産を心配している</b>。最新値で150bp以上（ハイイールド債の水準）と未満（投資適格債の水準）に分けて表示。<br>
 取得元は DTCC の公開約定データ（米国の規制で公開されるスワップの約定の速報。米国の当事者が絡む約定だけ）。1日の値はその日に約定した5年物の中央値で、<b>約定の無い日は点が無く、前後を線でつないでいます</b>。約定の多くはスプレッドではなく「標準クーポン100bp/500bp＋前払い金」の形で載るので、ISDA標準に近い計算（回収率40%）でスプレッドに直しています。2026-12-04の値は報道・画像の数字と数bp以内で一致（CoreWeaveのみ約25bp高め）。北米ハイイールド/投資適格は指数CDS（CDX HY / CDX IG）。iTraxx Japan は JPX の利用条件で蓄積・再配信が禁止されているため載せていません。データは2025年12月から。<br>
+<b>AIトークンのシェア・単価</b>：米国の法人カード会社 Ramp が公開している「Ramp AI Index」の Tokenomics（Ramp の AI Token Spend Management を使う企業が API で使ったトークン）。シェアは週ごとの会社別の指数をその週の合計で割ったもの（Ramp のページの表と一致）。単価は入力・出力・キャッシュを合わせた100万トークンあたりの実効単価で、定価ではありません。Ramp の利用企業だけの集計で、ChatGPT などの定額サブスクは入りません。2025年1月から。<br>
 <b>金</b>：ニューヨークの金先物（期近）の終値、ドル/トロイオンス。<b>原油</b>：WTI（米国）と北海ブレント（欧州）の原油先物（期近）の終値、ドル/バレル。Yahoo Finance の日足。期近の先物は限月の乗り換えで値が飛ぶことがあります。<b>ビットコイン</b>：Yahoo Finance の BTC-USD（ドル建て）の日足。土日も動くので、前日比は前の暦日との比較です。
 </p>
 </div></main>
@@ -60,7 +63,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
 (function () {
   'use strict';
   const PAL = ['#c0283b', '#c76fc4', '#2a9a3c', '#7a5bd0', '#e08a1e', '#5d6873', '#8c564b', '#17a2b8', '#d47fa6', '#9aa41a', '#d9a400', '#1f5fbf', '#3d8f8f', '#a05a2c', '#6b7f99', '#e05050', '#2e7d32'];
-  let mkt = null, cds = null, days = 92;
+  let mkt = null, cds = null, ramp = null, days = 92, rampMetric = 'token_spend';
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const NS = 'http://www.w3.org/2000/svg';
   const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
@@ -90,7 +93,7 @@ svg text.lab{font-size:11.5px;font-weight:500}
     for (let m = new Date(d0.getFullYear(), d0.getMonth() + 1, 1); m <= d1; m.setMonth(m.getMonth() + 1)) {
       const ds = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}-01`;
       svg.append(sv('line', { x1: X(ds), x2: X(ds), y1: T, y2: H - B, stroke: 'var(--grid)' }));
-      const t = sv('text', { x: X(ds), y: H - 8, 'text-anchor': 'middle' }); t.textContent = `${m.getMonth() + 1}月`; svg.append(t);
+      const t = sv('text', { x: X(ds), y: H - 8, 'text-anchor': 'middle' }); t.textContent = m.getMonth() === 0 && t1 - t0 > 2e10 ? `${String(m.getFullYear()).slice(2)}年` : `${m.getMonth() + 1}月`; svg.append(t);
     }
     for (const l of lines) {
       svg.append(sv('path', { d: l.d.map((d, j) => `${j ? 'L' : 'M'}${X(d).toFixed(1)},${Y(l.v[j]).toFixed(1)}`).join(''), fill: 'none', stroke: l.color, 'stroke-width': 1.7, 'stroke-linejoin': 'round' }));
@@ -149,6 +152,60 @@ svg text.lab{font-size:11.5px;font-weight:500}
     }
   }
 
+  // Ramp AI Index：AIトークンの会社別シェア(週次)と実効単価(日次)
+  function rampCards(grid) {
+    const cut = cutoff();
+    const RC = { anthropic: '#d97757', openai: '#10a37f', google: '#4285f4', xai: '#5d6873', other: '#b0b8c1' };
+    const sh = ramp.share[rampMetric];
+    const k0 = Math.max(0, sh.d.findIndex((d) => d >= cut));
+    const card = el('section', 'card wide');
+    card.append(el('h2', '', 'AIトークンの会社別シェア（Ramp AI Index）'));
+    card.append(el('p', 'sub', `米国の Ramp 利用企業が API で使ったトークンの、会社別の割合・週次・%・最新 ${ramp.updated} までの週`));
+    const tg = el('div', 'chips mini'); tg.setAttribute('role', 'group'); tg.style.margin = '0 0 6px';
+    for (const [m, t, tt] of [['token_spend', '支出（金額）', 'トークンに払った金額の割合'], ['token_volume', '量（トークン数）', '使ったトークン数の割合']]) {
+      const b = el('button', '', t); b.type = 'button'; b.title = tt; b.setAttribute('aria-pressed', String(m === rampMetric));
+      b.addEventListener('click', () => { rampMetric = m; render(); });
+      tg.append(b);
+    }
+    card.append(tg);
+    const vals = el('div', 'vals');
+    const lines = [];
+    for (const k of ['anthropic', 'openai', 'google', 'xai', 'other']) {
+      const s = sh.s[k]; if (!s) continue;
+      const v = s.slice(k0), last = s[s.length - 1], prev4 = s[s.length - 5];
+      lines.push({ d: sh.d.slice(k0), v, color: RC[k], label: ramp.labels[k], dec: 1, dots: v.length <= 60 });
+      const box = el('span'), sw = el('span', 'sw'); sw.style.background = RC[k];
+      const dd = prev4 == null ? null : last - prev4;
+      box.append(sw, `${ramp.labels[k]} `, el('b', '', num(last, 1) + '%'));
+      if (dd != null) box.append(' ', el('span', '', `4週前差 ${(dd >= 0 ? '+' : '−') + Math.abs(dd).toFixed(1)}pt`));
+      vals.append(box);
+    }
+    card.append(vals, chart(lines, { labels: true, h: 280 }));
+    grid.append(card);
+
+    const pr = ramp.price;
+    if (pr && pr.d.length) {
+      const j0 = Math.max(0, pr.d.findIndex((d) => d >= cut));
+      const PC = { blend: 'var(--ink)', openai: '#10a37f', anthropic: '#d97757' }, PL = { blend: '2社合計', openai: 'OpenAI', anthropic: 'Anthropic' };
+      const c2 = el('section', 'card wide');
+      c2.append(el('h2', '', 'AIトークンの実効単価（Ramp AI Index）'), el('p', 'sub', `100万トークンあたりのドル・キャッシュ割引や使うモデルの変化を含む実際の支払額・日次・最新 ${ramp.price_updated}`));
+      const v2 = el('div', 'vals'), l2 = [];
+      for (const k of ['blend', 'openai', 'anthropic']) {
+        const s = pr.s[k]; if (!s) continue;
+        const d = [], v = [];
+        for (let j = j0; j < pr.d.length; j++) if (s[j] != null) { d.push(pr.d[j]); v.push(s[j]); }
+        if (d.length < 2) continue;
+        l2.push({ d, v, color: PC[k], label: PL[k], dec: 2 });
+        const box = el('span'), sw = el('span', 'sw'); sw.style.background = PC[k];
+        const dr = pct(v[0], v[v.length - 1]);
+        box.append(sw, `${PL[k]} `, el('b', '', '$' + num(v[v.length - 1], 2)), ' ', el('span', '', `期間 ${sgn(dr, 1)}`));
+        v2.append(box);
+      }
+      c2.append(v2, chart(l2, { labels: true, h: 240 }));
+      grid.append(c2);
+    }
+  }
+
   function mktCards(grid) {
     const cut = cutoff();
     let ci = 0;
@@ -186,20 +243,22 @@ svg text.lab{font-size:11.5px;font-weight:500}
     const grid = document.getElementById('grid');
     grid.replaceChildren();
     if (cds) cdsCards(grid);
+    if (ramp) rampCards(grid);
     if (mkt) mktCards(grid);
     const u = [];
     if (cds) u.push(`CDS 最新 ${cds.updated}`);
+    if (ramp) u.push(`Ramp 最新 ${ramp.updated}週`);
     if (mkt) u.push(`金・原油・BTC 最新 ${mkt.updated}`);
     document.getElementById('upd').textContent = u.join('　') || '取得できませんでした。再読み込みしてください。';
   }
 
-  document.querySelectorAll('.chips button').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.chips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('.ctrl .chips button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.ctrl .chips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     days = +b.dataset.r;
     render();
   }));
   const get = (p) => fetch(p + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
-  Promise.all([get('./data_miru/cds.json'), get('./data_miru/data.json')]).then(([a, b]) => { cds = a; mkt = b; render(); });
+  Promise.all([get('./data_miru/cds.json'), get('./data_miru/data.json'), get('./data_miru/ramp.json')]).then(([a, b, c]) => { cds = a; mkt = b; ramp = c; render(); });
 })();
 </script>
 </body></html>
