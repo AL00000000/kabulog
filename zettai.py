@@ -32,7 +32,9 @@ import json
 import re
 import subprocess
 import sys
+import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -85,6 +87,12 @@ def quote(code):
         q["cap_oku"] = round(last * float(n) / 1e8) if n else None
     except (OSError, KeyError, TypeError, ValueError, StopIteration) as e:
         print(f"{code}: 時価総額・売買代金の一部が取れない: {e!r}", file=sys.stderr)
+    if q["cap_oku"] is None:               # 株数の一覧に無い銘柄は、全銘柄の騰落率と一緒に取っている時価総額を使う
+        try:
+            r = json.loads((ROOT / "docs/data_stock/ret.json").read_text(encoding="utf-8"))["r"][code]
+            q["cap_oku"] = round(r[2]) if r[2] else None
+        except (OSError, KeyError, ValueError):
+            pass
     return q
 
 
@@ -96,7 +104,15 @@ def quote_text(q):
 
 def google_news(q):
     u = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:7d") + "&hl=ja&gl=JP&ceid=JP:ja"
-    raw = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read()
+    for wait in (20, 40, None):            # 続けて取ると 429(アクセスしすぎ)で断られるので、間をあけて取り直す
+        time.sleep(3)
+        try:
+            raw = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read()
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or wait is None:
+                raise
+            time.sleep(wait)
     out = []
     for it in ET.fromstring(raw).iter("item"):
         title, src = it.findtext("title") or "", it.findtext("source") or ""
