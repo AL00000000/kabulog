@@ -494,9 +494,9 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab" data-tab="attrise" title="注目銘柄のうち終値で前日比+5%以上になった銘柄の一覧。1銘柄でもあった日はNEW欄に出る・毎営業日の夕方に更新">本日の上昇注目銘柄</button>
         <button class="tab" data-tab="kessannext" title="注目銘柄のうち来週（月〜金）に決算予定の銘柄。1銘柄でもあった週はNEW欄に出る・毎週金曜17時に更新">来週決算注目銘柄</button>
         <button class="tab" data-tab="period">期間騰落率</button>
-        <button class="tab" data-tab="mirustock" title="日本・米国・アジアの株価指数とVIX・金利の、今日の騰落率と2週間〜1年前からの騰落率・場中は15分おき">見るべき株式指数</button>
+        <button class="tab" data-tab="mirustock" title="日本・米国・アジアの株価指数とVIX・金利の、今日の騰落率と2週間〜1年前からの騰落率・場中は15分おき">株価指数</button>
         <button class="tab" data-tab="theme" title="フィジカルAI・SPE・メモリー・防衛・飲食など23テーマの独自指数。単純平均と時価総額加重を切り替え・毎営業日の夕方に更新">テーマ指数</button>
-        <button class="tab" data-tab="miru" title="AI関連企業のCDS(DTCC公開約定データ)・AIトークンの会社別シェアと単価(Ramp)・金・原油・ビットコイン・日米10年の実質金利の日足・毎朝9:30更新">見るべきその他指数</button>
+        <button class="tab" data-tab="miru" title="AI関連企業のCDS(DTCC公開約定データ)・AIトークンの会社別シェアと単価(Ramp)・金・原油・ビットコイン・日米10年の実質金利の日足・毎朝9:30更新">その他指数</button>
         <button class="tabgroup-toggle" id="dailyToggle" type="button" aria-expanded="false" aria-controls="dailyTabs"></button>
         <div class="tabgroup-sub" id="dailyTabs" hidden>
           <div class="tabgroup-cat">
@@ -1437,8 +1437,8 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="公募割れ" data-src="./kobowari.html" loading="lazy"></iframe>
   </div>
   <div id="view-mirustock" hidden>
-    <div class="embed-note">見るべき株式指数：今日の騰落率と、◀ ▶ で切り替える2週間〜1年前からの騰落率 — <a href="./miru_stock.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
-    <iframe class="embed" title="見るべき株式指数" data-src="./miru_stock.html" loading="lazy"></iframe>
+    <div class="embed-note">株価指数：今日の騰落率と、◀ ▶ で切り替える2週間〜1年前からの騰落率 — <a href="./miru_stock.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="株価指数" data-src="./miru_stock.html" loading="lazy"></iframe>
   </div>
   <div id="view-attrise" hidden>
     <div class="embed-note">本日の上昇注目銘柄：注目銘柄のうち、終値で前日比+5%以上になった銘柄 — <a href="./attention-rise.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
@@ -1453,8 +1453,8 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="テーマ指数" data-src="./theme.html" loading="lazy"></iframe>
   </div>
   <div id="view-miru" hidden>
-    <div class="embed-note">見るべきその他指数：AI関連企業のCDS・AIトークンの会社別シェア(Ramp)・金・原油・ビットコイン・日米10年の実質金利の日々の動き(毎朝更新) — <a href="./miru.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
-    <iframe class="embed" title="見るべきその他指数" data-src="./miru.html" loading="lazy"></iframe>
+    <div class="embed-note">その他指数：AI関連企業のCDS・AIトークンの会社別シェア(Ramp)・金・原油・ビットコイン・日米10年の実質金利の日々の動き(毎朝更新) — <a href="./miru.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <iframe class="embed" title="その他指数" data-src="./miru.html" loading="lazy"></iframe>
   </div>
   <div id="view-consensus" hidden>
     <div class="embed-note">🔒 コンセンサス：登録した端末だけで開けます(毎日更新) — <a href="./consensus.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
