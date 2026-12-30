@@ -27,3 +27,26 @@
   ki.find(code="7203", kind="決算短信", date_from="2026-11-01")
   ```
 - 毎日 6:12 と 23:12 にタスク `\StockAutomation\kessan-archive`（-night）が更新する。ログは `data_archive\更新ログ.txt`。
+
+# アーカイブのタブ（本人の指示・2026-12-30）
+本人の言葉（原文ママ）：「一応データとしてクロードには参照してほしいけれども、自分でそのタブを見ることは当分あんまりなさそうなもの」「アーカイブカテゴリーとして、そっちにまとめていって、で、それらの中でまたクロードが勝手に分析して、カテゴライズして、いい感じに整理をしておいてほしい」
+以下はAIが決めた整理（原文ではない）：
+- 株ログのタブ一覧の「アーカイブ」段（`docs/index.html` の `#archiveTabs`）。NEW は出さない。自動更新のタスクは止めていない（データは増え続ける）。
+- 調べ物・分析で関係しそうなら、本人が言わなくても下のデータを読む。
+
+| 小分類 | タブ（data-tab） | データ・ページ |
+|---|---|---|
+| 需給・注目度の記録 | 信用需給分析（jukyu） | `docs/data_jukyu/analysis.json` |
+| | 空売り5日集計（karauri5） | `docs/data_karauri5/analysis.json`・`karauri5.html` |
+| | 出来高52週最低（lowvolume） | `docs/data_lowvolume/` |
+| | コールセンター混雑（congestion） | `docs/data_congestion/data.json` |
+| TOPIX入替 | TOPIX入替（min5） | 別リポジトリ jpx-5min-archive |
+| | TOPIX入替確定(推定)（topix） | `docs/data_topix/summary.json`・`topix.html` |
+| 銘柄リスト・動向 | 不誠実株（fusei） | `docs/fusei.html`・銘柄メモ `docs/data_memo/` |
+| | 宇宙銘柄（uchu） | `docs/data_uchu/analysis.json` |
+| | アクティビスト動向（activist） | `docs/data_activist/data.json`（EDINETキー待ちで更新停止中） |
+| 過去の統計・まとめ | 上場廃止の理由の内訳（delisted） | `docs/delisted_reasons.html` |
+| | 分割後1ヶ月騰落（split） | `docs/data_split/analysis.json` |
+| | 投資信託の年率リターン（fundret） | `docs/data_fund/returns.json` |
+
+- GMO板寄せ売買代金（itayose）は 2026-12-30 に本人の指示「もういらない」で記録を止めタブも外した（タスク `\StockAutomation\gmo-itayose` は無効化）。これまでの記録 `docs/data_itayose/` と `itayose.html` は残してある。
