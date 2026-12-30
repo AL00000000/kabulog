@@ -2,8 +2,18 @@
  "updated": "2026-12-31",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-31T05:15+09:00",
+ "checked": "2026-12-31T06:37+09:00",
  "news": [
+  {
+   "watch": "fujifilm-split",
+   "id": "d7c40cb606c8",
+   "title": "USJと万博だけじゃない大阪・此花区が「ミューラルの聖地」へ、富士フイルムもスポンサーになる理由",
+   "src": "JBpress",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5Gc0dKdERSeEs0bVlSd3plZE1YUzhlY2tvNlIwRVdLWndzcXI4bFlhOEI1b1V5ZWVaN0E5NFEzZVlETW1aaU1PVG5ucWJMX0VGN0JndGlWOWlpa1JKSXZF?oc=5",
+   "pub": "2026-12-31T06:00+09:00",
+   "found": "2026-12-31T06:37+09:00",
+   "hit": []
+  },
   {
    "watch": "resonac",
    "id": "0bf0554eeeea",
@@ -801,17 +811,6 @@
    "pub": "2026-12-24T11:45+09:00",
    "found": "2026-12-30T22:32+09:00",
    "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "fc881aec75f7",
-   "title": "富士フイルム、CDMO事業での抗体医薬製造の状況をAIでモニタリング",
-   "src": "日経バイオテクONLINE",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1nN2ZwYnN3cUl6SWVuZkhpRlRTeDBpUzYzaXZZX0l2Nk50WWdyUGZhcWZBNndSRkxnRmo1M2lSYmtUZUl1dHFNVzlSSklDNDhWYWhoRXM5LXhpVjR2V3F1WVdDT1BFdw?oc=5",
-   "pub": "2026-12-24T11:27+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
   },
   {
    "watch": "resonac",
