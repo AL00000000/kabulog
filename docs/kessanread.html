@@ -41,6 +41,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}.cd{color:var(--mute);fo
 .more{font:inherit;padding:8px 16px;border:1px solid var(--rule);border-radius:6px;background:var(--soft);color:var(--ink);cursor:pointer}
 .ls{margin:6px 0;padding-left:18px;font-size:14px}.ls li{margin:3px 0}
 @media(max-width:640px){.ptabs{position:static}}
+.sn{margin:4px 0;font-size:14px;font-weight:700}.sn .cd{font-weight:400}
 </style></head><body>
 <header class="top band"><div class="wrap"><h1>決算資料の全読み</h1>
 <p>毎日出る決算短信・決算説明資料と適時開示を、全社分読んだ結果です。<span id="upd">読み込み中…</span></p></div></header>
@@ -80,7 +81,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}.cd{color:var(--mute);fo
 </section>
 <section class="pane" id="pJg" hidden>
 <h2>事業整理の開示</h2>
-<p class="how">全社の適時開示から、子会社の解散・売却、事業譲渡、撤退、人員削減などを表題の語句で機械的に抜き出します（平日20:30ごろ）。AIの判断は入っていません。「銘柄別」で同じ会社が何度も出しているかを見られますが、同じ案件の続報も1回と数えます。</p>
+<p class="how">全社の適時開示から、子会社の解散・売却、事業譲渡、撤退、人員削減などを表題の語句で機械的に抜き出します（平日20:30ごろ）。AIの判断は入っていません。「銘柄別」で同じ会社が何度も出しているかを見られますが、同じ案件の続報も1回と数えます（各行の右の％は、その発表の直前の終値から現在まで）。</p>
 <p class="ctl"><label>表示 <select id="jgMode"><option value="day">日ごと</option><option value="stock">銘柄別（回数順）</option></select></label><label id="jgDateW">日付 <select id="jgDate"></select></label><label>分類 <select id="jgCat"><option value="">すべて</option></select></label><label id="jgWeakW"><input type="checkbox" id="jgWeak"> 確度「低」も表示</label><label id="jgRepW"><input type="checkbox" id="jgRep"> 複数回だけ</label><input type="search" id="jgQ" placeholder="銘柄名・コード・表題で絞り込み"></p>
 <p class="how" id="jgInfo"></p>
 <div id="jg">読み込み中…</div>
@@ -96,14 +97,17 @@ const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"
 const pc=v=>v==null?'<span class="cd">—</span>':`<span class="${v>0?"up":v<0?"dn":""}">${v>0?"+":""}${v.toFixed(1)}%</span>`;
 const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,url=u=>/^https:\/\//.test(u)?E(u):"#";
 const lk=(u,p,t)=>`<a href="${url(u)}${p?"#page="+p:""}" target="_blank" rel="noopener">${E(t)}</a>`;
-let D,M={m:{}};
+let D,M={m:{}},S={r:{}};
+// 発表の直前の終値から、いちばん新しい終値まで（build_stock_ret.py が平日17時と21時台に計算）
+const sv=k=>{const x=S.r[k];return !x?'<span class="cd" style="display:inline">—（次の更新待ちか、株価を取れない銘柄）</span>':x[1]==null?'<span class="cd" style="display:inline">発表後の取引がまだ無い</span>':`${pc(x[1])}<span class="cd" style="display:inline">（${md(x[0])}終値→${md(S.last)}終値）</span>`};
+const sl=k=>`<p class="sn">発表から現在まで ${sv(k)}</p>`,sk=e=>`k|${e.code}|${e.date}`,sj=u=>"j|"+u.split("/").pop();
 // 時価総額と売買代金(10日平均)。スマホでは会社名の下に出す
 const oku=v=>v==null?"—":v>=10000?(v/10000).toFixed(v>=1e5?1:2)+"兆":v>=10?Math.round(v).toLocaleString()+"億":v>=1?v.toFixed(1)+"億":v>0?Math.max(1,Math.round(v*1e4)).toLocaleString()+"万":"0";
 const mk=c=>M.m[c]||[null,null];
 function sec(){
   $("sec").innerHTML=D.sec.length?D.sec.map(e=>{const j=e.judge,a=e.after||{};return `<div class="sec"><h3>${nm(e)} <span class="cd" style="display:inline">${E(e.code)}</span> ${pc(e.px.chg)}${e.px.stop?`（ストップ安${E(e.px.stop)}）`:""}</h3>
   <dl><dt>時価総額</dt><dd>${oku(mk(e.code)[0])}</dd><dt>売買代金</dt><dd>${oku(mk(e.code)[1])}（10日平均）・反応日 ${oku(e.px.val)}</dd><dt>発表</dt><dd>${E(e.date)} ${E(e.time)}（反応日 ${md(e.react)}）</dd><dt>出費</dt><dd>${E(j.cost)}</dd><dt>利益</dt><dd>${E(j.profit)}</dd><dt>一過性の根拠</dt><dd>${E(j.oneoff)}</dd><dt>解釈（推論）</dt><dd>${E(j.why)}</dd>
-  <dt>その後</dt><dd>${[1,5,20].map(n=>`${n}日後 ${pc(a[n])}`).join("　")}（反応日の終値から）</dd><dt>資料</dt><dd>${e.docs.map(d=>lk(d.url,0,d.title)).join("<br>")}</dd></dl></div>`}).join(""):'<div class="none">該当なし</div>';
+  <dt>発表から現在まで</dt><dd>${sv(sk(e))}</dd><dt>その後</dt><dd>${[1,5,20].map(n=>`${n}日後 ${pc(a[n])}`).join("　")}（反応日の終値から）</dd><dt>資料</dt><dd>${e.docs.map(d=>lk(d.url,0,d.title)).join("<br>")}</dd></dl></div>`}).join(""):'<div class="none">該当なし</div>';
 }
 // 会社全体の業績。数字なら増減率、文字（黒字転換など）ならそのまま
 const g=v=>typeof v==="number"?pc(v):E(v??"—"),fin=f=>`売上 ${g(f.sales)}・営業利益 ${g(f.op)}`;
@@ -112,7 +116,7 @@ const cv=c=>(c||[]).length?`<dl class="cv">${c.map(([a,b,k])=>`<dt>${E(a)}</dt><
 // 1社1枚のカード（換算の行が長くなったので、表から変えた 2026-12-30）
 const row=e=>{const a=e.after||{},s=[1,5,20].filter(n=>a[n]!=null).map(n=>`${n}日後 ${pc(a[n])}`).join("　"),[c,v]=mk(e.code);
   return `<div class="sec"><h3>${nm(e)} <span class="cd" style="display:inline">${E(e.code)}・${md(e.date)}発表</span></h3>
-  <p class="mt">時価総額 ${oku(c)}　売買代金 ${oku(v)}（10日平均）　発表後の騰落 ${pc(e.chg)}　会社全体 ${fin(e.fin)}</p><p class="say">${E(e.say)}</p>${cv(e.conv)}${e.drop&&s?`<p class="mt">その後（反応日の終値から） ${s}</p>`:""}
+  <p class="mt">時価総額 ${oku(c)}　売買代金 ${oku(v)}（10日平均）　発表直後の1日 ${pc(e.chg)}　会社全体 ${fin(e.fin)}</p>${sl(sk(e))}<p class="say">${E(e.say)}</p>${cv(e.conv)}${e.drop&&s?`<p class="mt">その後（反応日の終値から） ${s}</p>`:""}
   <p class="mt">資料：${[...e.docs,...(e.ref||[])].map(d=>`<span title="${E(d.title)}">${lk(d.url,d.p,(/^有価証券報告書/.test(d.title)?"有価証券報告書 ":"")+"p"+d.p)}</span>`).join("　")}</p></div>`};
 function stars(){
   const d=D.stars.filter(e=>e.drop),r=D.stars.filter(e=>!e.drop),none='<div class="none">該当なし</div>';
@@ -120,7 +124,7 @@ function stars(){
   $("stars").innerHTML=r.length?[["使う","自社で使って改善した"],["売る","AIの製品・サービスが伸びている"]].map(([t,n])=>{const x=r.filter(e=>e.type===t);return x.length?`<h3 class="gh">${n}（${x.length}社）</h3>${x.map(row).join("")}`:""}).join(""):none;
 }
 function st(){
-  $("st").innerHTML=(D.st||[]).length?D.st.map(e=>`<div class="sec"><h3>${nm(e)} <span class="cd" style="display:inline">${E(e.code)}・${md(e.date)}</span></h3><p style="margin:4px 0;font-weight:700">${E(e.diff)}</p>
+  $("st").innerHTML=(D.st||[]).length?D.st.map(e=>`<div class="sec"><h3>${nm(e)} <span class="cd" style="display:inline">${E(e.code)}・${md(e.date)}</span></h3>${sl(sk(e))}<p style="margin:4px 0;font-weight:700">${E(e.diff)}</p>
   <dl><dt>時価総額</dt><dd>${oku(mk(e.code)[0])}</dd><dt>売買代金</dt><dd>${oku(mk(e.code)[1])}（10日平均）</dd><dt>数字</dt><dd>${E(e.num)}</dd><dt>同業</dt><dd>${E(e.peer)}</dd><dt>注意</dt><dd>${E(e.caution)}</dd><dt>資料</dt><dd>${e.docs.map(d=>lk(d.url,d.p,d.title+" p"+d.p)).join("<br>")}</dd></dl></div>`).join(""):'<div class="none">該当なし</div>';
 }
 // 適時開示の2つ（2026-12-30 に別のタブから移した。データは docs/data_pu と docs/data_jigyou のまま）
@@ -134,7 +138,7 @@ const more=(id,n)=>`<button class="more" id="${id}">残り${n}件も見る</butt
 function pu(){
   const k=$("puKind").value,ds=(PU.days||[]).filter(d=>!k||d.picks.some(p=>p.kind===k));
   $("pu").innerHTML=ds.slice(0,PN).map(d=>`<p class="day"><b>${md(d.date)}</b>　未読 ${E(d.read_total??"—")}件 → ${E(d.candidates??"—")}件を読んで ${d.picks.length}銘柄${d.note?"。"+E(d.note):""}</p>`+d.picks.filter(p=>!k||p.kind===k).map(p=>`<div class="sec"><h3><span class="tg">${E(p.kind)}${p.score!=null?" "+E(p.score)+"点":""}</span>${nl(p.code,p.name)} <span class="cd" style="display:inline">${E(p.code)}</span></h3>
-  <p class="mt">${cap(p.code)}　PER ${p.per==null?"—":E(p.per)+"倍"}${p.watch?"　監視リスト "+E(p.watch):""}${p.carried_from?"　"+md(p.carried_from)+"からの持ち越し":""}</p>
+  <p class="mt">${cap(p.code)}　PER ${p.per==null?"—":E(p.per)+"倍"}${p.watch?"　監視リスト "+E(p.watch):""}${p.carried_from?"　"+md(p.carried_from)+"からの持ち越し":""}</p>${sl(`p|${p.code}|${d.date}`)}
   <dl class="cv">${(p.materials||[]).length?`<dt>材料（点）</dt><dd>${p.materials.map(E).join("<br>")}</dd>`:""}<dt>開示の数字</dt><dd>${E(p.facts)}</dd><dt>解釈</dt><dd>${E(p.why)}</dd><dt>機関が買えるか</dt><dd>${E(p.institutional)}</dd><dt>開示</dt><dd>${(p.disclosures||[]).map(x=>lk(jx(p.code,x.url),0,x.title)+` <span class="cd" style="display:inline">${E(x.when)}</span>`).join("<br>")}</dd></dl></div>`).join("")).join("")+(ds.length>PN?more("puMore",ds.length-PN).replace("件","日分"):"")||'<div class="none">該当なし</div>';
   if($("puMore"))$("puMore").onclick=()=>{PN=1e9;pu()};
 }
@@ -146,11 +150,11 @@ function jg(){
     const o={"高":0,"中":1,"保留":2,"低":3},w=$("jgWeak").checked,rp=$("jgRep").checked;
     xs=JD.items.filter(i=>(w||i.conf!=="低")&&(!c||i.cats.includes(c))&&(!rp||i.repeat>1)&&hit(i.code,i.name,i.title)).sort((a,b)=>(o[a.conf]??9)-(o[b.conf]??9)||(b.repeat||1)-(a.repeat||1));
     const n=JD.counts;$("jgInfo").textContent=`${JD.date} の適時開示 ${n.all}件 → 事業整理 ${n.hit-n.weak}件${n.weak?`（ほかに確度「低」${n.weak}件）`:""}`;
-    html=i=>{const p=i.pdf||{};return `<div class="sec"><h3>${nl(i.code,i.name)} <span class="cd" style="display:inline">${E(i.code)}・${E(i.time)}</span></h3><p class="mt">${cap(i.code)}</p><p class="say">${i.cats.map(x=>`<span class="tg">${E(x)}</span>`).join("")}${lk(jx(i.code,i.url),0,i.title)}</p>${p.excerpt?`<p class="mt">${E(p.excerpt)}…</p>`:""}<p class="mt">確度 ${E(i.conf)}　業績への影響 ${E(p.impact||"—")}${(p.amounts||[]).map(a=>`　${E(a.k)} ${E(a.v)}`).join("")}${i.repeat>1?`　<b>1年で${i.repeat}回目</b>`:""}</p></div>`};
+    html=i=>{const p=i.pdf||{};return `<div class="sec"><h3>${nl(i.code,i.name)} <span class="cd" style="display:inline">${E(i.code)}・${E(i.time)}</span></h3><p class="mt">${cap(i.code)}</p>${sl(sj(i.url))}<p class="say">${i.cats.map(x=>`<span class="tg">${E(x)}</span>`).join("")}${lk(jx(i.code,i.url),0,i.title)}</p>${p.excerpt?`<p class="mt">${E(p.excerpt)}…</p>`:""}<p class="mt">確度 ${E(i.conf)}　業績への影響 ${E(p.impact||"—")}${(p.amounts||[]).map(a=>`　${E(a.k)} ${E(a.v)}`).join("")}${i.repeat>1?`　<b>1年で${i.repeat}回目</b>`:""}</p></div>`};
   }else{
     xs=JS.stocks.filter(s=>(!c||s.cats[c])&&hit(s.code,s.name,s.rows.map(r=>r.title).join(" ")));
     $("jgInfo").textContent=`${JS.span[0]} 〜 ${JS.span[1]} に事業整理の開示を出した ${JS.stocks.length}社`;
-    html=s=>`<div class="sec"><h3><span class="tg">${s.n}回</span>${nl(s.code,s.name)} <span class="cd" style="display:inline">${E(s.code)}</span></h3><p class="mt">${cap(s.code)}</p><p class="mt">${Object.entries(s.cats).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${E(k)} ${n}回`).join("・")}</p><ul class="ls">${s.rows.map(r=>`<li>${md(r.date)} ${lk(jx(s.code,r.url),0,r.title)}</li>`).join("")}</ul></div>`;
+    html=s=>`<div class="sec"><h3><span class="tg">${s.n}回</span>${nl(s.code,s.name)} <span class="cd" style="display:inline">${E(s.code)}</span></h3><p class="mt">${cap(s.code)}</p><p class="mt">${Object.entries(s.cats).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${E(k)} ${n}回`).join("・")}</p><ul class="ls">${s.rows.map(r=>`<li>${md(r.date)} ${lk(jx(s.code,r.url),0,r.title)}　${(S.r[sj(r.url)]||[])[1]==null?"":pc(S.r[sj(r.url)][1])}</li>`).join("")}</ul></div>`;
   }
   $("jg").innerHTML=xs.slice(0,JN).map(html).join("")+(xs.length>JN?more("jgMore",xs.length-JN):"")||'<div class="none">該当なし</div>';
   if($("jgMore"))$("jgMore").onclick=()=>{JN=1e9;jg()};
@@ -161,6 +165,7 @@ const opened={};
 async function openKaiji(id){
   if(opened[id])return;opened[id]=1;
   try{
+    S=await sinceP;
     if(!R.last){R=await J("./data_stock/ret.json").catch(()=>({r:{},last:"—"}));document.querySelectorAll(".ras").forEach(x=>x.textContent=R.last+"時点")}
     if(id==="pPu"){$("puKind").onchange=pu;pu()}
     else{
@@ -171,6 +176,7 @@ async function openKaiji(id){
     }
   }catch(e){opened[id]=0;$(id==="pPu"?"pu":"jg").textContent="データを読めませんでした";console.error(e)}
 }
+const sinceP=J("./data_stock/since.json").catch(()=>({r:{}}));
 const kaiji=(async()=>{   // 見出しの件数（最新の日の分）
   [PU,JX]=await Promise.all([J("./data_pu/data.json"),J("./data_jigyou/index.json")]);
   $("nPu").textContent=PU.days[0].picks.length;
@@ -186,7 +192,7 @@ $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
     D=await (await fetch("./data_kessanread/data.json",{cache:"no-cache"})).json();
     $("upd").textContent=`最終更新 ${D.updated.slice(0,16).replace("T"," ")}`;
     M=await (await fetch("./data_kessanread/mkt.json",{cache:"no-cache"})).json();document.querySelectorAll(".mas").forEach(x=>x.textContent=M.as_of.slice(0,16).replace("T"," ")+"時点");$("mas").textContent=M.as_of.slice(0,16).replace("T"," ")+"時点";
-    sec();stars();st();$("nSt").textContent=(D.st||[]).length;
+    S=await sinceP;sec();stars();st();$("nSt").textContent=(D.st||[]).length;
     const nd=D.stars.filter(e=>e.drop).length;$("nStars").textContent=D.stars.length-nd;$("nDrops").textContent=nd;$("nSec").textContent=D.sec.length;
     $("stat").innerHTML=`<table><thead><tr><th>発表日</th><th>会社</th><th>資料</th><th>ページ</th><th>紹介</th><th>読めない</th></tr></thead><tbody>${D.days.slice(0,30).map(d=>`<tr><td>${md(d.date)}</td><td>${d.companies}</td><td>${d.docs}</td><td>${d.pages.toLocaleString()}</td><td>${d.star||""}</td><td>${d.bad||""}</td></tr>`).join("")}</tbody></table><p class="how">全ページを機械で読んで言葉を拾い、拾った箇所を Claude が確かめます。「読めない」は文字の入っていない画像だけのPDFなどです。対象はTDnetに出た決算短信・決算説明資料・「事業計画及び成長可能性に関する事項」で、投資信託と訂正は除きます。</p>`;
   }catch(e){$("upd").textContent="データを読めませんでした";console.error(e)}

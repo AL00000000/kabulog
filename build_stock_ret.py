@@ -4,6 +4,8 @@
 
 - 株価は Yahoo の日足終値（株式分割は調整済み）。営業日は市場全体の取引日で数え、その日の値が無い銘柄は直前の終値を使う
 - 3ヶ月・半年・1年は暦の同じ日（休みなら直前の取引日）の終値から
+- 決算資料の全読み（適時開示ピックアップ・事業整理の開示を含む）に載せた開示は、発表の直前の終値からの騰落率も
+  docs/data_stock/since.json に書く（本人の依頼 2026-12-30）
 - Yahoo に基準日の値が無い銘柄と、TradingView の前日比と食い違う銘柄は、株探の終値で穴を埋める
 """
 import calendar
@@ -22,6 +24,7 @@ sys.path.insert(0, str(ROOT / "kessan_read"))
 import run  # noqa: E402
 
 OUT = ROOT / "docs" / "data_stock" / "ret.json"
+SINCE = OUT.with_name("since.json")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"}
 JST = run.JST
 DAYS = [1, 5, 10, 20]
@@ -80,6 +83,52 @@ def fill(s, kb, need):
     return sorted(ya.items())
 
 
+def news():
+    """載せた開示の {キー: (コード, 最初に売買できる日)}。15:30以降と休みの日の開示は次の営業日
+    キーは k|コード|発表日（決算資料）、p|コード|選んだ日（ピックアップ。開示が複数なら最初の1本）、j|開示のURLのファイル名（事業整理）"""
+    hol = run.kj.holidays()
+    day = lambda d, hm: run.react_day(dt.date.fromisoformat(d), hm, hol).isoformat()  # noqa: E731
+    js = lambda p: json.loads(p.read_text(encoding="utf-8"))  # noqa: E731
+    out = {}
+    kr = js(run.OUT / "data.json")
+    ev = {(e["code"], e["date"]): e["react"] for e in run.load().values()}
+    for e in kr["stars"] + kr["sec"] + kr["st"]:
+        r = e.get("react") or ev.get((e["code"], e["date"]))
+        if r:
+            out[f"k|{e['code']}|{e['date']}"] = (e["code"], r)
+    for d in js(ROOT / "docs/data_pu/data.json")["days"]:
+        for p in d["picks"]:
+            w = []
+            for x in p["disclosures"]:
+                md, hm = x["when"].split()
+                y = int(d["date"][:4]) - (md.replace("/", "-") > d["date"][5:])      # 年をまたぐ開示
+                w.append(day(f"{y}-{md.replace('/', '-')}", hm))
+            if w:
+                out[f"p|{p['code']}|{d['date']}"] = (p["code"], min(w))
+    for f in (ROOT / "docs/data_jigyou").glob("20*.json"):
+        d = js(f)
+        for i in d["items"]:
+            out["j|" + i["url"].rsplit("/", 1)[-1]] = (i["code"], day(d["date"], i["time"]))
+    return out
+
+
+def since(px, cal, items):
+    """{キー: [基準日, 騰落率]}。基準は発表の直前の終値。発表後にまだ取引が無ければ騰落率は null"""
+    out = {}
+    for k, (c, r) in items.items():
+        s = px.get(c)
+        if not s or r <= cal[0]:
+            continue
+        ds = [d for d, _ in s]
+        i = bisect_right(ds, r) - 1
+        if i >= 0 and ds[i] == r:
+            i -= 1
+        i = max(i, 0)                                        # 上場日の開示は前日の終値が無いので、初日の終値から
+        if ds[i] <= r:
+            out[k] = [ds[i], round((s[-1][1] / s[i][1] - 1) * 100, 1) if ds[-1] >= r else None]
+    return out
+
+
 def tv():
     cols = ["name", "exchange", "close", "market_cap_basic", "average_volume_10d_calc", "change"]
     rows = run.fp.http_json(run.fp.TV, {"columns": cols, "options": {"lang": "ja"}, "range": [0, 6000],
@@ -116,13 +165,21 @@ def main():
     need = set(base) | {last}
     odd = {c for c, s in px.items() if m[c][2] is not None and abs(rets(s, base)[0] - m[c][2]) > 0.3}
     hole = {c for c, s in px.items() if any(d > s[0][0] for d in need - {d for d, _ in s})}
-    order = sorted(odd | hole, key=lambda c: (c not in tab, c not in odd, -(m[c][1] or 0)))
+    items = news()
+    nneed = {}                                               # 開示の直前の営業日。ここが欠けると基準の終値がずれる
+    for c, r in items.values():
+        i = bisect_right(cal, r) - 1
+        i -= i >= 0 and cal[i] == r
+        if c in px and i >= 0 and cal[i] > px[c][0][0]:
+            nneed.setdefault(c, set()).add(cal[i])
+    gap = {c for c, x in nneed.items() if x - {d for d, _ in px[c]}}
+    order = sorted(odd | hole | gap, key=lambda c: (c not in tab, c not in gap, c not in odd, -(m[c][1] or 0)))
     fixed = 0
     for c in order[:300]:
         k = run.kj.kabutan_daily(c)
         time.sleep(1.0)
         if k:
-            px[c] = fill(px[c], {r[0]: r[4] for r in k if r[0] <= last}, need)
+            px[c] = fill(px[c], {r[0]: r[4] for r in k if r[0] <= last}, need | nneed.get(c, set()))
             fixed += 1
     first = {c: s[0] for c, s in px.items()}
     rows = {}
@@ -137,6 +194,10 @@ def main():
         rows[c] = row
     left = sum(1 for c in odd if abs(rets(px[c], base)[0] - m[c][2]) > 0.3)
     print(f"{len(rows)}銘柄 {last} / 前日比のずれ {len(odd)}→{left} / 基準日の欠け {len(hole)} / 株探で確かめた {fixed}")
+    sc = since(px, cal, items)
+    print(f"発表からの騰落率 {len(sc)}/{len(items)}件 / 直前の終値の欠け {len(gap)}銘柄")
+    SINCE.write_text(json.dumps({"last": last, "r": {}}, ensure_ascii=False)[:-2] + "\n"
+                     + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(sc.items())) + "\n}}\n", encoding="utf-8")
     js = dict(last=last, base=base, cols=["1日", "5営業日", "10営業日", "20営業日", "3ヶ月", "半年", "1年"], r=rows)
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     if {k: v for k, v in old.items() if k != "updated"} == js:
