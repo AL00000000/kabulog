@@ -5,7 +5,7 @@
  "order": null,
  "headline": {
   "image": "携帯電話（ソフトバンク・ワイモバイル）の会社",
-  "actual": "稼ぎ頭は今も携帯などのコンシューマ事業だが、利益の割合は4年で66%→50%に下がり、利益の額も14%減った。売上の23%はメディア・EC事業（LINEヤフーの広告・EC。子会社のPayPayはここに入らない）で、利益率が一番高いのはファイナンス事業（PayPayの決済・カード・銀行・証券・営業利益率21%）"
+  "actual": "稼ぎ頭は今も携帯などのコンシューマ事業だが、利益の割合は4年で66%→50%に下がり、利益の額も14%減った。売上の23%はメディア・EC（Electronic Commerce・ネット通販）事業（LINEヤフーの広告・EC。子会社のPayPayはここに入らない）で、利益率が一番高いのはファイナンス事業（PayPayの決済・カード・銀行・証券・営業利益率21%）"
  },
  "fy": "2026年3月期",
  "fy_note": "表の数字は決算短信のセグメント情報（国際会計基準・百万円を億円に直した）。利益は各事業の営業利益（セグメント利益）。売上は外部のお客への売上。事業どうしの売上があるので、利益率はグループ内の売上も含めた売上で割っている（数字にカーソルを当てると分母が出る）。LINEヤフーやPayPayのように全部は持っていない子会社も、利益は100%で入っている（連結の決まり）。",
@@ -162,6 +162,19 @@
   }
  ],
  "sections": [
+  {
+   "h": "言葉の説明",
+   "items": [
+    "[AI]EC：Electronic Commerce（電子商取引＝ネット通販）。",
+    "[AI]IoT：Internet of Things（モノのインターネット）。ICT：Information and Communication Technology（情報通信技術）。IT：Information Technology（情報技術）。",
+    "[AI]QRコード：QR は Quick Response の略。スマホで読み取る四角い模様のコードで、PayPay はこれで支払う。",
+    "[AI]SB C&S：ソフトバンクの子会社の卸売会社。SB は SoftBank、C&S は Commerce & Service の略。",
+    "[AI]Nasdaq：National Association of Securities Dealers Automated Quotations の略。米国のIT企業が多く上場する株式市場。PAYP は PayPay の米国での銘柄コード（ティッカー）。",
+    "[AI]ADS：American Depositary Share（米国預託株式）。外国の会社の株を米国で売買できるように、預かり機関が発行する証券。FAQ は Frequently Asked Questions（よくある質問）。",
+    "[AI]NAVER：韓国のネット大手。ソフトバンクと半分ずつAホールディングスを持ち、その下にLINEヤフーがある。",
+    "[AI]議決権・連結子会社・非支配持分：議決権は株主総会で投票できる権利。過半数を握る会社は連結子会社になり、利益を100%で取り込む。そのうち他の株主の取り分（非支配持分）は最後に差し引く。"
+   ]
+  },
   {
    "h": "携帯（コンシューマ）の比重が下がった",
    "items": [
