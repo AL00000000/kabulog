@@ -138,6 +138,65 @@ def build():
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"attention_ts.json: {len(cols)} 銘柄 / {len(out_dates)} 日 ({out_dates[0]}〜{out_dates[-1]})"
           + (f" / 対象外 {len(skipped)}" if skipped else ""), flush=True)
+    try:
+        build_rise(out, pr)
+    except Exception as e:                          # noqa: BLE001
+        print(f"attention_rise.json の作成に失敗: {e}", flush=True)
+
+
+RISE = BASE / "docs" / "data_groups" / "attention_rise.json"
+RISE_PCT = 5.0      # 終値で前日比 +5% 以上(本人の指示・2026-12-30)
+RISE_KEEP = 120     # 何営業日ぶん残すか
+
+
+def build_rise(out, pr):
+    """注目銘柄のうち、終値で前日比 +RISE_PCT% 以上の銘柄を日ごとに一覧にする(東証の銘柄だけ)。
+    本人の指示（2026-12-30）「注目銘柄タブの銘柄が終値でプラス 5% 以上になった場合、それを一覧にして、
+    new のところに、本日の上昇注目銘柄として表示するようにしてほしい」。
+    new_at は「+5%以上が1銘柄以上あった最後の日」。株ログの NEW 判定はこの値で行う。
+    時価総額はその日の終値で換算した概算(今の時価総額×その日の終値÷今の終値)。売買代金は20日平均(百万円)で、
+    その日に初めて書いた値を残す(後から作り直しても上書きしない)。"""
+    old = load(RISE) if RISE.exists() else {}
+    keep = {d["date"]: d for d in old.get("days") or []}
+    groups = out["groups"]
+
+    def grp(col):
+        for g in groups:
+            if g.get("us"):
+                continue
+            if col["code"] in (g.get("codes") or []) or (col.get("theme") and col["theme"] == g.get("theme")):
+                return g.get("label") or g.get("theme") or ""
+        return ""
+
+    stocks = pr["stocks"]
+    dates = out["dates"]
+    for i, day in enumerate(dates):
+        items = []
+        for col in out["stocks"]:
+            if col.get("us"):
+                continue
+            v = col["p"][i] if i < len(col["p"]) else None
+            if v is None or v < RISE_PCT:
+                continue
+            s = stocks.get(col["code"]) or {}
+            c = s.get("c") or []
+            k = len(c) - len(dates) + i
+            close = c[k] if 0 <= k < len(c) else None
+            mc = s.get("mc")
+            if mc and close and c and c[-1]:
+                mc = round(mc * close / c[-1], 1)
+            prev = {x["code"]: x for x in (keep.get(day) or {}).get("items") or []}.get(col["code"]) or {}
+            items.append({"code": col["code"], "name": col["name"], "short": col.get("short") or "",
+                          "p": v, "close": close, "mc": mc,
+                          "tv": prev.get("tv", col.get("tv")), "group": grp(col),
+                          **({"ipo": True} if (col.get("ipo") or {}).get("i") == i else {})})
+        items.sort(key=lambda x: -x["p"])
+        keep[day] = {"date": day, "items": items}
+    days = sorted(keep.values(), key=lambda d: d["date"], reverse=True)[:RISE_KEEP]
+    hit = [d["date"] for d in days if d["items"]]
+    res = {"updated": out["updated"], "new_at": hit[0] if hit else "", "threshold": RISE_PCT, "days": days}
+    RISE.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"attention_rise.json: {out['updated']} は +{RISE_PCT:g}%以上 {len(days[0]['items']) if days else 0} 銘柄", flush=True)
 
 
 if __name__ == "__main__":
