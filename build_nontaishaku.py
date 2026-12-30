@@ -34,6 +34,22 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 THRESH = 2.0   # +200%（3倍）
 
 
+def kabutan_mcap(code):
+    """株探の個別ページから時価総額(億円)。取れなければ None。株探は3秒あけて取る"""
+    try:
+        h = get(f"https://kabutan.jp/stock/?code={code}", 30).decode("utf-8", "ignore")
+        m = re.search(r"時価総額</t[hd]>\s*<td[^>]*>([\d,.]+)<span>(兆)?", h) or re.search(r"時価総額\D{0,80}?([\d,.]+)\s*(?:<[^>]+>\s*)*(兆|億)", h)
+        if not m:
+            return None
+        v = float(m.group(1).replace(",", ""))
+        return round(v * 10000 if (m.lastindex or 0) >= 2 and m.group(2) == "兆" else v, 1)
+    except Exception as e:                                  # noqa: BLE001
+        print("  ! 株探", code, e)
+        return None
+    finally:
+        time.sleep(3)
+
+
 def get(url, timeout=60):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
         return r.read()
@@ -123,7 +139,9 @@ def main():
             continue
         stocks[code] = {"n": s.get("n", ""), "m": s.get("m", ""), "r": round((ratio - 1) * 100, 1),
                         "base": round(base, 1), "last": round(last, 1),
-                        "kubun": margin.get(code) or "一覧に無い（新規上場など）"}
+                        "kubun": margin.get(code) or "一覧に無い（新規上場など）",
+                        "tv": round(s["tv"] / 100, 1) if s.get("tv") is not None else None,   # 20日平均売買代金(億円)
+                        "mc": kabutan_mcap(code)}                                            # 時価総額(億円)
         seen.setdefault(code, last_day)
         stocks[code]["first"] = seen[code]
         print(f"  ！ {code} {s.get('n')} +{stocks[code]['r']}% {stocks[code]['kubun']}")
@@ -132,6 +150,8 @@ def main():
     out = {"updated": last_day, "period_updated": pidx.get("updated") or last_day,
            "base": base_day, "kind": kind, "asof": last_day, "list_asof": list_asof,
            "new_at": last_day if new_codes else old.get("new_at", ""),
+           # NEWのきっかけ(期間騰落率タブの上に出す・本人の指示 2026-12-30)。新しく付いた日の銘柄をそのまま残す
+           "new_items": [{"code": c, **stocks[c]} for c in new_codes] if new_codes else old.get("new_items", []),
            "stocks": stocks, "seen": seen}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

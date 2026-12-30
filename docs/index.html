@@ -416,6 +416,11 @@ body.embed-max-on { overflow: hidden; }
 #nsTbl td.top3 { background: rgba(255, 209, 102, .14); box-shadow: inset 3px 0 0 var(--new); }
 #nsTbl .nsTop3, #view-nisa .nsTop3Legend { font-size: .72em; font-weight: 700; color: var(--new); }
 #nsTbl .nsSrc { font-size: .75em; color: var(--muted); }
+#pdNewWhy { margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--line, #2a3140); border-radius: 10px; font-size: .82rem; line-height: 1.6; color: var(--muted); }
+#pdNewWhy.recent { border-color: #ffd34d; background: rgba(255,196,0,.08); color: var(--text); }
+#pdNewWhy b.nw { color: var(--new); margin-right: 6px; }
+#pdNewWhy ul { margin: 2px 0 0; padding-left: 1.2em; }
+#pdNewWhy a { color: inherit; }
 #view-nisa .nsRet { font-size: .75em; }
 #view-nisa .up { color: var(--up); }
 #view-nisa .down { color: var(--down); }
@@ -496,7 +501,7 @@ body.land #view-period td.name { max-width: 110px; }
         <div class="tabgroup-sub" id="dailyTabs" hidden>
           <div class="tabgroup-cat">
             <span class="tabgroup-cat-label">決算</span>
-          <button class="tab" data-tab="kessanread" title="毎日の決算短信と決算説明資料を全社分読み、AIの成果が数字で分かる会社（時価総額100億円超）と、同業と儲け方の構造が違う会社、一過性のセキュリティ出費で10%以上急落した会社を紹介・平日夕方更新">決算資料の全読み</button>
+          <button class="tab" data-tab="kessanread" title="毎日の決算短信と決算説明資料を全社分読み、AIの成果が数字で分かる会社（時価総額100億円超）と、同業と儲け方の構造が違う会社、一過性のセキュリティ出費で10%以上急落した会社を紹介。適時開示ピックアップと事業整理の開示もこの中・毎日更新">決算資料の全読み</button>
           <button class="tab" data-tab="kessanjump" title="決算で+10%以上上げ、3か月後(次の決算の前まで)にさらに+20%以上の銘柄(2013年11月〜・20日平均売買代金30億円以上)・平日16:30更新">決算で上げてその後も上げた株</button>
           <button class="tab" data-tab="bscheck" title="毎晩更新・決算短信のXBRLで、のれんが一気に増えた会社と、売上より売掛金が速く増えた会社と、黒字なのにフリーCFが出ていない会社を探す。チェックの履歴と、各社の過去の推移（EDINET）つき">売掛金・のれん・フリーCFチェック</button>
           <button class="tab" data-tab="bscases" title="売上・売掛金の粉飾があとから明らかになった会社と、のれんの大きな減損を出した会社。発覚・公表の前に売掛金やのれんがどう積み上がっていたか（EDINET）">売掛金の粉飾・のれん減損の過去事例</button>
@@ -526,8 +531,6 @@ body.land #view-period td.name { max-width: 110px; }
           </div>
           <div class="tabgroup-cat">
             <span class="tabgroup-cat-label">開示・イベント</span>
-          <button class="tab" data-tab="pu">適時開示PU</button>
-          <button class="tab" data-tab="jigyou">事業整理の開示</button>
           <button class="tab" data-tab="ichioshi">イチオシ決算カレンダー</button>
           <button class="tab" data-tab="event">金融イベント</button>
           <button class="tab" data-tab="kobowari" title="IPOの初値が公募価格を下回った銘柄の履歴(2001年〜)・毎日19:30に確認">公募割れ</button>
@@ -981,65 +984,9 @@ body.land #view-period td.name { max-width: 110px; }
     </footer>
   </div><!-- /view-lowvolume -->
 
-  <div id="view-pu" hidden>
-    <div class="toolbar">
-      <span><label>日付</label><select id="puDateSel"></select></span>
-      <span><label>区分</label><select id="puKind"><option value="">すべて</option><option>ロング候補</option><option>見張り</option><option>ショート候補</option></select></span>
-      <span class="stat" id="puStat"></span>
-    </div>
-    <div class="banner" id="puBanner">読み込み中…</div>
-    <div class="hintRow">
-      <div class="hint"><b>前の営業日の引け後までに出た適時開示を Claude が毎朝読み、伝える価値のあるものを1日最大4銘柄だけ選んだタブ</b>です（毎朝03:00ごろ更新）。対象は<b>時価総額500億円超</b>だけで、自己株式の取得状況・役員人事・月次の売上速報などの定型の開示は読む前に外しています。<br>
-      選ぶ基準：<b>EPSが伸びるだけでは選ばず、PERが伸びる（またはしぼむ）材料と解釈があるもの</b>。業態変化・利益率の段差的な改善・損益分岐点を超えた新事業・資本政策の大転換・AI関連と、AI以外で資金が向かうテーマを加点。<b>機関が買えるか</b>（売買代金・信用の比率）も見ます。事業整理は加点だけで、単独では選びません。<br>
-      優先順位は <span class="rec">ロング候補</span> → <span class="rec">見張り</span>（監視リストの銘柄に出た開示）→ <span class="rec">ショート候補</span>（天井のサインが2つ以上重なったときだけ）。<br>
-      「解釈」の欄は Claude の推論で、検証していません。数字は開示本文と TradingView の前日の値です。</div>
-    </div>
-    <div class="tablecard">
-      <table id="puTbl">
-        <thead><tr><th>区分</th><th>銘柄</th><th>開示</th><th>要点（開示の数字）</th><th>解釈（なぜPERが動きうるか）</th><th>機関が買えるか</th></tr></thead>
-        <tbody id="puBody"><tr><td class="loading" colspan="6">読み込み中…</td></tr></tbody>
-      </table>
-    </div>
-    <footer>
-      適時開示: <a href="https://www.release.tdnet.info/inbs/I_main_00.html" target="_blank" rel="noopener">TDnet(東京証券取引所)</a> / 時価総額・売買代金: TradingView / 選定と解釈: Claude（AI）。<br>
-      AIによる選定・解釈です。誤りがあります。本サイトのデータの正確性は保証されません。投資判断はご自身の責任で行ってください。
-    </footer>
-  </div><!-- /view-pu -->
-
-  <div id="view-jigyou" hidden>
-    <div class="toolbar">
-      <span><label>表示</label><select id="jgMode">
-        <option value="day">日次</option>
-        <option value="stock">銘柄別(回数順)</option>
-      </select></span>
-      <span id="jgDateWrap"><label>日付</label><select id="jgDateSel"></select></span>
-      <span><label>分類</label><select id="jgCatSel"><option value="">すべて</option></select></span>
-      <span><label for="jgWeak">確度『低』も表示</label><input id="jgWeak" class="chk" type="checkbox"></span>
-      <span><label for="jgRepeatOnly">複数回のみ</label><input id="jgRepeatOnly" class="chk" type="checkbox"></span>
-      <input id="jgQ" type="search" placeholder="銘柄名・コード・表題で絞り込み">
-      <span class="stat" id="jgStat"></span>
-    </div>
-    <div class="banner" id="jgBanner">読み込み中…</div>
-    <div class="hintRow">
-      <div class="hint"><b>その日の適時開示を全件チェックして、事業整理に当たるものだけを抜き出したタブ</b>です。1日の開示は平均200件ほどありますが、ここに残るのは5〜6件です。<br>
-      判定は<b>タイトルの語句マッチ</b>で行い、当たった開示だけPDF本文を取得して金額・業績影響・理由を正規表現で拾っています。AIによる要約や判断は使っていません(判定ルールは <code>jigyou_keywords.json</code> を編集すれば変わります)。<br>
-      <b>確度</b>は、タイトルだけで事業整理と言い切れるかを表します。<span class="rec">高</span>=子会社の解散・事業譲渡・構造改革などタイトルで確定するもの。<span class="rec">中</span>=タイトルが「特別損失の計上」だけだが、本文に撤退・閉鎖などの語があったもの。<span class="rec">低</span>=本文にも手掛かりが無く、単なる有価証券評価損の可能性が高いもの(既定では非表示)。<b>「特別損失の計上」というタイトルは事業整理とは限らない</b>ため、この区別を入れています。<br>
-      <b>「銘柄別」表示が本題</b>です。単発の事業譲渡は珍しくありませんが、<b>同じ会社が短期間に何度も出している</b>なら整理が実際に進んでいます。回数順に並ぶので、そこを見るためのタブです。<br>
-      <b>取得側の開示は除外しています。</b>「株式取得（子会社化）」「孫会社化」「資本業務提携」「公開買付けへの賛同」は事業の拡大や資本政策であって整理ではないためです。不動産会社の「販売用不動産の売却」も本業なので外しています。</div>
-    </div>
-    <div class="tablecard">
-      <table id="jgTbl">
-        <thead><tr id="jgHeadRow"></tr></thead>
-        <tbody id="jgBody"><tr><td class="loading" colspan="9">読み込み中…</td></tr></tbody>
-      </table>
-    </div>
-    <footer>
-      適時開示: <a href="https://www.release.tdnet.info/inbs/I_main_00.html" target="_blank" rel="noopener">TDnet(東京証券取引所)</a> / 市場休場日は更新されません。<br>
-      機械的な語句マッチによる抽出です。取りこぼしや誤検出があります。本サイトのデータの正確性は保証されません。投資判断はご自身の責任で行ってください。
-    </footer>
-  </div><!-- /view-jigyou -->
 
   <div id="view-period" hidden>
+    <div id="pdNewWhy" hidden></div>
     <!-- 母集団の切り替え。期間の設定は下のツールバーで共通なので、
          「同じ期間を、全銘柄で見るか / グループ別で見るか」だけがここで変わる -->
     <div class="subnav">
@@ -1517,7 +1464,7 @@ body.land #view-period td.name { max-width: 110px; }
     <iframe class="embed" title="日ごとの騰落率ランキング(500億以上)" data-src="./ret500.html" loading="lazy"></iframe>
   </div>
   <div id="view-kessanread" hidden>
-    <div class="embed-note">決算資料の全読み：毎日の決算短信と決算説明資料を全社分読み、AIの成果が数字で分かる会社（時価総額100億円超）と、同業と儲け方の構造が違う会社、一過性のセキュリティ出費で急落した会社を紹介(毎営業日更新) — <a href="./kessanread.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
+    <div class="embed-note">決算資料の全読み：毎日の決算短信と決算説明資料を全社分読み、AIの成果が数字で分かる会社（時価総額100億円超）と、同業と儲け方の構造が違う会社、一過性のセキュリティ出費で急落した会社を紹介。適時開示ピックアップと事業整理の開示もこの中(毎日更新) — <a href="./kessanread.html" target="_blank" rel="noopener">別タブで開く ↗</a></div>
     <iframe class="embed" title="決算資料の全読み" data-src="./kessanread.html" loading="lazy"></iframe>
   </div>
   <div id="view-bscheck" hidden>
@@ -3673,213 +3620,6 @@ async function lvInit() {
 }
 
 
-/* ---- 事業整理の開示(TDnet適時開示の語句マッチ) ---- */
-let jgDay = null, jgSum = null, jgInited = false;
-
-const JG_MARK = {
-  "子会社整理": "🏢", "事業譲渡・撤退": "🚪", "分割・再編": "🔀",
-  "構造改革": "🛠", "人員削減": "👥", "拠点整理": "📍", "損失計上": "📉",
-};
-const JG_CONF_CLS = { "高": "up", "中": "", "低": "muted", "保留": "muted" };
-const jgEl = id => document.getElementById(id);
-const jgEsc = s => String(s == null ? "" : s).replace(/[&<>"]/g,
-  c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const jgCats = cs => (cs || []).map(c => (JG_MARK[c] || "") + jgEsc(c)).join(" ");
-
-function jgMatch(q, ...parts) {
-  if (!q) return true;
-  const s = parts.join(" ").toLowerCase();
-  return q.toLowerCase().split(/\s+/).filter(Boolean).every(t => s.includes(t));
-}
-
-function jgFillCats() {
-  const seen = new Set();
-  for (const it of (jgDay ? jgDay.items : [])) (it.cats || []).forEach(c => seen.add(c));
-  for (const st of (jgSum ? jgSum.stocks : [])) Object.keys(st.cats || {}).forEach(c => seen.add(c));
-  const sel = jgEl("jgCatSel"), cur = sel.value;
-  sel.innerHTML = '<option value="">すべて</option>'
-    + [...seen].sort().map(c => '<option value="' + jgEsc(c) + '">'
-      + (JG_MARK[c] || "") + jgEsc(c) + "</option>").join("");
-  sel.value = cur;
-}
-
-const JG_DAY_COLS = ["時刻", "コード", "銘柄名", "分類", "確度", "表題", "金額", "業績影響", "1年内"];
-const JG_STOCK_COLS = ["回数", "コード", "銘柄名", "分類の内訳", "初回", "直近", "開示"];
-
-function jgRender() {
-  const mode = jgEl("jgMode").value;
-  const cat = jgEl("jgCatSel").value;
-  const weak = jgEl("jgWeak").checked;
-  const rep = jgEl("jgRepeatOnly").checked;
-  const q = jgEl("jgQ").value.trim();
-  jgEl("jgDateWrap").style.display = mode === "day" ? "" : "none";
-  jgEl("jgRepeatOnly").parentElement.style.display = mode === "day" ? "" : "none";
-
-  const cols = mode === "day" ? JG_DAY_COLS : JG_STOCK_COLS;
-  jgEl("jgHeadRow").innerHTML = cols.map(c => "<th>" + c + "</th>").join("");
-  const tb = jgEl("jgBody");
-  tb.innerHTML = "";
-  let rows = [], total = 0;
-
-  if (mode === "day") {
-    const all = jgDay ? jgDay.items : [];
-    total = all.length;
-    rows = all.filter(it =>
-      (weak || it.conf !== "低")
-      && (!cat || (it.cats || []).includes(cat))
-      && (!rep || (it.repeat || 1) > 1)
-      && jgMatch(q, it.code, it.name, it.title));
-    const order = { "高": 0, "中": 1, "保留": 2, "低": 3 };
-    rows.sort((a, b) => (order[a.conf] ?? 9) - (order[b.conf] ?? 9)
-      || (b.repeat || 1) - (a.repeat || 1));
-  } else {
-    const all = jgSum ? jgSum.stocks : [];
-    total = all.length;
-    rows = all.filter(st =>
-      (!cat || Object.keys(st.cats || {}).includes(cat))
-      && jgMatch(q, st.code, st.name, (st.rows || []).map(r => r.title).join(" ")));
-  }
-
-  if (!rows.length) {
-    tb.innerHTML = '<tr><td class="loading" colspan="' + cols.length + '">該当なし</td></tr>';
-  } else if (mode === "day") {
-    tb.innerHTML = rows.map(it => {
-      const pdf = it.pdf || {};
-      const amt = (pdf.amounts || []).map(a =>
-        jgEsc(a.k) + " <b>" + jgEsc(a.v) + "</b>").join("<br>") || "—";
-      const rp = (it.repeat || 1) > 1
-        ? '<span class="rec">' + it.repeat + "回目</span>" : "—";
-      return "<tr>"
-        + "<td>" + jgEsc(it.time) + "</td>"
-        + "<td>" + jgEsc(it.code) + "</td>"
-        + "<td>" + jgEsc(it.name) + "</td>"
-        + "<td>" + jgCats(it.cats) + "</td>"
-        + '<td class="' + (JG_CONF_CLS[it.conf] || "") + '">' + jgEsc(it.conf || "") + "</td>"
-        // 表題だけを折り返す。他を nowrap に残さないと、幅を取り合って銘柄名が
-        // 1文字ずつ折り返されてしまう
-        + '<td class="jgTitle">'
-        + '<a href="' + jgEsc(it.url) + '" target="_blank" rel="noopener">'
-        + jgEsc(it.title) + "</a>"
-        + (pdf.excerpt ? '<br><span class="muted">' + jgEsc(pdf.excerpt) + "</span>" : "")
-        + "</td>"
-        + "<td>" + amt + "</td>"
-        + "<td>" + jgEsc(pdf.impact || "—") + "</td>"
-        + "<td>" + rp + "</td></tr>";
-    }).join("");
-  } else {
-    tb.innerHTML = rows.map(st => {
-      const br = Object.entries(st.cats || {})
-        .sort((a, b) => b[1] - a[1])
-        .map(([c, n]) => (JG_MARK[c] || "") + jgEsc(c) + (n > 1 ? " ×" + n : "")).join(" / ");
-      const list = (st.rows || []).map(r =>
-        '<div><span class="muted">' + jgEsc(r.date) + "</span> "
-        + '<a href="' + jgEsc(r.url) + '" target="_blank" rel="noopener">'
-        + jgEsc(r.title) + "</a></div>").join("");
-      return "<tr>"
-        + '<td class="' + (st.n >= 2 ? "up" : "") + '"><b>' + st.n + "</b></td>"
-        + "<td>" + jgEsc(st.code) + "</td>"
-        + "<td>" + jgEsc(st.name) + "</td>"
-        + "<td>" + br + "</td>"
-        + "<td>" + jgEsc(st.first) + "</td>"
-        + "<td>" + jgEsc(st.last) + "</td>"
-        + '<td class="jgTitle">' + list + "</td></tr>";
-    }).join("");
-  }
-
-  jgEl("jgStat").innerHTML = "表示 <b>" + rows.length + "</b> / "
-    + (mode === "day" ? "該当 " + total + " 件" : "該当 " + total + " 銘柄");
-}
-
-async function jgLoadDay(ymd) {
-  const res = await fetch("data_jigyou/" + ymd + ".json", { cache: "no-cache" });
-  jgDay = await res.json();
-  jgFillCats();
-  jgRender();
-}
-
-function jgBanner() {
-  const c = (jgDay && jgDay.counts) || {};
-  const span = jgSum && jgSum.span ? jgSum.span[0] + " 〜 " + jgSum.span[1] : "-";
-  jgEl("jgBanner").innerHTML =
-    "<b>" + (jgDay ? jgDay.date : "-") + "</b> の適時開示 <b>" + (c.all ?? "-")
-    + "</b>件 → 事業整理 <b>" + ((c.hit ?? 0) - (c.weak ?? 0)) + "</b>件"
-    + (c.weak ? '（ほかに確度『低』' + c.weak + "件）" : "")
-    + " / 蓄積期間: " + span
-    + " / データ時点: " + ((jgDay && jgDay.as_of) || "-");
-}
-
-async function jgInit() {
-  try {
-    const [ir, sr] = await Promise.all([
-      fetch("data_jigyou/index.json", { cache: "no-cache" }),
-      fetch("data_jigyou/summary.json", { cache: "no-cache" }),
-    ]);
-    // 初回実行前はファイルがまだ無い。404のHTMLをJSONとして読むとエラーになるので先に弾く
-    const idx = ir.ok ? await ir.json() : {};
-    jgSum = sr.ok ? await sr.json() : { stocks: [] };
-    const dates = idx.dates || [];
-    const sel = jgEl("jgDateSel");
-    sel.innerHTML = dates.map(d => '<option value="' + d + '">' + d + "</option>").join("");
-    sel.onchange = () => jgLoadDay(sel.value).then(jgBanner);
-    jgEl("jgMode").onchange = jgRender;
-    jgEl("jgCatSel").onchange = jgRender;
-    jgEl("jgWeak").onchange = jgRender;
-    jgEl("jgRepeatOnly").onchange = jgRender;
-    jgEl("jgQ").oninput = jgRender;
-    if (dates.length) { await jgLoadDay(dates[0]); jgBanner(); }
-    else {
-      jgEl("jgBanner").textContent = "データがありません";
-      jgEl("jgBody").innerHTML =
-        '<tr><td class="loading" colspan="9">データがありません</td></tr>';
-    }
-  } catch (e) {
-    jgEl("jgBanner").innerHTML = '<span class="err">読み込みエラー: ' + e + "</span>";
-  }
-}
-
-
-/* ---- 適時開示PU（Claudeが毎朝選ぶ最大4銘柄） ---- */
-let puData = null, puInited = false;
-const puEsc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function puRender() {
-  const day = (puData.days || []).find(d => d.date === document.getElementById("puDateSel").value);
-  const kind = document.getElementById("puKind").value;
-  const picks = ((day && day.picks) || []).filter(p => !kind || p.kind === kind);
-  document.getElementById("puBanner").innerHTML = day
-    ? "<b>" + day.date + "</b> の朝の報告：未読の開示 <b>" + (day.read_total ?? "-") + "</b>件 → 500億円超・定型以外 <b>"
-      + (day.candidates ?? "-") + "</b>件を読んで <b>" + (day.picks || []).length + "</b>銘柄"
-      + (day.note ? "<br>" + puEsc(day.note) : "") + " / 作成: " + puEsc(day.as_of || "-")
-    : "データがありません";
-  document.getElementById("puStat").innerHTML = "表示 <b>" + picks.length + "</b>";
-  document.getElementById("puBody").innerHTML = picks.length ? picks.map(p =>
-    "<tr><td><span class=\"rec\">" + puEsc(p.kind) + "</span>"
-    + (p.score != null ? "<br><small>" + puEsc(p.score) + "点</small>" : "")
-    + (p.carried_from ? "<br><small>持ち越し(" + puEsc(p.carried_from) + "の候補)</small>" : "")
-    + (p.materials && p.materials.length ? "<br><small>" + p.materials.map(puEsc).join("<br>") + "</small>" : "")
-    + "</td>"
-    + '<td><a href="https://kabutan.jp/stock/?code=' + encodeURIComponent(p.code) + '" target="_blank" rel="noopener">'
-    + puEsc(p.code) + " " + puEsc(p.name) + "</a><br><small>時価" + puEsc(p.mcap_oku) + "億 / PER" + puEsc(p.per ?? "-")
-    + (p.watch ? "<br>監視: " + puEsc(p.watch) : "") + "</small></td>"
-    + "<td>" + (p.disclosures || []).map(d => '<a href="' + puEsc(d.url) + '" target="_blank" rel="noopener">'
-      + puEsc(d.title) + "</a> <small>" + puEsc(d.when || "") + "</small>").join("<br>") + "</td>"
-    + "<td>" + puEsc(p.facts) + "</td><td>" + puEsc(p.why) + "</td><td>" + puEsc(p.institutional) + "</td></tr>"
-  ).join("") : '<tr><td class="loading" colspan="6">' + (day && day.note ? puEsc(day.note) : "この日は伝える価値のある開示がありませんでした") + "</td></tr>";
-}
-async function puInit() {
-  try {
-    const r = await fetch("data_pu/data.json", { cache: "no-cache" });
-    puData = r.ok ? await r.json() : { days: [] };
-    const sel = document.getElementById("puDateSel");
-    sel.innerHTML = (puData.days || []).map(d => '<option value="' + d.date + '">' + d.date + "</option>").join("");
-    sel.onchange = puRender;
-    document.getElementById("puKind").onchange = puRender;
-    puRender();
-  } catch (e) {
-    document.getElementById("puBanner").innerHTML = '<span class="err">読み込みエラー: ' + e + "</span>";
-  }
-}
-
-
 /* ---- 市場活況度(東証3市場の売買代金) ---- */
 let tvData = null, tvInited = false, tvRange = 20;
 
@@ -5797,7 +5537,7 @@ const VIEW_ID = {
   yori: "view-yori", minute: "view-minute", min5: "view-min5", sector: "view-sector",
   stop: "view-stop", stoplow: "view-stoplow", streaks: "view-streaks",
   pts: "view-pts", watch: "view-watch", ichioshi: "view-ichioshi", shinyo: "view-shinyo",
-  newhigh: "view-newhigh", lowvolume: "view-lowvolume", jigyou: "view-jigyou", pu: "view-pu",
+  newhigh: "view-newhigh", lowvolume: "view-lowvolume",
   jukyu: "view-jukyu",
   uchu: "view-uchu", topix: "view-topix", turnover: "view-turnover", period: "view-period",
   wk: "view-wk", fx: "view-fx",
@@ -5822,8 +5562,6 @@ function switchTab(name) {
   if (name === "split" && !spInited) { spInited = true; spInit(); }
   if (name === "newhigh" && !nhInited) { nhInited = true; nhInit(); }
   if (name === "lowvolume" && !lvInited) { lvInited = true; lvInit(); }
-  if (name === "jigyou" && !jgInited) { jgInited = true; jgInit(); }
-  if (name === "pu" && !puInited) { puInited = true; puInit(); }
   if (name === "turnover" && !tvInited) { tvInited = true; tvInit(); }
   if (name === "selran" && !srInited) { srInited = true; srInit(); }
   if (name === "baibai" && !bbInited) { bbInited = true; bbInit(); }
@@ -5873,6 +5611,25 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !NAV.box.h
   try { set(localStorage.getItem(KEY) === "1"); } catch (e) { /* 既定は隠す */ }
   nb.onclick = () => { const on = !document.body.classList.contains("notes"); set(on); scrollTo(0, 0); try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) { /* 保存できなくても動く */ } };
 }
+/* 期間騰落率の NEW のきっかけを、タブを開いたら見えるところに出す(本人の指示 2026-12-30)。
+   NEW は「非貸借で+200%以上の銘柄に初めて「！」が付いた日」だけ(data_alert/nontaishaku.json の new_at と new_items) */
+fetch("./data_alert/nontaishaku.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
+  const box = document.getElementById("pdNewWhy");
+  if (!j || !j.new_at || !box) return;
+  const md = d => (d.slice(0, 4) !== j.asof.slice(0, 4) ? d.slice(0, 4) + "/" : "") + (+d.slice(5, 7)) + "/" + (+d.slice(8, 10));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const oku = v => v == null ? "不明" : v >= 10000 ? (v / 10000).toFixed(2) + "兆円" : (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)) + "億円";
+  const items = (j.new_items || []).map(x => `<li><a href="https://kabutan.jp/stock/chart?code=${esc(x.code)}" target="_blank" rel="noopener">${esc(x.n)}</a>（${esc(x.code)}・${esc(x.m)}）`
+    + ` <b>+${Math.round(x.r)}%</b>（${md(j.base)}終値 ${x.base.toLocaleString()}円 → ${x.last.toLocaleString()}円）`
+    + `・時価総額 ${oku(x.mc)}・売買代金 ${oku(x.tv)}（20日平均）・${esc(x.kubun)}</li>`).join("");
+  const ago = Math.round((Date.now() - Date.parse(j.new_at + "T00:00:00+09:00")) / 864e5);
+  box.className = ago <= 7 ? "recent" : "";
+  box.innerHTML = `<b class="nw">NEW</b>このタブのNEWのきっかけ（最後に付いた日：${md(j.new_at)}）＝`
+    + `<b>非貸借銘柄が${esc(j.kind)}+200%以上になり、初めて「！」が付いた</b>。株価の更新だけではNEWは付きません。`
+    + (items ? `<ul>${items}</ul>` : "")
+    + `<div style="font-size:.9em;opacity:.8">いま「！」が付いているのは${Object.keys(j.stocks || {}).length}銘柄（${md(j.base)}の終値から${md(j.asof)}まで）。時価総額・売買代金はNEWを記録したときに取った値。</div>`;
+  box.hidden = false;
+}).catch(() => {});
 /* 埋め込みページの大見出しがタブ名と同じなら、上の1行と重なるので隠して帯を細くする */
 document.querySelectorAll("iframe.embed").forEach(f => f.addEventListener("load", () => {
   try {
@@ -5918,7 +5675,12 @@ document.querySelectorAll("#view-gainersyearly .subtab").forEach(btn => btn.addE
 }));
 /* 開くタブはURLの#で決める(F5で同じタブに戻る)。畳んだ中のタブなら、その畳みを開いておく */
 (() => {
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h = decodeURIComponent(location.hash.slice(1));
+  // 適時開示PUと事業整理の開示は「決算資料の全読み」の中へ移した(本人の指示 2026-12-30)。前のリンクで来たら、その見出しを開く
+  if (h === "pu" || h === "jigyou") {
+    document.querySelector("#view-kessanread iframe").dataset.src = "./kessanread.html#" + h;
+    h = "kessanread";
+  }
   const name = VIEW_ID[h] ? h : "bottomup";
   const btn = document.querySelector(`.tab[data-tab="${name}"]`);
   if (btn) for (const [, xid] of TAB_TOGGLES) { const box = document.getElementById(xid); if (box && box.contains(btn)) box.hidden = false; }
@@ -5945,8 +5707,6 @@ const FEEDS = {
   stop:     { kind: "index", url: "/Stop-takayasu/data/index.json", freq: "daily" },
   newhigh:  { kind: "index", url: "./data_newhigh/index.json", freq: "daily" },
   lowvolume: { kind: "index", url: "./data_lowvolume/index.json", freq: "daily" },
-  jigyou:   { kind: "index", url: "./data_jigyou/index.json", freq: "daily" },
-  pu:       { kind: "field", url: "./data_pu/data.json", field: "updated", freq: "daily" },
   activist: { kind: "field", url: "./data_activist/data.json", field: "updated", freq: "daily" },
   po: { kind: "field", url: "./data_po/data.json", field: "updated", freq: "daily" },
   ret500: { kind: "field", url: "./data_ret500/index.json", field: "updated", freq: "daily" },
