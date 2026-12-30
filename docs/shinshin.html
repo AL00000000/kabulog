@@ -62,7 +62,7 @@ h3{font-size:16px;margin:22px 0 8px}
 thead th{white-space:normal;line-height:1.3;vertical-align:bottom}
 thead th small{display:block;margin-left:0}
 .mcode{display:none}
-@media (max-width:640px){.mh{display:none}td.name .reb{display:block;width:fit-content;margin:2px 0 0;white-space:normal}td.name .skipb{white-space:normal}.mcode{display:block;font-weight:400;font-size:10.5px;color:var(--mute)}table{font-size:12px}td,thead th{padding:6px 4px}thead th{font-size:11px}td.name{white-space:normal;min-width:5.5em}}
+@media (max-width:640px){.mh{display:none}td.name .reb,td.name .svb{display:block;width:fit-content;margin:2px 0 0;white-space:normal}td.name .skipb{white-space:normal}.mcode{display:block;font-weight:400;font-size:10.5px;color:var(--mute)}table{font-size:12px}td,thead th{padding:6px 4px}thead th{font-size:11px}td.name{white-space:normal;min-width:5.5em}}
 .livebar{margin:8px 0;padding:6px 10px;border-radius:6px;background:#fff4d6;color:#7a5200;font-weight:700}
 .gap{font-weight:700}
 tr.reath td{background:rgba(255,196,0,.16)}
@@ -70,6 +70,7 @@ tr.reath td:first-child{box-shadow:inset 3px 0 0 #f5b300}
 tr.reath{animation:reath 2.4s ease-in-out infinite}
 @keyframes reath{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px rgba(255,190,0,.55))}}
 .skipb{display:block;width:fit-content;margin-top:2px;padding:0 6px;border-radius:9px;font-size:10px;font-weight:500;color:var(--mute);border:1px solid var(--rule);white-space:nowrap;cursor:help}
+.svb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:700;color:#2b3542;background:#c9d4e4;white-space:nowrap;cursor:help}
 .reb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:700;color:#7a4b00;background:#ffd666;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){tr.reath{animation:none}}
 </style></head><body>
@@ -94,6 +95,7 @@ tr.reath{animation:reath 2.4s ease-in-out infinite}
     </tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
+  <p class="note" id="glowNote"></p>
   <div id="spWrap" hidden>
   <h3 id="spTitle"></h3>
   <div class="scroll"><table>
@@ -129,7 +131,11 @@ const cls=v=>v>0?'up':v<0?'down':'';
 const fd=d=>{const p=d.split('-');return p.length===2?p[0]+'/'+(+p[1])+'月':p[0]+'/'+(+p[1])+'/'+(+p[2])};
 // 個別銘柄紹介で飛ばした会社は「意外性なしのため省略」と出す(本人の指示 2026-12-30)。載せた会社は stockmemo.js が「紹介」を付ける
 let SKIP={};
-const link=(c,n)=>`<a href="https://kabutan.jp/stock/chart?code=${esc(c)}" target="_blank" rel="noopener">${esc(n)}</a><small class="mcode">${esc(c)}</small>`+(SKIP[c]?`<span class="skipb" title="個別銘柄紹介：意外性なしのため省略（${esc(SKIP[c].reason)}）">意外性なしのため省略</span>`:'');
+// 銘柄名の銀の光(stockmemo.js が全タブで付ける)の理由を名前の横に書く(本人の指示 2026-12-30)。元は data_athgap/gap.json の [種類,上場来高値比%,上場来高値,その日,終値の日]
+let GAP={},GAPD='';
+const svb=c=>{const g=GAP[c];if(!g||g[0]!==2)return'';
+  return `<span class="svb" title="銀＝終値が上場来高値の−10%以内。${esc(g[4])}の終値が上場来高値 ${fmt(g[2],g[2]%1?1:0)}円（${esc(g[3])}）の ${g[1]>0?'+':''}${g[1]}%。全タブ共通の印で、毎営業日17:10ごろ前営業日までの終値で付け直す">銀：高値まで${g[1]>0?'+':''}${g[1]}%</span>`;};
+const link=(c,n)=>`<a href="https://kabutan.jp/stock/chart?code=${esc(c)}" target="_blank" rel="noopener">${esc(n)}</a><small class="mcode">${esc(c)}</small>`+svb(c)+(SKIP[c]?`<span class="skipb" title="個別銘柄紹介：意外性なしのため省略（${esc(SKIP[c].reason)}）">意外性なしのため省略</span>`:'');
 let D=null,DAYS=[],P=1,sortK='gap_months',sortDir=-1;
 
 // 期間の条件(1/3/6か月以上)で絞る。既定は1か月(本人の指示 2026-12-16)
@@ -185,9 +191,13 @@ document.querySelector('thead').addEventListener('click',e=>{const th=e.target.c
 document.querySelectorAll('#per button').forEach(b=>b.addEventListener('click',()=>{if(!D)return;P=+b.dataset.p;fillDays();render();recent();}));
 $('day').addEventListener('change',()=>{render();recent();});
 document.querySelectorAll('#rng button').forEach(b=>b.addEventListener('click',()=>{if(!D)return;RN=+b.dataset.n;recent();}));
-fetch('./data_shoukai/skipped.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{SKIP=j.stocks||{};}).catch(()=>{}).then(()=>fetch('./data_shinshin/data.json',{cache:'no-cache'})).then(r=>r.json()).then(d=>{
+Promise.all([
+  fetch('./data_shoukai/skipped.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{SKIP=j.stocks||{};}).catch(()=>{}),
+  fetch('./data_athgap/gap.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{GAP=j.s||{};GAPD=j.updated||'';}).catch(()=>{}),
+]).then(()=>fetch('./data_shinshin/data.json',{cache:'no-cache'})).then(r=>r.json()).then(d=>{
   D=d;DAYS=Object.keys(d.days).sort();fillDays();
   $('upd').textContent='最終更新 '+d.updated;
+  if(GAPD)$('glowNote').innerHTML=`銘柄名の光（全タブ共通）：<b>金</b>＝上場来高値を更新してから5営業日以内／<b>銀</b>＝終値が上場来高値の−10%以内（${fd(GAPD)}の終値で判定）。銀の銘柄は名前の横に「銀：高値まで−○%」と書き、カーソルを当てると上場来高値とその日が出ます。今日の速報で高値を抜いた銘柄でも、判定は前営業日の終値なので銀のことがあります。`;
   render();recent();
 }).catch(()=>{$('rows').innerHTML='<tr><td colspan="11" class="empty">データを読み込めませんでした</td></tr>';});
 }
