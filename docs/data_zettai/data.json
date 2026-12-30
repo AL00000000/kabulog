@@ -2,7 +2,7 @@
  "updated": "2026-12-30",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-30T18:07+09:00",
+ "checked": "2026-12-30T21:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -914,6 +914,6 @@
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
  "errors": [
-  "レゾナック「レゾナック」: <HTTPError 429: 'Too Many Requests'>"
+  "富士フイルム「富士フイルム ビジネスイノベーション」: <HTTPError 429: 'Too Many Requests'>"
  ]
 }
