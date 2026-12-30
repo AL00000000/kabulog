@@ -7,6 +7,9 @@ build_cds.py の最後に呼ばれる(Windowsタスク miru-index・毎朝9:30)�
 出力: docs/data_miru/cds_crwv_latest.json / .txt
   first_seen … その日の値を株ログが初めて見つけた日(日本時間)。muse は「first_seen が今日なら通知」するだけでよい
   new        … 前回の書き出しより後に増えた日(週明けなどで2日以上まとめて増えることがある)
+1,300bp 超え(本人の依頼 2026-12-30「Core Weave の債券が1300bps超えたらニュータブに通知してほしい」。タブにあるのは債券ではなくCDSなのでCDSで判定):
+  新しく増えた日の値が 1,300bp 以上で、その直前の(疑いのない)値が 1,300bp 未満だったら、alert.new_at を今日にする。
+  株ログの「その他指数」タブ(miru)は alert.new_at が進んだときだけ NEW になる。上に抜けた日だけで、上にいる間は毎日は出さない(AIの判断)。
 外れ値の疑い(疑いのない直前10回の中央値から40%以上離れた値。例 2026-12-10 の 85.5bp)は文面に「※」を付けて知らせる。
 基準の40%はAIが決めた(本人の指定ではない)。
 """
@@ -20,6 +23,7 @@ SRC = BASE / "docs" / "data_miru" / "cds.json"
 OUT = BASE / "docs" / "data_miru" / "cds_crwv_latest.json"
 TXT = OUT.with_suffix(".txt")
 KEY, NAME = "crwv", "CoreWeave"
+TH = 1300.0                                        # この値を下から上に抜けたら株ログのタブに NEW(本人の依頼 2026-12-30)
 PAGE = "https://al00000000.github.io/kabulog/#miru"
 JST = dt.timezone(dt.timedelta(hours=9))
 
@@ -72,8 +76,12 @@ def main():
     text = "\n".join([f"【CoreWeave CDS（5年）】新しい値：{len(rows)}日分", *lines,
                       "取得元：DTCCの公開約定データ（米国の当事者が絡む約定だけ。約定の無い日は値なし）",
                       PAGE]) if rows else f"【CoreWeave CDS（5年）】新しい値なし（最新は{md(d)}の{v:,.1f}bp）"
+    alert = dict(old.get("alert") or {"th": TH, "new_at": ""})
+    for r in rows:
+        if not r["suspect"] and r["bp"] >= TH and r["prev_bp"] is not None and r["prev_bp"] < TH and first_seen == today:
+            alert.update(th=TH, new_at=today, date=r["date"], bp=r["bp"], prev_date=r["prev_date"], prev_bp=r["prev_bp"])
     out = {"date": d, "bp": v, "trades": n, "first_seen": first_seen, "generated": now.isoformat(timespec="minutes"),
-           "new": rows, "text": text, "page": PAGE}
+           "new": rows, "text": text, "page": PAGE, "alert": alert}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     TXT.write_text(f"{first_seen}\n{text}\n", encoding="utf-8")
     print(f"cds_crwv_latest: 最新 {d} {v}bp / 新しい日 {len(rows)} / first_seen {first_seen}", flush=True)
