@@ -66,7 +66,8 @@ const pct=(v,d=1)=>v==null||!isFinite(v)?'<span class="na">—</span>':(v<0?'<sp
 const pt=v=>v==null?'':(v>0?'<span class="pos">+'+v.toFixed(1)+'</span>':v<0?'<span class="neg">'+v.toFixed(1)+'</span>':'±0');
 const quoteText=q=>q?`時価総額 ${oku(q.cap_oku)}・売買代金 ${q.tv_oku==null?'不明':q.tv_oku.toLocaleString()+'億円/日'}（${q.tv_days||20}日平均・${(q.asof||'').replaceAll('-','/')}時点）`:'時価総額 不明・売買代金 不明';
 // 本文の目印: [AI]…はAIの解釈、[会社]…は会社の記載
-const mark=s=>esc(s).replace(/^\[AI\]/,'<span class="ai">AIの解釈</span>').replace(/^\[会社\]/,'<span class="co">会社の記載</span>');
+// 文の途中の目印も変える(2026-12-30。前は文頭だけで、途中の [会社] が文字のまま出ていた)
+const mark=s=>esc(s).replace(/\[AI\]/g,'<span class="ai">AIの解釈</span>').replace(/\[会社\]/g,'<span class="co">会社の記載</span>');
 const segName=s=>`${esc(s.name)}（${esc(s.product)}）`;
 const code=new URLSearchParams(location.search).get('code');
 
