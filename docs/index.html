@@ -416,6 +416,7 @@ body.embed-max-on { overflow: hidden; }
 #nsTbl td.top3 { background: rgba(255, 209, 102, .14); box-shadow: inset 3px 0 0 var(--new); }
 #nsTbl .nsTop3, #view-nisa .nsTop3Legend { font-size: .72em; font-weight: 700; color: var(--new); }
 #nsTbl .nsSrc { font-size: .75em; color: var(--muted); }
+.tab .seasontag { margin-left: 5px; padding: 0 5px; border-radius: 8px; font-size: .68em; font-weight: 700; color: #1b2a1b; background: #9be39b; vertical-align: 1px; }
 #pdNewWhy { margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--line, #2a3140); border-radius: 10px; font-size: .82rem; line-height: 1.6; color: var(--muted); }
 #pdNewWhy.recent { border-color: #ffd34d; background: rgba(255,196,0,.08); color: var(--text); }
 #pdNewWhy b.nw { color: var(--new); margin-right: 6px; }
@@ -5776,7 +5777,7 @@ function syncNewGroup() {
 // 既読になったタブのうち、今開いているもの以外を元の場所へ戻す
 function returnReadTabs(activeName) {
   document.querySelectorAll("#newTabs .tab").forEach(b => {
-    if (!b.querySelector(".newbadge") && b.dataset.tab !== activeName) returnHome(b);
+    if (!b.querySelector(".newbadge") && !b.dataset.pin && b.dataset.tab !== activeName) returnHome(b);   // data-pin は時期の間NEW欄に置き続けるタブ
   });
 }
 
@@ -5852,6 +5853,37 @@ async function markUpdates() {
   if (active) clearBadge(active.dataset.tab);
 }
 markUpdates();
+
+/* 季節性トレードのタブは、中で触れている時期の2週間前から、その時期が終わるまでNEW欄に置き続ける(本人の指示 2026-12-30)。
+   時期は中のページに合わせる。足したら SEASONS に足す(日付は年ごとに計算)。土日・12/31〜1/3・成人の日(1月第2月曜)は休み。祝日はほかに見ていない */
+(function () {
+  const D = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+  const off = d => { const w = d.getUTCDay(), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+    return w === 0 || w === 6 || (m === 12 && dd === 31) || (m === 1 && dd <= 3) || (m === 1 && w === 1 && dd >= 8 && dd <= 14); };
+  const step = (d, n) => { let x = new Date(d), k = Math.abs(n); while (k) { x = new Date(x.getTime() + Math.sign(n) * 864e5); if (!off(x)) k--; } return x; };
+  const fmt = d => (d.getUTCMonth() + 1) + "/" + d.getUTCDate();
+  const SEASONS = y => {                                           // y＝12月の年
+    let dai = D(y, 12, 30); while (off(dai)) dai = step(dai, -1);  // 大納会
+    const fast = step(dai, -1);                                    // 最速日(翌年のNISA枠で買える最初の日)
+    let hak = D(y + 1, 1, 4); while (off(hak)) hak = new Date(hak.getTime() + 864e5);   // 大発会
+    return [
+      { name: `年末の売買（最速日 ${fmt(fast)} の5営業日前〜5営業日後）`, start: step(fast, -5), end: step(fast, 5) },
+      { name: `大発会の始値と終値（${fmt(hak)}）`, start: hak, end: hak },
+    ];
+  };
+  const t = new Date(ymdJST(new Date()) + "T00:00:00Z");
+  const hit = [...SEASONS(t.getUTCFullYear() - 1), ...SEASONS(t.getUTCFullYear())]
+    .filter(s => t >= new Date(s.start.getTime() - 14 * 864e5) && t <= s.end);
+  const btn = document.querySelector('.tab[data-tab="seasonal"]');
+  if (!hit.length || !btn) return;
+  btn.dataset.pin = "1";
+  btn.title = "いまの時期の話題：" + hit.map(s => s.name).join("／") + "。その時期の2週間前から終わるまでNEW欄に置く";
+  const tag = document.createElement("span");
+  tag.className = "seasontag";
+  tag.textContent = "時期";
+  btn.appendChild(tag);
+  moveToNew(btn);
+})();
 
 /* ===== 横画面モード(本人の指示 2026-12-07: スマホ縦だと注目銘柄・期間騰落率が見づらい) =====
    ボタンで入る(全画面にして横向きに固定を試す。iPhoneは固定できないので端末を横にしてもらう)。
