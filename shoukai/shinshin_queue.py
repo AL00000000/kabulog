@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
-START = "2026-12-29"
+START = "2026-11-30"   # 2026-12-30 本人の指示「過去1ヶ月の新新高値全銘柄やって」で1か月前まで広げた
 
 
 def main():
