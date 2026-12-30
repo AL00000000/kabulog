@@ -4,8 +4,10 @@
   AI活用       … 時価総額100億円超で、AIの成果が資料の数字で分かる会社だけを載せる（本人と決めた条件 2026-12-25）。
                  会社全体の増収増益は条件にしない（一部門だけの改善も見落とさないため）。成果かどうかの判定は Claude（judge.py）
                  そのうち反応日に3%以上下げた会社は、ページの一番上の別枠に出す
-  セキュリティ … 反応日に10%以上急落し、かつ一過性の大きなセキュリティ出費があった会社だけを伝える。
+  セキュリティ … 反応日に5%以上下げ、かつ一過性の大きなセキュリティ出費があった会社だけを伝える。
                  そうでない会社は一切出さない（本人の指示 2026-12-24）。出費の判定は Claude（judge.py）
+                 決算資料に加え、不正アクセス・特別損失・業績修正などのお知らせも読む。線は10%→5%（本人の指示 2026-12-30「両方」）。
+                 10/15〜11/14を調べると、下げたのは決算ではなくお知らせ（お見舞金・特損の見込み・業績修正）の日だった会社が多かった
 
   構造の違い   … 同業と稼ぎ方・費用の構造が決定的に違う会社（例：ミラティブは配信者への還元が売上の約10%）を紹介する
                  （本人の依頼 2026-12-30）。「事業計画及び成長可能性に関する事項」も読む。時価総額の下限は設けない
@@ -14,7 +16,7 @@
   python run.py --since DATE   DATE の開示からやり直す（TDnet本家のPDFは約1か月で消える）
 
 反応日 = 15:30より前の発表はその日、15:30以降・休日の発表は翌営業日。
-急落   = 反応日の終値が前日比 -10% 以下（本人の指示）、または場中にストップ安の値段を付けた。
+急落   = 反応日の終値が前日比 -5% 以下（本人の指示 2026-12-30、それまでは -10%）、または場中にストップ安の値段を付けた。
 """
 import argparse
 import datetime as dt
@@ -43,7 +45,7 @@ LOCAL = HERE / "local"              # PDFの本文（公開しない・.gitignor
 STATE = HERE / "events.json"        # 会社ごとの記録
 OUT = ROOT / "docs" / "data_kessanread"
 JST = kj.JST
-DROP = -10.0
+DROP = -5.0         # セキュリティの枠の下げ幅（本人の指示 2026-12-30）
 AI_DROP = -3.0      # AIの成果がある会社のうち、別枠に出す下げ幅
 MIN_CAP = 100       # 億円。これ以下はAIの紹介に載せない（本人の指示 2026-12-25）
 LOOKBACK = 5
@@ -53,6 +55,8 @@ PDFTOTEXT = shutil.which("pdftotext") or r"C:\Program Files\Git\mingw64\bin\pdft
 
 FUND = re.compile(r"\d+月\d+日[~〜～-]\d+年\d+月\d+日|ETF|ETN|上場投信|上場投資信託|NEXT FUNDS|MAXIS|SPDR|トラスト シリーズ|投資法人")     # ETF・ETNの短信
 NOT_DOC = re.compile(r"訂正|開催|数値データ|公開のお知らせ|掲載のお知らせ|延期|日程|レビュー")
+# セキュリティ事故や一過性の損失のお知らせ（決算資料でなくても、ここで下げることが多い）
+NOTICE = re.compile(r"不正アクセス|不正侵入|サイバー|ランサム|情報漏[洩え]い?|システム障害|セキュリティ|特別損失|業績予想の修正|業績予想修正|業績の修正|お見舞金|損失の補償")
 IS_DOC = re.compile(r"決算.*(説明|補足|プレゼン|参考資料|ハイライト|概要|質疑|Q&A|FAQ)|(説明|補足).*決算", re.I)
 
 # AIの語。AI向け半導体・データセンターなどの需要の話は、AIを使った成果ではないので外す
@@ -85,7 +89,9 @@ def kind(title):
         return "資料"
     if "成長可能性" in t:
         return "成長"
-    return "短信" if "決算短信" in t else None
+    if "決算短信" in t:
+        return "短信"
+    return "知らせ" if NOTICE.search(t) else None
 
 
 def react_day(day, hm, hol):
@@ -169,11 +175,13 @@ def read_doc(d):
             pages.pop()
         chars = len(re.sub(r"\s", "", body))
         d.update(pages=len(pages), chars=chars, file=str(txt.relative_to(LOCAL)).replace("\\", "/"))
-        if d["kind"] != "成長":     # 成長可能性の資料は構造の違いを見るためだけに読む
+        if d["kind"] not in ("成長", "知らせ"):     # 成長可能性の資料は構造の違いを見るためだけに、お知らせはセキュリティを見るためだけに読む
             d["ai"], d["ai_n"] = ai_passages(pages)
+        if d["kind"] != "成長":
             d["sec"], d["sec_n"] = passages(pages, SEC, 8, COST)
-        d["st"] = st_passages(pages)[0]
-        d["st"] += [q for q in d.pop("st_alt", []) if q[0] not in {x[0] for x in d["st"]}]     # 片方でしか拾えないページを足す
+        d["st"] = st_passages(pages)[0] if d["kind"] != "知らせ" else []
+        alt = d.pop("st_alt", []) if d["kind"] != "知らせ" else (d.pop("st_alt", None) and [])
+        d["st"] += [q for q in alt if q[0] not in {x[0] for x in d["st"]}]     # 片方でしか拾えないページを足す
         d["st_n"] = len(d["st"])
         d.pop("err", None)
         if chars < 40 * max(1, len(pages)):
