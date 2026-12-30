@@ -2,7 +2,7 @@
  "updated": "2026-12-30",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-30T15:07+09:00",
+ "checked": "2026-12-30T18:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -318,6 +318,16 @@
    "hit": []
   },
   {
+   "watch": "fujifilm-split",
+   "id": "a1362565f493",
+   "title": "SCREENホールディングス 2027年1月1日付で系列会社SCREEN HD Shanghaiの董事長・総経理に立木守幸氏",
+   "src": "プリント&プロモーション",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5obXhtRGw0LTBUZnI3NmQ3b19LN29SSlRzZ3J1RFQ1cVAwVVNsZnVfRWQ0QllqUUJSbWJaNkVod3hQSEttd25yeXpzaw?oc=5",
+   "pub": "2026-12-25T17:00+09:00",
+   "found": "2026-12-30T18:07+09:00",
+   "hit": []
+  },
+  {
    "watch": "resonac",
    "id": "31de46e52849",
    "title": "プレスリリース：〈レゾナック〉社内ポータルで「キャリア自律」を推進（PR TIMES）",
@@ -388,6 +398,16 @@
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBGQ2lEc1hadWRxaXRPblpISUFpQXNjRkNjNXBSRTRwUDBTSnJxeUp1Q29yMUxDb2dRNGJ5YmNHSVY3b2s0OVlDcWlkeGFNVmhLak9R?oc=5",
    "pub": "2026-12-25T05:03+09:00",
    "found": "2026-12-29T01:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "b80707b58422",
+   "title": "IHI・富士フイルム・日立 3グループ共同開催 窪田望《AIが消し去る声》上映・対話 イベントレポート",
+   "src": "時事ドットコム",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9VNjZtVlNTc0xONFQteWU4RjRTbDNzNktKQTNvSjNvTS1ic2tjRWRJelZMRXlxLXd3TFFwc0hVVUZGRW9jZlhGOHluVWRDWWVjSU9lUTVKLUtKQ1lnQzk1cTRwSjgyOG8wWEk4?oc=5",
+   "pub": "2026-12-24T23:10+09:00",
+   "found": "2026-12-30T18:07+09:00",
    "hit": []
   },
   {
@@ -851,17 +871,6 @@
    "before": true
   },
   {
-   "watch": "fujifilm-split",
-   "id": "5070685f2966",
-   "title": "富士フイルムHDは年間配当75円で17期連続増配の予想。新NISAで2024年1月に買った100株、1回の受取額は8000円から「1万1250円」に（LIMO）",
-   "src": "Yahoo!ニュース",
-   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZXVmX0owRWt0RTJFQjJ2WmZLYWdpYWN4MGN1ckVpV1VPbHpkUVVzZUY5akxtdEVyRFgxQ3EyNkg1cDRMdUswY1pTMTlPQ3haOW9DRWF4dl9iZWdRejhlV1RCd1ExS2ktcXh5TXlXVGg4NzZjaG9mbDFVYTlZUFB5ME12MEZUMEN3?oc=5",
-   "pub": "2026-12-22T07:50+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
    "watch": "resonac",
    "id": "2810c30b8b79",
    "title": "レゾナック高橋社長、中国半導体「巨大な市場」 ファーウェイ技術力を評価",
@@ -873,16 +882,6 @@
     "レゾナック 社長|髙橋秀仁|ceo|トップ交代"
    ],
    "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "9cfd610236e4",
-   "title": "東ソー、分離精製剤の新棟完工 来年６月商業運転",
-   "src": "化学工業日報 電子版",
-   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFB2NGZBYWd1SHN4Nk5lcnZRV3NnVTJjMHZiSS1iVE1aUV80YVBwOE1QY0V0RVI0QzREdUN5ay0zWURaQkphTktXdGIxSW9OMmtFZnZn?oc=5",
-   "pub": "2026-12-22T05:00+09:00",
-   "found": "2026-12-29T01:07+09:00",
-   "hit": []
   },
   {
    "watch": "resonac",
@@ -900,14 +899,14 @@
  ],
  "quotes": {
   "resonac": {
-   "asof": "2026-12-29",
-   "cap_oku": 27699,
-   "tv_oku": 495
+   "asof": "2026-12-30",
+   "cap_oku": 27776,
+   "tv_oku": 481
   },
   "fujifilm-split": {
-   "asof": "2026-12-29",
-   "cap_oku": 52908,
-   "tv_oku": 150
+   "asof": "2026-12-30",
+   "cap_oku": 53389,
+   "tv_oku": 148
   }
  },
  "started": {
@@ -915,6 +914,6 @@
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
  "errors": [
-  "富士フイルム「富士フイルム 売却」: <HTTPError 429: 'Too Many Requests'>"
+  "レゾナック「レゾナック」: <HTTPError 429: 'Too Many Requests'>"
  ]
 }
