@@ -52,6 +52,13 @@ th .sm{display:none}
 @media (max-width:640px){body{font-size:14.5px}table{font-size:12.5px}th{font-size:10.5px}th,td{padding:3px 2px}.top h1{font-size:21px}
  tr.nmrow{display:table-row}table.seg tr.nmrow td{white-space:normal;border-bottom:0;padding:6px 2px 0;text-align:left;font-weight:700}tr.nmrow td small{font-weight:400;color:var(--mute)}
  td.nm,th.nmh{display:none}th .lg{display:none}th .sm{display:inline}}
+.rt{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:12px 0 4px;background:var(--card)}
+.rt div{padding:8px 4px;text-align:center;border-left:1px solid var(--rule)}.rt div:first-child{border-left:0}
+.rt span{display:block;font-size:12px;color:var(--mute)}.rt b{font-size:17px;font-variant-numeric:tabular-nums}
+.rup{color:light-dark(#c8202f,#ff6b72)}.rdn{color:light-dark(#1f5fbf,#6aa5ff)}
+.cv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:8px 0;font-size:14px}.cv dt{color:var(--mute)}.cv dd{margin:0}
+.k{font-size:11px;border:1px solid var(--rule);border-radius:3px;padding:0 4px;margin-right:5px;color:var(--mute);white-space:nowrap}.k.g{color:var(--ai);border-color:currentColor}
+@media (max-width:640px){.rt{grid-template-columns:repeat(4,1fr)}.rt div:nth-child(5){border-left:0}.rt div:nth-child(n+5){border-top:1px solid var(--rule)}.cv{grid-template-columns:1fr;gap:0}.cv dd{margin-bottom:6px}}
 </style></head>
 <body>
 <header class="top" id="top"><h1>個別銘柄紹介</h1><p>会社のイメージと、実際の稼ぎ頭が違う会社を、事業別の売上と利益で紹介します。</p></header>
@@ -117,8 +124,44 @@ function lineChart(c){
   const d=document.createElement('div');d.className='chart';d.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.h2||'')}">${g}</svg>`;return d;
 }
 
+// 全銘柄の個別ページの上の部分: 騰落率(data_stock/ret.json。build_stock_ret.py が平日の夕方と夜に作り直す)
+const safe=u=>/^https:\/\//.test(u)?esc(u):'#';
+const opt=u=>getJSON(u).catch(()=>null);
+const rp=v=>v==null?'<b class="na">—</b>':`<b class="${v>0?'rup':v<0?'rdn':''}">${v>0?'+':''}${v.toFixed(1)}%</b>`;
+function retBox(R,r){
+  const d=s=>s.slice(5).replace('-','/');
+  const f=r[5];   // 1年前の値が無い銘柄: [値のある最初の日, そこからの騰落率]
+  return `<div class="rt">${R.cols.map((c,i)=>`<div title="${esc(R.base[i])} の終値から"><span>${esc(c)}</span>${rp(r[4][i])}</div>`).join('')}</div><p class="note">終値 ${r[1].toLocaleString()}円（${esc(r[6]||R.last)}）までの騰落率。株式分割は調整済み、配当は含みません。${f?`1年前の株価が無いため、株価のある最初の日（${esc(f[0])}）の終値からは ${rp(f[1])}。`:''}${r[6]?'最近の取引が無いか、株価の取得が遅れています。':''}</p>`;
+}
+const capText=r=>`時価総額 ${oku(r[2])}・売買代金 ${r[3]==null?'不明':r[3].toLocaleString()+'億円/日'}（10日平均）`;
+const docs=ds=>ds.map(d=>`<li><a href="${safe(d.url)}${d.p?'#page='+(+d.p):''}" target="_blank" rel="noopener">${esc(d.title)}${d.p?' p'+(+d.p):''}</a></li>`).join('');
+function kessanBox(K){   // 「決算資料の全読み」で紹介した内容
+  let h='';
+  for(const e of (K&&K.stars||[]).filter(e=>e.code===code))
+    h+=`<h2>AIの成果（${esc(e.date)}の決算資料から）</h2><p>${esc(e.say)}</p><dl class="cv">${(e.conv||[]).map(([a,b,k])=>`<dt>${esc(a)}</dt><dd><span class="k${k==='試算'?' g':''}">${esc(k)}</span>${esc(b)}</dd>`).join('')}</dl><p class="note">「資料」は会社の記載、「計算」は会社の数字どうしの割り算、「試算」は Claude が前提を置いた概算です。</p><ul>${docs([...e.docs,...(e.ref||[])])}</ul>`;
+  for(const e of (K&&K.st||[]).filter(e=>e.code===code))
+    h+=`<h2>同業と儲け方が違うところ（${esc(e.date)}の資料から）</h2><p><b>${esc(e.diff)}</b></p><dl class="cv"><dt>数字</dt><dd>${esc(e.num)}</dd><dt>同業</dt><dd>${esc(e.peer)}</dd><dt>注意</dt><dd>${esc(e.caution)}</dd></dl><ul>${docs(e.docs)}</ul>`;
+  for(const e of (K&&K.sec||[]).filter(e=>e.code===code))
+    h+=`<h2>セキュリティ出費での急落（反応日 ${esc(e.react)}）</h2><dl class="cv"><dt>出費</dt><dd>${esc(e.judge.cost)}</dd><dt>利益</dt><dd>${esc(e.judge.profit)}</dd><dt>一過性の根拠</dt><dd>${esc(e.judge.oneoff)}</dd></dl><ul>${docs(e.docs)}</ul>`;
+  return h;
+}
 async function detail(){
-  const j=await getJSON(`./data_shoukai/${encodeURIComponent(code)}.json`);
+  if(!/^[0-9][0-9A-Z]{3}$/.test(code))throw new Error('銘柄コードが違います');
+  const [R,ix,P,K]=await Promise.all([opt('./data_stock/ret.json'),opt('./data_shoukai/index.json'),opt('./data_stock/profile.json'),opt('./data_kessanread/data.json')]);
+  const r=R&&R.r[code],has=!ix||ix.companies.some(c=>c.code===code);
+  const j=has?await getJSON(`./data_shoukai/${encodeURIComponent(code)}.json`):null;
+  if(!j&&!r)throw new Error('この銘柄のデータはありません');
+  if(j)shoukai(j);
+  else{
+    document.title=`${r[0]}（${code}）｜個別ページ`;
+    $('#top').innerHTML=`<h1>${esc(r[0])} <small style="font-size:15px;font-weight:400">${esc(code)}</small></h1><p>${esc(capText(r))}</p><p><a href="https://kabutan.jp/stock/?code=${esc(code)}" target="_blank" rel="noopener">株探で開く ↗</a>　<a href="./shoukai.html">個別銘柄紹介の一覧</a></p>`;
+    const p=P&&P[code];
+    $('#main').innerHTML=p?`<h2>どんな会社か</h2><p>${mark(p.what)}</p><p>${mark(p.earn)}</p><ul>${docs(p.src.map(x=>({title:x[0],url:x[1],p:x[2]})))}</ul>`:'<p class="m">この会社の事業の紹介はまだありません。</p>';
+  }
+  $('#main').insertAdjacentHTML('afterbegin',r?retBox(R,r):'<p class="m">騰落率のデータがありません。</p>');
+  $('#main').insertAdjacentHTML('beforeend',kessanBox(K));
+}
+function shoukai(j){
   document.title=`${j.name}（${j.code}）｜個別銘柄紹介`;
   $('#top').innerHTML=`<h1>${esc(j.name)} <small style="font-size:15px;font-weight:400">${esc(j.code)}</small></h1><p>${esc(quoteText(j.quote))}</p><p><a href="https://kabutan.jp/stock/?code=${esc(j.code)}" target="_blank" rel="noopener">株探で開く ↗</a>　<a href="./shoukai.html">← 紹介した会社の一覧</a>　掲載 ${esc(j.added)}</p>`;
   const m=$('#main');m.innerHTML='';

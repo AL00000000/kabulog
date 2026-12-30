@@ -254,6 +254,11 @@ def market():
     return {"as_of": dt.datetime.now(JST).isoformat(timespec="minutes"), "m": {**old["m"], **m}}
 
 
+def jpx(ev, x):
+    """TDnet本家のリンクは約1か月で切れるので、東証の保管先のリンクにする"""
+    return re.sub(r"^https://www\.release\.tdnet\.info/inbs/", f"https://www2.jpx.co.jp/disc/{ev['code']}0/", x["url"])
+
+
 def publish(evs, now, mkt=None):
     """docs/data_kessanread/ を書く。判定した会社の一覧と、日ごとの読んだ量"""
     OUT.mkdir(parents=True, exist_ok=True)
@@ -284,12 +289,12 @@ def publish(evs, now, mkt=None):
     new_at = now if set(keys) - set(old.get("keys", [])) else old.get("new_at")
     stars = [dict(code=ev["code"], name=ev["name"], date=ev["date"], react=ev["react"], chg=(ev.get("px") or {}).get("chg"),
                   say=ev["ai_say"], type=ev["ai_type"], fin=ev["ai_fin"], drop=ai_drop(ev), after=ev.get("after", {}),
-                  docs=[dict(title=x["title"], url=x["url"], p=n) for x in ev["docs"] for n in ev["ai_src"].get(x["id"], [])])
+                  conv=ev.get("ai_conv", []), ref=[dict(title=t, url=u, p=n) for t, u, n in ev.get("ai_ref", [])],
+                  docs=[dict(title=x["title"], url=jpx(ev, x), p=n) for x in ev["docs"] for n in ev["ai_src"].get(x["id"], [])])
              for ev in evs.values() if ev.get("ai_star")]
     stars.sort(key=lambda e: (e["date"], e["code"]), reverse=True)
     st = [dict(code=ev["code"], name=ev["name"], date=ev["date"], **{x: ev["st"][x] for x in ("diff", "num", "peer", "caution")},
-               # TDnet本家のリンクは約1か月で切れるので、東証の保管先のリンクにする
-               docs=[dict(title=x["title"], url=re.sub(r"^https://www\.release\.tdnet\.info/inbs/", f"https://www2.jpx.co.jp/disc/{ev['code']}0/", x["url"]), p=n)
+               docs=[dict(title=x["title"], url=jpx(ev, x), p=n)
                      for x in ev["docs"] for n in ev["st"]["src"].get(x["id"], [])])
           for ev in evs.values() if ev.get("st")]
     st.sort(key=lambda e: (e["date"], e["code"]), reverse=True)

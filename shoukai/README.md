@@ -33,3 +33,9 @@
 - Claude アプリの定時タスク `shoukai-shinshin`（毎朝 5:15ごろ）が `python shoukai/shinshin_queue.py 3` の会社を最大3社ずつ書く。手順の本文は `~/.claude/scheduled-tasks/shoukai-shinshin/SKILL.md`。報告は `C:\Users\yt\nightly-reports\<日付>-shoukai.md`。
 - 2026-12-29 の確定版から数える。順番表で済んでいる会社とページがある会社は出ない。
 - 飛ばした会社は build.py が docs/data_shoukai/skipped.json に書き、新新高値タブの銘柄名の下に「意外性なしのため省略」（理由はカーソルで）と出る。
+
+## 全銘柄の個別ページ（2026-12-30〜）
+
+- `shoukai.html?code=XXXX` は、紹介の無い銘柄でも開く。一番上に 1・5・10・20営業日、3ヶ月・半年・1年の騰落率が出る（本人の依頼）。
+- 騰落率は `build_stock_ret.py` が `docs/data_stock/ret.json` に書く（Windowsタスク kessan-read の2つ目の手順。平日の17:00と21:15ごろ）。
+- 紹介の優先順は、`docs/data_shoukai/<コード>.json`（稼ぎ頭の紹介）→ `docs/data_stock/profile.json`（短い事業紹介。kessan-read-judge が書く）→ 「まだありません」。その下に「決算資料の全読み」で紹介した内容が付く。

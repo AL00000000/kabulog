@@ -545,7 +545,7 @@ a.smemo-sk:hover{background:#3a9b70}
     box.innerHTML =
       '<button class="x" title="閉じる">×</button>' +
       "<h3>" + esc(name) + ' <span class="sub">' + esc(cur.code) + "</span></h3>" +
-      '<div class="sub"><a href="' + stockUrl(cur.code) + '" target="_blank" rel="noopener">株探で開く ↗</a></div>' +
+      '<div class="sub"><a href="' + stockUrl(cur.code) + '" target="_blank" rel="noopener">株探で開く ↗</a>　<a href="' + esc(new URL("shoukai.html?code=" + encodeURIComponent(cur.code), PAGES_URL.replace(/data_memo\/pages\.json$/, "")).href) + '" target="_blank" rel="noopener">騰落率と会社の紹介 ↗</a></div>' +
       ((pages[cur.code] || []).concat(groupPages[cur.code] || []).length ? '<div class="pages">' + (pages[cur.code] || []).concat(groupPages[cur.code] || []).map(pg =>
         '<a href="' + esc(new URL(pg.url, PAGES_URL.replace(/data_memo\/pages\.json$/, "")).href) + '" target="_blank" rel="noopener">📄 ' + esc(pg.title) + ' ↗</a>' +
         (pg.date ? ' <span class="sub">' + esc(pg.date) + "</span>" : "")).join("<br>") + "</div>" : "") +
