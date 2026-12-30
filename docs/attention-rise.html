@@ -24,7 +24,7 @@ td a{color:inherit;font-weight:700;text-decoration:none}td a:hover{text-decorati
 details{margin-top:18px}summary{cursor:pointer;font-weight:700;font-size:14px}
 .day{margin:10px 0 0}.day h3{font-size:13.5px;margin:0 0 2px;color:var(--mute);font-weight:500}
 [title]{cursor:help}
-@media(max-width:520px){th,td{padding:6px 4px}td,th{font-size:13px}.cd{display:block;margin:0}.g{font-size:11.5px}}
+@media(max-width:520px){th,td{padding:6px 4px}:is(th,td):nth-child(3){display:none}td:first-child,td.g{white-space:normal}td.g{min-width:4.5em}td .cd{display:block;margin:0}td,th{font-size:13px}.cd{display:block;margin:0}.g{font-size:11.5px}}
 </style></head>
 <body><main class="wrap">
 <h2 id="ttl">本日の上昇注目銘柄</h2>
@@ -41,9 +41,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", 
 function table(items) {
   if (!items.length) return "";
   const rows = items.map(x => `<tr>
-    <td><a href="https://kabutan.jp/stock/?code=${esc(x.code)}" target="_blank" rel="noopener" title="${esc(x.name)}（株探で開く）">${esc(x.short || x.name)}</a><span class="cd">${esc(x.code)}</span>${x.ipo ? '<span class="ipo" title="上場日。値は初値→終値">上場日</span>' : ""}</td>
+    <td><a href="https://kabutan.jp/stock/?code=${esc(x.code)}" target="_blank" rel="noopener" title="${esc(x.name)}（株探で開く）">${esc(x.short || x.name.replace(/（.*$/, ""))}</a><span class="cd">${esc(x.code)}</span>${x.ipo ? '<span class="ipo" title="上場日。値は初値→終値">上場日</span>' : ""}</td>
     <td class="up">+${x.p.toFixed(2)}%</td>
-    <td>${x.close == null ? "不明" : x.close.toLocaleString()}</td>
+    <td${x.us ? ` title="${esc(x.cur)}建て・${esc(x.us_date || "")}の取引の終値"` : ""}>${x.close == null ? "不明" : (x.us ? (x.cur === "USD" ? "$" : x.cur + " ") : "") + x.close.toLocaleString()}${x.us && x.us_date ? `<span class="cd">${md(x.us_date)}の取引</span>` : ""}</td>
     <td title="その日の終値で換算した概算">${fmtOku(x.mc)}</td>
     <td title="直近20営業日の1日平均（終値×出来高）">${fmtTv(x.tv)}</td>
     <td class="g">${esc(x.group || "—")}</td></tr>`).join("");
@@ -55,7 +55,7 @@ fetch("./data_groups/attention_rise.json", {cache: "no-cache"}).then(r => r.json
   const t = days[0];
   document.getElementById("ttl").textContent = t ? `本日の上昇注目銘柄（${md(t.date)}）` : "本日の上昇注目銘柄";
   document.getElementById("desc").textContent =
-    `注目銘柄タブの東証の銘柄のうち、終値で前日比 +${th}% 以上になった銘柄。毎営業日の夕方に更新。1銘柄でもあった日は株ログのNEW欄に出ます。海外株は含みません。`;
+    `注目銘柄タブの銘柄のうち、終値で前日比 +${th}% 以上になった銘柄。毎営業日の夕方に更新。1銘柄でもあった日は株ログのNEW欄に出ます。海外株は注目銘柄タブと同じく、その日の朝までに終わった取引（香港は同じ日の取引）の値で、時価総額・売買代金は今のレートで円にした概算です。`;
   document.getElementById("today").innerHTML = t && t.items.length ? table(t.items)
     : `<p class="none">${t ? md(t.date) + "は" : ""}+${th}%以上の注目銘柄はありませんでした。</p>`;
   const past = days.slice(1).filter(d => d.items.length);

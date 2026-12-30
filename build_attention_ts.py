@@ -150,7 +150,9 @@ RISE_KEEP = 120     # 何営業日ぶん残すか
 
 
 def build_rise(out, pr):
-    """注目銘柄のうち、終値で前日比 +RISE_PCT% 以上の銘柄を日ごとに一覧にする(東証の銘柄だけ)。
+    """注目銘柄のうち、終値で前日比 +RISE_PCT% 以上の銘柄を日ごとに一覧にする。
+    海外株も入れる(本人の回答・2026-12-30「海外株も入れる」)。東証の日付Dの行の海外株は、注目銘柄タブと同じく
+    「Dの朝までに終わった取引」(香港はDの取引)の値で、us_date にその取引日を書く。
     本人の指示（2026-12-30）「注目銘柄タブの銘柄が終値でプラス 5% 以上になった場合、それを一覧にして、
     new のところに、本日の上昇注目銘柄として表示するようにしてほしい」。
     new_at は「+5%以上が1銘柄以上あった最後の日」。株ログの NEW 判定はこの値で行う。
@@ -163,6 +165,8 @@ def build_rise(out, pr):
     def grp(col):
         for g in groups:
             if g.get("us"):
+                if col.get("us"):
+                    return g.get("label") or g.get("theme") or ""
                 continue
             if col["code"] in (g.get("codes") or []) or (col.get("theme") and col["theme"] == g.get("theme")):
                 return g.get("label") or g.get("theme") or ""
@@ -170,25 +174,64 @@ def build_rise(out, pr):
 
     stocks = pr["stocks"]
     dates = out["dates"]
+    us = (load(US) if US.exists() else {}).get("stocks") or {}
+    us_mc = {}
+
+    def us_cap(code, u):
+        """海外株の時価総額(億円)。米国株は株探米国版の「時価総額」(ドル)×今のドル円。取れなければ None"""
+        if code in us_mc:
+            return us_mc[code]
+        res = None
+        if (u.get("cur") or "USD") == "USD":
+            import time
+            import urllib.request
+            try:
+                req = urllib.request.Request(f"https://us.kabutan.jp/stocks/{u.get('sym') or code}", headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    t = re.sub(r"<[^>]+>", " ", r.read().decode("utf-8", "replace"))
+                time.sleep(3)
+                m = re.search(r"時価総額\s*(?:([\d,]+)兆)?(?:([\d,]+)億)?(?:([\d,]+)万)?ﾄﾞﾙ", t)
+                if m and any(m.groups()):
+                    usd = sum(int((g or "0").replace(",", "")) * k for g, k in zip(m.groups(), (1e12, 1e8, 1e4)))
+                    res = (usd, u["c"][-1])
+            except Exception as e:                  # noqa: BLE001
+                print(f"  ! 時価総額 {code}: {e}", file=sys.stderr)
+        us_mc[code] = res
+        return res
+
     for i, day in enumerate(dates):
         items = []
+        old_items = {x["code"]: x for x in (keep.get(day) or {}).get("items") or []}
         for col in out["stocks"]:
-            if col.get("us"):
-                continue
             v = col["p"][i] if i < len(col["p"]) else None
             if v is None or v < RISE_PCT:
                 continue
-            s = stocks.get(col["code"]) or {}
-            c = s.get("c") or []
-            k = len(c) - len(dates) + i
-            close = c[k] if 0 <= k < len(c) else None
-            mc = s.get("mc")
-            if mc and close and c and c[-1]:
-                mc = round(mc * close / c[-1], 1)
-            prev = {x["code"]: x for x in (keep.get(day) or {}).get("items") or []}.get(col["code"]) or {}
+            prev = old_items.get(col["code"]) or {}
+            extra = {}
+            if col.get("us"):
+                u = us.get(col["code"]) or {}
+                ud, uc = u.get("d") or [], u.get("c") or []
+                same = bool(u.get("same_day"))
+                k = max([j for j, x in enumerate(ud) if x < day or (same and x == day)], default=-1)
+                close = uc[k] if k >= 0 else None
+                fx = u.get("fx") or 0
+                mc = prev.get("mc")
+                if mc is None and close and fx:
+                    cap = us_cap(col["code"], u)
+                    if cap and cap[1]:
+                        mc = round(cap[0] * close / cap[1] * fx / 1e8, 1)
+                extra = {"us": True, "us_date": ud[k] if k >= 0 else None, "cur": u.get("cur") or "USD"}
+            else:
+                s = stocks.get(col["code"]) or {}
+                c = s.get("c") or []
+                k = len(c) - len(dates) + i
+                close = c[k] if 0 <= k < len(c) else None
+                mc = s.get("mc")
+                if mc and close and c and c[-1]:
+                    mc = round(mc * close / c[-1], 1)
             items.append({"code": col["code"], "name": col["name"], "short": col.get("short") or "",
                           "p": v, "close": close, "mc": mc,
-                          "tv": prev.get("tv", col.get("tv")), "group": grp(col),
+                          "tv": prev.get("tv", col.get("tv")), "group": grp(col), **extra,
                           **({"ipo": True} if (col.get("ipo") or {}).get("i") == i else {})})
         items.sort(key=lambda x: -x["p"])
         keep[day] = {"date": day, "items": items}
