@@ -11,7 +11,7 @@
   テーマの一覧と説明は THEMES。比率 MIN_RATIO% 未満の銘柄は載せない。
 海外株は theme_foreign.csv に書く。株価はYahoo Finance、時価総額=株式数×株価×いまの為替。株式数の日付より後の分割は自動で掛ける。
   米国株と欧州株は日本の終値の時点でまだ引けていないので、日本の日付より前の最新の終値を使う(あとから値が変わらない)。
-指数の計算そのもの(単純平均/時価総額加重・上限)は docs/theme.html 側で行う。
+指数の計算そのもの(テーマ比率で加重/単純平均/時価総額加重・上限)は docs/theme.html 側で行う。
 入力の株価: docs/data_sector33 と docs/data_groups(毎営業日 17:10 の period-returns が更新)。その後に走らせる。
 出力: docs/data_theme/data.json(原文の事業構成は出さず、計算後の比率と使った区分名だけ)
 """
@@ -78,6 +78,9 @@ def ratio(row, prof):
     return round(base * k * dom, 1), used, fy
 
 
+TURN = {}     # {Yahooの記号: 直近20営業日の平均売買代金(現地通貨)}
+
+
 def yahoo(sym):
     """({現地の日付: 終値}, [(分割日, 倍率)])。引けていない当日の足は入れない。"""
     req = urllib.request.Request(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=2y&interval=1d&events=split",
@@ -89,6 +92,9 @@ def yahoo(sym):
     day = lambda t: datetime.fromtimestamp(int(t) + off, timezone.utc).date().isoformat()
     px = {day(t): c for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"])
           if c and not (t >= reg["start"] and now < reg["end"])}
+    q0 = r["indicators"]["quote"][0]
+    tv = [c * v for t, c, v in zip(r["timestamp"], q0["close"], q0.get("volume") or []) if c and v and not (t >= reg["start"] and now < reg["end"])][-20:]
+    TURN[sym] = sum(tv) / len(tv) if tv else None
     # 日足の最新日だけ終値が空のことがある(2026-12-22 の米国株)。引けていれば meta の値がその日の終値
     mt, mp = r["meta"].get("regularMarketTime"), r["meta"].get("regularMarketPrice")
     if mt and mp and not (mt >= reg["start"] and now < reg["end"]):
@@ -115,7 +121,8 @@ def foreign(dates, old, warn):
             for d, k in sp:
                 if d > r["株式数の日付"]:
                     sh *= k
-            out[code] = {"n": r["名前"], "mc": round(sh * c[-1] * fx[r["通貨"]] / 1e8, 1), "c": c, "cur": r["通貨"]}
+            out[code] = {"n": r["名前"], "mc": round(sh * c[-1] * fx[r["通貨"]] / 1e8, 1), "c": c, "cur": r["通貨"],
+                         "tv": round(TURN[r["Yahoo"]] * fx[r["通貨"]] / 1e6, 1) if TURN.get(r["Yahoo"]) else None}
         except Exception as e:                              # noqa: BLE001
             o = old.get("stocks", {}).get(code)
             warn.append(f"海外株 {code}: {e!r} → {'前回の値を使用' if o else '載せられない'}")
@@ -149,7 +156,7 @@ def main():
             if v and v.get("mc"):
                 c = ((long["stocks"].get(code) or [None] * len(long["dates"])) + v["c"])[s0:]
                 if any(c):
-                    stocks[code] = {"n": v["n"].replace("　", " "), "mc": v["mc"], "c": c}
+                    stocks[code] = {"n": v["n"].replace("　", " "), "mc": v["mc"], "tv": v.get("tv"), "c": c}
                     return True
         return False
 
