@@ -75,6 +75,12 @@ def main():
     rest = {k: v for k, v in p.items() if k not in ("note", "stocks")}
     assert not rest, rest
     PAGES.write_text('{\n  "note": ' + json.dumps(p["note"], ensure_ascii=False) + ',\n  "stocks": {\n' + body + "\n  }\n}\n", encoding="utf-8", newline="\n")
+    # 飛ばした会社(新新高値タブなどで「意外性なしのため省略」と出す・本人の指示 2026-12-30)
+    q = json.loads((BASE / "shoukai" / "order.json").read_text(encoding="utf-8"))
+    sk = {r["code"]: {"reason": r.get("reason", ""), "date": r.get("date", "")}
+          for r in q["companies"] + q["extra"] if r.get("state") == "飛ばした"}
+    (D / "skipped.json").write_text(json.dumps({"note": "個別銘柄紹介で、意外性がないため飛ばした会社。理由は順番表(shoukai/order.json)と同じ", "stocks": sk},
+                                               ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(rows)}社(新しく {len(new)}社)", "new_at", out["new_at"])
 
 
