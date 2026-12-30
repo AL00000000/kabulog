@@ -81,3 +81,4 @@ bs_check/edinet_index.json.gz
 
 # にじなな落札価格(niji7)の作業ファイル。取得し直せるので追跡しない
 work_niji7/
+.zettai.lock

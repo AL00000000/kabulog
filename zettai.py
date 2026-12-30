@@ -13,6 +13,7 @@
     条件は1行1つ。スペース区切りは「全部含む」、| 区切りは「どれか」。例「レゾナック 社長|髙橋秀仁」。どれか1行に当たれば監視ヒット。
     kaiji_rules(任意・code が要る) … その会社の適時開示も見て、表題をこの条件で判定する(書き方は rules と同じ。会社名は入れない)。
       Googleニュースは適時開示を取りこぼすため(本人の依頼 2026-12-30「新日本科学の経営陣がガラッと変わるような出来事があったら通知」)
+    kaiji_body(任意) … {title: 条件, terms: [語]}。表題が条件に当たり、PDFの本文にどれかの語があれば当たり(表題に事業名が無い子会社の譲渡などを拾う)
     founder(任意) … 創業家の人の名前。先頭が今のCEO。人事の開示は表題だけでは知らせず、PDFの本文でこの人たちが退く・代表権かCEOを失うときだけ当たりにする
       (本人の指示 2026-12-30「中田家以外が経営するようになったら通知するっていうだけでいいや」＝新日本科学の永田家。音声入力の誤変換)
     見出し(とRSSの説明文)だけで判定する。全角半角・大小文字・髙/高 の違いは無視。
@@ -22,6 +23,8 @@
   通知  Discord(webhooks.json の "zettai")。ヒット1件ずつ。時価総額・売買代金(20日平均)を添える。
 
   python zettai.py collect [--no-notify] [--no-pull]   … ニュースを集める(タスク \\StockAutomation\\news-watch が30分ごと)
+  python zettai.py collect --fast   … 適時開示だけを見る(タスク \\StockAutomation\\news-watch-fast が平日8〜20時に5分ごと。
+                                       本人の指示 2026-12-30「開示が出たらすぐに教えて」)
   python zettai.py add ID --title … --detail … --status 正式発表|報道・未確定 --date YYYY-MM-DD --src URL…
                                                         … 手で確かめたお知らせを載せる(ヒット扱い・NEWが付く)。--no-push で push しない
 """
@@ -175,7 +178,16 @@ def founder_out(text, names):
 
 
 def kaiji_hits(w, it):
+    it = {**it, "title": it["title"].replace("譲渡制限付", "")}      # 株式報酬の「譲渡」を事業の譲渡と取り違えない
     hits = match({"rules": w["kaiji_rules"]}, it["title"])
+    b = w.get("kaiji_body")
+    if b and not hits and any(rule_hit(r, norm(it["title"])) for r in b["title"]):
+        try:
+            text = re.sub(r"\s+", "", norm(pdf_text(it["url"])))
+            found = [x for x in b["terms"] if norm(x) in text]
+            hits = ["開示の本文に「" + "」「".join(found) + "」"] if found else []
+        except Exception as e:                             # 読めないときは黙らずに知らせる
+            hits = [f"本文を機械で読めず、要確認({type(e).__name__})"]
     if not w.get("founder"):
         return hits
     people = match({"rules": w.get("founder_rules", [])}, it["title"])
@@ -216,8 +228,26 @@ def save(d):
     OUT.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
+def lock(wait):
+    """collect と --fast が同時に data.json を書かないようにする。取れなければ None"""
+    import msvcrt
+    f = open(ROOT / ".zettai.lock", "a+")
+    for _ in range(wait + 1):
+        try:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            return f
+        except OSError:
+            time.sleep(1)
+    return None
+
+
 def collect(a):
-    if not a.no_pull:
+    lk = lock(0 if a.fast else 120)
+    if not lk:
+        print("別の収集が動いているので今回は見送る")
+        return
+    if not a.no_pull and not a.fast:
         git("pull", "--rebase", "--autostash")
     watches = json.loads(WATCHES.read_text(encoding="utf-8"))["watches"]
     d = load()
@@ -229,8 +259,10 @@ def collect(a):
     fresh_hits, errors = [], []
     for w in watches:
         first = w["id"] not in d["started"]
+        if a.fast and (first or not w.get("kaiji_rules")):
+            continue
         got = {}
-        for q in w.get("queries") or [w["name"]]:
+        for q in [] if a.fast else w.get("queries") or [w["name"]]:
             try:
                 for it in google_news(q):
                     got.setdefault(hashlib.sha1(it["url"].encode()).hexdigest()[:12], it)
@@ -266,7 +298,7 @@ def collect(a):
                 fresh_hits.append((w, n))
         if first and not any(e.startswith(w["name"] + "「") for e in errors):
             d["started"][w["id"]] = nowiso
-        if w.get("code"):
+        if w.get("code") and not a.fast:
             d["quotes"][w["id"]] = quote(w["code"])
     ids = {w["id"] for w in watches}
     d["started"] = {k: v for k, v in d["started"].items() if k in ids}
@@ -288,13 +320,14 @@ def collect(a):
     if fresh_hits:
         d["new_at"] = now.strftime("%Y-%m-%dT%H:%M")
     changed = json.dumps({k: d[k] for k in ("news", "quotes", "started", "new_at")}, ensure_ascii=False, sort_keys=True) != before
-    stale = not d["checked"] or now - dt.datetime.fromisoformat(d["checked"]) >= CHECK_EVERY
+    stale = not a.fast and (not d["checked"] or now - dt.datetime.fromisoformat(d["checked"]) >= CHECK_EVERY)
     if errors:
         print("取得できなかった語:\n  " + "\n  ".join(errors), file=sys.stderr)
     if changed or stale:
         d["checked"] = nowiso
         d["updated"] = now.date().isoformat()
-        d["errors"] = errors
+        if not a.fast:
+            d["errors"] = errors
         save(d)
     print(f"監視{len(watches)}件・ニュース{len(d['news'])}件・新しいヒット{len(fresh_hits)}件・{'書き込み' if changed or stale else '変化なし'}")
     if fresh_hits and not a.no_notify:
@@ -307,7 +340,7 @@ def collect(a):
                         + (quote_text(q) + "\n" if q else "") + f"<{n['url']}>")
         notify(msgs)
         print(f"Discordに{len(msgs)}件送った")
-    if errors and len(errors) >= sum(len(w.get("queries") or [1]) for w in watches):
+    if errors and not a.fast and len(errors) >= sum(len(w.get("queries") or [1]) for w in watches):
         sys.exit("すべての語で取得に失敗")
 
 
@@ -347,7 +380,7 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("collect")
-    p.add_argument("--no-notify", action="store_true"); p.add_argument("--no-pull", action="store_true")
+    p.add_argument("--fast", action="store_true"); p.add_argument("--no-notify", action="store_true"); p.add_argument("--no-pull", action="store_true")
     p = sub.add_parser("add"); p.add_argument("id")
     p.add_argument("--title", required=True); p.add_argument("--detail", required=True)
     p.add_argument("--status", required=True, choices=["正式発表", "報道・未確定"])
