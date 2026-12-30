@@ -45,7 +45,9 @@ ul{margin:4px 0;padding-left:20px}li{margin:4px 0}
 .tag.up{background:var(--up)}.tag.dn{background:var(--dn)}.tag.eq{background:var(--mute)}
 .note{font-size:12.5px;color:var(--mute);margin:4px 0}
 .chart{margin:6px 0}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart text{fill:var(--mute);font-size:11px;font-family:inherit}.chart text.v{fill:var(--ink);font-weight:700;font-size:12px}.chart text.ev{fill:var(--ai);font-size:10.5px}
-@media (max-width:640px){.chart text{font-size:15px}.chart text.v{font-size:16px}.chart text.ev{font-size:12.5px}}
+.chart text.s{fill:var(--mute);font-size:10.5px}.chart text.v.dense{font-size:10.5px}.chart text.s.dense,.chart text.xs{font-size:9.5px}
+.tw{overflow-x:auto}table.ct{font-size:13px}table.ct td{white-space:nowrap}table.ct td:last-child{white-space:normal;min-width:16em}
+@media (max-width:640px){.chart text{font-size:15px}.chart text.v{font-size:16px}.chart text.ev{font-size:12.5px}.chart text.s{font-size:13px}.chart text.v.dense{font-size:13px}.chart text.s.dense,.chart text.xs{font-size:12px}}
 table.seg td:not(.nm){white-space:nowrap}
 tr.nmrow{display:none}
 th .sm{display:none}
@@ -123,6 +125,26 @@ function lineChart(c){
   ps.forEach((p,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${p.dash?3.5:4}" fill="${p.dash?'var(--bg)':'var(--acc)'}" stroke="var(--acc)" stroke-width="1.5"><title>${esc(p.x)} ${p.v}${esc(c.unit||'')}${p.hint?'・'+esc(p.hint):''}</title></circle><text class="v" x="${X(i)}" y="${Y(p.v)-9}" text-anchor="middle">${p.v.toFixed(1)}</text><text x="${X(i)}" y="${H-10}" text-anchor="middle">${esc(p.x)}</text>`;});
   const d=document.createElement('div');d.className='chart';d.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.h2||'')}">${g}</svg>`;return d;
 }
+// 棒グラフ(charts に type:"bar")。points:[{x:"上段|下段",v,label:棒の上に出す字,sub:その下の小さい字(+64%など),dash:途中の期間,hint}]。マイナスも描ける
+function barChart(c){
+  const W=560,H=c.h||270,L=8,R=8,T=34,B=c.points.some(p=>p.x.includes('|'))?40:26,ps=c.points,n=ps.length;
+  const vs=ps.map(p=>p.v),hi=Math.max(0,...vs),lo=Math.min(0,...vs)<0?Math.min(...vs)-(hi-Math.min(...vs))*0.08:0,sp=(hi-lo)||1;
+  const Y=v=>T+(H-T-B)*(1-(v-lo)/sp),bw=(W-L-R)/n,X=i=>L+bw*i+bw/2,dense=n>10?' dense':'';
+  let g=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)"/>`;
+  ps.forEach((p,i)=>{
+    const y0=Y(0),y1=Y(p.v),top=Math.min(y0,y1),h=Math.max(1,Math.abs(y1-y0)),w=bw*0.62,neg=p.v<0;
+    const col=c.color==='sign'?(neg?'var(--dn)':'var(--up)'):'var(--acc)';
+    g+=`<rect x="${X(i)-w/2}" y="${top}" width="${w}" height="${h}" rx="2" fill="${p.dash?'none':col}" stroke="${col}" stroke-width="1.5"${p.dash?' stroke-dasharray="4 3"':''}><title>${esc(p.label||String(p.v))}${p.hint?'・'+esc(p.hint):''}</title></rect>`;
+    const ly=neg?y1+14:y1-(p.sub?19:6);
+    g+=`<text class="v${dense}" x="${X(i)}" y="${ly}" text-anchor="middle">${esc(p.label||String(p.v))}</text>`;
+    if(p.sub&&!neg)g+=`<text class="s${dense}" x="${X(i)}" y="${y1-5}" text-anchor="middle">${esc(p.sub)}</text>`;
+    const [a,b]=p.x.split('|');g+=`<text${dense?' class="xs"':''} x="${X(i)}" y="${H-(b?22:8)}" text-anchor="middle">${esc(a)}</text>${b?`<text${dense?' class="xs"':''} x="${X(i)}" y="${H-7}" text-anchor="middle">${esc(b)}</text>`:''}`;
+  });
+  const d=document.createElement('div');d.className='chart';d.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.h2||'')}">${g}</svg>`;return d;
+}
+// グラフの下の表(charts の table:{cols:[..],rows:[[文字 か {t,u}],..]})
+const cell=x=>x&&typeof x==='object'?`<a href="${safe(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:mark(String(x??''));
+const chartTable=t=>`<div class="tw"><table class="rev ct"><thead><tr>${t.cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${cell(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 // 全銘柄の個別ページの上の部分: 騰落率(data_stock/ret.json。build_stock_ret.py が平日の夕方と夜に作り直す)
 const safe=u=>/^https:\/\//.test(u)?esc(u):'#';
@@ -173,9 +195,10 @@ function shoukai(j){
   }
   for(const c of j.charts||[]){
     m.insertAdjacentHTML('beforeend',`<h2>${esc(c.h2)}</h2>${c.note?`<p class="note">${mark(c.note)}</p>`:''}`);
-    m.appendChild(lineChart(c));
+    m.appendChild(c.type==='bar'?barChart(c):lineChart(c));
     if(c.foot)m.insertAdjacentHTML('beforeend',`<p class="note">${mark(c.foot)}</p>`);
     if(c.ai)m.insertAdjacentHTML('beforeend',`<p class="note">${mark(c.ai)}</p>`);
+    if(c.table)m.insertAdjacentHTML('beforeend',chartTable(c.table));
   }
   for(const s of j.sections||[]){
     m.insertAdjacentHTML('beforeend',`<h2>${esc(s.h)}</h2><ul>${s.items.map(x=>`<li>${mark(x)}</li>`).join('')}</ul>`);
