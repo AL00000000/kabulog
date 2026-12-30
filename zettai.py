@@ -13,6 +13,8 @@
     条件は1行1つ。スペース区切りは「全部含む」、| 区切りは「どれか」。例「レゾナック 社長|髙橋秀仁」。どれか1行に当たれば監視ヒット。
     kaiji_rules(任意・code が要る) … その会社の適時開示も見て、表題をこの条件で判定する(書き方は rules と同じ。会社名は入れない)。
       Googleニュースは適時開示を取りこぼすため(本人の依頼 2026-12-30「新日本科学の経営陣がガラッと変わるような出来事があったら通知」)
+    founder(任意) … 創業家の人の名前。先頭が今のCEO。人事の開示は表題だけでは知らせず、PDFの本文でこの人たちが退く・代表権かCEOを失うときだけ当たりにする
+      (本人の指示 2026-12-30「中田家以外が経営するようになったら通知するっていうだけでいいや」＝新日本科学の永田家。音声入力の誤変換)
     見出し(とRSSの説明文)だけで判定する。全角半角・大小文字・髙/高 の違いは無視。
   集めたニュース  docs/data_zettai/data.json … 監視ごとの最近のニュース(ヒットでないものも見せる)と、ヒットの一覧。
     new_at は「監視を始めた後に初めて見つけたヒット」があったときだけ進む(index.html のNEWの判定)。ニュースが増えただけでは進まない。
@@ -138,6 +140,54 @@ def kaiji(code):
     return out
 
 
+LEAVE = "退任|辞任|解任|解職|逝去|死去|相談役|顧問|名誉会長"
+
+
+def pdf_text(url):
+    import io
+    import pypdf
+    m = re.search(r"/pdf/(\d{8})/(\d+)", url)
+    u = f"https://tdnet-pdf.kabutan.jp/{m[1]}/{m[2]}.pdf" if m else url
+    raw = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
+    return "".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(raw)).pages)
+
+
+def founder_out(text, names):
+    """人事の開示の本文から、創業家の人が退く・代表権を失う・CEOを外れる記載を探す。無ければ空文字"""
+    t = re.sub(r"\s+", "", norm(text))
+    t = t[t.find("下記"):] if "下記" in t else t            # 差出人の欄(代表者名)を除く
+    top = re.split(r"取締役候補者|\(参考資料\)", t)[0]      # 「代表取締役の異動」の部分
+    ns = [norm(n) for n in names]
+    for n in ns:
+        if re.search(rf"\((?:{LEAVE})\){n}", t) or re.search(rf"{n}(?:(?!\((?:退任|辞任|新任)\)|{'|'.join(ns)})[^。]){{0,40}}(?:{LEAVE})", top):
+            return f"{n}氏が退く記載"
+    boss = ns[0]
+    # 新旧の表は「氏名(よみ) 新役職 旧役職」の順。新役職が代表取締役で始まらなければ代表権を失う
+    m = re.search(rf"新役職.*?{boss}(?:\([^)]*\))?(.{{0,12}})", top)
+    if m and not m[1].startswith("代表"):
+        return f"{boss}氏が代表取締役を外れる記載"
+    # 体制表の行(現役職・総会後)。片方にしかCEOが無ければ外れる
+    ref = t.split("(参考資料)", 1)[1] if "(参考資料)" in t else ""
+    m = re.search(rf"{boss}(.*?)(?=専務取締役|取締役副会長|代表取締役社長|代表取締役副社長|監査役|$)", ref)
+    if m and "同左" not in m[1] and m[1].count("ceo") == 1:
+        return f"{boss}氏がCEOを外れる記載"
+    return ""
+
+
+def kaiji_hits(w, it):
+    hits = match({"rules": w["kaiji_rules"]}, it["title"])
+    if not w.get("founder"):
+        return hits
+    people = match({"rules": w.get("founder_rules", [])}, it["title"])
+    if people:
+        try:
+            why = founder_out(pdf_text(it["url"]), w["founder"])
+        except Exception as e:                             # 読めないときは黙らずに知らせる
+            why = f"人事の開示。本文を機械で読めず、要確認({type(e).__name__})"
+        hits += [why] if why else []
+    return hits
+
+
 def story_key(title):
     """同じ記事の転載(Yahoo!ニュース等)をまとめる鍵。かっこ書きの媒体名・記号を落とした頭30字"""
     t = re.sub(r"[(（][^()（）]{1,30}[)）]\s*$", "", norm(title))
@@ -193,8 +243,10 @@ def collect(a):
             except Exception as e:
                 errors.append(f"{w['name']}「適時開示」: {e!r}")
         for nid, it in got.items():
-            hits = match({"rules": w["kaiji_rules"]} if it.get("kaiji") else w, it["title"], it["desc"])
             n = by_id.get((w["id"], nid))
+            if n and it.get("kaiji"):
+                continue                  # 開示は初めて見たときに1回だけ判定する(PDFを何度も取らない)
+            hits = kaiji_hits(w, it) if it.get("kaiji") else match(w, it["title"], it["desc"])
             if n:
                 n["hit"] = hits   # 条件を書き換えたら既存のニュースも判定し直す
                 continue
