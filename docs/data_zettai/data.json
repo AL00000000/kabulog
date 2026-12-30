@@ -2,7 +2,7 @@
  "updated": "2026-12-30",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-30T09:07+09:00",
+ "checked": "2026-12-30T12:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -154,6 +154,16 @@
    "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1BZTNLRDd4VXJNY1E1N0stMEZVaHZLUnR0RWpTUU1OY25fR01CSWxUSHZFajBsSm1rb3VNV256Nk1PWjdrZUtHS0tPOFMzdkMwcjRlQnZmTQ?oc=5",
    "pub": "2026-12-27T19:00+09:00",
    "found": "2026-12-28T02:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "1dce0965d2ef",
+   "title": "読まれた記事で振り返る今年の製薬業界―2026年アクセスランキングTOP20",
+   "src": "Answers（アンサーズ）",
+   "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBFNVprdVBwaGxVSlF2VXdVVXJSUHBmekFrcExxa21zSEx3djVVMkFMbTlhY2NyLTgydEk1SXk1LW5Od1ZKNUx2OThWSXBIX3dYTFlrYUpkVQ?oc=5",
+   "pub": "2026-12-27T06:45+09:00",
+   "found": "2026-12-30T12:07+09:00",
    "hit": []
   },
   {
@@ -885,17 +895,6 @@
    "hit": [
     "レゾナック ストップ高|ストップ安|急騰|急落"
    ],
-   "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "1245e6db3b64",
-   "title": "米Biosecure Act初の規制対象リスト公表が遅延…WuXi訴訟で韓国CDMOの恩恵期待は不透明に",
-   "src": "BigGo ファイナンス",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5fcGkyWkRnbUxVMjlmT2JNaFlCMV9oNGZsRWxodEdqbFBXU2dQYzYzamVFM2RSYTdpN0U0OWVfYmluVm5OMjZhb2otQzEyV1NRN3JBWjg4SmNkSGFQbjBPMV9oM0JHbkVIMThQOWRWcEVNMHNm?oc=5",
-   "pub": "2026-12-21T15:05+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
    "before": true
   }
  ],
