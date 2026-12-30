@@ -95,10 +95,17 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 .retbtn{font:inherit;font-size:10px;line-height:1;min-width:22px;min-height:20px;padding:0 3px;border-radius:5px;border:1px solid #3c5068;background:#152235;color:#68d8d5;cursor:pointer;vertical-align:middle}
 .retbtn:hover{border-color:#68d8d5}.retbtn:focus-visible{outline:2px solid #68d8d5;outline-offset:1px}
 @media(max-width:640px),(orientation:landscape) and (max-height:500px){.retl .retlab{min-width:4.2em;font-size:10px}.retbtn{min-width:18px;min-height:18px;font-size:9px;padding:0 2px}}
+/* 本日の上昇・来週決算を中で開く枠(本人の指示 2026-12-30) */
+.views{flex-wrap:wrap}.views .nw-mark{margin-left:5px;padding:0 5px;border-radius:8px;font-size:.7em;font-weight:800;background:#ffd34d;color:#1a1300;vertical-align:1px}
+.subpage{display:block;width:100%;height:calc(100vh - 120px);min-height:420px;border:1px solid #2c3c50;border-radius:10px;background:#0f1620}
+.embedded .subpage{height:calc(100vh - 90px)}
+@media(max-width:640px),(orientation:landscape) and (max-height:500px){.embedded .subpage{height:calc(100vh - 56px);min-height:300px}.views button{padding:3px 9px;font-size:12.5px}.views .nw-mark{margin-left:3px;padding:0 3px}}
 </style>
 <main>
 <header><div class="eyebrow">個人的メモ / 手動更新</div><h1>注目銘柄</h1><p>個別企業の事業・変化・価格から、気になっている銘柄を整理する。</p><small>株ログに掲載するメモは公開されます。余白のローカルTODOとは別の保存先です。</small></header>
-<nav class="views" role="tablist" aria-label="表示の切り替え"><button role="tab" data-v="ts" aria-selected="true">騰落率（20日）</button><button role="tab" data-v="memo" aria-selected="false">メモ</button></nav>
+<nav class="views" role="tablist" aria-label="表示の切り替え"><button role="tab" data-v="ts" aria-selected="true">騰落率（20日）</button><button role="tab" data-v="memo" aria-selected="false">メモ</button><button role="tab" data-v="rise" data-feed="attrise" aria-selected="false" title="注目銘柄のうち、終値で前日比+5%以上になった銘柄（本日の上昇注目銘柄）">本日の上昇</button><button role="tab" data-v="kessan" data-feed="kessannext" aria-selected="false" title="注目銘柄のうち、来週（月〜金）に決算発表の予定がある銘柄（来週決算注目銘柄）">来週決算</button></nav>
+<section data-view="rise" hidden><iframe class="subpage" title="本日の上昇注目銘柄" data-src="./attention-rise.html"></iframe></section>
+<section data-view="kessan" hidden><iframe class="subpage" title="来週決算注目銘柄" data-src="./kessan-next.html"></iframe></section>
 <section id="ts" data-view="ts"><div class="ts-head"><h2>前日比%の推移</h2><span class="ts-status" role="status">読込中…</span><button type="button" class="ts-add" aria-expanded="false">＋追加</button><button type="button" class="ts-edit" aria-pressed="false">並べ替え</button></div>
 <div class="ts-addbar" hidden><label>コード<input class="add-code" inputmode="text" autocomplete="off" placeholder="5401" maxlength="8"></label><label class="add-namewrap">銘柄名<input class="add-name" autocomplete="off" placeholder="名前を入れると候補が出ます" role="combobox" aria-autocomplete="list" aria-expanded="false"><ul class="add-ac smemo-skip" role="listbox" hidden></ul></label><label>まとめ列<select class="add-grp"></select></label><label class="wide">メモ<input class="add-memo" autocomplete="off" placeholder="注目した理由（任意）"></label><button type="button" class="add-save">保存</button><button type="button" class="add-close">閉じる</button><span class="add-hint"></span><span class="add-msg" role="status"></span></div>
 <div class="ts-editbar" hidden><span class="ts-editmsg">銘柄名の上の ◀ ▶ で列を動かします。</span><button type="button" class="ts-done">完了</button><button type="button" class="ts-reset">保存前の並びに戻す</button></div>
@@ -145,7 +152,14 @@ search.addEventListener('input',render);
 fetch('./data_personal/bottom-up.json?v='+Date.now(),{cache:'no-store'}).then(response=>{if(!response.ok)throw Error('read');return response.json();}).then(data=>{if(!Array.isArray(data.items))throw Error('format');items=data.items;render();}).catch(()=>{document.getElementById('count').textContent='取得できませんでした';const message=document.getElementById('message');message.hidden=false;message.textContent='メモを読み込めませんでした。ページを再読み込みしてください。';});
 </script>
 <script>
-(function(){const tabs=[...document.querySelectorAll('.views button')];function show(v){if(v!=='memo')v='ts';for(const b of tabs)b.setAttribute('aria-selected',String(b.dataset.v===v));for(const s of document.querySelectorAll('[data-view]'))s.hidden=s.dataset.view!==v;}
+(function(){const tabs=[...document.querySelectorAll('.views button')];const V=tabs.map(b=>b.dataset.v);
+/* 本日の上昇・来週決算は株ログのタブと同じページを中に開く。開いたら株ログのNEWも既読にする(本人の指示 2026-12-30) */
+function show(v){if(!V.includes(v))v='ts';for(const b of tabs)b.setAttribute('aria-selected',String(b.dataset.v===v));for(const s of document.querySelectorAll('[data-view]'))s.hidden=s.dataset.view!==v;
+const sec=document.querySelector('[data-view="'+v+'"]'),f=sec&&sec.querySelector('iframe[data-src]');if(f&&!f.getAttribute('src'))f.src=f.dataset.src+'?t='+Date.now();
+const b=tabs.find(x=>x.dataset.v===v);if(b&&b.dataset.feed){try{if(parent!==window&&parent.kabulogReadInside)parent.kabulogReadInside(b.dataset.feed);}catch(e){}}}
+/* 株ログのタブ一覧でNEWが付いているものは、中のボタンにも印を出す */
+window.kabulogSyncNew=function(){let P;try{P=parent!==window&&parent.document;}catch(e){}for(const b of tabs){if(!b.dataset.feed)continue;const on=!!(P&&P.querySelector('.tab[data-tab="'+b.dataset.feed+'"] .newbadge'));let m=b.querySelector('.nw-mark');if(on&&!m){m=document.createElement('span');m.className='nw-mark';m.textContent='NEW';b.append(m);}else if(!on&&m)m.remove();}};
+kabulogSyncNew();
 for(const b of tabs)b.addEventListener('click',()=>{show(b.dataset.v);history.replaceState(null,'','#'+b.dataset.v);});
 show(location.hash.slice(1));addEventListener('hashchange',()=>show(location.hash.slice(1)));})();
 </script>

@@ -262,6 +262,8 @@ body.land .athlegend { display: none; }
 /* NEWが付いている間だけタブをここへ移す(元の場所には目印を残して戻す) */
 .tabgroup-new .tabgroup-label { color: var(--new); }
 .tab-home { display: none; }
+/* NEWのときだけタブ一覧に出すタブ。ふだんは注目銘柄タブの中の切り替えで見る(本人の指示 2026-12-30) */
+.tabgroup:not(#newGroup) .tab[data-only-new] { display: none; }
 .tabgroup[hidden] { display: none; }
 /* 週次更新・その他・仮説検証等は横に並べる(本人の指示 2026-12-07)。開いたグループだけ1行を使う */
 .tabrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 9px 28px; }
@@ -492,8 +494,8 @@ body.land #view-period td.name { max-width: 110px; }
       <span class="tabgroup-label">毎日更新</span>
       <div class="tabgroup-items">
         <button class="tab active" data-tab="bottomup" title="騰落率は毎営業日更新・メモは手動更新">注目銘柄</button>
-        <button class="tab" data-tab="attrise" title="注目銘柄のうち終値で前日比+5%以上になった銘柄の一覧。1銘柄でもあった日はNEW欄に出る・毎営業日の夕方に更新">本日の上昇注目銘柄</button>
-        <button class="tab" data-tab="kessannext" title="注目銘柄のうち来週（月〜金）に決算予定の銘柄。1銘柄でもあった週はNEW欄に出る・毎週金曜17時に更新">来週決算注目銘柄</button>
+        <button class="tab" data-tab="attrise" data-only-new="1" title="注目銘柄のうち終値で前日比+5%以上になった銘柄の一覧。ふだんは注目銘柄タブの中の切り替えにあり、1銘柄でもあった日だけNEW欄に単独で出る・毎営業日の夕方に更新">本日の上昇注目銘柄</button>
+        <button class="tab" data-tab="kessannext" data-only-new="1" title="注目銘柄のうち来週（月〜金）に決算予定の銘柄。ふだんは注目銘柄タブの中の切り替えにあり、1銘柄でもあった週だけNEW欄に単独で出る・毎週金曜17時に更新">来週決算注目銘柄</button>
         <button class="tab" data-tab="period">期間騰落率</button>
         <button class="tab" data-tab="mirustock" title="日本・米国・アジアの株価指数とVIX・金利の、今日の騰落率と2週間〜1年前からの騰落率・場中は15分おき">株価指数</button>
         <button class="tab" data-tab="theme" title="フィジカルAI・SPE・メモリー・防衛・飲食など23テーマの独自指数。単純平均と時価総額加重を切り替え・毎営業日の夕方に更新">テーマ指数</button>
@@ -5789,6 +5791,21 @@ function clearBadge(name) {
   if ((seen[name] || "") < ymd) { seen[name] = ymd; writeSeen(seen); }
   const b = btn.querySelector(".newbadge");
   if (b) b.remove();
+  syncInnerNew();
+}
+
+/* 本日の上昇注目銘柄・来週決算注目銘柄は注目銘柄タブの中の切り替えでも見られる。中で開いたときも既読にし、
+   NEW欄から元の(見えない)場所へ戻す(本人の回答 2026-12-30「中で開いても既読」)。中のボタンのNEWの印もここから合わせる */
+const readInside = new Set();
+window.kabulogReadInside = name => {
+  readInside.add(name);
+  clearBadge(name);
+  const act = document.querySelector(".tab.active");
+  returnReadTabs(act ? act.dataset.tab : "");
+};
+function syncInnerNew() {
+  const f = document.querySelector("#view-bottomup iframe");
+  try { if (f && f.contentWindow && f.contentWindow.kabulogSyncNew) f.contentWindow.kabulogSyncNew(); } catch (e) { /* 読めなくても続行 */ }
 }
 
 // 閲覧者のPCがどの時間帯でも、判定は日本時間の日付で行う
@@ -5839,6 +5856,7 @@ async function markUpdates() {
       : `最終更新: ${ymd}（${when}）`;
     const mark = cfg.badgeField ? cfg.mark : ymd;
     btn.dataset.latest = mark;
+    if (readInside.has(tab)) { clearBadge(tab); return; }      // 判定が終わる前に注目銘柄タブの中で開いていた
 
     if (cfg.badge === false || (cfg.freq !== "weekly" && !cfg.badge)) return; // バッジは週次更新のタブと badge 指定のタブのみ(badge:false は週次でも出さない)
     if (!mark || (readSeen()[tab] || "") >= mark) return;      // 前回開いた時点から進んでいなければ出さない
@@ -5854,6 +5872,7 @@ async function markUpdates() {
   // 初期表示中のタブは開いている扱いにして既読化
   const active = document.querySelector(".tab.active");
   if (active) clearBadge(active.dataset.tab);
+  syncInnerNew();
 }
 markUpdates();
 
