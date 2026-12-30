@@ -2,8 +2,18 @@
  "updated": "2026-12-31",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-31T02:07+09:00",
+ "checked": "2026-12-31T04:37+09:00",
  "news": [
+  {
+   "watch": "resonac",
+   "id": "0bf0554eeeea",
+   "title": "半導体関連が上位に 26年 東証プライム騰落率",
+   "src": "沖縄タイムス社",
+   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5ITFJZZVJTd3lYUnNEYXpzV2RpTE9kaDVvTy1SZDg3MDhYQlhXeUtlQklZb1BKN0ZFck5XMG9GUF9fSmhnQUhxeTZyTGgxRk91bWlvMzNrbFlTTWt0REE?oc=5",
+   "pub": "2026-12-31T04:00+09:00",
+   "found": "2026-12-31T04:37+09:00",
+   "hit": []
+  },
   {
    "watch": "fujifilm-split",
    "id": "5a209ac34f81",
@@ -72,6 +82,16 @@
    "url": "https://news.google.com/rss/articles/CBMiywJBVV95cUxQUlF6d0ZUOG5XRHZsVmk3YXI0Nk5wT0xEOHpOM1hRR1lPeExvbUdaVTZxQzBfeGlDbEpZWVJwa3VrSlVnNVFhRUVJRTczeE9WSVJrUDNsaF8zaXBSUk5YOGEtSWhpYzI0RFhLTnFpTnMwX3Niam1NVm5haGRKc0VmQm9qMXdqSWFSZ2pkSlR3eVk1RXFLNmx1X09mX1k3Rjdfbjhyci1lUURRNE9LRXdmZjdtcXVBMmRzMmUzeFAxeVM0U1Ftb3d5VDhxR2MyNU1TeHpkQ0xtWnV5bzVQazFuaDhRMlZrX3VmdDYtcldQYUxOREZoQ3RKZkhwUkJmaWNDR29mZEt6QVRqckZKLWVBME5LT0NGSzFha0gyS0RsdzZpXzV0VlVFLXNWU21aVzJWZ1c3ZVcxVnUwdENfNndQd2ZQb1l2eFAwTVZJ?oc=5",
    "pub": "2026-12-29T04:00+09:00",
    "found": "2026-12-30T22:32+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "b6685895ecae",
+   "title": "【桜・見ごろ】レゾナック永源山公園｜レッツエンジョイ東京",
+   "src": "レッツエンジョイ東京",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1WZERlWVJFVG1yU3MyZGlJSUpFWVJxeDQ0ZXFXV0FjTkIwTEFfelBQQXBaeWhUY2V5d2FmdGJ1SmRyd0NJeHRoRk5Sb3QwMmRRQ0E?oc=5",
+   "pub": "2026-12-29T02:17+09:00",
+   "found": "2026-12-31T04:37+09:00",
    "hit": []
   },
   {
@@ -927,27 +947,6 @@
    "src": "PR TIMES",
    "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5jRmJYd0JPY29tVlpZWll2dEVtUnh0ZDRqM25YSUdqSkpDNEt4TnFkN256bVl0aWNZMG9qdFJxZWJNV3JlVFpDNWg0OVQ0SmpiazExblJBaERVX0xSTnNQeWZLT09EclNDbGNv?oc=5",
    "pub": "2026-12-23T00:00+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "41c93e4ce679",
-   "title": "揚羽、レゾナック・ホールディングスの社内キャリアポータル構築を支援",
-   "src": "Dellows News",
-   "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE9hbEluSmNOaXVSNk4xc283VF9fVGx4SGRxX2lLbHVJazVjVFV2ZWJ4cnl0bkhqRjkzV0NoTFFDdzYzRU9MMXdB?oc=5",
-   "pub": "2026-12-23T00:00+09:00",
-   "found": "2026-12-28T04:37+09:00",
-   "hit": []
-  },
-  {
-   "watch": "resonac",
-   "id": "b59d2ade9921",
-   "title": "日経平均は41円安でスタート、レゾナックやルネサスなどが下落 執筆 Fisco",
-   "src": "Investing.com - FX | 株式市場 | ファイナンス | 金融ニュース",
-   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE4tODlNUGJaNnNxdV9OaUNIV0tNc05nTUFLQjRzSV96ZWh4a3FfTFZTY3hMMUFkV0dTNnFITGVEbWVLRVJELWl6RnZuUEdacXJZVWFxUnlsMXppdmxvdWJOT2xQd1VGdl9lU21JT2labWE?oc=5",
-   "pub": "2026-12-22T09:45+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
