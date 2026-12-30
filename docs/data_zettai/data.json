@@ -2,7 +2,7 @@
  "updated": "2026-12-30",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-30T22:32+09:00",
+ "checked": "2026-12-30T23:07+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -803,6 +803,16 @@
    "found": "2026-12-30T22:03+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "snbl",
+   "id": "ebd9cc07a6ad",
+   "title": "前日に動いた銘柄 part1東洋炭素、ZUU、第一稀元素化学工業など",
+   "src": "ｄメニューニュース",
+   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOVGZwcG9rblNwYU9SdS00TnlLVzBIMDJ4MHlORGJaN0tRa2F1V3NHckNuaC13YzFFMm9vQmNfekJoZVdmN2tTMWh2blFOUlF3Nlp2OURDMG8tZDNwMWFxbnVtLUdEZ1liQzF2NkJmQ1NNY3h4WXY4bV9OX1NTbDBDd3BTekwxeUllVTd1b9IBjAFBVV95cUxOVGZwcG9rblNwYU9SdS00TnlLVzBIMDJ4MHlORGJaN0tRa2F1V3NHckNuaC13YzFFMm9vQmNfekJoZVdmN2tTMWh2blFOUlF3Nlp2OURDMG8tZDNwMWFxbnVtLUdEZ1liQzF2NkJmQ1NNY3h4WXY4bV9OX1NTbDBDd3BTekwxeUllVTd1bw?oc=5",
+   "pub": "2026-12-24T07:15+09:00",
+   "found": "2026-12-30T23:07+09:00",
+   "hit": []
   },
   {
    "watch": "resonac",
