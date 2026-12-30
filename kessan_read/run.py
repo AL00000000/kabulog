@@ -12,6 +12,8 @@
   構造の違い   … 同業と稼ぎ方・費用の構造が決定的に違う会社（例：ミラティブは配信者への還元が売上の約10%）を紹介する
                  （本人の依頼 2026-12-30）。「事業計画及び成長可能性に関する事項」も読む。時価総額の下限は設けない
 
+  サイゼリヤ型 … 値上げに消極的な会社の下方修正（本人の視点 2026-12-31）。neage.py が下方修正を全件台帳に入れ、Claude が全件判定する
+
   python run.py                平日17:00と21:00。直近の開示を読み、反応日が今日までの会社の株価を見る
   python run.py --since DATE   DATE の開示からやり直す（TDnet本家のPDFは約1か月で消える）
 
@@ -56,7 +58,8 @@ PDFTOTEXT = shutil.which("pdftotext") or r"C:\Program Files\Git\mingw64\bin\pdft
 FUND = re.compile(r"\d+月\d+日[~〜～-]\d+年\d+月\d+日|ETF|ETN|上場投信|上場投資信託|NEXT FUNDS|MAXIS|SPDR|トラスト シリーズ|投資法人")     # ETF・ETNの短信
 NOT_DOC = re.compile(r"訂正|開催|数値データ|公開のお知らせ|掲載のお知らせ|延期|日程|レビュー")
 # セキュリティ事故や一過性の損失のお知らせ（決算資料でなくても、ここで下げることが多い）
-NOTICE = re.compile(r"不正アクセス|不正侵入|サイバー|ランサム|情報漏[洩え]い?|システム障害|セキュリティ|特別損失|業績予想の修正|業績予想修正|業績の修正|お見舞金|損失の補償")
+NOTICE = re.compile(r"不正アクセス|不正侵入|サイバー|ランサム|情報漏[洩え]い?|システム障害|セキュリティ|特別損失|お見舞金|損失の補償"
+                    r"|業績.*(?:修正|差異)|(?:損益|利益|収益|収支)(?:の)?(?:予想|見通し).*(?:修正|差異)|(?:予想|計画|予測).*(?:実績|決算).*差異|見通し.*修正|値上げ|価格(?:の)?改定")   # 2行目はサイゼリヤ型（neage.py）
 IS_DOC = re.compile(r"決算.*(説明|補足|プレゼン|参考資料|ハイライト|概要|質疑|Q&A|FAQ)|(説明|補足).*決算", re.I)
 
 # AIの語。AI向け半導体・データセンターなどの需要の話は、AIを使った成果ではないので外す
@@ -180,7 +183,8 @@ def read_doc(d):
         if d["kind"] != "成長":
             d["sec"], d["sec_n"] = passages(pages, SEC, 8, COST)
         d["st"] = st_passages(pages)[0] if d["kind"] != "知らせ" else []
-        alt = d.pop("st_alt", []) if d["kind"] != "知らせ" else (d.pop("st_alt", None) and [])
+        alt = d.pop("st_alt", None) or []
+        alt = [] if d["kind"] == "知らせ" else alt
         d["st"] += [q for q in alt if q[0] not in {x[0] for x in d["st"]}]     # 片方でしか拾えないページを足す
         d["st_n"] = len(d["st"])
         d.pop("err", None)
@@ -291,9 +295,12 @@ def publish(evs, now, mkt=None):
     f = OUT / "data.json"
     old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     days += [d for d in old.get("days", []) if d["date"] not in by]     # 記録を整理した古い日の件数は残す
+    nf = HERE / "neage.json"      # サイゼリヤ型の候補（neage.py）。増えたときと、値上げに言及・決定したときもNEW
+    ne = list(json.loads(nf.read_text(encoding="utf-8"))["cand"].values()) if nf.exists() else []
     # new_at はセキュリティの該当か、AIの成果の会社・下げた会社が増えたときだけ進む（タブのNEW）
     keys = sorted([e["key"] for e in sec] + ["ai:" + k for k, ev in evs.items() if ev.get("ai_star")]
-                  + ["drop:" + k for k, ev in evs.items() if ai_drop(ev)] + ["st:" + k for k, ev in evs.items() if ev.get("st")])
+                  + ["drop:" + k for k, ev in evs.items() if ai_drop(ev)] + ["st:" + k for k, ev in evs.items() if ev.get("st")]
+                  + [f"ne:{c['code']}:{c['state']}" for c in ne])
     new_at = now if set(keys) - set(old.get("keys", [])) else old.get("new_at")
     stars = [dict(code=ev["code"], name=ev["name"], date=ev["date"], react=ev["react"], chg=(ev.get("px") or {}).get("chg"),
                   say=ev["ai_say"], type=ev["ai_type"], fin=ev["ai_fin"], drop=ai_drop(ev), after=ev.get("after", {}),
@@ -306,7 +313,7 @@ def publish(evs, now, mkt=None):
                      for x in ev["docs"] for n in ev["st"]["src"].get(x["id"], [])])
           for ev in evs.values() if ev.get("st")]
     st.sort(key=lambda e: (e["date"], e["code"]), reverse=True)
-    f.write_text(json.dumps(dict(updated=now, new_at=new_at, keys=keys, days=days, sec=sec, stars=stars, st=st),
+    f.write_text(json.dumps(dict(updated=now, new_at=new_at, keys=keys, days=days, sec=sec, stars=stars, st=st, ne=len(ne)),
                             ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -328,6 +335,9 @@ def main():
     hol = kj.holidays()
     evs = load()
     day = dt.date.fromisoformat(a.since) if a.since else today - dt.timedelta(days=LOOKBACK)
+    if not a.since and (OUT / "data.json").exists():      # PCが何日も止まっていたら、最後に動いた日まで戻る（TDnetの一覧は約1か月ぶん）
+        last_run = dt.date.fromisoformat(json.loads((OUT / "data.json").read_text(encoding="utf-8"))["updated"][:10])
+        day = max(min(day, last_run - dt.timedelta(days=1)), today - dt.timedelta(days=29))
     failed = []
     while day <= today:
         items = fj.fetch_day(day.strftime("%Y%m%d"), log=lambda *_: None)
@@ -374,6 +384,9 @@ def main():
     old = (today - dt.timedelta(days=60)).isoformat()
     evs = {k: e for k, e in evs.items() if e["date"] >= old or e.get("ai_star") or e.get("st") or (e.get("judge") or {}).get("verdict") == "該当"}
     save(evs)
+    import neage          # noqa: PLC0415  neage が run を読むので、ここで読む
+    ns = neage.scan(evs)  # data.json の updated より先に書く（Claude の判定は updated を見て始まる）
+    print(f"サイゼリヤ型 判定待ち {len(neage.pending(ns))}件 / 続報 {len(neage.follow(ns))}件")
     publish(evs, now.isoformat(timespec="minutes"), market())
     for p in LOCAL.glob("20*"):
         if p.is_dir() and p.name < (today - dt.timedelta(days=KEEP_TEXT_DAYS)).isoformat():

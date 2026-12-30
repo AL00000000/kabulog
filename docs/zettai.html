@@ -74,7 +74,7 @@ function render(){
     h.append(link(n.url,n.title));
     c.append(el('p','m',`${w.name}${w.code?'（'+w.code+'）':''}　${fmt(n.pub)}　${n.src||''}${n.before?'　※監視を始める前から出ていたニュース':''}`),h,
       el('p','m','当たった条件：'+n.hit.join(' ／ ')));
-    if(w.code)c.append(el('p','m',quote(q[n.watch])));
+    if(n.quote||w.code)c.append(el('p','m',(n.code?n.code+'　':'')+quote(n.quote||q[n.watch])));
     return c}):[el('p','m','まだ条件に当たったニュースはありません。')]));
   $('wt').replaceChildren(...W.watches.map(w=>{
     const c=el('article');

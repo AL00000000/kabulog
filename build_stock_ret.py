@@ -85,7 +85,7 @@ def fill(s, kb, need):
 
 def news():
     """載せた開示の {キー: (コード, 最初に売買できる日)}。15:30以降と休みの日の開示は次の営業日
-    キーは k|コード|発表日（決算資料）、p|コード|選んだ日（ピックアップ。開示が複数なら最初の1本）、j|開示のURLのファイル名（事業整理）"""
+    キーは k|コード|発表日（決算資料）、p|コード|選んだ日（ピックアップ。開示が複数なら最初の1本）、j|開示のURLのファイル名（事業整理）、n|コード|発表日（サイゼリヤ型）"""
     hol = run.kj.holidays()
     day = lambda d, hm: run.react_day(dt.date.fromisoformat(d), hm, hol).isoformat()  # noqa: E731
     js = lambda p: json.loads(p.read_text(encoding="utf-8"))  # noqa: E731
@@ -96,6 +96,9 @@ def news():
         r = e.get("react") or ev.get((e["code"], e["date"]))
         if r:
             out[f"k|{e['code']}|{e['date']}"] = (e["code"], r)
+    nf = run.OUT / "neage.json"
+    for e in js(nf)["cand"] if nf.exists() else []:
+        out[f"n|{e['code']}|{e['date']}"] = (e["code"], e["react"])
     for d in js(ROOT / "docs/data_pu/data.json")["days"]:
         for p in d["picks"]:
             w = []
@@ -157,6 +160,10 @@ def main():
     cnt = Counter(d for s in px.values() for d, _ in s)
     cal = sorted(d for d, n in cnt.items() if n > len(px) * 0.3)
     last = cal[-1]
+    old = ROOT / "docs/data_stock/ret.json"
+    if old.exists() and json.loads(old.read_text(encoding="utf-8"))["last"] > last:      # 早朝などは Yahoo に前日の終値が無いことがある
+        print(f"Yahoo の最新が {last} で、前回より古いので残す")
+        return 0
     base = [cal[-1 - n] for n in DAYS] + [back(dt.date.fromisoformat(last), k) for k in MONTHS]
     # 前日比が TradingView と0.3ポイント以上ずれる銘柄と、基準日の値が Yahoo に無い銘柄は、株探の終値で穴を埋める
     # （順番は、決算資料の全読みに出ている会社、前日比のずれ、売買代金の大きい順。1日300銘柄まで）

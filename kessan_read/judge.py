@@ -10,6 +10,7 @@ JSON: {"sec": {"code|反応日": {"verdict": "該当|違う", "cost": "...", "pr
        "st":  {"code|反応日": {"diff": "同業と何が違うか", "num": "根拠の数字", "peer": "同業の数字", "caution": "注意点",
                                "src": {"資料のID": [根拠のページ]}}}}   st には構造の違いが理由と数字で分かる会社だけを入れる
        "off": {"code|反応日": "外す理由"}}   一度載せた会社を外す（利益につながらないと分かったとき）
+       "neage": {"code|反応日": {"verdict": "候補|違う", "why": …}}, "neage_up": {"code>code|反応日": {"state": "まだ|言及|決定", "text": …}}   サイゼリヤ型。todo に出た全件に答える（neage.py）
        "prof": {"code": {"what": "何の会社か", "earn": "売上と利益の柱", "src": [[資料名, URL, ページ], …]}}   個別ページの事業紹介。紹介がまだ無い会社だけ書く
 """
 import datetime as dt
@@ -17,6 +18,7 @@ import json
 import subprocess
 import sys
 
+import neage
 import run
 
 TODO = run.LOCAL / "todo.txt"
@@ -61,12 +63,15 @@ def todo():
         for d in ds:
             L.append(f"  {d['kind']} ID{d['id']} | {d['title']} | 本文 local/{d.get('file')} | {d['url']}")
             L += [f"    p{q[0]} {q[1]}" for q in d["st"]]
+    ng = neage.load()
+    nl, n_ng, n_up = neage.todo_lines(ng, cap)
+    L += nl
     ST_KEYS.write_text(json.dumps([d["id"] for *_, ds in st for d in ds]), encoding="utf-8")
     keys = [k for k, _ in ai]
     TODO.write_text("\n".join(L), encoding="utf-8")
     KEYS.write_text(json.dumps(keys), encoding="utf-8")
     days = json.loads((run.OUT / "data.json").read_text(encoding="utf-8"))
-    print(f"取り込みの最終更新 {days['updated']} / セキュリティ {len(sec)}社 / AIの成果の候補 {len(ai)}社 / 下げた会社 {len(drop)}社 / 構造の違いの候補 {len(st)}社 → {TODO}")
+    print(f"取り込みの最終更新 {days['updated']} / セキュリティ {len(sec)}社 / AIの成果の候補 {len(ai)}社 / 下げた会社 {len(drop)}社 / 構造の違いの候補 {len(st)}社 / サイゼリヤ型の判定 {n_ng}件・続報 {n_up}件 → {TODO}")
 
 
 def link_ok(xs):
@@ -88,6 +93,9 @@ def check_conv(k, j):
 def merge(path):
     js = json.loads(open(path, encoding="utf-8").read())
     evs = run.load()
+    neage.merge(js, "--part" not in sys.argv)     # 1件でも答えが抜けていれば、ここで止まる（漏れを防ぐ）
+    if "--part" in sys.argv:                      # 分けて入れるとき。サイゼリヤ型だけを保存して終わる
+        return
     prof = json.loads(PROF.read_text(encoding="utf-8")) if PROF.exists() else {}
     for c, j in js.get("prof", {}).items():
         if set(j) != {"what", "earn", "src"} or not all(j.values()) or not link_ok(j["src"]):
@@ -134,7 +142,7 @@ def merge(path):
     run.publish(evs, dt.datetime.now(run.JST).isoformat(timespec="minutes"))
     if "--no-push" in sys.argv:
         return
-    paths = ["docs/data_kessanread", "docs/data_stock/profile.json", "kessan_read/events.json"]
+    paths = ["docs/data_kessanread", "docs/data_stock/profile.json", "kessan_read/events.json", "kessan_read/neage.json", "docs/data_zettai/watches.json"]
     g = lambda *a: subprocess.run(["git", "-C", str(run.ROOT), *a], capture_output=True, text=True, encoding="utf-8")  # noqa: E731
     g("add", *paths)
     print(g("commit", "-m", f"Judge earnings documents for {dt.date.today()}", "--", *paths).stdout.strip())

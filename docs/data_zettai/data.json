@@ -2,7 +2,7 @@
  "updated": "2026-12-31",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-31T04:37+09:00",
+ "checked": "2026-12-31T05:15+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -215,6 +215,17 @@
    "pub": "2026-12-28T08:00+09:00",
    "found": "2026-12-29T10:07+09:00",
    "hit": []
+  },
+  {
+   "watch": "saize",
+   "id": "12ad2691cb3a",
+   "title": "【外食市場26年11月】売上伸び率、鈍化 焼肉は客数7％減、安楽亭の値下げのワケか",
+   "src": "FDN フードリンクニュース",
+   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1NTkpfc2I1cHFrZVF2MkVlc19fR19fMUQ3V0R4b0cySU9zT2JqbDhyRVRhNU5GY0Vxano5LWRYaHRjTVg0UFNLYzkxREFjZzN2RWNLaWFuZGZwelRBUURka0F3?oc=5",
+   "pub": "2026-12-28T07:21+09:00",
+   "found": "2026-12-31T05:15+09:00",
+   "hit": [],
+   "before": true
   },
   {
    "watch": "resonac",
@@ -835,6 +846,17 @@
    "hit": []
   },
   {
+   "watch": "saize",
+   "id": "4cc69cf7ffd1",
+   "title": "安楽亭、9月に続き食べ放題をまた値下げ 焼肉きんぐに対抗できる水準まで引き下げたが、集客は？",
+   "src": "FDN フードリンクニュース",
+   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE95cTQtTXR5TmlEZk5ZSks1LTU1bHpNLVRDU2RTbVU5SHpEN3NnS0g4TDM3V3hKd28zWnd1cS1nMVFoQVQxRlZYVDdIZXFDVUJVMDdSRER2MnhJZHE3bndrYTB3?oc=5",
+   "pub": "2026-12-24T06:32+09:00",
+   "found": "2026-12-31T05:15+09:00",
+   "hit": [],
+   "before": true
+  },
+  {
    "watch": "resonac",
    "id": "c18570bc15c4",
    "title": "レゾナック、インフィニオンに200mm SiCエピタキシャル材料を供給へ…電動モビリティなどの需要に対応",
@@ -1190,7 +1212,8 @@
  "started": {
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00",
-  "snbl": "2026-12-30T22:03+09:00"
+  "snbl": "2026-12-30T22:03+09:00",
+  "saize": "2026-12-31T05:15+09:00"
  },
  "errors": []
 }

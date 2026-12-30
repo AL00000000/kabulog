@@ -47,7 +47,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}.cd{color:var(--mute);fo
 <p>毎日出る決算短信・決算説明資料と適時開示を、全社分読んだ結果です。<span id="upd">読み込み中…</span></p></div></header>
 <main class="main band"><div class="wrap">
 <nav class="ptabs" id="ptabs" aria-label="見出しの切り替え">
-<span class="gl">決算資料から</span><button data-p="pStars" class="on">AIの成果が数字で分かる<span class="pn" id="nStars"></span></button><button data-p="pDrops">AIの成果があるのに下げた<span class="pn" id="nDrops"></span></button><button data-p="pSec">セキュリティ出費で急落<span class="pn" id="nSec"></span></button><button data-p="pSt">同業と儲け方が違う<span class="pn" id="nSt"></span></button><button data-p="pStat">読んだ量</button><span class="gl">適時開示から</span><button data-p="pPu">適時開示ピックアップ<span class="pn" id="nPu"></span></button><button data-p="pJg">事業整理の開示<span class="pn" id="nJg"></span></button>
+<span class="gl">決算資料から</span><button data-p="pStars" class="on">AIの成果が数字で分かる<span class="pn" id="nStars"></span></button><button data-p="pDrops">AIの成果があるのに下げた<span class="pn" id="nDrops"></span></button><button data-p="pSec">セキュリティ出費で急落<span class="pn" id="nSec"></span></button><button data-p="pSt">同業と儲け方が違う<span class="pn" id="nSt"></span></button><button data-p="pNe">値上げに動くかも<span class="pn" id="nNe"></span></button><button data-p="pStat">読んだ量</button><span class="gl">適時開示から</span><button data-p="pPu">適時開示ピックアップ<span class="pn" id="nPu"></span></button><button data-p="pJg">事業整理の開示<span class="pn" id="nJg"></span></button>
 </nav>
 <section class="pane" id="pSec" hidden>
 <h2>セキュリティ強化の一過性の出費で急落した会社</h2>
@@ -86,6 +86,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}.cd{color:var(--mute);fo
 <p class="how" id="jgInfo"></p>
 <div id="jg">読み込み中…</div>
 <p class="how">確度「高」は表題だけで事業整理と分かるもの、「中」は表題が「特別損失の計上」だけでも本文に撤退・閉鎖などの語があるもの、「低」は単なる評価損などの可能性が高いものです。子会社化などの取得側の開示と、不動産会社の販売用不動産の売却は除いています。時価総額と売買代金（10日平均）は<span class="ras">最新</span>の値です。</p>
+</section>
+<section class="pane" id="pNe" hidden>
+<h2>値上げに動くかも（サイゼリヤ型）</h2>
+<p class="how">値上げに消極的な会社が、費用増で業績予想を下方修正したら載せます。利益が追い込まれると、値上げに踏み切ることがあるためです。もとの例のサイゼリヤ（7581・<span id="szq"></span>）は、2026年4月8日に下方修正して3営業日で18%下げ、7月に社長が価格改定に触れると2営業日で31%上げ、10月に約6年ぶりに値上げしました。</p>
+<div id="ne">読み込み中…</div>
+<p class="how">値上げするという予想ではありません。例が1社なので、当たる割合は分かっていません。値上げで客が離れることも、期待が先に株価へ入ることもあります。載せた会社の値上げの報道は「ニュース監視」が30分ごとに探し、見つけたら Discord にも送ります。</p>
+<details id="neL"><summary>確認した下方修正の一覧</summary><p class="ctl"><label>結果 <select id="neR"><option value="">すべて</option><option>候補</option><option>違う</option><option>費用増の記載なし</option><option>判定待ち</option></select></label><input type="search" id="neQ" placeholder="会社名・コードで絞り込み"></p><p class="how" id="neC"></p><div id="neT"></div></details>
 </section>
 <section class="pane" id="pStat" hidden>
 <h2>読んだ量</h2>
@@ -160,6 +167,16 @@ function jg(){
   if($("jgMore"))$("jgMore").onclick=()=>{JN=1e9;jg()};
 }
 async function jgDay(){JD=await J(`./data_jigyou/${$("jgDate").value}.json`);jg()}
+// サイゼリヤ型（本人の視点 2026-12-31）。下方修正は、候補にならなかったものも理由つきで全部見せる
+let NE;
+function ne(){
+  const S3={"まだ":"値上げの動きはまだ","言及":"値上げに言及","決定":"値上げを決めた"};
+  $("ne").innerHTML=NE.cand.map(c=>`<div class="sec"><h3><span class="tg">${E(S3[c.state])}</span>${nl(c.code,c.name)} <span class="cd" style="display:inline">${E(c.code)}・${md(c.date)}下方修正</span></h3><p class="mt">${cap(c.code)}</p>${sl(`n|${c.code}|${c.date}`)}
+  <dl class="cv"><dt>下方修正</dt><dd>${E(c.cut)}</dd><dt>値上げに消極的な根拠</dt><dd>${E(c.stance)}</dd><dt>値上げしたときの効き</dt><dd>${E(c.room)}</dd><dt>値上げの兆し</dt><dd>${E(c.sign)}</dd><dt>注意</dt><dd>${E(c.caution)}</dd>${c.log.length?`<dt>その後</dt><dd>${c.log.map(l=>`${md(l[0])} ${lk(l[3],0,l[2])}`).join("<br>")}</dd>`:""}<dt>出どころ</dt><dd>${c.src.map(s=>lk(s[1],s[2]||0,s[0]+(s[2]?" p"+s[2]:""))).join("<br>")}</dd></dl></div>`).join("")||'<div class="none">該当なし</div>';
+  const r=$("neR").value,q=$("neQ").value.trim().toLowerCase(),xs=NE.led.filter(e=>(!r||e[4]===r)&&(e[1]+e[2]).toLowerCase().includes(q)),c=NE.cnt;
+  $("neC").textContent=`${NE.since}からの業績予想の修正（上方修正 ${c["上方修正"]}件を除く）：候補 ${c["候補"]}件、違う ${c["違う"]}件、費用増の記載なし ${c["費用増の記載なし"]}件、判定待ち ${c["判定待ち"]}件`;
+  $("neT").innerHTML=`<ul class="ls">${xs.slice(0,300).map(e=>`<li>${md(e[0])} ${nl(e[1],e[2])}（${E(e[1])}）<b>${E(e[4])}</b>${e[3]==="不明"?"・修正の向きは機械で読めず":""}${e[5]?"："+E(e[5]):""} ${lk(e[6],0,"開示")}<br><span class="mt">${cap(e[1])}</span></li>`).join("")}</ul>${xs.length>300?`<p class="how">ほか${xs.length-300}件。絞り込むと出ます。</p>`:""}`;
+}
 // 開いたときに初めて読む（決算のほうだけ見る人に余分な通信をさせない）
 const opened={};
 async function openKaiji(id){
@@ -167,14 +184,15 @@ async function openKaiji(id){
   try{
     S=await sinceP;
     if(!R.last){R=await J("./data_stock/ret.json").catch(()=>({r:{},last:"—"}));document.querySelectorAll(".ras").forEach(x=>x.textContent=R.last+"時点")}
-    if(id==="pPu"){$("puKind").onchange=pu;pu()}
+    if(id==="pNe"){NE=await J("./data_kessanread/neage.json");$("szq").textContent=cap("7581").replace("　","、");$("neR").onchange=$("neQ").oninput=ne;ne()}
+    else if(id==="pPu"){$("puKind").onchange=pu;pu()}
     else{
       JS=await J("./data_jigyou/summary.json");$("jgDate").innerHTML=JX.dates.map(d=>`<option>${E(d)}</option>`).join("");
       $("jgCat").innerHTML='<option value="">すべて</option>'+[...new Set(JS.stocks.flatMap(s=>Object.keys(s.cats)))].sort().map(c=>`<option>${E(c)}</option>`).join("");
       $("jgDate").onchange=jgDay;for(const i of ["jgMode","jgCat","jgWeak","jgRep"])$(i).onchange=()=>{JN=60;jg()};$("jgQ").oninput=jg;
       await jgDay();
     }
-  }catch(e){opened[id]=0;$(id==="pPu"?"pu":"jg").textContent="データを読めませんでした";console.error(e)}
+  }catch(e){opened[id]=0;$({pPu:"pu",pJg:"jg",pNe:"ne"}[id]).textContent="データを読めませんでした";console.error(e)}
 }
 const sinceP=J("./data_stock/since.json").catch(()=>({r:{}}));
 const kaiji=(async()=>{   // 見出しの件数（最新の日の分）
@@ -183,17 +201,18 @@ const kaiji=(async()=>{   // 見出しの件数（最新の日の分）
   const n=(await J(`./data_jigyou/${JX.dates[0]}.json`)).counts;$("nJg").textContent=n.hit-n.weak;
 })().catch(e=>console.error(e));
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.p==="pNe")openKaiji("pNe");
   if(b.dataset.p==="pPu"||b.dataset.p==="pJg")kaiji.then(()=>openKaiji(b.dataset.p));
   document.querySelectorAll("#ptabs button").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==b.dataset.p);});
-{const h={"#pu":"pPu","#jigyou":"pJg"}[location.hash];if(h)document.querySelector(`#ptabs [data-p="${h}"]`).click()}
+{const h={"#pu":"pPu","#jigyou":"pJg","#neage":"pNe"}[location.hash];if(h)document.querySelector(`#ptabs [data-p="${h}"]`).click()}
 (async()=>{
   try{
     D=await (await fetch("./data_kessanread/data.json",{cache:"no-cache"})).json();
     $("upd").textContent=`最終更新 ${D.updated.slice(0,16).replace("T"," ")}`;
     M=await (await fetch("./data_kessanread/mkt.json",{cache:"no-cache"})).json();document.querySelectorAll(".mas").forEach(x=>x.textContent=M.as_of.slice(0,16).replace("T"," ")+"時点");$("mas").textContent=M.as_of.slice(0,16).replace("T"," ")+"時点";
     S=await sinceP;sec();stars();st();$("nSt").textContent=(D.st||[]).length;
-    const nd=D.stars.filter(e=>e.drop).length;$("nStars").textContent=D.stars.length-nd;$("nDrops").textContent=nd;$("nSec").textContent=D.sec.length;
+    const nd=D.stars.filter(e=>e.drop).length;$("nStars").textContent=D.stars.length-nd;$("nDrops").textContent=nd;$("nSec").textContent=D.sec.length;$("nNe").textContent=D.ne??"";
     $("stat").innerHTML=`<table><thead><tr><th>発表日</th><th>会社</th><th>資料</th><th>ページ</th><th>紹介</th><th>読めない</th></tr></thead><tbody>${D.days.slice(0,30).map(d=>`<tr><td>${md(d.date)}</td><td>${d.companies}</td><td>${d.docs}</td><td>${d.pages.toLocaleString()}</td><td>${d.star||""}</td><td>${d.bad||""}</td></tr>`).join("")}</tbody></table><p class="how">全ページを機械で読んで言葉を拾い、拾った箇所を Claude が確かめます。「読めない」は文字の入っていない画像だけのPDFなどです。対象はTDnetに出た決算短信・決算説明資料・「事業計画及び成長可能性に関する事項」で、投資信託と訂正は除きます。</p>`;
   }catch(e){$("upd").textContent="データを読めませんでした";console.error(e)}
 })();

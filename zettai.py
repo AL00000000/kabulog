@@ -14,6 +14,7 @@
     kaiji_rules(任意・code が要る) … その会社の適時開示も見て、表題をこの条件で判定する(書き方は rules と同じ。会社名は入れない)。
       Googleニュースは適時開示を取りこぼすため(本人の依頼 2026-12-30「新日本科学の経営陣がガラッと変わるような出来事があったら通知」)
     kaiji_body(任意) … {title: 条件, terms: [語]}。表題が条件に当たり、PDFの本文にどれかの語があれば当たり(表題に事業名が無い子会社の譲渡などを拾う)
+    codes(任意) … {会社名: コード}。何社もまとめて見る監視（サイゼリヤ型。kessan_read/neage.py が自動で書き換える）
     founder(任意) … 創業家の人の名前。先頭が今のCEO。人事の開示は表題だけでは知らせず、PDFの本文でこの人たちが退く・代表権かCEOを失うときだけ当たりにする
       (本人の指示 2026-12-30「中田家以外が経営するようになったら通知するっていうだけでいいや」＝新日本科学の永田家。音声入力の誤変換)
     見出し(とRSSの説明文)だけで判定する。全角半角・大小文字・髙/高 の違いは無視。
@@ -294,6 +295,11 @@ def collect(a):
                 n["before"] = True   # 監視を始める前から出ていたもの。NEW・通知の対象外
             d["news"].append(n)
             by_id[(w["id"], nid)] = n
+            if hits and w.get("codes"):          # 何社もまとめて見る監視。見出しに名前のある会社の時価総額・売買代金を付ける
+                t = norm(it["title"]).replace(" ", "")
+                c = next((c for name, c in w["codes"].items() if norm(name).replace(" ", "") in t), None)
+                if c:
+                    n["code"], n["quote"] = c, quote(c)
             if hits and not n.get("before"):
                 fresh_hits.append((w, n))
         if first and not any(e.startswith(w["name"] + "「") for e in errors):
@@ -333,8 +339,8 @@ def collect(a):
     if fresh_hits and not a.no_notify:
         msgs = []
         for w, n in fresh_hits:
-            q = d["quotes"].get(w["id"])
-            msgs.append(f"🔔 **ニュース監視：{w['name']}**{'(' + w['code'] + ')' if w.get('code') else ''}\n"
+            q = n.get("quote") or d["quotes"].get(w["id"])
+            msgs.append(f"🔔 **ニュース監視：{w['name']}**{'(' + (n.get('code') or w['code']) + ')' if n.get('code') or w.get('code') else ''}\n"
                         f"{n['title']}({n['src']}・{n['pub'][5:16].replace('T', ' ')})\n"
                         f"当たった条件：{' / '.join(n['hit'])}\n"
                         + (quote_text(q) + "\n" if q else "") + f"<{n['url']}>")
