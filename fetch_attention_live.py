@@ -17,6 +17,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -40,10 +41,49 @@ def chart(code):
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=20) as r:
                 return json.load(r)["chart"]["result"][0]
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 404:
+                break                                       # 名証・福証・札証だけの銘柄(例 7485)。米国版 Yahoo には無い
+            time.sleep(2 + attempt * 3)
         except Exception as e:                              # noqa: BLE001
             last = e
             time.sleep(2 + attempt * 3)
     raise RuntimeError(f"{code}: {last}")
+
+
+def jp_quote(code, today, stage):
+    """米国版 Yahoo で取れないときの予備。日本版 Yahoo の銘柄ページ(fetch_attention_now.py の quote)から
+    (値段, 前日終値, 当日の高値) を返す。始値の段階は始値、それ以外は現在値。今日まだ寄っていなければ None"""
+    from fetch_attention_now import quote, num
+    q = quote(code)
+    if not q or not q["price"] or not str(q["open"].get("updateDateMeta", "")).startswith(today):
+        return None
+    prev = num(q["prev"].get("value"))
+    if not prev or str(q["prev"].get("updateDateMeta", "")) >= today:
+        return None
+    price = num(q["open"].get("value")) if stage == "open" else q["price"]
+    return (price, prev, num(q["high"].get("value"))) if price else None
+
+
+def prev_closes(today):
+    """前営業日の終値の控え。docs/data_groups/prices.json(毎晩PCが書く分割補正済みの終値)の、今日より前の最後の日。
+    寄り付き後〜昼の Yahoo の日足は、直近IPOの銘柄で当日の足しか返さないことがあり(2026-12-29・30 の 652A・657A・673A・710A。
+    毎日「取れず」になっていた)、前日の終値が日足から引けないときにここから補う"""
+    try:
+        pr = json.loads((BASE / "docs" / "data_groups" / "prices.json").read_text(encoding="utf-8"))
+        dates = pr.get("dates") or []
+        i = max((k for k, d in enumerate(dates) if d < today), default=None)
+        if i is None:
+            return {}
+        out = {}
+        for code, s in (pr.get("stocks") or {}).items():
+            c = s.get("c") or []
+            if len(c) == len(dates) and c[i]:
+                out[code] = (dates[i], c[i])
+        return out
+    except Exception:                                       # noqa: BLE001
+        return {}
 
 
 def main(stage="midday"):
@@ -59,18 +99,34 @@ def main(stage="midday"):
         except Exception:                                   # noqa: BLE001
             old = {}
         if old.get("date") == today and old.get("stage") == "open" and old.get("p"):
-            redo = [c for c in old.get("unopened", old.get("missing")) or [] if c in codes]
+            # 寄っていなかった銘柄に加えて、取れなかった銘柄も取り直す(2026-12-30。前は unopened だけで、直近IPOの取りこぼしが一日中残った)
+            redo = [c for c in dict.fromkeys((old.get("unopened") or []) + (old.get("missing") or [])) if c in codes]
             out, ath = dict(old["p"]), dict(old.get("ath") or {})
-            missing = [c for c in old.get("missing") or [] if c not in redo]
+            missing = []
             codes = redo
             print(f"まだ寄っていなかった {len(codes)} 銘柄だけ取り直す: {' '.join(codes)}", flush=True)
     try:
         ath_state = json.loads(ATH.read_text(encoding="utf-8")).get("s", {})
     except Exception:                                       # noqa: BLE001
         ath_state = {}
+    backup = prev_closes(today)
     for code in codes:
         try:
-            res = chart(code)
+            try:
+                res = chart(code)
+            except Exception as e:                          # noqa: BLE001
+                j = jp_quote(code, today, stage)
+                print(f"{code}: 米国版Yahooで取れず({e})。日本版Yahoo → {j}", flush=True)
+                if not j:
+                    missing.append(code)
+                    if stage == "open":
+                        unopened.append(code)
+                    continue
+                out[code] = round((j[0] / j[1] - 1) * 100, 2)
+                st = ath_state.get(code)
+                if st and j[2] and st[2] < today and j[2] > st[0] * (1 + 1e-9):
+                    ath[code] = [st[1], 1 if (datetime.fromisoformat(today) - datetime.fromisoformat(st[1])).days >= 182 else 0]
+                continue
             ts = res.get("timestamp") or []
             quote = (res.get("indicators", {}).get("quote") or [{}])[0]
             closes = quote.get("close") or []
@@ -93,6 +149,10 @@ def main(stage="midday"):
                     unopened.append(code)
                     continue
             prev = next((c for d, c in zip(reversed(days), reversed(closes)) if c and d < today), None)
+            if not prev:
+                b = backup.get(code)
+                print(f"{code}: 日足に前日の終値が無い(足 {len(days)} 本: {days[:1]}〜{days[-1:]})。控え {b}", flush=True)
+                prev = b[1] if b else None
             if not prev:
                 missing.append(code)
                 continue
