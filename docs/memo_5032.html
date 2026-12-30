@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANYCOLOR にじなな（7 Colors）の落札価格と評判の記録</title><style>
+:root{--bg:#0a0f1c;--surface:#101830;--surface-2:#16203c;--line:#1e2a48;--ink:#dbe4f5;--ink-2:#9fb0cd;--ink-3:#7787a5;--pos:#4da3ff;--neg:#ff5b6a;--acc:#ffd166}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;font-size:15px;line-height:1.75;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+h1{font-size:clamp(19px,4vw,27px);line-height:1.4;margin:24px 0 4px}h2{font-size:17px;margin:30px 0 8px}
+.sub{color:var(--ink-2);font-size:13.5px;margin:4px 0}.note{color:var(--ink-3);font-size:12.5px}
+a{color:inherit;text-decoration-color:var(--ink-3);text-underline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:10px 0}
+.card{background:var(--surface);border:1px solid var(--line);padding:8px 10px}.card .k{font-size:12px;color:var(--ink-2)}.card .v{font-size:20px;font-variant-numeric:tabular-nums}.card .s{font-size:11.5px;color:var(--ink-3)}
+.verdict{display:inline-block;padding:2px 10px;border:1px solid var(--acc);color:var(--acc);font-size:13.5px;margin:4px 0}
+.chart{background:var(--surface);border:1px solid var(--line);margin:8px 0}.chart svg{display:block;width:100%}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px;background:var(--surface)}
+th,td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:right;vertical-align:top;overflow:hidden}
+th{background:var(--surface-2);font-size:12px;line-height:1.35;font-weight:600}
+th small{display:block;font-weight:400}
+th.at{width:62px}th.repc{width:30%}tr.repm{display:none}tr.repm td{text-align:left;padding:0 4px 6px;border-bottom:1px solid var(--line)}tr.row.hasm td{border-bottom:none}
+.l{text-align:left}.num{font-variant-numeric:tabular-nums}
+td .d{display:block;font-size:13.5px;white-space:nowrap}td .m{display:block;font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+.few .d::after{content:"少";font-size:9.5px;color:var(--acc);border:1px solid var(--acc);margin-left:2px;padding:0 1px;vertical-align:1px}
+.rep{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-align:left}
+tr.row{cursor:pointer}tr.row:hover td,tr.repm:hover td{background:var(--surface-2)}tr.repm{cursor:pointer}
+tr.det td{background:#0d1428;text-align:left;font-size:12.5px;padding:8px 10px}
+.det h4{margin:6px 0 2px;font-size:13px}.det ul{margin:2px 0 6px;padding-left:18px}.det li{margin:1px 0}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.na{color:var(--ink-3)}
+.key{background:var(--surface);border:1px solid var(--line);padding:10px 16px 10px 30px;margin:10px 0}.key li{margin:4px 0}
+.tag{font-size:11px;color:var(--ink-3);border:1px solid var(--line);padding:0 4px;margin-right:4px}
+@media(max-width:640px){.wrap{padding:0 6px 50px}table{font-size:11px}th,td{padding:4px 1px}th{font-size:10px}td .d{font-size:11.5px}td .m{font-size:9px}.rep{font-size:10.5px;-webkit-line-clamp:2}th.at{width:36px}th.repc,td.repc{display:none}tr.repm{display:table-row}.few .d::after{display:none}.few .m{color:var(--acc)}}
+</style></head><body><div class="wrap">
+<h1>ANYCOLOR（5032）にじなな（7 Colors）の売れ行きと落札価格</h1>
+<p class="sub" id="stock">時価総額 読み込み中</p>
+<p class="sub">タカラトミーのトレカ「NIJISANJI 7 Colors Card Game」（通称にじなな・2026年12月26日発売）。ANYCOLOR は「にじさんじ」の運営会社。Yahoo!オークションの落札相場（フリマの成約を含む）から、直近24時間に売れた件数と、定価との差を毎日2回（朝7:30ごろ・夕方17時ごろ）記録する。</p>
+
+<h2>1日に売れた件数</h2>
+<div id="counts"></div>
+<div class="chart" id="chCount"></div>
+<p class="note">各回の「直近24時間」に終わった成約のうち、数えた件数（外した品は入らない）。朝と夕方の回は期間が半分ほど重なる。</p>
+
+<h2>落札価格と定価の差</h2>
+<div id="diffs"></div>
+<div class="chart" id="chDiff"></div>
+<p class="note">線は各回の中央値と定価の差。点線は ±5%（1BOX の判定の境目）。3件未満の回は点を白抜きにした。</p>
+
+<h2>調べた回ごとの記録</h2>
+<table id="log">
+<thead><tr><th class="l at">日時</th><th title="スターターデッキ 笹木咲（定価1,650円）">笹木<small>1,650</small></th><th title="スターターデッキ 加賀美ハヤト（定価1,650円）">加賀美<small>1,650</small></th><th title="スターターデッキ 月ノ美兎（定価1,650円）">月ノ<small>1,650</small></th><th title="スターターデッキ 葛葉（定価1,650円）">葛葉<small>1,650</small></th><th title="スターター4種セット（定価6,600円）">4種<small>6,600</small></th><th title="ブースター1BOX（定価5,280円）">1BOX<small>5,280</small></th><th title="カートン＝12BOX（定価63,360円）">カートン<small>63,360</small></th><th class="l repc">評判の要点</th></tr></thead>
+<tbody></tbody></table>
+<p class="note">各セルは「定価との差％」と、その下に「中央値・件数」。<b style="color:var(--acc)">少</b>（スマホでは黄色の件数）＝3件未満で当てにならない。見出しの数字は定価（税込）。行を押すと、評判の出典と、数えた品・外した品の一覧が開く。新しい回が一番上。</p>
+
+<h2>数え方の注意</h2>
+<ul class="key">
+<li><b>どこを見たか：</b>Yahoo!オークションの落札相場（フリマの成約を含む）。検索語は BOX が「虹の幕開け box」「にじさんじ 7colors box」「7colors box -虹の幕開け」「にじなな box -7colors」、スターターが「スターターデッキ ○○」（4人それぞれ）「にじなな スターター」「にじさんじ スターターデッキ」「nijisanji スターター -にじさんじ」。重複は商品名・価格・終了日時で除いた。</li>
+<li><b>入れないもの：</b>出品中の価格、ショップの販売価格、メルカリ。落札相場の画面の平均は使わず、商品ごとに中央値を出した。</li>
+<li><b>外した品：</b>シングル、開封済み、プロモなし、デッキのみ、BOXとバラの混在、中身不明。「未開封」と書いていないだけの品は未開封とみなした。</li>
+<li><b>AIが決めた細目（本人の指定ではない）：</b>「2BOX」「3箱」など複数まとめた品は1箱あたりに割って 1BOX に数えた。「1BOX分12パック」のように箱に入っていないパックはバラとして外した。「テープカット」（カット無しを除く）は箱を開けた品として外した。同じキャラのスターター複数個は1個あたりに割り、4種そろっていない組み合わせは外した。送料は考えていない（落札価格そのまま）。</li>
+<li><b>1BOXの判定：</b>中央値が定価+5%以上なら「定価より高い傾向」、-5%以下なら「定価割れの傾向」、その間は「ほぼ定価並み」。</li>
+<li><b>評判：</b>良い声・悪い声・品質（裁断）・品薄・公式の動きを、出典が分かる形で1〜2行にまとめた。要約はAIが書いたもので、投稿の原文ではない。</li>
+<li>同じ調べものを Claude Duet も毎日 7:21 と 16:51 に行い、メインチャンネルに投稿している（数え方はそろえてある）。</li>
+</ul>
+<p class="note">出典：Yahoo!オークション 落札相場、株価・売買代金は株探。関連：<a href="shoukai.html?code=5032">ANYCOLOR の騰落率と会社の紹介</a></p>
+</div><script>
+const KEYS=[["sasaki","笹木咲"],["kagami","加賀美ハヤト"],["mito","月ノ美兎"],["kuzuha","葛葉"],["set4","スターター4種セット"],["box","ブースター1BOX"],["carton","カートン"]];
+const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen=v=>v==null?"—":Math.round(v).toLocaleString()+"円";
+const pct=(v,dp)=>v==null?"—":(v>0?"+":"")+v.toFixed(dp??0)+"%";
+const cls=v=>v==null?"na":v>0?"pos":v<0?"neg":"";
+const when=s=>{const d=new Date(s);return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+let LOG;
+fetch("data_niji7/log.json?t="+Date.now(),{cache:"no-cache"}).then(r=>r.json()).then(j=>{LOG=j;render()}).catch(()=>{document.getElementById("counts").textContent="まだ記録がない。"});
+function render(){
+ const st=LOG.stock||{},rows=LOG.rows||[],T=LOG.teika||{};
+ document.getElementById("stock").innerHTML=`時価総額 ${st.mcap_oku!=null?Math.round(st.mcap_oku).toLocaleString()+"億円":"不明"} ／ 売買代金 ${st.turnover_oku_20d!=null?st.turnover_oku_20d.toFixed(1)+"億円（20日平均）":"不明"} ／ ${esc(st.as_of||"")}時点・調べるたびに更新`;
+ const last=rows[0];if(!last)return;
+ document.getElementById("counts").innerHTML=`<p class="sub">最新の回：${when(last.since)}〜${when(last.at)}　数えた ${last.total}件・外した ${last.excluded}件</p><div class="cards">`+
+  KEYS.map(([k,n])=>{const c=last.cells[k];return `<div class="card"><div class="k">${n}</div><div class="v">${c.n}件</div><div class="s">${c.n?"中央値 "+yen(c.median):"成約なし"}</div></div>`}).join("")+"</div>";
+ document.getElementById("diffs").innerHTML=`<p>1BOX の判定（最新の回）：<span class="verdict">${esc(last.box_trend||"成約なし")}</span></p><div class="cards">`+
+  KEYS.map(([k,n])=>{const c=last.cells[k];return `<div class="card"><div class="k">${n}</div><div class="v ${cls(c.diff)}">${pct(c.diff,1)}</div><div class="s">${c.n?yen(c.median)+"・"+c.n+"件"+(c.n<3?"（少ない）":""):"成約なし"}／定価 ${(T[k]||0).toLocaleString()}円</div></div>`}).join("")+"</div>";
+ chart("chCount",rows,[["total","合計",V("--ink")],["box","1BOX",V("--acc")],["set4","4種セット",V("--pos")]],r=>k=>k==="total"?r.total:r.cells[k].n,false);
+ chart("chDiff",rows,[["box","1BOX",V("--acc")],["set4","4種セット",V("--pos")],["carton","カートン",V("--ink-2")]],r=>k=>r.cells[k].diff,true);
+ const tb=document.querySelector("#log tbody");
+ tb.innerHTML=rows.map((r,i)=>`<tr class="row hasm" data-i="${i}"><td class="l num">${when(r.at).replace(" ","<br>")}</td>`+
+  KEYS.map(([k,n])=>{const c=r.cells[k];if(!c.n)return `<td class="na" title="${n}：成約なし"><span class="d">—</span><span class="m">0件</span></td>`;
+   return `<td class="num${c.n<3?" few":""}" title="${n}：中央値${yen(c.median)}・${c.n}件（定価${(T[k]||0).toLocaleString()}円）"><span class="d ${cls(c.diff)}">${pct(c.diff)}</span><span class="m">${Math.round(c.median).toLocaleString()}·${c.n}件</span></td>`}).join("")+
+  `<td class="repc">${repDiv(r)}</td></tr><tr class="repm" data-i="${i}"><td colspan="8">${repDiv(r)}</td></tr>`).join("");
+ tb.onclick=e=>{let tr=e.target.closest("tr.row,tr.repm");if(!tr||e.target.closest("a"))return;if(tr.classList.contains("row"))tr=tr.nextElementSibling;const nx=tr.nextElementSibling;if(nx&&nx.classList.contains("det")){nx.remove();return}
+  const r=rows[+tr.dataset.i],d=document.createElement("tr");d.className="det";d.innerHTML=`<td colspan="9"><div class="det">${detail(r)}<p class="na">数えた品を読み込み中…</p></div></td>`;tr.after(d);
+  fetch("data_niji7/runs/"+r.id+".json",{cache:"no-cache"}).then(x=>x.json()).then(j=>{d.querySelector(".det").innerHTML=detail(r)+items(j)}).catch(()=>{d.querySelector(".na").textContent="一覧を読めなかった。"})};
+}
+function repDiv(r){return `<div class="rep" title="${esc(r.rep_summary)}">${r.box_trend?`<span class="tag">${esc(r.box_trend)}</span>`:""}${esc(r.rep_summary)}</div>`}
+function detail(r){
+ return `<h4>${when(r.since)}〜${when(r.at)} の24時間</h4>`+(r.rep&&r.rep.length?`<ul>`+r.rep.map(x=>`<li><span class="tag">${esc(x.kind)}</span>${esc(x.text)}（${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src)}</a>`:esc(x.src)}）</li>`).join("")+`</ul>`:"");
+}
+function items(j){
+ const name=Object.fromEntries(KEYS),ok=j.items.filter(x=>x.product&&!x.exclude),ng=j.items.filter(x=>!x.product||x.exclude);
+ const li=x=>`<li><span class="num">${x.end.slice(5,16).replace("T"," ")}</span> <b>${x.price.toLocaleString()}円</b>${x.n>1?`（÷${x.n}＝${Math.round(x.price/x.n).toLocaleString()}円）`:""} ${x.flea?'<span class="tag">フリマ</span>':""}<a href="https://auctions.yahoo.co.jp/jp/auction/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`;
+ return KEYS.filter(([k])=>ok.some(x=>x.product===k)).map(([k,n])=>`<h4>${n}</h4><ul>`+ok.filter(x=>x.product===k).map(li).join("")+`</ul>`).join("")+
+  `<h4>外した品（${ng.length}件）</h4><ul>`+ng.map(x=>`<li><span class="tag">${esc(x.exclude||"要確認のまま")}</span>${x.price.toLocaleString()}円 ${esc(x.title)}</li>`).join("")+`</ul>`;
+}
+function chart(id,rows,series,get,isPct){
+ const box=document.getElementById(id),R=rows.slice().reverse(),W=box.clientWidth||600,sm=W<640,H=sm?190:230,L=sm?34:44,Rm=10,Tp=24,B=24;
+ const vals=R.flatMap(r=>series.map(([k])=>get(r)(k))).filter(v=>v!=null);
+ if(!vals.length){box.innerHTML="";return}
+ let lo=Math.min(...vals,isPct?-5:0),hi=Math.max(...vals,isPct?5:1);const pad=(hi-lo)*.08||1;lo-=isPct?pad:0;hi+=pad;
+ const n=R.length,x=i=>n===1?(L+W-Rm)/2:L+i*(W-L-Rm)/(n-1),y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
+ const tx=(X,Y,s,a,c)=>`<text x="${X}" y="${Y}" text-anchor="${a}" fill="${c}" font-size="11">${s}</text>`;
+ let s="";const step=Math.pow(10,Math.floor(Math.log10((hi-lo)/3)));const st=[1,2,5,10].map(m=>m*step).find(v=>(hi-lo)/v<=5)||step*10;
+ for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)s+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${V("--line")}"/>`+tx(L-4,y(v)+4,isPct?(v>0?"+":"")+v+"%":v,"end",V("--ink-3"));
+ if(isPct)for(const v of [5,-5])s+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${V("--ink-3")}" stroke-dasharray="3 4"/>`;
+ const lab=Math.max(1,Math.ceil(n/(sm?5:9)));R.forEach((r,i)=>{if(i%lab===0||i===n-1)s+=tx(x(i),H-7,when(r.at).split(" ")[0]+(n<12?" "+when(r.at).split(" ")[1]:""),"middle",V("--ink-3"))});
+ let lg=L;series.forEach(([k,nm,c])=>{const pts=R.map((r,i)=>[i,get(r)(k),r.cells[k]?r.cells[k].n:9]).filter(p=>p[1]!=null);
+  if(pts.length>1)s+=`<polyline fill="none" stroke="${c}" stroke-width="1.6" points="${pts.map(p=>x(p[0])+","+y(p[1])).join(" ")}"/>`;
+  pts.forEach(p=>{const few=isPct&&p[2]<3;s+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.2" fill="${few?V("--surface"):c}" stroke="${c}"><title>${nm} ${when(R[p[0]].at)}：${isPct?pct(p[1],1):p[1]+"件"}</title></circle>`});
+  s+=`<circle cx="${lg+4}" cy="12" r="4" fill="${c}"/>`+tx(lg+12,16,nm,"start",V("--ink-2"));lg+=nm.length*12+26});
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${isPct?"定価との差の推移":"売れた件数の推移"}">${s}</svg>`;
+}
+addEventListener("resize",()=>LOG&&render());
+</script></body></html>

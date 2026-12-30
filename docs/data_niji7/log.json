@@ -1,0 +1,99 @@
+{
+ "rows": [
+  {
+   "id": "20261230-2228",
+   "at": "2026-12-30T22:28+09:00",
+   "since": "2026-12-29T22:28+09:00",
+   "cells": {
+    "sasaki": {
+     "median": 7800,
+     "n": 3,
+     "diff": 372.7
+    },
+    "kagami": {
+     "median": 7000,
+     "n": 1,
+     "diff": 324.2
+    },
+    "mito": {
+     "median": 5280,
+     "n": 1,
+     "diff": 220.0
+    },
+    "kuzuha": {
+     "median": 3700,
+     "n": 2,
+     "diff": 124.2
+    },
+    "set4": {
+     "median": 21000,
+     "n": 4,
+     "diff": 218.2
+    },
+    "box": {
+     "median": 5833,
+     "n": 17,
+     "diff": 10.5
+    },
+    "carton": {
+     "median": 67500,
+     "n": 1,
+     "diff": 6.5
+    }
+   },
+   "box_trend": "定価より高い傾向",
+   "total": 29,
+   "excluded": 17,
+   "rep": [
+    {
+     "kind": "品質",
+     "text": "カードの裁断が粗く、開封直後から白欠けがあるとの声が話題に。次のロットでの改善を求める声も",
+     "src": "はちま起稿",
+     "url": "http://blog.esuteru.com/archives/10597652.html"
+    },
+    {
+     "kind": "公式",
+     "text": "再販の告知は見つからない。カードバック（カラー）は2027年4月上旬の発売に延期（11/19の改訂版リリース）",
+     "src": "タカラトミー",
+     "url": "https://www.takaratomy.co.jp/product_release/pdf/p261007.pdf"
+    },
+    {
+     "kind": "相場",
+     "text": "シングルの高額例として倉持めるの SR★★ が1万6千円から",
+     "src": "スニダン",
+     "url": "https://snkrdunk.com/articles/34033/"
+    },
+    {
+     "kind": "品薄",
+     "text": "発売後の品薄を示す確かな報道は見つからない（発売前の予想記事のみ）",
+     "src": "price-base",
+     "url": "https://price-base.com/useful/nijisanji-7colors-about"
+    },
+    {
+     "kind": "良い声",
+     "text": "今回の検索では、遊んだ感想としての良い声はまとまって見つからなかった",
+     "src": "検索結果なし",
+     "url": ""
+    }
+   ],
+   "rep_summary": "発売直後は裁断の粗さ・白欠けへの不満が目立つ（はちま起稿）。公式の再販告知は見当たらず。良い声・品薄の確かな報告は今回は拾えなかった。"
+  }
+ ],
+ "stock": {
+  "code": "5032",
+  "name": "ANYCOLOR",
+  "mcap_oku": 2111.0,
+  "turnover_oku_20d": 20.07,
+  "as_of": "2026-12-30"
+ },
+ "teika": {
+  "sasaki": 1650,
+  "kagami": 1650,
+  "mito": 1650,
+  "kuzuha": 1650,
+  "set4": 6600,
+  "box": 5280,
+  "carton": 63360
+ },
+ "updated": "2026-12-30T22:30+09:00"
+}
