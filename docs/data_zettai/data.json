@@ -2,7 +2,7 @@
  "updated": "2026-12-30",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-30T12:07+09:00",
+ "checked": "2026-12-30T15:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -914,5 +914,7 @@
   "resonac": "2026-12-28T00:48+09:00",
   "fujifilm-split": "2026-12-28T00:48+09:00"
  },
- "errors": []
+ "errors": [
+  "富士フイルム「富士フイルム 売却」: <HTTPError 429: 'Too Many Requests'>"
+ ]
 }
