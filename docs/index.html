@@ -5952,7 +5952,7 @@ const FEEDS = {
   pts:      { kind: "index", url: "/buffett-code-pts-ranking/data/index.json", freq: "daily" },
   ichioshi: { kind: "field", url: "/Ichioshi-kessan/data/index.json", field: "updated", freq: "daily" },
   shinyo:   { kind: "index", url: "./data_shinyo/index.json", freq: "weekly" },
-  nisa:     { kind: "field", url: "./data_nisa/index.json", field: "updated", freq: "weekly" },   // 週次の段を畳んだので、更新したら上のNEW欄に出す(本人の指示 2026-12-16。2026-12-07の「NEWなし」を上書き)
+  nisa:     { kind: "field", url: "./data_nisa/index.json", field: "updated", freq: "weekly", badge: false },   // 更新されてもNEWを付けない(本人の指示 2026-12-30「更新されてもニューつけるのやめちゃっていいや」。2026-12-16の「NEW欄に出す」を上書き)
   split:    { kind: "field", url: "./data_split/analysis.json", field: "generated", freq: "ended" },
   jukyu:    { kind: "field", url: "./data_jukyu/analysis.json", field: "generated", freq: "ended" },
   karauri5: { kind: "field", url: "./data_karauri5/analysis.json", field: "generated", freq: "ended", badge: true },
