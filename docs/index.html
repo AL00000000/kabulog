@@ -498,6 +498,7 @@ body.land #view-period td.name { max-width: 110px; }
         <button class="tab" data-tab="mirustock" title="日本・米国・アジアの株価指数とVIX・金利の、今日の騰落率と2週間〜1年前からの騰落率・場中は15分おき">株価指数</button>
         <button class="tab" data-tab="theme" title="フィジカルAI・SPE・メモリー・防衛・飲食など23テーマの独自指数。単純平均と時価総額加重を切り替え・毎営業日の夕方に更新">テーマ指数</button>
         <button class="tab" data-tab="miru" title="AI関連企業のCDS(DTCC公開約定データ)・AIトークンの会社別シェアと単価(Ramp)・金・原油・ビットコイン・日米10年の実質金利の日足・毎朝9:30更新">その他指数</button>
+        <button class="tab" data-tab="shoukai" title="2026-12-28作成・新新高値に入った会社を毎朝自動で追加・会社のイメージと実際の稼ぎ頭を、事業別の売上・利益で紹介。新しく載せた会社が増えた日だけNEW">個別銘柄紹介</button>
         <button class="tabgroup-toggle" id="dailyToggle" type="button" aria-expanded="false" aria-controls="dailyTabs"></button>
         <div class="tabgroup-sub" id="dailyTabs" hidden>
           <div class="tabgroup-cat">
@@ -550,83 +551,16 @@ body.land #view-period td.name { max-width: 110px; }
         </div>
       </div>
     </div>
-    <div class="tabrow">
     <div class="tabgroup">
-      <span class="tabgroup-label">週次更新</span>
-      <div class="tabgroup-items">
-        <button class="tabgroup-toggle" id="weeklyToggle" type="button" aria-expanded="false" aria-controls="weeklyTabs"></button>
-        <div class="tabgroup-sub" id="weeklyTabs" hidden>
-        <button class="tab" data-tab="shinyo">信用評価損益率</button>
-        <button class="tab" data-tab="nisa">NISA買付ランキング</button>
-        <button class="tab" data-tab="wk">週間騰落ログ</button>
-        </div>
-      </div>
-    </div>
-    <div class="tabgroup">
-      <span class="tabgroup-label ended">その他</span>
-      <div class="tabgroup-items">
-        <button class="tabgroup-toggle" id="endedToggle" type="button" aria-expanded="false" aria-controls="endedTabs"></button>
-        <div class="tabgroup-sub" id="endedTabs" hidden>
-        <button class="tab" data-tab="shoukai" title="2026-12-28作成・手動更新・会社のイメージと実際の稼ぎ頭を、事業別の売上・利益で紹介。新しく載せた会社が増えた日だけNEW">個別銘柄紹介</button>
-        <button class="tab is-ended" data-tab="gainersyearly" title="全銘柄(2013〜)と時価総額500億円以上(2002〜)を中で切り替え・自動更新なし">年間値上がり率ランキング</button>
-        <button class="tab is-ended" data-tab="ixyearly" title="2026-12-24掲載・自動更新なし・日経平均・TOPIX・プライム／スタンダード／グロース・旧マザーズ・東証二部・ジャスダックなどの年ごとの騰落率（1986年〜）">指数ごとの1年の騰落率</button>
-        <button class="tab" data-tab="kabumemosum" title="2026-12-26作成・手動更新・株のメモの要約（新しいものが上）">株メモの要約</button>
-        <button class="tab" data-tab="shirabetai" title="2026-12-26作成・手動更新・あとで調べたい株と、調べることのメモ">調べたい株・調べること</button>
-        <button class="tab is-ended" data-tab="tsetop5" title="2026-10-21掲載・自動更新なし">東証売買代金TOP5の推移</button>
-          <div class="tabgroup-cat">
-            <span class="tabgroup-cat-label">クイズ（別サイト）</span>
-          <a class="tab-link" href="https://al00000000.github.io/easy-hayaoshi-quiz/stock/" target="_blank" rel="noopener" title="早押しクイズの株式版">早押しクイズ 株式版 ↗</a>
-          <a class="tab-link" href="https://al00000000.github.io/shikiho-quiz/" target="_blank" rel="noopener" title="四季報の特色欄から会社名を当てる早押しクイズ・パスワード付き">四季報の特色早押しクイズ ↗</a>
-          </div>
-          <div class="tabgroup-cat">
-            <span class="tabgroup-cat-label">歴史的出来事</span>
-          <button class="tab" data-tab="soxhistory">SOX指数と半導体史</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="tabgroup">
-      <span class="tabgroup-label ended" title="当分は見ないが、Claudeが調べ物で参照するデータとして残すタブ（2026-12-30 本人の指示）">アーカイブ</span>
-      <div class="tabgroup-items">
-        <button class="tabgroup-toggle" id="archiveToggle" type="button" aria-expanded="false" aria-controls="archiveTabs"></button>
-        <div class="tabgroup-sub" id="archiveTabs" hidden>
-          <div class="tabgroup-cat">
-            <span class="tabgroup-cat-label">需給・注目度の記録</span>
-          <button class="tab" data-tab="jukyu">信用需給分析</button>
-          <button class="tab" data-tab="karauri5" title="松井アプリから手動読み取り・自動更新なし">空売り5日集計</button>
-          <button class="tab" data-tab="lowvolume">出来高52週最低</button>
-          <button class="tab" data-tab="congestion">コールセンター混雑</button>
-          </div>
-          <div class="tabgroup-cat">
-            <span class="tabgroup-cat-label">TOPIX入替</span>
-          <button class="tab" data-tab="min5">TOPIX入替</button>
-          <button class="tab" data-tab="topix">TOPIX入替確定(推定)</button>
-          </div>
-          <div class="tabgroup-cat">
-            <span class="tabgroup-cat-label">銘柄リスト・動向</span>
-          <button class="tab" data-tab="fusei" title="個人的メモ・手動更新">不誠実株</button>
-          <button class="tab" data-tab="uchu">宇宙銘柄</button>
-          <button class="tab" data-tab="activist">アクティビスト動向</button>
-          </div>
-          <div class="tabgroup-cat">
-            <span class="tabgroup-cat-label">過去の統計・まとめ</span>
-          <button class="tab" data-tab="delisted" title="2026-12-26掲載・自動更新なし・JPXの上場廃止銘柄一覧（2017年〜）をTOB・MBO等／株式交換・合併／悪い理由に分けて数えたもの">上場廃止の理由の内訳</button>
-          <button class="tab" data-tab="split">分割後1ヶ月騰落</button>
-          <button class="tab" data-tab="fundret" title="資金流入上位50本の投資信託の、6か月・1年・3年・5年・10年・設定来の年率リターン（分配金再投資）・毎朝更新">投資信託の年率リターン</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="tabgroup">
-      <span class="tabgroup-label">仮説検証等</span>
+      <span class="tabgroup-label" title="毎日更新のすぐ下に置き、畳まずに見せたいタブだけ外に出す（本人の指示 2026-12-30）">仮説検証等</span>
       <div class="tabgroup-items">
         <button class="tab" data-tab="seasonal" title="2026-12-24掲載・自動更新なし・いまの中身は「年末の売買」と「大発会の始値と終値」">季節性トレード</button>
+        <button class="tab" data-tab="kenshokekka" title="2026-12-24掲載・自動更新なし・TOPIXの部分を外して現金にした形で、期間ごとに一番良かった案を並べた">バックテスト・結果論ベース</button>
         <button class="tabgroup-toggle" id="kenshoToggle" type="button" aria-expanded="false" aria-controls="kenshoTabs"></button>
         <div class="tabgroup-sub" id="kenshoTabs" hidden>
         <div class="tabgroup-cat is-key">
           <span class="tabgroup-cat-label" title="検証して分かったことのうち、売買の判断に効く重要なもの">重要な気づき</span>
           <button class="tab" data-tab="kenshoc" title="毎日自動更新・TOPIXが250日高値から−15%以上下げた日（買いの日）にNEW・点灯したときの買付候補（3年前より高い優良株）の一覧つき">TOPIX逆張り買い点灯</button>
-          <button class="tab" data-tab="kenshokekka" title="2026-12-24掲載・自動更新なし・TOPIXの部分を外して現金にした形で、期間ごとに一番良かった案を並べた">バックテスト・結果論ベース</button>
           <button class="tab" data-tab="kenshogood" title="2026-12-24掲載・自動更新なし・TOPIXにはっきり勝ったバックテストだけ">バックテスト 良かった案</button>
           <button class="tab" data-tab="kenshong" title="2026-12-24掲載・自動更新なし・勝てなかった／偶然だった／偏りが見つかった案">バックテスト 没案</button>
           <button class="tab" data-tab="kenshobacktest" title="2026-12-23掲載・自動更新なし・2010〜2025年の16起点でTOPIXに勝ったもの">バックテスト試行錯誤</button>
@@ -681,6 +615,72 @@ body.land #view-period td.name { max-width: 110px; }
           <span class="tabgroup-cat-label">推定（AIのフェルミ推定・実測なし）</span>
           <button class="tab" data-tab="kenshofermi" title="2026-11-30掲載・自動更新なし">取引参加者は株主の何割か</button>
         </div>
+        </div>
+      </div>
+    </div>
+    <div class="tabrow">
+    <div class="tabgroup">
+      <span class="tabgroup-label">週次更新</span>
+      <div class="tabgroup-items">
+        <button class="tabgroup-toggle" id="weeklyToggle" type="button" aria-expanded="false" aria-controls="weeklyTabs"></button>
+        <div class="tabgroup-sub" id="weeklyTabs" hidden>
+        <button class="tab" data-tab="shinyo">信用評価損益率</button>
+        <button class="tab" data-tab="nisa">NISA買付ランキング</button>
+        <button class="tab" data-tab="wk">週間騰落ログ</button>
+        </div>
+      </div>
+    </div>
+    <div class="tabgroup">
+      <span class="tabgroup-label ended">その他</span>
+      <div class="tabgroup-items">
+        <button class="tabgroup-toggle" id="endedToggle" type="button" aria-expanded="false" aria-controls="endedTabs"></button>
+        <div class="tabgroup-sub" id="endedTabs" hidden>
+        <button class="tab is-ended" data-tab="gainersyearly" title="全銘柄(2013〜)と時価総額500億円以上(2002〜)を中で切り替え・自動更新なし">年間値上がり率ランキング</button>
+        <button class="tab is-ended" data-tab="ixyearly" title="2026-12-24掲載・自動更新なし・日経平均・TOPIX・プライム／スタンダード／グロース・旧マザーズ・東証二部・ジャスダックなどの年ごとの騰落率（1986年〜）">指数ごとの1年の騰落率</button>
+        <button class="tab" data-tab="kabumemosum" title="2026-12-26作成・手動更新・株のメモの要約（新しいものが上）">株メモの要約</button>
+        <button class="tab" data-tab="shirabetai" title="2026-12-26作成・手動更新・あとで調べたい株と、調べることのメモ">調べたい株・調べること</button>
+        <button class="tab is-ended" data-tab="tsetop5" title="2026-10-21掲載・自動更新なし">東証売買代金TOP5の推移</button>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">クイズ（別サイト）</span>
+          <a class="tab-link" href="https://al00000000.github.io/easy-hayaoshi-quiz/stock/" target="_blank" rel="noopener" title="早押しクイズの株式版">早押しクイズ 株式版 ↗</a>
+          <a class="tab-link" href="https://al00000000.github.io/shikiho-quiz/" target="_blank" rel="noopener" title="四季報の特色欄から会社名を当てる早押しクイズ・パスワード付き">四季報の特色早押しクイズ ↗</a>
+          </div>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">歴史的出来事</span>
+          <button class="tab" data-tab="soxhistory">SOX指数と半導体史</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tabgroup">
+      <span class="tabgroup-label ended" title="当分は見ないが、Claudeが調べ物で参照するデータとして残すタブ（2026-12-30 本人の指示）">アーカイブ</span>
+      <div class="tabgroup-items">
+        <button class="tabgroup-toggle" id="archiveToggle" type="button" aria-expanded="false" aria-controls="archiveTabs"></button>
+        <div class="tabgroup-sub" id="archiveTabs" hidden>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">需給・注目度の記録</span>
+          <button class="tab" data-tab="jukyu">信用需給分析</button>
+          <button class="tab" data-tab="karauri5" title="松井アプリから手動読み取り・自動更新なし">空売り5日集計</button>
+          <button class="tab" data-tab="lowvolume">出来高52週最低</button>
+          <button class="tab" data-tab="congestion">コールセンター混雑</button>
+          </div>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">TOPIX入替</span>
+          <button class="tab" data-tab="min5">TOPIX入替</button>
+          <button class="tab" data-tab="topix">TOPIX入替確定(推定)</button>
+          </div>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">銘柄リスト・動向</span>
+          <button class="tab" data-tab="fusei" title="個人的メモ・手動更新">不誠実株</button>
+          <button class="tab" data-tab="uchu">宇宙銘柄</button>
+          <button class="tab" data-tab="activist">アクティビスト動向</button>
+          </div>
+          <div class="tabgroup-cat">
+            <span class="tabgroup-cat-label">過去の統計・まとめ</span>
+          <button class="tab" data-tab="delisted" title="2026-12-26掲載・自動更新なし・JPXの上場廃止銘柄一覧（2017年〜）をTOB・MBO等／株式交換・合併／悪い理由に分けて数えたもの">上場廃止の理由の内訳</button>
+          <button class="tab" data-tab="split">分割後1ヶ月騰落</button>
+          <button class="tab" data-tab="fundret" title="資金流入上位50本の投資信託の、6か月・1年・3年・5年・10年・設定来の年率リターン（分配金再投資）・毎朝更新">投資信託の年率リターン</button>
+          </div>
         </div>
       </div>
     </div>
