@@ -2,7 +2,7 @@
  "updated": "2026-12-31",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-31T06:37+09:00",
+ "checked": "2026-12-31T07:37+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -12,6 +12,16 @@
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5Gc0dKdERSeEs0bVlSd3plZE1YUzhlY2tvNlIwRVdLWndzcXI4bFlhOEI1b1V5ZWVaN0E5NFEzZVlETW1aaU1PVG5ucWJMX0VGN0JndGlWOWlpa1JKSXZF?oc=5",
    "pub": "2026-12-31T06:00+09:00",
    "found": "2026-12-31T06:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "205d06042cfc",
+   "title": "AI革命、日本企業の勝ち筋は？ 経産省、レゾナック、ダイキン、マクニカ、フジクラに聞く【ヒット記事まとめ読み】",
+   "src": "ITmedia",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1pdHg4NGNucE4xZERPM3U0OFVBeG9jZ1hOaDU2SVBKZVlGUDZ2Z0prUld5RmtGWmdaQWY3cTliOVY5NkZReGs5djFJMm1zZ0N0cnBPckZpNUhIOUZhVG1YWXpHMl9pdlZlc25pbDBYbjJNUQ?oc=5",
+   "pub": "2026-12-31T06:00+09:00",
+   "found": "2026-12-31T07:37+09:00",
    "hit": []
   },
   {
@@ -960,17 +970,6 @@
    "pub": "2026-12-23T05:00+09:00",
    "found": "2026-12-29T14:37+09:00",
    "hit": []
-  },
-  {
-   "watch": "resonac",
-   "id": "65e2f8afe0c0",
-   "title": "〈レゾナック〉社内ポータルで「キャリア自律」を推進",
-   "src": "PR TIMES",
-   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5jRmJYd0JPY29tVlpZWll2dEVtUnh0ZDRqM25YSUdqSkpDNEt4TnFkN256bVl0aWNZMG9qdFJxZWJNV3JlVFpDNWg0OVQ0SmpiazExblJBaERVX0xSTnNQeWZLT09EclNDbGNv?oc=5",
-   "pub": "2026-12-23T00:00+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
   },
   {
    "watch": "resonac",
