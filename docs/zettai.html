@@ -113,7 +113,7 @@ function openForm(w){
   f.onsubmit=async ev=>{ev.preventDefault();
     const g=n=>(f.elements[n]?.value||'').trim(),lines=n=>g(n).split(/\n/).map(s=>s.trim()).filter(Boolean);
     if(f.elements.token&&g('token')){try{localStorage.setItem(LS_TOKEN,g('token'))}catch(e){}}
-    const nw={id:w?w.id:'w'+Date.now().toString(36),name:g('name'),code:g('code').toUpperCase(),queries:lines('queries'),rules:lines('rules'),what:g('what'),added:w?.added||new Date(Date.now()+9*36e5).toISOString().slice(0,10)};
+    const nw={...w,id:w?w.id:'w'+Date.now().toString(36),name:g('name'),code:g('code').toUpperCase(),queries:lines('queries'),rules:lines('rules'),what:g('what'),added:w?.added||new Date(Date.now()+9*36e5).toISOString().slice(0,10)};
     if(f.elements.now)nw.now=g('now');
     if(!nw.name){$('msg').textContent='名前を入れてください。';return}
     if(!nw.queries.length)nw.queries=[nw.name];

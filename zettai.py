@@ -11,6 +11,8 @@
   監視の設定  docs/data_zettai/watches.json … タブの「＋監視を追加」から GitHub トークンで直接書き換えられる。ここでも手で直せる。
     {id, name, code(任意), queries:[Googleニュースで集める語], rules:[条件], what(説明), now(いまの状況・任意)}
     条件は1行1つ。スペース区切りは「全部含む」、| 区切りは「どれか」。例「レゾナック 社長|髙橋秀仁」。どれか1行に当たれば監視ヒット。
+    kaiji_rules(任意・code が要る) … その会社の適時開示も見て、表題をこの条件で判定する(書き方は rules と同じ。会社名は入れない)。
+      Googleニュースは適時開示を取りこぼすため(本人の依頼 2026-12-30「新日本科学の経営陣がガラッと変わるような出来事があったら通知」)
     見出し(とRSSの説明文)だけで判定する。全角半角・大小文字・髙/高 の違いは無視。
   集めたニュース  docs/data_zettai/data.json … 監視ごとの最近のニュース(ヒットでないものも見せる)と、ヒットの一覧。
     new_at は「監視を始めた後に初めて見つけたヒット」があったときだけ進む(index.html のNEWの判定)。ニュースが増えただけでは進まない。
@@ -25,6 +27,7 @@ import argparse
 import datetime as dt
 import email.utils
 import hashlib
+import html
 import json
 import re
 import subprocess
@@ -108,6 +111,17 @@ def google_news(q):
     return out
 
 
+def kaiji(code):
+    """その会社の直近の適時開示(株探のニュース欄の「開示」・約15件)"""
+    raw = urllib.request.urlopen(urllib.request.Request(f"https://kabutan.jp/stock/news?code={code}&nmode=3", headers=UA), timeout=30).read()
+    t = raw.decode("utf-8", "replace")
+    out = [{"title": html.unescape(re.sub(r"<[^>]+>", "", m[3])).strip(), "src": "適時開示", "url": m[2], "pub": m[1][:16] + "+09:00", "desc": "", "kaiji": True}
+           for m in re.finditer(r'<time datetime="([^"]+)">[^<]*</time></td>\s*<td>.{0,120}?開示</div></td>\s*<td[^>]*><a href="(https://[^"]+)"[^>]*>(.*?)</a>', t, re.S)]
+    if not out:
+        raise ValueError("開示の一覧を読めない")
+    return out
+
+
 def story_key(title):
     """同じ記事の転載(Yahoo!ニュース等)をまとめる鍵。かっこ書きの媒体名・記号を落とした頭30字"""
     t = re.sub(r"[(（][^()（）]{1,30}[)）]\s*$", "", norm(title))
@@ -156,24 +170,31 @@ def collect(a):
                     got.setdefault(hashlib.sha1(it["url"].encode()).hexdigest()[:12], it)
             except Exception as e:   # 1つの語が取れなくても他は続ける
                 errors.append(f"{w['name']}「{q}」: {e!r}")
+        if w.get("code") and w.get("kaiji_rules"):
+            try:
+                for it in kaiji(w["code"]):
+                    got[hashlib.sha1(it["url"].encode()).hexdigest()[:12]] = it
+            except Exception as e:
+                errors.append(f"{w['name']}「適時開示」: {e!r}")
         for nid, it in got.items():
-            hits = match(w, it["title"], it["desc"])
+            hits = match({"rules": w["kaiji_rules"]} if it.get("kaiji") else w, it["title"], it["desc"])
             n = by_id.get((w["id"], nid))
             if n:
                 n["hit"] = hits   # 条件を書き換えたら既存のニュースも判定し直す
                 continue
             sk = story_key(it["title"])
-            dup = (w["id"], sk) in seen_story
+            dup = (w["id"], sk) in seen_story and not it.get("kaiji")   # 開示は毎年同じ表題で出るので、表題の重なりで捨てない
             seen_story.add((w["id"], sk))
             if dup:
                 continue
             n = {"watch": w["id"], "id": nid, "title": it["title"], "src": it["src"], "url": it["url"], "pub": it["pub"],
                  "found": nowiso, "hit": hits}
-            if first:
+            old = bool(it.get("kaiji")) and it["pub"] < (now - dt.timedelta(days=30)).isoformat()
+            if first or old:
                 n["before"] = True   # 監視を始める前から出ていたもの。NEW・通知の対象外
             d["news"].append(n)
             by_id[(w["id"], nid)] = n
-            if hits and not first:
+            if hits and not n.get("before"):
                 fresh_hits.append((w, n))
         if first and not any(e.startswith(w["name"] + "「") for e in errors):
             d["started"][w["id"]] = nowiso
@@ -218,7 +239,7 @@ def collect(a):
                         + (quote_text(q) + "\n" if q else "") + f"<{n['url']}>")
         notify(msgs)
         print(f"Discordに{len(msgs)}件送った")
-    if errors and len(errors) == sum(len(w.get("queries") or [1]) for w in watches):
+    if errors and len(errors) >= sum(len(w.get("queries") or [1]) for w in watches):
         sys.exit("すべての語で取得に失敗")
 
 
