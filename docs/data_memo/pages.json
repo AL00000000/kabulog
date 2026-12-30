@@ -54,6 +54,9 @@
     ],
     "4062": [
       {"title": "個別銘柄紹介（事業別の売上・利益）", "url": "shoukai.html?code=4062", "date": "2026-12-30", "kind": "shoukai"}
+    ],
+    "2395": [
+      {"title": "個別銘柄紹介（事業別の売上・利益）", "url": "shoukai.html?code=2395", "date": "2026-12-30", "kind": "shoukai"}
     ]
   }
 }
