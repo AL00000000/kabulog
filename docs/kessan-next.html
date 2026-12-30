@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>来週決算注目銘柄</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#15202b,#e6ebf1);--mute:light-dark(#5d6873,#9aa6b2);--rule:light-dark(#dfe4ea,#26313d);--strong:light-dark(#aab5c0,#46566a);--up:light-dark(#c8202f,#ff6b72);--row:light-dark(#eef3f8,#182230)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:6px clamp(8px,2vw,24px) 32px}
+h2{font-size:18px;margin:6px 0 2px}
+.desc{margin:0 0 8px;color:var(--mute);font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:500;color:var(--mute);text-align:right;padding:6px 8px;border-bottom:1px solid var(--strong);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tbody tr:hover td{background:var(--row)}
+td a{color:inherit;font-weight:700;text-decoration:none}td a:hover{text-decoration:underline}
+.cd{font-size:11px;color:var(--mute);margin-left:5px;font-weight:400}
+.up{color:var(--up);font-weight:700}
+.g{color:var(--mute);font-size:12.5px}
+.none{color:var(--mute);padding:10px 0}
+.ipo{font-size:10.5px;border:1px solid var(--mute);border-radius:4px;padding:0 3px;margin-left:4px;color:var(--mute)}
+details{margin-top:18px}summary{cursor:pointer;font-weight:700;font-size:14px}
+.day{margin:10px 0 0}.day h3{font-size:13.5px;margin:0 0 2px;color:var(--mute);font-weight:500}
+[title]{cursor:help}
+@media(max-width:520px){th,td{padding:6px 4px}td,th{font-size:13px}.cd{display:block;margin:0}.g{font-size:11.5px}}
+</style></head>
+<body><main class="wrap">
+<h2 id="ttl">来週決算注目銘柄</h2>
+<p class="desc" id="desc">読み込み中…</p>
+<div id="list"></div>
+<details id="soon"><summary>その先の決算予定（注目銘柄）</summary><div id="soonBody"></div></details>
+</main>
+<script>
+const fmtOku = v => v == null ? "不明" : v >= 10000 ? (v / 10000).toFixed(v >= 100000 ? 1 : 2) + "兆円" : (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)) + "億円";
+const fmtTv = v => v == null ? "不明" : fmtOku(v / 100);       // 百万円 → 億円
+const WD = "日月火水木金土";
+const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}（${WD[new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).getDay()]}）`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+fetch("./data_groups/kessan_next.json", {cache: "no-cache"}).then(r => r.json()).then(j => {
+  const items = j.items || [];
+  document.getElementById("ttl").textContent = `来週決算注目銘柄（${md(j.week_from)}〜${md(j.week_to)}）`;
+  document.getElementById("desc").textContent =
+    `注目銘柄タブの東証の銘柄のうち、来週（月〜金）に決算発表の予定がある銘柄。決算日は株探の「決算発表予定日」で、会社がまだ日付を出していない銘柄は載りません。毎週金曜17時に更新（最終更新 ${j.updated}）。1銘柄でもあった週は株ログのNEW欄に出ます。`;
+  const rows = items.map(x => `<tr>
+    <td><a href="https://kabutan.jp/stock/?code=${esc(x.code)}" target="_blank" rel="noopener" title="${esc(x.name)}（株探で開く）">${esc(x.short || x.name)}</a><span class="cd">${esc(x.code)}</span></td>
+    <td>${md(x.date)}</td>
+    <td>${x.close == null ? "不明" : x.close.toLocaleString()}</td>
+    <td title="直近の終値で計算">${fmtOku(x.mc)}</td>
+    <td title="直近20営業日の1日平均（終値×出来高）">${fmtTv(x.tv)}</td>
+    <td class="g">${esc(x.group || "—")}</td></tr>`).join("");
+  document.getElementById("list").innerHTML = items.length
+    ? `<table><thead><tr><th>銘柄</th><th title="株探の決算発表予定日">決算日</th><th>終値</th><th title="直近の終値で計算">時価総額</th><th title="直近20営業日の1日平均（終値×出来高）">売買代金<br>20日平均</th><th title="注目銘柄タブのまとめ列">まとめ列</th></tr></thead><tbody>${rows}</tbody></table>`
+    : `<p class="none">来週に決算予定の注目銘柄はありません。</p>`;
+  const later = (j.all || []).filter(r => r.date && r.date > j.week_to).sort((a, b) => a.date < b.date ? -1 : 1);
+  document.getElementById("soonBody").innerHTML = later.length
+    ? `<p class="none">${later.map(r => `${md(r.date)} ${esc(r.name || r.code)}`).join("　")}</p>` : '<p class="none">まだありません。</p>';
+}).catch(e => { document.getElementById("desc").textContent = "読み込めませんでした: " + e; });
+</script>
+</body></html>
