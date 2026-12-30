@@ -53,7 +53,7 @@ def one(code):
     lst = d / "list.json"
     if not curl(f"https://webapi.yanoshin.jp/webapi/tdnet/list/{code}.json?limit=300", lst):
         return f"{code} 一覧が取れない"
-    items = [i["Tdnet"] for i in json.loads(lst.read_text(encoding="utf-8"))["items"]]
+    items = [i.get("Tdnet", i) for i in json.loads(lst.read_text(encoding="utf-8"))["items"]]
     nk = lambda t: unicodedata.normalize("NFKC", t["title"]).replace(" ", "")
     tan = [t for t in items if "決算短信" in nk(t) and not re.search("訂正|補足|説明|補完", nk(t)) and t["pubdate"] > "2021-12"]
     full = [t for t in tan if not re.search("四半期|中間", nk(t))]
