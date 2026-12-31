@@ -18,6 +18,13 @@ OUT = BASE / "docs" / "kensho_aeonfumiage.html"
 
 D = json.load(open(DD / 'buckets.json', encoding='utf-8'))['stocks']
 LABS = [b[0] for b in D[0]['buckets']]
+# 上昇の起点日（本人の依頼 2026-12-31「天井の日にちの起点日を書いといて」）：天井の前500営業日（約2年）で配当込み調整済み終値が一番安かった日
+ORIG = json.load(open(DD / 'origin.json', encoding='utf-8'))
+yd = lambda x: x[2:].replace('-', '/')
+for _s in D:
+    _o = ORIG[_s['code']]
+    _s['span'] = f"起点 {yd(_o['origin'])} → 天井 {yd(_s['peak'])}（{_o['rise']*100:+,.0f}%・{_o['days']}営業日）"
+
 # 略称は正式名に（本人の方針：略語は正式名を併記）
 FULL = {'OLC': 'オリエンタルランド', 'AIメカ': 'AIメカテック', 'ユビAI': 'ユビキタスAI', 'Vテク': 'ブイ・テクノロジー',
         'セイコーG': 'セイコーグループ', '古河電': '古河電気工業'}
@@ -58,7 +65,7 @@ for s in ORDER:
     aft = '' if s['after'] is None else f'／天井後{s["after_days"]}営業日の騰落 {s["after"]*100:+.0f}%'
     trs.append(
         f'<tr{hl}><td class="l" title="{rise}{aft}"><a class="kl" href="https://kabutan.jp/stock/chart?code={s["code"]}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{s["name"]}</b></a>{mark} <small class="cd">{s["code"]}</small>'
-        f'<small>天井 {s["peak"][2:].replace("-", "/")}（6ヶ月で{s["rise"]*100:+.0f}%）</small>'
+        f'<small>{s["span"]}</small>'
         f'<small class="mc">時価総額 {s["mc"]}・売買代金 {s["tv20"]:,.0f}億円（20日平均）</small></td>'
         + "".join(cell(s, i) for i in range(7)) + '</tr>')
 
@@ -137,7 +144,7 @@ def chart(title, sub, codes):
         st_ = BYC[c]
         pv = '<span class="pv" title="12/29〜30に天井＝まだ高値を更新中">※</span>' if st_['provisional'] else ''
         aft = '' if st_['after'] is None else f'・天井後{st_["after"]*100:+.0f}%'
-        leg.append(f'<div class="lg"><span class="sw s{k+1}"></span><span><a class="kl" href="https://kabutan.jp/stock/chart?code={st_["code"]}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{st_["name"]}</b></a>{pv} <small>{st_["code"]}・天井 {st_["peak"][2:].replace("-", "/")}・6ヶ月で{st_["rise"]*100:+.0f}%{aft}</small>'
+        leg.append(f'<div class="lg"><span class="sw s{k+1}"></span><span><a class="kl" href="https://kabutan.jp/stock/chart?code={st_["code"]}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{st_["name"]}</b></a>{pv} <small>{st_["code"]}・{st_["span"]}{aft}</small>'
                    f'<small>時価総額 {st_["mc"]}・売買代金 {st_["tv20"]:,.0f}億円（20日平均）</small></span></div>')
     leg.append('<div class="lg"><span class="sw md"></span><span><small>23銘柄の中央値</small></span></div>')
     return (f'<div class="cbox"><div class="ct">{title} <small>{sub}</small></div>'
@@ -201,7 +208,7 @@ def lg_stock(c, k):
     st_, a = BYC[c], AF[c]
     last = f'最新（12/30・天井から{a["last"]}営業日）{a["lastret"]:+.0f}%'
     return (f'<div class="lg"><span class="sw s{k}"></span><span><a class="kl" href="https://kabutan.jp/stock/chart?code={c}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{st_["name"]}</b></a>'
-            f' <small>{c}・天井 {st_["peak"][2:].replace("-", "/")}・空売り最大{a["mx"]:.0f}%・{last}</small>'
+            f' <small>{c}・{st_["span"]}・空売り最大{a["mx"]:.0f}%・{last}</small>'
             f'<small>時価総額 {st_["mc"]}・売買代金 {st_["tv20"]:,.0f}億円（20日平均）</small></span></div>')
 
 
@@ -337,6 +344,7 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 <li><b>データ</b>：松井証券アプリの銘柄詳細→売買分析→過去情報の「売」の日次（現物売・新規売・返済売・空売り、千株）。2026-12-30〜31にAIがアプリを操作して読み取った。<b>4つの合計が出来高（Yahoo!ファイナンス）と合うか全日で確かめ</b>、合わない日は画面の割合の行と見比べて直した。日ごとの値は <code>docs/data_kensho_aeonfumiage/buckets.json</code>。</li>
 <li><b>まだ合っていない日</b>：8銘柄の計11日が出来高と最大1.2%ずれたまま（古河電4/7、セイコーG 5/8・9/15、精工技研5/29、ノースサンド7/23など）。どれも区間20日のうちの1日で、割合への影響は0.1ポイント未満。レゾナックは全日でアプリの合計がYahoo!の出来高より一律1.36%多い。数え方の違いとみられ、比で揃っていることで読み違いがないことを確かめた。</li>
 <li><b>天井</b>：上昇トレンド中の終値の最高値の日。天井の日を「1ヶ月前」の最後の日に含め、そこから20営業日ずつさかのぼった。ユビAI・HENNGE・サイバトラスト・ベイカレント・ノースサンドは12/30、HiJoJoは12/29が天井で、まだ高値を更新中のため天井の位置は暫定（※）。PowerX・HiJoJoは上場前の区間がない。</li>
+<li><b>起点</b>：天井の前500営業日（約2年）のうち、配当込み調整済み終値（Yahoo!ファイナンス）が一番安かった日。銘柄名の下に「起点 → 天井（その間の上昇率・営業日数）」で書いた。上場から2年たっていない銘柄は上場後の最安値の日。AIメカテックは500営業日の端が最安値なので、本当の起点はもっと前の可能性がある。</li>
 <li><b>キオクシア</b>：株式分割（1→3）前に保存した6・7月分は3倍して単位を揃えた。</li>
 <li><b>推計であること</b>：アプリの数字は松井証券の実際の約定ではなく、市場全体の出来高を空売り比率・信用の比率で振り分けた推計。空売りにはその日のうちに買い戻す高速取引も含まれ、空売りの残高の積み上がりとは読めない。</li>
 <li>以前このタブにあった「約1ヶ月の現物買い越しの比較」は、本人の指示（空売りの割合だけでよい）で外した。もとの集計は git の履歴に残っている。</li>
