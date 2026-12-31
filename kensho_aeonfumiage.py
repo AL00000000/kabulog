@@ -486,7 +486,7 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 <h1>天井の前後1年、空売りの割合と株価は一緒に動くか</h1>
 <p class="sub">長い上昇トレンドのあと下落トレンドに入った銘柄で、天井の前6ヶ月と後6ヶ月（各120営業日）の、毎日の空売り÷出来高と株価を並べた。1枚に1銘柄。</p>
 <div class="raw"><b>本人の依頼（原文ママ）</b>：「長い上昇トレンドから下落トレンドに入った銘柄について、上昇トレンド天井の直前3ヶ月と直後半年の1ヶ月間を調べてほしい。まず対象としてはサンリオ、三菱重工、川崎重工、エニーカラー」「任天堂一貫寺。IHI も一貫寺。」「直近6ヶ月と天井後の6ヶ月両方を計測して、それを一つの銘柄だけで、折れ線グラフにして、で、さらに、株価の値動きも重ねて、なんとなく相関がわかるような感じにもしてほしい」</div>
-<p class="note">上の段が株価（終値、分割調整済み）、下の段が空売り÷出来高（薄い線が毎日の値、濃い線が20営業日の移動平均＝その日までの20営業日分の平均で、毎日のぶれをならしたもの）。下の段の縦軸は銘柄ごとに20日平均の線が動く範囲に合わせた（銘柄どうしで目盛りが違う）。毎日の値はその範囲を大きくはみ出す日があり、はみ出した分は枠の端で切っている。正確な値はカーソルを当てると出る。2つの段は横軸（日付）をそろえてある。点線の縦線が天井の日。グラフに指を置く（カーソルを当てる）と、その日の株価と空売りの割合が出る。銘柄名を押すと株探のチャート（日足）が開く。縦軸を左右2本にして1枚に重ねなかったのは、目盛りの取り方しだいで関係がないのに連動して見えてしまうため（AIの判断）。</p>
+<p class="note">上の段が株価（終値、分割調整済み）、下の段が空売り÷出来高（薄い線が毎日の値、濃い線が20営業日の移動平均＝その日までの20営業日分の平均で、毎日のぶれをならしたもの）。下の段の縦軸は銘柄ごとに20日平均の線が動く範囲に合わせた（銘柄どうしで目盛りが違う）。毎日の値はその範囲を大きくはみ出す日があり、はみ出した分は枠の端で切っている。正確な値はカーソルを当てると出る。2つの段は横軸（日付）をそろえてある。点線の縦線が天井の日。グラフに指を置く（カーソルを当てる）と、その日の株価と空売りの割合が、上下2つの段のあいだに出る。銘柄名を押すと株探のチャート（日足）が開く。縦軸を左右2本にして1枚に重ねなかったのは、目盛りの取り方しだいで関係がないのに連動して見えてしまうため（AIの判断）。</p>
 <div class="dlg"><span><i style="border-color:var(--ink)"></i>株価</span><span><i style="border-color:var(--s2);opacity:.4"></i>空売り÷出来高（毎日）</span><span><i style="border-color:var(--s2)"></i>同・20営業日の移動平均</span></div>
 {daily_sum}
 {daily_cards}
@@ -555,7 +555,9 @@ document.querySelectorAll('.dplot').forEach(function (pl) {{
     tip.innerHTML = '<b>' + d.d[i] + '</b>（' + when + '）<br>株価 ' + d.p[i].toLocaleString() + '円（天井比 ' + ((d.p[i] / d.p[d.pk] - 1) * 100).toFixed(1) + '%）<br>空売り ' + (d.r[i] == null ? '—' : d.r[i].toFixed(1) + '%') + '（20日平均 ' + (d.m[i] == null ? '—' : d.m[i].toFixed(1) + '%') + '）';
     tip.hidden = false;
     var px = X(i) / {DW} * r.width;
-    tip.style.left = ''; tip.style.right = ''; tip.style.top = '4px';
+    // 本人の指示 2026-12-31：数字は株価の段と空売りの段のあいだ（境目）に出す
+    var mid = ({PT1 + PH1} + {GAP6} / 2) / {DH} * r.height;
+    tip.style.left = ''; tip.style.right = ''; tip.style.top = Math.max(0, mid - tip.offsetHeight / 2) + 'px';
     if (px > r.width / 2) tip.style.right = (r.width - px + 10) + 'px'; else tip.style.left = (px + 10) + 'px';
   }}
   svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
