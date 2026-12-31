@@ -18,6 +18,11 @@ OUT = BASE / "docs" / "kensho_aeonfumiage.html"
 
 D = json.load(open(DD / 'buckets.json', encoding='utf-8'))['stocks']
 LABS = [b[0] for b in D[0]['buckets']]
+# 略称は正式名に（本人の方針：略語は正式名を併記）
+FULL = {'OLC': 'オリエンタルランド', 'AIメカ': 'AIメカテック', 'ユビAI': 'ユビキタスAI', 'Vテク': 'ブイ・テクノロジー',
+        'セイコーG': 'セイコーグループ', '古河電': '古河電気工業'}
+for _s in D:
+    _s['name'] = FULL.get(_s['name'], _s['name'])
 SHORT = ['6前', '5前', '4前', '3前', '2前', '1前', '後']
 
 
@@ -67,6 +72,70 @@ ths = "".join(f'<th title="{t}">{h}</th>' for h, t in zip(SHORT, [
     '天井の日から数えて101〜120営業日前の20営業日', '81〜100営業日前', '61〜80営業日前', '41〜60営業日前',
     '21〜40営業日前', '天井の日を含む直前20営業日', '天井の翌日からの20営業日']))
 
+
+# ---- 折れ線グラフ（本人の依頼 2026-12-31：1枚に多くても3銘柄、時期・業種が近いものだけまとめる） ----
+GROUPS = [
+    ('もとの比較：JT・イオン・オリエンタルランド', '生活に身近な大型株', ['2914', '8267', '4661']),
+    ('人材・コンサル', 'リクルートと、コンサルの2社', ['6098', '6532', '446A']),
+    ('半導体メモリ・電子材料・電子部品', '2026年5〜7月に天井', ['285A', '4004', '6976']),
+    ('電線・基板・製造装置', '2026年5〜6月に天井', ['5801', '6787', '7717']),
+    ('精密・装置', '2026年8〜10月に天井', ['8050', '6834', '6227']),
+    ('バイオ創薬', '2社とも2026-12-03に天井', ['4588', '4565']),
+    ('ソフトウェア・セキュリティ', '3社とも12/30が天井（暫定）', ['3858', '4498', '4475']),
+    ('上場して日の浅い成長株', '上場前の区間はない', ['278A', '485A', '657A']),
+]
+BYC = {s['code']: s for s in D}
+assert sorted(c for _, _, cs in GROUPS for c in cs) == sorted(BYC), '全銘柄がどこかのグラフに入っていない'
+GW, GH, PL, PR, PT, PB, YMAX = 330, 190, 30, 12, 10, 24, 60
+gx = lambda i: PL + i * (GW - PL - PR) / 6
+gy = lambda v: PT + (1 - v / YMAX) * (GH - PT - PB)
+
+
+def chart(title, sub, codes):
+    parts = [f'<svg viewBox="0 0 {GW} {GH}" class="lc" role="img" aria-label="{title}の空売り÷出来高の推移">']
+    for t in (0, 20, 40, 60):
+        parts.append(f'<line x1="{PL}" x2="{GW-PR}" y1="{gy(t):.1f}" y2="{gy(t):.1f}" class="gr"/>'
+                     f'<text x="{PL-5}" y="{gy(t)+3.5:.1f}" class="ax" text-anchor="end">{t}</text>')
+    xp = (gx(5) + gx(6)) / 2
+    parts.append(f'<line x1="{xp:.1f}" x2="{xp:.1f}" y1="{PT}" y2="{GH-PB}" class="pk"/>'
+                 f'<text x="{xp:.1f}" y="{PT+8}" class="ax" text-anchor="middle">天井</text>')
+    for i, h in enumerate(SHORT):
+        parts.append(f'<text x="{gx(i):.1f}" y="{GH-8}" class="ax" text-anchor="middle">{h}</text>')
+    mp = " ".join(f"{gx(i):.1f},{gy(m):.1f}" for i, (m, _) in enumerate(med))
+    parts.append(f'<polyline points="{mp}" class="md"/>')
+    for k, c in enumerate(codes):
+        st_ = BYC[c]; vs = [val(st_, i) for i in range(7)]
+        seg = []
+        for i, v in enumerate(vs + [None]):
+            if v is not None:
+                seg.append(i)
+            elif seg:
+                if len(seg) > 1:
+                    parts.append('<polyline points="' + " ".join(f"{gx(j):.1f},{gy(vs[j]):.1f}" for j in seg) + f'" class="ln s{k+1}"/>')
+                seg = []
+        for i, v in enumerate(vs):
+            if v is not None:
+                thin = st_['buckets'][i][2] < 15
+                parts.append(f'<circle cx="{gx(i):.1f}" cy="{gy(v):.1f}" r="4" class="dt s{k+1}{" th" if thin else ""}"/>')
+    parts.append('</svg>')
+    data = {'labs': LABS, 'med': [round(m, 1) for m, _ in med],
+            'ser': [{'n': BYC[c]['name'], 'v': [None if val(BYC[c], i) is None else round(val(BYC[c], i), 1) for i in range(7)],
+                     'd': [BYC[c]['buckets'][i][2] for i in range(7)]} for c in codes]}
+    leg = []
+    for k, c in enumerate(codes):
+        st_ = BYC[c]
+        pv = '<span class="pv" title="12/29〜30に天井＝まだ高値を更新中">※</span>' if st_['provisional'] else ''
+        aft = '' if st_['after'] is None else f'・天井後{st_["after"]*100:+.0f}%'
+        leg.append(f'<div class="lg"><span class="sw s{k+1}"></span><span><b>{st_["name"]}</b>{pv} <small>{st_["code"]}・天井 {st_["peak"][2:].replace("-", "/")}・6ヶ月で{st_["rise"]*100:+.0f}%{aft}</small>'
+                   f'<small>時価総額 {st_["mc"]}・売買代金 {st_["tv20"]:,.0f}億円（20日平均）</small></span></div>')
+    leg.append('<div class="lg"><span class="sw md"></span><span><small>23銘柄の中央値</small></span></div>')
+    return (f'<div class="cbox"><div class="ct">{title} <small>{sub}</small></div>'
+            f'<div class="plot" data-c=\'{json.dumps(data, ensure_ascii=False)}\'>{"".join(parts)}<div class="tip" hidden></div></div>'
+            f'<div class="lgs">{"".join(leg)}</div></div>')
+
+
+charts = "".join(chart(*g) for g in GROUPS)
+
 html = f'''<!doctype html>
 <html lang="ja" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>イオン型踏み上げトレンド検証 — 天井の何ヶ月前に空売りが多いか</title>
@@ -97,7 +166,31 @@ tr.sep td{{background:var(--surface-2);font-size:12px;color:var(--ink-2);text-al
 .raw{{border-left:3px solid var(--ink-3);padding:4px 12px;color:var(--ink-2);font-size:13.5px;margin:8px 0}}
 a{{color:var(--ink)}}
 @media (max-width:600px){{.wrap{{padding:0 6px 60px}} col.c0{{width:31%}} th,td{{padding:3px 1px}} th{{font-size:10.5px}} .num{{font-size:12px}} td small{{font-size:9.5px}} td b{{font-size:12px}}}}
-</style></head><body><div class="wrap">
+.viz{{--s1:#257de0;--s2:#f47230;--s3:#00b894;--md:#9a9a9a}}
+:root[data-theme="dark"] .viz{{--s1:#338ced;--s2:#e76624;--s3:#00a888;--md:#8a8f96}}
+.cgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}}
+.cbox{{background:var(--surface);border:1px solid var(--line);padding:8px 10px}}
+.ct{{font-size:14px;font-weight:700;line-height:1.4}} .ct small{{color:var(--ink-3);font-weight:400;font-size:11.5px}}
+.plot{{position:relative}}
+.lc{{width:100%;height:auto;display:block;touch-action:pan-y}}
+.lc .gr{{stroke:var(--line-soft)}} .lc .ax{{fill:var(--ink-3);font-size:10px;font-family:ui-monospace,monospace}}
+.lc .pk{{stroke:var(--ink-3);stroke-dasharray:3 3}}
+.lc .md{{fill:none;stroke:var(--md);stroke-width:1.5;stroke-dasharray:4 3}}
+.lc .ln{{fill:none;stroke-width:2;stroke-linejoin:round}}
+.lc .dt{{stroke:var(--surface);stroke-width:2}} .lc .dt.th{{fill:var(--surface)!important;stroke-width:2}}
+.lc .s1{{stroke:var(--s1)}} .lc .dt.s1{{fill:var(--s1);stroke:var(--surface)}} .lc .dt.s1.th{{stroke:var(--s1)}}
+.lc .s2{{stroke:var(--s2)}} .lc .dt.s2{{fill:var(--s2);stroke:var(--surface)}} .lc .dt.s2.th{{stroke:var(--s2)}}
+.lc .s3{{stroke:var(--s3)}} .lc .dt.s3{{fill:var(--s3);stroke:var(--surface)}} .lc .dt.s3.th{{stroke:var(--s3)}}
+.lc .cross{{stroke:var(--ink-3);stroke-width:1}}
+.tip{{position:absolute;top:4px;background:var(--surface-2);border:1px solid var(--line);padding:4px 8px;font-size:12px;line-height:1.5;pointer-events:none;white-space:nowrap;z-index:2}}
+.tip i{{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}}
+.lgs{{margin-top:4px}} .lg{{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;margin:3px 0}}
+.lg small{{color:var(--ink-3);font-size:11px;display:block}} .lg b+small,.lg .pv+small{{display:inline}}
+.sw{{flex:0 0 14px;height:3px;margin-top:8px;border-radius:2px}} .sw.s1{{background:var(--s1)}} .sw.s2{{background:var(--s2)}} .sw.s3{{background:var(--s3)}}
+.sw.md{{background:repeating-linear-gradient(90deg,var(--md) 0 4px,transparent 4px 7px)}}
+details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:700;font-size:14px}}
+@media (max-width:600px){{.cgrid{{grid-template-columns:1fr}}}}
+</style></head><body><div class="wrap viz">
 <div class="eyebrow">仮説検証 · 2026-12-31</div>
 <h1>イオン型踏み上げトレンド検証 — 天井の何ヶ月前に空売りが多いか</h1>
 <p class="sub">上昇トレンドの天井の前後を1ヶ月（20営業日）ずつに分け、出来高のうち空売りが何%だったかを23銘柄で並べた。もとの7銘柄（JT・イオン・オリエンタルランドなど）に、騰落率タブの上昇率ランキング上位20銘柄を足している（重なりを除いて23銘柄）。</p>
@@ -110,8 +203,12 @@ a{{color:var(--ink)}}
 <li><b>JT</b>は6区間とも26〜37%で中央値並み。騒動の日を含む1ヶ月前は{val(next(s for s in D if s["code"]=="2914"),5):.0f}%で、イオン・オリエンタルランドのような「空売りが特に多い」形ではない。</li>
 </ul></div>
 
-<h2>空売り÷出来高（%）</h2>
-<p class="note">数字は各区間20営業日の合計の 空売り÷出来高。濃いほど空売りが多い。見出し・銘柄名・数字にカーソルを当てる（スマホは押す）と説明が出る。※は天井がまだ決まっていない銘柄。JTの銘柄名に色。</p>
+<h2>空売り÷出来高（%）の推移</h2>
+<p class="note">横軸は天井からの位置（6前＝天井の6ヶ月前の20営業日 … 1前＝天井の日を含む直前の20営業日、後＝天井の翌日からの20営業日）。縦軸は各区間の合計の 空売り÷出来高（%）で、どのグラフも0〜60%で揃えた。点線は23銘柄の中央値。白抜きの点は日数が15営業日に満たない区間。グラフに指を置く（カーソルを当てる）と数字が出る。※は天井がまだ決まっていない銘柄。1枚にまとめたのは時期か業種が近い銘柄だけ（多くても3銘柄）。</p>
+<div class="cgrid">{charts}</div>
+
+<details class="tbl"><summary>数字の表で見る</summary>
+<p class="note">濃いほど空売りが多い。見出し・銘柄名・数字にカーソルを当てる（スマホは押す）と説明が出る。JTの銘柄名に色。</p>
 <table><colgroup><col class="c0"><col><col><col><col><col><col><col></colgroup>
 <thead><tr><th class="l" title="時価総額は株探・2026-12-30時点。売買代金は終値×出来高の直近20営業日平均（概算）">銘柄</th>{ths}</tr></thead><tbody>
 <tr class="sep"><td colspan="8">もとの7銘柄（JTとの比較に使った銘柄）</td></tr>
@@ -120,6 +217,7 @@ a{{color:var(--ink)}}
 {"".join(t for t, s in zip(trs, ORDER) if s['group'] != 'orig')}
 {medrow}
 </tbody></table>
+</details>
 
 <h2>結論（ここからAIの集計と解釈）</h2>
 <div class="key"><ul>
@@ -141,5 +239,29 @@ a{{color:var(--ink)}}
 <li>以前このタブにあった「約1ヶ月の現物買い越しの比較」は、本人の指示（空売りの割合だけでよい）で外した。もとの集計は git の履歴に残っている。</li>
 </ul></div>
 <p class="note">2026-12-31掲載、自動更新なし。作成：<code>kensho_aeonfumiage.py</code></p>
+<script>
+document.querySelectorAll('.plot').forEach(function (pl) {{
+  var d = JSON.parse(pl.dataset.c), svg = pl.querySelector('svg'), tip = pl.querySelector('.tip');
+  var NS = 'http://www.w3.org/2000/svg', cross = document.createElementNS(NS, 'line');
+  cross.setAttribute('class', 'cross'); cross.setAttribute('y1', {PT}); cross.setAttribute('y2', {GH} - {PB}); cross.style.display = 'none'; svg.appendChild(cross);
+  var X = function (i) {{ return {PL} + i * ({GW} - {PL} - {PR}) / 6; }};
+  function show(ev) {{
+    var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * {GW};
+    var i = Math.max(0, Math.min(6, Math.round((sx - {PL}) / (({GW} - {PL} - {PR}) / 6))));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.style.display = '';
+    var h = '<b>' + d.labs[i] + '</b>';
+    d.ser.forEach(function (s, k) {{
+      h += '<br><i style="background:var(--s' + (k + 1) + ')"></i>' + s.n + '：' + (s.v[i] == null ? '—' : s.v[i].toFixed(1) + '%' + (s.d[i] < 15 ? '（' + s.d[i] + '日分）' : ''));
+    }});
+    h += '<br><i style="background:var(--md)"></i>中央値：' + d.med[i].toFixed(1) + '%';
+    tip.innerHTML = h; tip.hidden = false;
+    var px = X(i) / {GW} * r.width;
+    tip.style.left = ''; tip.style.right = '';
+    if (px > r.width / 2) tip.style.right = (r.width - px + 8) + 'px'; else tip.style.left = (px + 8) + 'px';
+  }}
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
+  svg.addEventListener('pointerleave', function () {{ tip.hidden = true; cross.style.display = 'none'; }});
+}});
+</script>
 </div></body></html>'''
 OUT.write_text(html, encoding='utf-8')
