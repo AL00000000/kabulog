@@ -209,6 +209,7 @@ function shoukai(j){
   $('#top').innerHTML=`<h1>${esc(j.name)} <small style="font-size:15px;font-weight:400">${esc(j.code)}</small></h1><p>${esc(quoteText(j.quote))}</p><p><a href="https://kabutan.jp/stock/?code=${esc(j.code)}" target="_blank" rel="noopener">株探で開く ↗</a>　<a href="./shoukai.html">← 紹介した会社の一覧</a>　掲載 ${esc(j.added)}</p>`;
   const m=$('#main');m.innerHTML='';
   m.insertAdjacentHTML('beforeend',`<div class="hl"><div class="row"><span class="lab img" title="世間や社名からのイメージ。AIの解釈で、会社の記載ではない">イメージ（AIの解釈）</span><span>${esc(j.headline.image)}</span></div><div class="row"><span class="lab act">実際</span><span class="act-t">${mark(j.headline.actual)}</span></div></div>`);
+  if(j.memo)m.insertAdjacentHTML('beforeend',`<h2>${esc(j.memo.h)}</h2><p><b>${esc(j.memo.text)}</b></p>${j.memo.note?`<p class="note">${esc(j.memo.note)}</p>`:''}`);
   for(const t of j.tables){
     m.insertAdjacentHTML('beforeend',`<h2>${esc(t.label)}</h2><p class="note">${mark(t.note||'')}</p>`);
     m.appendChild(segTable(t));
