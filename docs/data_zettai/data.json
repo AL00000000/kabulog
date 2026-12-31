@@ -2,7 +2,7 @@
  "updated": "2026-12-31",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-31T07:37+09:00",
+ "checked": "2026-12-31T10:07+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -285,6 +285,16 @@
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1HUUVOSEU5MHoxcEt4WXRMMm03T1diTWFZSDNoMERoWHhtRTlzdUxtc1VWUFpGM3E5ajE3d19aMGkxcHRKMXNyb3Z6cUYwVDRxb1Vz?oc=5",
    "pub": "2026-12-28T05:01+09:00",
    "found": "2026-12-30T03:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "c2b66dd47164",
+   "title": "製薬業界２７年展望、変わる競争軸 カギ握る総合力",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5wdld4M0czdTVpSllmQ0tTemxoQjFJeDFrWjZKbXg2VTl3RUJIZ3NuTF9FWW1QdDRUaWlpajNZdVZfMFlUS2pUUHV3VDUyQ2J5aERN?oc=5",
+   "pub": "2026-12-28T05:01+09:00",
+   "found": "2026-12-31T10:07+09:00",
    "hit": []
   },
   {
@@ -811,16 +821,6 @@
    "found": "2026-12-30T22:03+09:00",
    "hit": [],
    "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "1cc571cb42f2",
-   "title": "来年、富士フイルムから固定レンズの1インチカメラが出る？",
-   "src": "Gizmodo",
-   "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOMGR2Yy1ub2tfT2pUVHZYekNRTUZlc2tCQ2JNMVpQNGRyRWV2TVZDZ2lWcWsyTko1dWNVWHdFaFVaamplSTZFRXNkcEhOdEs4UnB6TGpZb1pUQXFqNFlZZXJfcjMtXzAtdFROY1RNeWJRQl9HSENzMWJURV9fOUJ6TGJn?oc=5",
-   "pub": "2026-12-24T11:45+09:00",
-   "found": "2026-12-30T22:32+09:00",
-   "hit": []
   },
   {
    "watch": "resonac",
