@@ -2,8 +2,18 @@
  "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T01:07+09:00",
+ "checked": "2027-01-01T03:37+09:00",
  "news": [
+  {
+   "watch": "fujifilm-split",
+   "id": "c7a298317202",
+   "title": "自治体向け「窓口統合支援システム つながる窓口」を提供開始",
+   "src": "山陽新聞",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE13RWd3TW96bk1nY054VUdka3hDTVYySUVRQ0VPUkQ0RGU4TlJ3d3FzTlRxRC1XRm5pbUp1SGhqc0lHdzVMdnNVS3JObUV0WGg2Ymc?oc=5",
+   "pub": "2027-01-01T00:21+09:00",
+   "found": "2027-01-01T03:37+09:00",
+   "hit": []
+  },
   {
    "watch": "fujifilm-split",
    "id": "b559aa3c3a5d",
@@ -764,17 +774,6 @@
    "pub": "2026-12-25T11:19+09:00",
    "found": "2026-12-30T22:32+09:00",
    "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "02e758d13b2a",
-   "title": "加速する製薬ファブレス化、成長戦略「創薬・先端医療」で国策投資が進む医薬品株",
-   "src": "Infoseek",
-   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9tRWd1cW5NaGVIWHk5cmNqUzN5UUIydmVmcWJhaU1iQWFaRjVEdXVuUVNhcXJlWUl3WEg0MG93U2NCMDY5NG5ZWlg1M0Fhd1owS2Z6eGVfUTk3ZWJWY2J4aw?oc=5",
-   "pub": "2026-12-25T11:00+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
   },
   {
    "watch": "resonac",
