@@ -108,6 +108,16 @@ def watch_paths():
     return res
 
 
+def doc_key(it):
+    """取得元に左右されない既読キー。PDFのファイル名（例 140120261230505010）を使う。
+
+    yanoshin API と TDnet本家HTMLでは it["id"] の形が違う（7桁と18桁）。
+    取得元が日によって入れ替わると、同じ開示が未読に戻っていた（2027-01-01に12/30分を再読）。
+    """
+    m = re.search(r"(\d{12,})\.pdf", it.get("url") or "")
+    return m.group(1) if m else str(it["id"])
+
+
 def load_seen():
     try:
         return set(json.loads(STATE.read_text(encoding="utf-8")))
@@ -127,7 +137,7 @@ def build():
             items.append(it)
     mkt = market_data()
     watch = watch_paths()
-    new = [it for it in items if it["id"] not in seen]
+    new = [it for it in items if doc_key(it) not in seen and str(it["id"]) not in seen]
     cands, skipped_small, skipped_title = [], 0, 0
     for it in new:
         m = mkt.get(it["code"])
@@ -144,7 +154,7 @@ def build():
            "window": f"{(today - dt.timedelta(days=LOOKBACK_DAYS)).isoformat()}〜{today.isoformat()}",
            "counts": {"new": len(new), "under_500oku_or_unlisted": skipped_small,
                       "routine_skipped": skipped_title, "candidates": len(cands)},
-           "ids_all_new": [it["id"] for it in new],
+           "ids_all_new": sorted({doc_key(it) for it in new} | {str(it["id"]) for it in new}),
            "candidates": cands}
     CAND.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     c = out["counts"]
@@ -195,7 +205,7 @@ def show_text(url):
 def mark_done():
     d = json.loads(CAND.read_text(encoding="utf-8"))
     seen = load_seen() | set(d["ids_all_new"])
-    STATE.write_text(json.dumps(sorted(seen)[-20000:]), encoding="utf-8")
+    STATE.write_text(json.dumps(sorted(seen, key=lambda x: (len(x), x))[-20000:]), encoding="utf-8")
     print(f"既読 {len(d['ids_all_new'])}件を記録（累計 {len(seen)}件）")
 
 
