@@ -167,13 +167,34 @@ function kessanBox(K){   // 「決算資料の全読み」で紹介した内容
     h+=`<h2>セキュリティ出費での急落（反応日 ${esc(e.react)}）</h2><dl class="cv"><dt>出費</dt><dd>${esc(e.judge.cost)}</dd><dt>利益</dt><dd>${esc(e.judge.profit)}</dd><dt>一過性の根拠</dt><dd>${esc(e.judge.oneoff)}</dd></dl><ul>${docs(e.docs)}</ul>`;
   return h;
 }
+// 注目銘柄のメモ(data_personal/bottom-up.json)。注目銘柄タブの中の「メモ」切り替えをやめて、ここへ移した(本人の指示 2026-12-31)
+const ATT_KEYS=[['original_note','過去メモの記載'],['bullish','強気な理由（本人の見解・予想）'],['bearish','弱気な理由（本人の見解）'],['facts','確認できた事実'],['hypothesis','仮説・AIの整理'],['next_check','次に確認すること']];
+function attBox(it){
+  if(!it)return'';
+  const link=(u,t)=>/^https?:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`:'';
+  let h=`<h2>注目銘柄のメモ</h2>`;
+  if(it.approach||it.theme)h+=`<p>${esc([it.approach,it.theme].filter(Boolean).join(' / '))}</p>`;
+  h+='<dl class="cv">'+ATT_KEYS.filter(([k])=>it[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(it[k])}</dd>`).join('')+'</dl>';
+  const meta=[it.recorded_at&&'記録日：'+it.recorded_at,it.checked_at&&'確認日：'+it.checked_at,it.source_note&&'記録元：'+it.source_note].filter(Boolean);
+  if(meta.length)h+=`<p class="note">${esc(meta.join('　'))}</p>`;
+  const ls=[link(it.source_url,'出典を開く'),link(it.listing_source_url,'上場情報の出典')].filter(Boolean);
+  if(ls.length)h+=`<p class="note">${ls.join('　')}</p>`;
+  return h;
+}
 async function detail(){
-  if(!/^[0-9][0-9A-Z]{3}$/.test(code))throw new Error('銘柄コードが違います');
-  const [R,ix,P,K]=await Promise.all([opt('./data_stock/ret.json'),opt('./data_shoukai/index.json'),opt('./data_stock/profile.json'),opt('./data_kessanread/data.json')]);
-  const r=R&&R.r[code],has=!ix||ix.companies.some(c=>c.code===code);
+  if(!/^[0-9A-Z][0-9A-Z.\-]{0,9}$/.test(code||''))throw new Error('銘柄コードが違います');
+  const [R,ix,P,K,B]=await Promise.all([opt('./data_stock/ret.json'),opt('./data_shoukai/index.json'),opt('./data_stock/profile.json'),opt('./data_kessanread/data.json'),opt('./data_personal/bottom-up.json')]);
+  const att=B&&(B.items||[]).find(i=>i.code===code);
+  const r=R&&R.r[code],has=/^[0-9][0-9A-Z]{3}$/.test(code)&&(!ix||ix.companies.some(c=>c.code===code));
   const j=has?await getJSON(`./data_shoukai/${encodeURIComponent(code)}.json`):null;
-  if(!j&&!r)throw new Error('この銘柄のデータはありません');
+  if(!j&&!r&&!att)throw new Error('この銘柄のデータはありません');
   if(j)shoukai(j);
+  else if(!r){   // 米国株など、騰落率のデータが無い注目銘柄はメモだけ出す
+    document.title=`${att.name}（${code}）｜個別ページ`;
+    $('#top').innerHTML=`<h1>${esc(att.name)} <small style="font-size:15px;font-weight:400">${esc(code)}</small></h1>`;
+    $('#main').innerHTML=attBox(att);
+    return;
+  }
   else{
     document.title=`${r[0]}（${code}）｜個別ページ`;
     $('#top').innerHTML=`<h1>${esc(r[0])} <small style="font-size:15px;font-weight:400">${esc(code)}</small></h1><p>${esc(capText(r))}</p><p><a href="https://kabutan.jp/stock/?code=${esc(code)}" target="_blank" rel="noopener">株探で開く ↗</a>　<a href="./shoukai.html">個別銘柄紹介の一覧</a></p>`;
@@ -181,7 +202,7 @@ async function detail(){
     $('#main').innerHTML=p?`<h2>どんな会社か</h2><p>${mark(p.what)}</p><p>${mark(p.earn)}</p><ul>${docs(p.src.map(x=>({title:x[0],url:x[1],p:x[2]})))}</ul>`:'<p class="m">この会社の事業の紹介はまだありません。</p>';
   }
   $('#main').insertAdjacentHTML('afterbegin',r?retBox(R,r):'<p class="m">騰落率のデータがありません。</p>');
-  $('#main').insertAdjacentHTML('beforeend',kessanBox(K));
+  $('#main').insertAdjacentHTML('beforeend',attBox(att)+kessanBox(K));
 }
 function shoukai(j){
   document.title=`${j.name}（${j.code}）｜個別銘柄紹介`;
