@@ -255,6 +255,9 @@ def share(rows):
     return u / t * 100 if t else None
 
 
+import math
+
+
 def dchart(st):
     rows = st['rows']; n = len(rows)
     pk = [r[0] for r in rows].index(st['peak'])
@@ -263,12 +266,16 @@ def dchart(st):
     lo, hi = min(pr), max(pr); padp = (hi - lo) * 0.08; lo -= padp; hi += padp
     Y1 = lambda v: PT1 + (hi - v) / (hi - lo) * PH1
     y2top = PT1 + PH1 + GAP6
-    Y2 = lambda v: y2top + (RMAX6 - min(v, RMAX6)) / RMAX6 * PH2
     day = [None if r[3] in (None, 0) else r[2] / r[3] * 100 for r in rows]
+    # 本人の指示 2026-12-31：0〜80%固定だと20〜40%の動きがつぶれるので、銘柄ごとに値のある範囲へ寄せる
+    #   範囲は20日平均の線に合わせ、そこからはみ出す毎日の値は枠の端で切る
     m20 = ma(day)
-    P = []
+    dv = [v for v in m20 if v is not None]
+    rlo = max(0, math.floor((min(dv) - 3) / 5) * 5); rhi = math.ceil((max(dv) + 3) / 5) * 5
+    rstep = 5
+    Y2 = lambda v: y2top + (rhi - v) / (rhi - rlo) * PH2
+    P = [f'<clipPath id="cp{st["code"]}"><rect x="{PL6}" y="{y2top}" width="{DW-PL6-PR6}" height="{PH2}"/></clipPath>']
     # 目盛り（株価）
-    import math
     step = 10 ** math.floor(math.log10((hi - lo) / 3)); 
     for mlt in (1, 2, 5, 10):
         if (hi - lo) / (step * mlt) <= 5: step *= mlt; break
@@ -276,7 +283,7 @@ def dchart(st):
     while v <= hi:
         P.append(f'<line x1="{PL6}" x2="{DW-PR6}" y1="{Y1(v):.1f}" y2="{Y1(v):.1f}" class="gr"/><text x="{PL6-5}" y="{Y1(v)+3.5:.1f}" class="ax" text-anchor="end">{v:,.0f}</text>')
         v += step
-    for t in (0, 20, 40, 60, 80):
+    for t in range(math.ceil(rlo / rstep) * rstep, rhi + 1, rstep):
         P.append(f'<line x1="{PL6}" x2="{DW-PR6}" y1="{Y2(t):.1f}" y2="{Y2(t):.1f}" class="gr"/><text x="{PL6-5}" y="{Y2(t)+3.5:.1f}" class="ax" text-anchor="end">{t}%</text>')
     P.append(f'<text x="{PL6}" y="{PT1-1}" class="ax">株価（円）</text><text x="{PL6}" y="{y2top-4}" class="ax">空売り÷出来高</text>')
     # 天井の縦線と月の目盛り
@@ -297,7 +304,7 @@ def dchart(st):
                 out.append(f'<polyline points="{" ".join(seg)}" class="{cls}"/>'); seg = []
         return "".join(out)
     P.append(poly(pr, Y1, 'pl'))
-    P.append(poly(day, Y2, 'dl'))
+    P.append(f'<g clip-path="url(#cp{st["code"]})">' + poly(day, Y2, 'dl') + '</g>')
     P.append(poly(m20, Y2, 'ml'))
     data = {'d': [r[0] for r in rows], 'p': pr, 'r': [None if v is None else round(v, 1) for v in day],
             'm': [None if v is None else round(v, 1) for v in m20], 'pk': pk, 'n': n}
@@ -305,7 +312,8 @@ def dchart(st):
     chg = (pr[-1] / pr[pk] - 1) * 100
     pv = pr[pk]
     stat = (f'<div class="dstat"><span>天井前6ヶ月の空売り <b>{bef:.0f}%</b></span><span>天井後6ヶ月 <b>{aft:.0f}%</b></span>'
-            f'<span>天井後6ヶ月の株価 <b>{chg:+.0f}%</b></span></div>')
+            f'<span>天井後6ヶ月の株価 <b>{chg:+.0f}%</b></span></div>'
+            '<div class="dlg in"><span><i style="border-color:var(--s2);opacity:.4"></i>空売り÷出来高（毎日の値）</span><span><i style="border-color:var(--s2)"></i>同・20営業日の移動平均（その日までの20日分の平均）</span></div>')
     head = (f'<div class="ct"><a class="kl" href="https://kabutan.jp/stock/chart?code={st["code"]}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{st["name"]}</b></a>'
             f' <small>{st["code"]}・起点 {yd(st["origin"])} → 天井 {yd(st["peak"])}（{st["rise"]*100:+,.0f}%）・時価総額 {st["mc"]}・売買代金 {st["tv20"]:,}億円（直近20日平均・12/30まで）</small></div>')
     return (f'<div class="dbox">{head}{stat}<div class="dplot" data-c=\'{json.dumps(data)}\'>'
@@ -403,11 +411,12 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 .dc .gr{{stroke:var(--line-soft)}} .dc .ax{{fill:var(--ink-3);font-size:10px;font-family:ui-monospace,monospace}}
 .dc .pk{{stroke:var(--ink-3);stroke-dasharray:3 3}}
 .dc .pl{{fill:none;stroke:var(--ink);stroke-width:1.6}}
-.dc .dl{{fill:none;stroke:var(--s2);stroke-width:1;opacity:.35}}
+.dc .dl{{fill:none;stroke:var(--s2);stroke-width:1;opacity:.25}}
 .dc .ml{{fill:none;stroke:var(--s2);stroke-width:2.2}}
 .dc .cross{{stroke:var(--ink-3);stroke-width:1}}
 .dlg{{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-2);margin:4px 0 10px}}
 .dlg i{{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}}
+.dlg.in{{margin:2px 0 0;font-size:11.5px}}
 </style></head><body><div class="wrap viz">
 <div class="pager" role="group" aria-label="表示の切り替え"><button type="button" data-p="main" aria-pressed="true">23銘柄の比較（1ヶ月ずつ）</button><button type="button" data-p="daily" aria-pressed="false">天井前後1年の日ごとの推移（6銘柄）</button></div>
 <section id="p-main">
@@ -477,7 +486,7 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 <h1>天井の前後1年、空売りの割合と株価は一緒に動くか</h1>
 <p class="sub">長い上昇トレンドのあと下落トレンドに入った銘柄で、天井の前6ヶ月と後6ヶ月（各120営業日）の、毎日の空売り÷出来高と株価を並べた。1枚に1銘柄。</p>
 <div class="raw"><b>本人の依頼（原文ママ）</b>：「長い上昇トレンドから下落トレンドに入った銘柄について、上昇トレンド天井の直前3ヶ月と直後半年の1ヶ月間を調べてほしい。まず対象としてはサンリオ、三菱重工、川崎重工、エニーカラー」「任天堂一貫寺。IHI も一貫寺。」「直近6ヶ月と天井後の6ヶ月両方を計測して、それを一つの銘柄だけで、折れ線グラフにして、で、さらに、株価の値動きも重ねて、なんとなく相関がわかるような感じにもしてほしい」</div>
-<p class="note">上の段が株価（終値、分割調整済み）、下の段が空売り÷出来高（薄い線が毎日の値、濃い線が20営業日の移動平均）。2つの段は横軸（日付）をそろえてある。点線の縦線が天井の日。グラフに指を置く（カーソルを当てる）と、その日の株価と空売りの割合が出る。銘柄名を押すと株探のチャート（日足）が開く。縦軸を左右2本にして1枚に重ねなかったのは、目盛りの取り方しだいで関係がないのに連動して見えてしまうため（AIの判断）。</p>
+<p class="note">上の段が株価（終値、分割調整済み）、下の段が空売り÷出来高（薄い線が毎日の値、濃い線が20営業日の移動平均＝その日までの20営業日分の平均で、毎日のぶれをならしたもの）。下の段の縦軸は銘柄ごとに20日平均の線が動く範囲に合わせた（銘柄どうしで目盛りが違う）。毎日の値はその範囲を大きくはみ出す日があり、はみ出した分は枠の端で切っている。正確な値はカーソルを当てると出る。2つの段は横軸（日付）をそろえてある。点線の縦線が天井の日。グラフに指を置く（カーソルを当てる）と、その日の株価と空売りの割合が出る。銘柄名を押すと株探のチャート（日足）が開く。縦軸を左右2本にして1枚に重ねなかったのは、目盛りの取り方しだいで関係がないのに連動して見えてしまうため（AIの判断）。</p>
 <div class="dlg"><span><i style="border-color:var(--ink)"></i>株価</span><span><i style="border-color:var(--s2);opacity:.4"></i>空売り÷出来高（毎日）</span><span><i style="border-color:var(--s2)"></i>同・20営業日の移動平均</span></div>
 {daily_sum}
 {daily_cards}
