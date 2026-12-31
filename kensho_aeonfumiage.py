@@ -364,6 +364,46 @@ daily_sum = f'''<div class="key"><b>まとめ（AIの集計と解釈）</b><ul>
 <li><b>株価が高い時期ほど空売りの割合が低い銘柄もある</b>：空売りの割合と株価の水準の相関係数は {cl_txt}。サンリオ・三菱重工では「株価が高いところで空売りが少なく、下がってから増える」が比較的はっきりしている。ただし上の項目のとおり、空売りの割合を見て先回りできる関係ではない。</li>
 <li><b>同じことを考える人がいたとき</b>：天井の後に空売りが増えるのは株価が下がったあとの動きで、空売りの割合が上がったのを見てから売っても、すでに下げの途中から入ることになる。逆に「空売りが増えた＝踏み上げが来る」と見て買う人がいれば、この6銘柄ではその買いは報われていない。</li>
 </ul></div>'''
+def sh23(rs):
+    rs = [x for x in rs if x[0] and x[2] is not None]
+    return (sum(x[2] for x in rs) / sum(x[3] for x in rs) * 100, len(rs)) if rs else (None, 0)
+
+
+def dsum23(z):
+    import statistics as _s
+    r = z['rows']; pk = [x[0] for x in r].index(z['peak'])
+    b, nb = sh23(r[:pk + 1]); a, na = sh23(r[pk + 1:]); p1, _ = sh23(r[pk - 19:pk + 1]); q1, nq = sh23(r[pk + 1:pk + 21])
+    post = sum(1 for x in r[pk + 1:] if x[0])
+    v = [x for x in r if x[0] and x[2] is not None]
+    sr = [x[2] / x[3] * 100 for x in v]; px = [x[1] for x in v]
+    fw = [px[k + 20] / px[k] - 1 for k in range(len(px) - 20)]
+    return dict(name=z['name'], bef=b, aft=a, na=na, post=post, pre20=p1, post20=q1, nq=nq,
+                cf=_s.correlation(sr[:len(fw)], fw) if len(fw) > 30 else None,
+                cl=_s.correlation(sr, px) if len(sr) > 30 else None)
+
+
+DS23 = [dsum23(z) for z in D23]
+
+
+def ba23(d):
+    f = '.1f' if round(d['bef']) == round(d['aft']) else '.0f'
+    return f"{d['name']} {d['bef']:{f}}→{d['aft']:{f}}%"
+# 天井後の比較は、天井後の日が19日以上あり、その8割以上を読めている銘柄だけ
+CMP23 = [d for d in DS23 if d['na'] >= 19 and d['na'] >= 0.8 * d['post']]
+up23 = [d for d in CMP23 if d['aft'] > d['bef']]; dn23 = [d for d in CMP23 if d['aft'] <= d['bef']]
+noaft23 = [d['name'] for d in DS23 if d['post'] < 19]
+part23 = [d['name'] for d in DS23 if d['post'] >= 19 and d not in CMP23]
+CF23 = [d for d in DS23 if d['cf'] is not None]; CL23 = [d for d in DS23 if d['cl'] is not None]
+cfp = sum(d['cf'] > 0 for d in CF23); clm = sum(d['cl'] < 0 for d in CL23)
+cf_med = sorted(d['cf'] for d in CF23)[len(CF23) // 2]
+cf_top = sorted(CF23, key=lambda d: -d['cf'])[:3]; cl_top = sorted(CL23, key=lambda d: d['cl'])[:3]
+d23_sum = f'''<div class="key"><b>まとめ（AIの集計と解釈）</b><ul>
+<li><b>天井の後に空売りの割合が上がるかは半々</b>：天井後の日を十分に読めている{len(CMP23)}銘柄のうち、天井後の空売り÷出来高が天井前6ヶ月より高かったのは{len(up23)}銘柄（{"・".join(ba23(d) for d in up23)}）、低かったのは{len(dn23)}銘柄（{"・".join(ba23(d) for d in dn23)}）。6銘柄のタブでは6銘柄すべてで高くなったが、23銘柄に広げるとその形は崩れる。</li>
+<li><b>比べられなかった銘柄</b>：{"・".join(noaft23)}は今も最高値を更新中などで天井の後がほぼない。{("・".join(part23) + "は天井後の空売りをまだ一部しか読めていない（読み取り中）。") if part23 else ""}</li>
+<li><b>空売りの多い日のあと</b>：その日の空売りの割合と20営業日後までの株価の騰落率の相関係数（−1〜+1。0に近いほど関係がない）は、{len(CF23)}銘柄中{cfp}銘柄でプラス、真ん中の値は{cf_med:+.2f}。高い順に{"・".join(f"{d['name']} {d['cf']:+.2f}" for d in cf_top)}。プラス（空売りが多い日のあとに上がりやすい＝踏み上げ寄り）に傾いてはいるが、どれも弱く、20日先の騰落率は隣り合う日でほぼ重なるため、見かけより偶然の影響が大きい（AIの解釈）。</li>
+<li><b>株価が高い時期ほど空売りの割合が低い</b>：空売りの割合と株価の水準の相関係数は{len(CL23)}銘柄中{clm}銘柄でマイナス。強い順に{"・".join(f"{d['name']} {d['cl']:+.2f}" for d in cl_top)}。6銘柄のタブのサンリオ・三菱重工と同じく「上がっている間は空売りが少なく、下がると増える」銘柄が多い。</li>
+<li><b>同じことを考える人がいたとき</b>：「天井の後は空売りが増える」は23銘柄では半々なので、空売りの割合の上昇を天井の合図として売る人がいても当たり外れが大きい。逆に「空売りが多い＝踏み上げが来る」と買う人には、相関がわずかにプラスなぶん少し分があるように見えるが、弱すぎて手数料や同じ狙いの買いの先回りで消える程度とみる（AIの解釈）。</li>
+</ul></div>'''
 daily_names = "・".join(st['name'] for st in D6)
 daily_left = "・".join(n for c, n in [('8136', 'サンリオ'), ('7974', '任天堂'), ('5032', 'エニーカラー'), ('7013', 'IHI'), ('7011', '三菱重工'), ('7012', '川崎重工')] if c not in {st['code'] for st in D6})
 
@@ -530,10 +570,12 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 <p class="note">見方は6銘柄のタブと同じ。上の段が株価（終値、分割調整済み）、下の段が空売り÷出来高（薄い線が毎日の値、濃い線が20営業日の移動平均）。下の段の縦軸は銘柄ごとに20日平均の線が動く範囲に合わせた。点線の縦線が天井の日。<b>天井から6ヶ月たっていない銘柄は、12/30までで線が終わり、その先は空けてある</b>。上場前の日も空けてある。グラフに指を置く（カーソルを当てる）と、その日の株価と空売りの割合が上下2つの段のあいだに出る。並び順は「23銘柄の比較」と同じ（今も最高値を更新中→天井から1ヶ月たっていない→天井から1ヶ月以上たって下がっている）。</p>
 <div class="dlg"><span><i style="border-color:var(--ink)"></i>株価</span><span><i style="border-color:var(--s2);opacity:.4"></i>空売り÷出来高（毎日）</span><span><i style="border-color:var(--s2)"></i>同・20営業日の移動平均</span></div>
 {('<p class="note"><b>読み取り中</b>：空売りの数字をまだ読んでいない日が計' + str(d23_miss) + '日ある（' + d23_missn + '）。その日は株価の線だけで、空売りの線は切れている。</p>') if d23_miss else ''}
+{d23_sum}
 {d23_cards}
 <h2>やり方と限界</h2>
 <div class="def"><ul>
-<li><b>データ</b>：松井証券アプリの売買分析→過去情報の「売」の日次（現物売・新規売・返済売・空売り）。「23銘柄の比較」で読み取った天井の6ヶ月前〜天井後1ヶ月の分に、天井後2〜6ヶ月の分を2026-12-31に足した。4つの合計がYahoo!ファイナンスの出来高と合うかを確かめている。日ごとの値は <code>docs/data_kensho_aeonfumiage/daily23.json</code>。</li>
+<li><b>データ</b>：松井証券アプリの売買分析→過去情報の「売」の日次（現物売・新規売・返済売・空売り）。「23銘柄の比較」で読み取った天井の6ヶ月前〜天井後1ヶ月の分に、天井後2〜6ヶ月の分を2026-12-31に足した。4つの合計がYahoo!ファイナンスの出来高と合うかを全日で確かめた。12-31に足した分はレゾナックを除いて全日一致。レゾナックはアプリの合計がYahoo!の出来高より毎日一律1.36%多く（「23銘柄の比較」と同じ現象）、数え方の違いとみて、空売りの割合はアプリの合計で割っている。日ごとの値は <code>docs/data_kensho_aeonfumiage/daily23.json</code>。</li>
+<li><b>銘柄の選び方</b>：23銘柄は本人とAIが「長く上がった」と後から選んだもので、天井の日も後から分かったもの。天井後の比較に使えるのは{len(CMP23)}銘柄で、数が少ない。</li>
 <li><b>天井・起点</b>：「23銘柄の比較」と同じ。今も最高値を更新中の銘柄（※）は天井が暫定で、天井の後はまだない。</li>
 <li><b>キオクシア</b>：株式分割（1→3）前の分は3倍して単位を揃えた。</li>
 <li><b>推計であること</b>：アプリの数字は市場全体の出来高を空売り比率などで振り分けた推計で、空売りにはその日のうちに買い戻す高速取引も含まれる。空売りの残高とは別物。</li>
