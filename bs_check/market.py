@@ -1,4 +1,5 @@
 """株探から、時価総額（億円）と直近20日平均の売買代金（億円）を取る。取れなければ None。"""
+import functools
 import html
 import re
 import time
@@ -8,6 +9,7 @@ UA = {"User-Agent": "Mozilla/5.0"}
 
 
 def _get(url):
+    time.sleep(3)   # 株探へは3秒あける
     for i in range(3):
         try:
             req = urllib.request.Request(url, headers=UA)
@@ -18,6 +20,7 @@ def _get(url):
     return ""
 
 
+@functools.lru_cache(maxsize=None)
 def mcap_turnover(code4):
     s = _get(f"https://kabutan.jp/stock/?code={code4}")
     t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s)))

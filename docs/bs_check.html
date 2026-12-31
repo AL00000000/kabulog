@@ -3,31 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>売掛金・のれん・フリーCFチェック</title>
+<title>粉飾の兆しチェック</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="./bs_style.css">
+<link rel="stylesheet" href="./bs_style.css?v=20261231b">
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <div class="eyebrow">DISCLOSURE CHECK · 毎晩更新</div>
-  <h1>売掛金・のれん・フリーCFチェック</h1>
-  <p class="sub">毎晩、その日までに出た決算短信（訂正を含む）のXBRLで、<b>のれんが一気に増えた会社</b>と、<b>売上より売掛金が速く増えた会社</b>と、<b>黒字なのにフリーCF（手元に残るお金）が出ていない会社</b>を探す。行を押すと、その会社の過去の売上・売掛金・のれん・フリーCFの推移（EDINET）が開く。</p>
+  <h1>粉飾の兆しチェック</h1>
+  <p class="sub">毎晩、その日までに出た決算短信（訂正を含む）のXBRLと開示の表題から、粉飾の手口でよく動く数字を探す。<b>のれんの急増</b>・<b>売上より速く増える売掛金</b>・<b>黒字なのに出ないフリーCF</b>（手元に残るお金）に加え、金融庁のレポート（下の「金融庁のレポートとの対応」）に沿って<b>在庫の膨らみ</b>・<b>売掛金と買掛金の両建て</b>・<b>借金と一緒に増える現預金</b>・<b>監査人の交代や決算発表の延期などの開示</b>も見る。行を押すと、その会社の過去の売上・売掛金・のれん・フリーCFの推移（EDINET）が開く。<b>引っかかった＝粉飾ではない</b>（買収・季節の仕入れ・前受けの多い商売などでも出る）。</p>
 </header>
 
 <div class="cards" id="cards"></div>
 <div class="note" id="lines"></div>
+<details class="note fsa" id="fsa"><summary>金融庁のレポートとの対応（クリックで開く）</summary>
+<p class="small" style="margin:8px 0 0">出典：金融庁「金融機関における粉飾等予兆管理態勢の高度化に向けたモニタリングレポート(2025)」（2025年6月30日公表）。銀行が融資先（主に非上場の会社）の粉飾を見抜くための点検結果で、上場株向けではない。下の「このタブでは」はAIが当てはめたもの。</p>
+<table>
+<tr><th>レポートの手口・兆し</th><th>このタブでは</th></tr>
+<tr><td>売上債権の二重計上・売上の嵩上げ／売上債権の回転期間</td><td>「売掛金」（売上より売掛金が速く増える・回収日数）</td></tr>
+<tr><td>売上債権と仕入債務の両建てで利益を嵩上げ（事例2）／事業規模に比べて不自然な大口の買掛金→循環取引（検知事例）</td><td>「両建て」（売掛金と買掛金が、どちらも売上より速く増える）</td></tr>
+<tr><td>不良在庫を正常在庫として計上</td><td>「在庫」（売上より棚卸資産が速く増える・在庫日数）</td></tr>
+<tr><td>与信取引のない銀行口座に架空の預金／現預金の月商比の推移／1店舗あたり現預金が過大</td><td>「現預金」（現預金が月商の何か月分かが急に増え、しかも借金も多い）</td></tr>
+<tr><td>M&amp;A等で得たのれんの減損を反映しない</td><td>「のれん」（のれんの急増）と、過去事例タブの「のれんの大きな減損」</td></tr>
+<tr><td>売上・利益・キャッシュフローの増減推移の比較</td><td>「フリーCF」（黒字なのに営業CFが利益に届かない）</td></tr>
+<tr><td>会計監査人の適切性や変更履歴／試算表などの開示の遅れ／会計監査人監査の実施状況</td><td>「開示」（会計監査人の異動・決算発表の延期・提出期限の延長・調査委員会・不適切な会計・継続企業の前提）</td></tr>
+<tr><td>機械装置・備品の多額計上（借入金見合い）／設備投資後も増収率・総資産回転率が改善しない</td><td>まだ見ていない（設備投資の多い会社でふつうに起きるため、線を決めてから）</td></tr>
+<tr><td>仮払金・同族への貸付金・保証金の過大計上、リース債務の未計上、投資有価証券の売却損の未処理（受取配当金が少なすぎる）、監査報告書の偽造、金融機関ごとに違う決算書</td><td>見られない（決算短信のXBRLに勘定が出ないことが多い、または上場会社では起きにくい）</td></tr>
+</table>
+<p class="small">レポートの注意点：長く続いた粉飾は決算書の数字に大きな変化が出にくく、数字のチェックだけに頼ると見逃す。数字と、開示の遅れ・監査人の交代などの「数字以外」の両方で見るのがよい、としている。</p>
+</details>
 
 <div class="tabs2" id="sw">
-  <button data-k="all" class="on">すべて</button><button data-k="のれん">のれん</button><button data-k="売掛金">売掛金</button><button data-k="FCF">フリーCF</button><button data-k="days">チェックの履歴</button>
+  <button data-k="all" class="on">すべて</button><button data-k="のれん">のれん</button><button data-k="売掛金">売掛金</button><button data-k="FCF">フリーCF</button><button data-k="在庫">在庫</button><button data-k="両建て">両建て</button><button data-k="現預金">現預金</button><button data-k="開示">開示</button><button data-k="days">チェックの履歴</button>
 </div>
 
 <section id="secAlerts" style="margin-top:8px">
   <table class="main" id="tAlerts">
     <colgroup><col class="w-d"><col class="w-n"><col class="w-k hide-s"><col class="w-c"><col class="w-i"><col class="w-m"><col class="w-m"></colgroup>
-    <thead><tr><th class="l">開示日</th><th class="l">銘柄</th><th class="l hide-s">種類</th><th title="前期末→今回">変化</th><th title="のれん：増加額÷前期末純資産／売掛金：売掛金の伸び−売上の伸び（ポイント）／フリーCF：2期合計の営業CF÷純利益">目安</th><th title="時価総額">時価</th><th title="売買代金20日平均">代金</th></tr></thead>
+    <thead><tr><th class="l">開示日</th><th class="l">銘柄</th><th class="l hide-s">種類</th><th title="前期末→今回（開示は引っかかった言葉）">変化</th><th title="のれん：増加額÷前期末純資産／売掛金・在庫：その伸び−売上の伸び（ポイント）／フリーCF：2期合計の営業CF÷純利益／両建て：売上の伸び／現預金：月商の何か月分か">目安</th><th title="時価総額">時価</th><th title="売買代金20日平均">代金</th></tr></thead>
     <tbody></tbody>
   </table>
 </section>
@@ -47,14 +63,17 @@
 (async () => {
   const d = await (await fetch("./data_bscheck/data.json", { cache: "no-cache" })).json();
   const { esc, num, oku, mkt, histTable, fcfState, FCF_TXT } = BS;
-  const nG = d.alerts.filter(x => x.種類 === "のれん").length, nF = d.alerts.filter(x => x.種類 === "FCF").length, nA = d.alerts.length - nG - nF;
+  const KINDS = ["のれん", "売掛金", "FCF", "在庫", "両建て", "現預金", "開示"];
+  const CLS = { のれん: "g", 売掛金: "a", FCF: "f", 在庫: "i", 両建て: "b", 現預金: "c", 開示: "k" };
+  const COL = { のれん: "var(--brass)", 売掛金: "var(--neg)", FCF: "var(--teal)", 在庫: "var(--slate)", 両建て: "var(--neg)", 現預金: "var(--ink-2)", 開示: "var(--brass)" };
   const label = k => k === "FCF" ? "フリーCF" : k;
   const checked = d.days.reduce((s, x) => s + x.確認, 0);
-  document.getElementById("cards").innerHTML = [
-    ["該当（すべて）", d.alerts.length, "件", "var(--brass)"], ["のれん", nG, "件", "var(--brass)"],
-    ["売掛金", nA, "件", "var(--neg)"], ["フリーCF", nF, "件", "var(--teal)"], ["確認した決算短信", checked, `件・${d.days.length}日`, "var(--slate)"]
+  const cnt = k => d.alerts.filter(x => x.種類 === k).length;
+  document.getElementById("cards").innerHTML = [["該当（すべて）", d.alerts.length, "件", "var(--brass)"],
+    ...KINDS.map(k => [label(k), cnt(k), "件", COL[k]]), ["確認した決算短信", checked, `件・${d.days.length}日`, "var(--slate)"]
   ].map(([l, v, f, c]) => `<div class="card" style="--c:${c}"><div class="lbl">${l}</div><div class="big">${v}</div><div class="foot">${f}</div></div>`).join("");
-  document.getElementById("lines").innerHTML = `<strong>引っかける線</strong><br>のれん：${esc(d.線.のれん)}<br>売掛金：${esc(d.線.売掛金)}${d.線.FCF ? `<br>フリーCF：${esc(d.線.FCF)}` : ""}<br><span class="small">「フリーCF赤字」の印は、のれん・売掛金で出た会社のうち、直近2期の有報でフリーCFが2期とも赤字の会社。不動産の仕入れや貸付が本業の会社は、粉飾でなくても赤字になりやすい。</span>`;
+  document.getElementById("lines").innerHTML = `<strong>引っかける線</strong>` + KINDS.filter(k => d.線[k]).map(k => `<br>${label(k)}：${esc(d.線[k])}`).join("")
+    + `<br><span class="small">「フリーCF赤字」の印は、ほかの種類で出た会社のうち、直近2期の有報でフリーCFが2期とも赤字の会社。不動産の仕入れや貸付が本業の会社は、粉飾でなくても赤字になりやすい。</span>`;
   document.getElementById("foot").textContent = `更新 ${d.更新}。決算短信のXBRL（TDnet）と、EDINETの有報・四半期報告書・半期報告書から。時価総額と売買代金は株探。`;
 
   const tb = document.querySelector("#tAlerts tbody");
@@ -68,17 +87,29 @@
       } else if (x.種類 === "FCF") {
         ch = `${oku(x.FCF_前期_億円).replace(/億$/, "")}→${oku(x.FCF_今期_億円)}`;
         ix = `<span class="hide-s">利益の</span>${num(x["営業CF÷純利益_2期"] * 100, 0)}%`;
+      } else if (x.種類 === "在庫") {
+        ch = `${oku(x.在庫_前期末_億円)}→${oku(x.在庫_今期末_億円)}`;
+        ix = `<span class="hide-s">差</span>${num((x["在庫の伸び"] - x["売上の伸び"]) * 100, 0)}pt`;
+      } else if (x.種類 === "両建て") {
+        ch = `<span title="売掛金">売</span>${oku(x.売掛金_前期末_億円).replace(/億$/, "")}→${oku(x.売掛金_今期末_億円)}<br><span title="買掛金">買</span>${oku(x.買掛金_前期末_億円).replace(/億$/, "")}→${oku(x.買掛金_今期末_億円)}`;
+        ix = `<span class="hide-s">売上</span>${num(x["売上の伸び"] * 100, 0)}%`;
+      } else if (x.種類 === "現預金") {
+        ch = `${oku(x.現預金_前期末_億円).replace(/億$/, "")}→${oku(x.現預金_今期末_億円)}`;
+        ix = `${num(x.月商比_前期, 1)}→${num(x.月商比_今期, 1)}<span class="hide-s">か月</span>`;
+      } else if (x.種類 === "開示") {
+        ch = `<span style="font-size:11.5px">${esc(x.理由 || "")}</span>`;
+        ix = "";
       } else {
         const ga = x["売掛金の伸び"], gs = x["売上の伸び"];
         ch = `${oku(x.売掛金_前期末_億円)}→${oku(x.売掛金_今期末_億円)}`;
         ix = ga != null && gs != null ? (ga > 9 ? "前期0" : `<span class="hide-s">差</span>${num((ga - gs) * 100, 0)}pt`) : "";
       }
-      const st = x.種類 === "FCF" ? null : fcfState(x.履歴);
+      const st = x.種類 === "FCF" || x.種類 === "開示" ? null : fcfState(x.履歴);
       const mark = st === "bad" || st === "minus" ? ` <span class="kind f" title="${FCF_TXT[st]}">フリーCF赤字</span>` : "";
       const tip = `${x.表題}（${x.日付} ${x.時刻 || ""}）`;
       return `<tr class="row" data-i="${i}" title="${esc(tip)}"><td class="l">${esc(x.日付.slice(5))}${x.訂正 ? '<span class="meta">訂正</span>' : ""}</td>
         <td class="name">${esc(x.会社名)} <span class="meta">${esc(x.コード)}<span class="show-s"> ${esc(label(x.種類))}</span></span>${mark}</td>
-        <td class="l hide-s"><span class="kind ${x.種類 === "のれん" ? "g" : x.種類 === "FCF" ? "f" : "a"}">${esc(label(x.種類))}</span></td>
+        <td class="l hide-s"><span class="kind ${CLS[x.種類] || "a"}">${esc(label(x.種類))}</span></td>
         <td class="n">${ch}</td><td class="n">${ix}</td>${mkt(x)}</tr>
         <tr class="detail" hidden><td colspan="7" class="dcell">${detail(x)}</td></tr>`;
     }).join("");
@@ -87,7 +118,10 @@
     const pdf = x.pdf ? `<a href="https://www.release.tdnet.info/inbs/${esc(x.pdf)}" target="_blank" rel="noopener">決算短信のPDF ↗</a>（TDnetで見られるのは約40日）` : "";
     const extra = (x.種類 === "FCF" ? `純利益 ${oku(x.純利益_前期_億円)}→${oku(x.純利益_今期_億円)}・営業CF ${oku(x.営業CF_前期_億円)}→${oku(x.営業CF_今期_億円)}・フリーCF ${oku(x.FCF_前期_億円)}→${oku(x.FCF_今期_億円)}。` : "")
       + (x.種類 === "売掛金" ? `売上 ${oku(x.売上_前期_億円)}→${oku(x.売上_今期_億円)}・回収日数 ${num(x.回収日数_前期, 0)}日→${num(x.回収日数_今期, 0)}日。` : "")
-      + (x.訂正 && x.種類 !== "FCF" && ((x.前期末_億円 ?? x.売掛金_前期末_億円) || 0) < 0.05 ? "<b>訂正のXBRLに前期の数字が無く、0円に見えているだけの可能性がある（下のEDINETの推移で確かめる）。</b>" : "");
+      + (x.種類 === "在庫" ? `売上 ${oku(x.売上_前期_億円)}→${oku(x.売上_今期_億円)}・在庫 ${oku(x.在庫_前期末_億円)}→${oku(x.在庫_今期末_億円)}（${num(x["在庫の伸び"] * 100, 0)}%）・在庫日数 ${num(x.在庫日数_前期, 0)}日→${num(x.在庫日数_今期, 0)}日。` : "")
+      + (x.種類 === "両建て" ? `売上 ${oku(x.売上_前期_億円)}→${oku(x.売上_今期_億円)}（${num(x["売上の伸び"] * 100, 0)}%）・売掛金 ${oku(x.売掛金_前期末_億円)}→${oku(x.売掛金_今期末_億円)}（${num(x["売掛金の伸び"] * 100, 0)}%）・買掛金 ${oku(x.買掛金_前期末_億円)}→${oku(x.買掛金_今期末_億円)}（${num(x["買掛金の伸び"] * 100, 0)}%）。` : "")
+      + (x.種類 === "現預金" ? `売上 ${oku(x.売上_前期_億円)}→${oku(x.売上_今期_億円)}・現預金 ${oku(x.現預金_前期末_億円)}→${oku(x.現預金_今期末_億円)}（月商の${num(x.月商比_前期, 1)}→${num(x.月商比_今期, 1)}か月分）・有利子負債 ${oku(x.有利子負債_前期末_億円)}→${oku(x.有利子負債_今期末_億円)}。` : "")
+      + (x.訂正 && !["FCF", "開示"].includes(x.種類) && ((x.前期末_億円 ?? x.売掛金_前期末_億円) || 0) < 0.05 ? "<b>訂正のXBRLに前期の数字が無く、0円に見えているだけの可能性がある（下のEDINETの推移で確かめる）。</b>" : "");
     return `<p class="small">${esc(x.表題)}　${extra}${pdf}</p>${histTable(x.履歴)}`;
   }
   tb.addEventListener("click", e => {
