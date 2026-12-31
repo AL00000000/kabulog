@@ -1,7 +1,7 @@
 // 急落買い系の案で、続けて持った Y年間のうち騰落率が一番高かった期間（後から見た結果）。kensho_kekka.html と kensho_plan.html で共用
 // TOPIXあり版（週ごとの値）の、同じ期間の騰落率
 const spanRet=(D,w,b)=>w?w[D.wd.indexOf(b.b)]/w[D.wd.indexOf(b.a)]-1:null;
-const CRASH=['C2','C1','C2E'];
+const CRASH=['C2','C1','C2E','C2N','C1N'];
 function bestSpan(D,k,Y){
   const a=D.wnav[k],t=D.wnav.TOPIX,wd=D.wd;let b=null,j=0;
   for(let i=0;i<wd.length;i++){if(a[i]==null)continue;
