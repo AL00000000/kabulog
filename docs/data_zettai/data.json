@@ -1,9 +1,19 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-31T23:07+09:00",
+ "checked": "2027-01-01T01:07+09:00",
  "news": [
+  {
+   "watch": "fujifilm-split",
+   "id": "b559aa3c3a5d",
+   "title": "富士フイルムビジネスイノベーションジャパン 神奈川支社 新春トップインタビュー２０２７",
+   "src": "カナロコ",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBmYWR4bFByNVViTW1kbkFvLVBWcEZqTm1tLUhXMU85WkJsb3FfWDkxbVpMZi1yLTZxd0tHOXdIRktmRmVYdi1mTE4wblpvNVJSeFZKd2JFd0Z6Zw?oc=5",
+   "pub": "2027-01-01T00:00+09:00",
+   "found": "2027-01-01T01:07+09:00",
+   "hit": []
+  },
   {
    "watch": "fujifilm-split",
    "id": "ea400c81b2d2",
@@ -765,16 +775,6 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "dcea654b92c6",
-   "title": "SB C&S、SB OAI Japanの脆弱性診断を再販へ まず「侵入可否診断」から",
-   "src": "ビジネスネットワーク",
-   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE11OGJHU3U3TlN4MUs1REJub0lMc2tkLXE0NWZtSE5JNVIwb1B6VHprMUZha21JUF9WYXE3WUNFeU8zM1Y1M3lSMHk1WEZ4MWdQc3Rr?oc=5",
-   "pub": "2026-12-25T10:28+09:00",
-   "found": "2026-12-31T17:37+09:00",
-   "hit": []
   },
   {
    "watch": "resonac",
