@@ -38,13 +38,35 @@ ITEMS = [  # key, 表示名, 区分, 取得元, 記号, 小数
     ("sox", "SOX（半導体）", "米国", "yahoo", "^SOX", 2),
     ("rut", "ラッセル2000", "米国", "yahoo", "^RUT", 2),
     ("ks11", "KOSPI（韓国）", "アジア", "yahoo", "^KS11", 2),
-    ("twii", "台湾加権", "アジア", "yahoo", "^TWII", 2),
-    ("hsi", "ハンセン（香港）", "アジア", "yahoo", "^HSI", 2),
-    ("ssec", "上海総合", "アジア", "yahoo", "000001.SS", 2),
     ("vix", "VIX（恐怖指数）", "変動率・金利", "yahoo", "^VIX", 2),
     ("nkvi", "日経VI", "変動率・金利", "nkvi", "", 2),
     ("tnx", "米10年債利回り", "変動率・金利", "yahoo", "^TNX", 3),
     ("jgb10", "日10年債利回り", "変動率・金利", "mof", "10年", 3),
+    # ---- マイナー株式指数(本人の指示 2026-12-31「その他マイナー株式指数みたいな感じで…ハンセンとか上海も…台湾加権とかも」)
+    # 取引来高値(終値)を更新したら5営業日、主要ページに NEW で出す(本人の選択)。銘柄の選定はClaude(本人は「主要国を広めに(約20)」)
+    ("twii", "台湾加権", "アジア・オセアニア", "yahoo", "^TWII", 2),
+    ("hsi", "ハンセン（香港）", "アジア・オセアニア", "yahoo", "^HSI", 2),
+    ("ssec", "上海総合", "アジア・オセアニア", "yahoo", "000001.SS", 2),
+    ("sensex", "SENSEX（インド）", "アジア・オセアニア", "yahoo", "^BSESN", 2),
+    ("nifty", "Nifty50（インド）", "アジア・オセアニア", "yahoo", "^NSEI", 2),
+    ("sti", "STI（シンガポール）", "アジア・オセアニア", "yahoo", "^STI", 2),
+    ("jkse", "ジャカルタ総合（インドネシア）", "アジア・オセアニア", "yahoo", "^JKSE", 2),
+    ("klse", "KLCI（マレーシア）", "アジア・オセアニア", "yahoo", "^KLSE", 2),
+    ("axjo", "ASX200（豪州）", "アジア・オセアニア", "yahoo", "^AXJO", 2),
+    ("nz50", "NZX50（NZ）", "アジア・オセアニア", "yahoo", "^NZ50", 2),
+    ("dax", "DAX（ドイツ）", "欧州", "yahoo", "^GDAXI", 2),
+    ("ftse", "FTSE100（英国）", "欧州", "yahoo", "^FTSE", 2),
+    ("cac", "CAC40（フランス）", "欧州", "yahoo", "^FCHI", 2),
+    ("stoxx", "STOXX600（欧州）", "欧州", "yahoo", "^STOXX", 2),
+    ("smi", "SMI（スイス）", "欧州", "yahoo", "^SSMI", 2),
+    ("ibex", "IBEX35（スペイン）", "欧州", "yahoo", "^IBEX", 2),
+    ("mib", "FTSE MIB（イタリア）", "欧州", "yahoo", "FTSEMIB.MI", 2),
+    ("tsx", "TSX総合（カナダ）", "米州・中東・アフリカ", "yahoo", "^GSPTSE", 2),
+    ("bvsp", "ボベスパ（ブラジル）", "米州・中東・アフリカ", "yahoo", "^BVSP", 2),
+    ("mxx", "IPC（メキシコ）", "米州・中東・アフリカ", "yahoo", "^MXX", 2),
+    ("ta125", "TA125（イスラエル）", "米州・中東・アフリカ", "yahoo", "^TA125.TA", 2),
+    ("bist", "BIST100（トルコ）", "米州・中東・アフリカ", "yahoo", "XU100.IS", 2),
+    ("jse", "全株指数（南アフリカ）", "米州・中東・アフリカ", "yahoo", "^J203.JO", 2),
 ]
 RATE = {"tnx", "jgb10"}          # 差(%ポイント)で見せる
 PERIODS = [("2w", "2週間前", 14, 0), ("1m", "1か月前", 0, 1), ("3m", "3か月前", 0, 3),
@@ -100,6 +122,35 @@ def back(d, days, months):
     return dt.date(y, m + 1, min(d.day, last)).isoformat()
 
 
+MINOR_FROM = "twii"   # ITEMS のこれ以降がマイナー株式指数
+ATH_CACHE = BASE / "cache_miru" / "ath.json"   # 取引来高値(終値)。無ければ全期間の日足から作る(公開しない)
+ATH = json.loads(ATH_CACHE.read_text(encoding="utf-8")) if ATH_CACHE.exists() else {}
+ATH_DAYS = 5          # 更新から何営業日 NEW にするか(本人の選択)
+
+
+def ath_info(key, sym, ser, live):
+    """取引来高値(終値)と、その日が直近 ATH_DAYS 本以内か。場中の足は終値でないので数えない"""
+    cache = ATH
+    done = ser[:-1] if live else ser
+    c = cache.get(key)
+    if c is None:
+        u = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+             f"{urllib.parse.quote(sym)}?period1=0&period2={int(dt.datetime.now().timestamp())}&interval=1d")
+        r = json.loads(fs.http_get(u))["chart"]["result"][0]
+        off = r["meta"].get("gmtoffset", 0)
+        full = [(dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat(), float(v))
+                for t, v in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if v is not None]
+        full = [x for x in full if x[0] < done[0][0]] if done else full
+        d, v = max(full, key=lambda x: x[1]) if full else ("", 0.0)
+        c = {"d": d, "v": v, "since": full[0][0] if full else done[0][0]}
+    for d, v in done:
+        if v > c["v"]:
+            c = {**c, "d": d, "v": v}
+    cache[key] = c                         # 書き出しは main の最後(スレッドで同時に書かない)
+    recent = [d for d, _ in done[-ATH_DAYS:]]
+    return {"d": c["d"], "v": round(c["v"], 2), "since": c["since"], "new": c["d"] in recent}
+
+
 def build(it, today):
     key, name, group, kind, sym, dec = it
     ser, at, live = fetch(kind, sym)
@@ -127,9 +178,11 @@ def build(it, today):
             # 1年ぶんの形だけ(0〜100に直した値)。水準は入れない。chg[..]["i"] が起点の位置
             "spark": [round((v - lo) / (hi - lo or 1) * 100) for v in sp],
             # 1年ぶんの実際の値(下の「直近1年の推移」の大きいグラフ用。本人の指示 2026-12-31)。日経VIは水準を出さない
-            "hist": None if hide else [[d, round(v, dec)] for d, v in ser[i0:]]}
+            "hist": None if hide else [[d, round(v, dec)] for d, v in ser[i0:]],
+            "minor": key in MINOR, "ath": ath_info(key, it[4], ser, live) if key in MINOR else None}
 
 
+MINOR = {it[0] for it in ITEMS[[x[0] for x in ITEMS].index(MINOR_FROM):]}
 SEMI_RES = {}
 
 
@@ -168,6 +221,8 @@ def main():
             items.append(x)
         if it[0] == "n225":              # 日経平均のすぐ下に「半導体」「半導体以外」(本人の指定 2026-12-23)
             items.extend(semi_rows(today, prev, failed))
+    ATH_CACHE.parent.mkdir(exist_ok=True)
+    ATH_CACHE.write_text(json.dumps(ATH, ensure_ascii=False, indent=1), encoding="utf-8")
     if len([f for f in failed if f != "n225semi"]) > len(ITEMS) // 2:
         print("半分以上取れなかったので書かない", file=sys.stderr)
         return 1

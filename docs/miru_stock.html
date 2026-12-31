@@ -18,7 +18,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--down);outline
 button:disabled{opacity:.3;cursor:default}
 .pg{display:flex}
 .pg button{padding:0 16px;font-weight:700;font-size:14px;white-space:nowrap}
-.pg button:first-child{border-radius:8px 0 0 8px}.pg button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.pg button:first-child{border-radius:8px 0 0 8px}.pg button:last-child{border-radius:0 8px 8px 0}.pg button+button{border-left:0}
+.nw{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;background:var(--up);color:var(--bg);font-size:10px;font-weight:800;letter-spacing:.04em;vertical-align:2px}
 .pg button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
 /* 期間の切り替えは列の見出しの中(本人の指示 2026-12-21)。文字の長さが変わってもボタンが動かないよう幅を固定 */
 .sw{display:inline-flex;align-items:center;gap:2px}
@@ -74,7 +75,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <main class="wrap">
 <div class="bar" id="bar">
   <div class="pg" role="group" aria-label="ページ">
-    <button type="button" data-p="0">主要</button><button type="button" data-p="1">その他・金利</button>
+    <button type="button" data-p="0">主要</button><button type="button" data-p="1">その他・金利</button><button type="button" data-p="2" title="インド・欧州・中南米など。取引来高値を更新すると5営業日、主要に NEW で出ます">マイナー指数</button>
   </div>
   <span id="upd">読み込み中…</span>
 </div>
@@ -82,12 +83,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <thead><tr><th></th><th class="n">指数</th><th>値</th><th class="t">今日</th><th class="p"><div class="sw" role="group" aria-label="騰落率の期間"><button type="button" id="prev" aria-label="短い期間へ">◀</button><output id="lab" aria-live="polite"></output><button type="button" id="next" aria-label="長い期間へ">▶</button></div></th><th class="sp">推移</th></tr></thead>
 <tbody id="tb"></tbody>
 </table>
+<p class="nt" id="newMore"></p>
 <section class="bigw"><h2>直近1年の推移</h2><div id="big"></div><p class="nt" id="bigNote"></p></section>
 <details><summary>数字の決め方と更新時刻</summary>
 <b>今日</b>：最新の値 ÷ その前の営業日の終値。取引時間中は場中の値（「場中」と出ます）、それ以外は直近の取引日の終値。米国は、日本の昼間は前夜の取引の結果です。<br>
 <b>◯前から</b>：最新の値 ÷「今日から暦日で◯前」以前で最後の営業日の終値。どちらも配当は含みません。表の推移の線は、期間の切り替えによらず直近1年（形だけ）。値の入った大きいグラフは表の下の「直近1年の推移」。<br>
 <b>日経平均半導体／半導体以外</b>：日経平均の前日比を、半導体関連の銘柄の寄与度（円）とそれ以外に分けたもの。値と今日はその日の円、◯前からはその期間の合計の円。行を押すと1年分の推移。<br>
 <b>金利（米10年・日10年）</b>は騰落率ではなく、利回りが何ポイント動いたか（2.00%→2.20% なら +0.200pt）。<b>日経VI</b>は配布元が転載を禁じているため、値は載せず騰落率だけ。<br>
+<b>マイナー指数と NEW</b>：インド・欧州・中南米などの指数は「マイナー指数」のページにまとめています（選んだのはClaude）。どれかが<b>取引来高値</b>（終値でそれまでの最高）を更新すると、更新した日から5営業日、主要のページの一番下に NEW を付けて出します（多いときは新しい順に4つまで）。取引来の記録は Yahoo Finance に残っている日足の初日から（指数により1979〜2012年）で、場中の値は数えません。ベトナム・タイは過去の日足が取れないため載せていません。<br>
 <b>更新</b>：平日の 9:03〜16:03 と 23:33〜翌7:03 に15分おき（PCが起動している間だけ）。日本の指数は取得元が15〜20分遅れです。日経VIと日10年は1日1回の公表で、場中の値はありません。取得元：Yahoo Finance、株探（TOPIX・グロース250）、日本経済新聞社（日経VI）、財務省（日10年）。
 </details>
 </main>
@@ -110,7 +113,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   // 1ページ目に出す指数と順番(本人の指定 2026-12-21：日本・S&P500・SOX・ナスダック・KOSPI)。残りは2ページ目
   const FIRST = ['n225', 'n225semi', 'n225other', 'topix', 'growth', 'gspc', 'sox', 'ixic', 'ks11'];
   // 2ページ目の一番下の「その他」に置く指数(本人の指定 2026-12-21)
-  const LAST = ['rut', 'dji', 'twii'];
+  const LAST = ['rut', 'dji'];
+  // マイナー株式指数が取引来高値(終値)を更新したら5営業日、主要の一番下に NEW で出す(本人の指示 2026-12-31)。1画面に収めるため最大4つ・新しい順
+  const NEWMAX = 4;
   let data = null, cur = DEF, page = 0;
   const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
   const yen = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(Math.round(v)).toLocaleString('ja-JP') + '円';
@@ -140,7 +145,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     $('upd').textContent = '更新 ' + md(data.generated) + ' ' + data.generated.slice(11, 16) + (data.failed.length ? '（一部は前回の値）' : '');
     document.querySelectorAll('.pg button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.p) === page)));
     const pick = (ks) => ks.map((i) => data.items.find((x) => x.key === i)).filter(Boolean);
-    const list = page ? data.items.filter((x) => !FIRST.includes(x.key) && !LAST.includes(x.key)).concat(pick(LAST).map((x) => ({ ...x, group: 'その他' }))) : pick(FIRST);
+    const athNew = data.items.filter((x) => x.minor && x.ath && x.ath.new).sort((a, b) => (a.ath.d < b.ath.d ? 1 : -1));
+    const list = page === 2 ? data.items.filter((x) => x.minor)
+      : page ? data.items.filter((x) => !x.minor && !FIRST.includes(x.key) && !LAST.includes(x.key)).concat(pick(LAST).map((x) => ({ ...x, group: 'その他' })))
+      : pick(FIRST).concat(athNew.slice(0, NEWMAX).map((x) => ({ ...x, group: '新高値' })));
+    $('newMore').textContent = !page && athNew.length > NEWMAX ? 'ほかに取引来高値の更新が ' + (athNew.length - NEWMAX) + ' 指数（マイナー指数のページ）' : '';
     const tb = $('tb'); tb.replaceChildren();
     list.forEach((x, i) => {
       const tr = el('tr'), n = el('td', 'n'), c = x.chg[p.k];
@@ -153,6 +162,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       const at = el('span', 'at');
       if (x.live) { at.append(el('b', '', '場中 '), x.at.slice(11, 16)); at.title = md(x.at) + ' ' + x.at.slice(11, 16) + ' 時点'; } else at.textContent = md(x.date) + ' 終値';
       n.append(at);
+      if (x.minor && x.ath && x.ath.new) { const b = el('span', 'nw', 'NEW'); b.title = x.ath.d + ' に取引来高値（終値 ' + x.ath.v.toLocaleString('ja-JP') + '）を更新。' + x.ath.since.slice(0, 4) + '年からの記録で判定'; n.querySelector('.nm').append(b); }
       if (x.pt) { tr.className = (tr.className + ' cl').trim(); tr.tabIndex = 0; tr.title = 'クリックで1年分の推移'; tr.onclick = openSemi; tr.onkeydown = (e) => { if (e.key === 'Enter') openSemi(); }; n.querySelector('.nm').append(el('span', 'go', ' ▸')); }
       const lv = el('td', 'lv', x.pt ? yen(x.last) : x.last == null ? '非公開' : x.last.toLocaleString('ja-JP', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec }) + (x.rate ? '%' : ''));
       if (x.diff != null) { const f = x.diff.toLocaleString('ja-JP', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec }); lv.append(el('span', 'df ' + cls(x.diff), (x.diff > 0 ? '+' : '') + f)); lv.title = md(x.prev) + ' の終値から'; }   // 前日比の幅(本人の指定 2026-12-23)
