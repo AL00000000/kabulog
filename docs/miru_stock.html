@@ -58,6 +58,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #dt{margin-top:10px}#dt th{height:34px;position:sticky;top:57px;background:var(--bg)}#dt tbody tr{height:auto}#dt td{height:30px;font-size:14px}
 #dt td.s{color:var(--mute);font-size:12px;text-align:left;white-space:normal}
 .nt{font-size:12px;color:var(--mute);line-height:1.7;margin:10px 0 0}
+.bigw{margin:18px 0 8px}.bigw h2{font-size:15px;margin:0 0 8px}
+#big{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 14px}
+.bc{margin:0;border:1px solid var(--rule);border-radius:8px;padding:6px 8px 2px}
+.bc figcaption{font-size:13px;display:flex;justify-content:space-between;gap:6px}.bc figcaption .big{font-size:13px}
+.bc svg{display:block;width:100%;height:auto;touch-action:pan-y}.bc text{fill:var(--mute);font-size:10px}.bc text.tp{fill:var(--ink);font-size:11px;font-weight:700}
 @media(max-width:760px){.go{display:none}.dh h2{font-size:14px}#dt .w{display:none}#dt td{font-size:12.5px}#ch svg{height:180px}.db{padding:8px 6px 14px}}
 @media(max-width:760px){
 .bar{flex-wrap:wrap;height:auto;padding:8px 0;justify-content:space-between}.pg button{padding:0 11px;font-size:13px}.sw{gap:0}.sw button{width:30px}.sw output{width:3.8em;font-size:12.5px}
@@ -77,9 +82,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <thead><tr><th></th><th class="n">指数</th><th>値</th><th class="t">今日</th><th class="p"><div class="sw" role="group" aria-label="騰落率の期間"><button type="button" id="prev" aria-label="短い期間へ">◀</button><output id="lab" aria-live="polite"></output><button type="button" id="next" aria-label="長い期間へ">▶</button></div></th><th class="sp">推移</th></tr></thead>
 <tbody id="tb"></tbody>
 </table>
+<section class="bigw"><h2>直近1年の推移</h2><div id="big"></div><p class="nt" id="bigNote"></p></section>
 <details><summary>数字の決め方と更新時刻</summary>
 <b>今日</b>：最新の値 ÷ その前の営業日の終値。取引時間中は場中の値（「場中」と出ます）、それ以外は直近の取引日の終値。米国は、日本の昼間は前夜の取引の結果です。<br>
-<b>◯前から</b>：最新の値 ÷「今日から暦日で◯前」以前で最後の営業日の終値。どちらも配当は含みません。推移の線は、選んだ期間の起点から今まで。<br>
+<b>◯前から</b>：最新の値 ÷「今日から暦日で◯前」以前で最後の営業日の終値。どちらも配当は含みません。表の推移の線は、期間の切り替えによらず直近1年（形だけ）。値の入った大きいグラフは表の下の「直近1年の推移」。<br>
 <b>日経平均半導体／半導体以外</b>：日経平均の前日比を、半導体関連の銘柄の寄与度（円）とそれ以外に分けたもの。値と今日はその日の円、◯前からはその期間の合計の円。行を押すと1年分の推移。<br>
 <b>金利（米10年・日10年）</b>は騰落率ではなく、利回りが何ポイント動いたか（2.00%→2.20% なら +0.200pt）。<b>日経VI</b>は配布元が転載を禁じているため、値は載せず騰落率だけ。<br>
 <b>更新</b>：平日の 9:03〜16:03 と 23:33〜翌7:03 に15分おき（PCが起動している間だけ）。日本の指数は取得元が15〜20分遅れです。日経VIと日10年は1日1回の公表で、場中の値はありません。取得元：Yahoo Finance、株探（TOPIX・グロース250）、日本経済新聞社（日経VI）、財務省（日10年）。
@@ -154,10 +160,51 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       const q = el('td', 'big ' + (c ? cls(c.c) : ''), c ? fmt(c.c, x.rate, x.pt) : '-');
       if (c) q.title = x.pt ? md(c.d) + ' の翌営業日から ' + md(x.date) + ' までの寄与度の合計' : c.d + ' の終値' + (c.v == null ? '' : ' ' + c.v.toLocaleString('ja-JP')) + ' と比べて';
       if (x.pt) t.title = md(x.date) + ' の日経平均の前日比のうちの寄与度';
-      const s = el('td', 'sp'); if (c) s.append(spark(x.spark.slice(c.i), c.c >= 0 ? 'var(--up)' : 'var(--down)'));
+      // 推移の線は期間によらず直近1年(本人の指示 2026-12-31「短期のいらないから、1年分」)
+      const y1 = x.chg['1y'], s = el('td', 'sp'); if (x.spark && x.spark.length > 1) { s.append(spark(x.spark, (y1 ? y1.c : x.spark[x.spark.length - 1] - x.spark[0]) >= 0 ? 'var(--up)' : 'var(--down)')); s.title = '直近1年の推移'; }
       tr.append(n, lv, t, q, s); tb.append(tr);
     });
-    fit();
+    fit(); bigCharts(list);
+  }
+  // ---- 表の下の「直近1年の推移」：ふつうの縦横比のグラフを指数ごとに(本人の指示 2026-12-31「縦の振れ幅、動きが分かりづらいから…一般的な縮尺に」)
+  function bigOne(x) {
+    const NS = 'http://www.w3.org/2000/svg', W = 320, H = 190, L = 46, R = 6, T = 8, B = 20, h = x.hist;
+    const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const s = mk('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': x.name + ' 直近1年' });
+    const vs = h.map((r) => r[1]), lo0 = Math.min(...vs), hi0 = Math.max(...vs), pad = (hi0 - lo0) * 0.06 || 1, lo = lo0 - pad, hi = hi0 + pad;
+    const X = (i) => L + i / (h.length - 1) * (W - L - R), Y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+    const st = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))), g = [1, 2, 2.5, 5, 10].map((m) => m * st).find((q) => (hi - lo) / q <= 5);
+    const fv = (v) => Math.abs(v) >= 1e4 ? Math.round(v).toLocaleString('ja-JP') : v.toLocaleString('ja-JP', { maximumFractionDigits: g < 1 ? (g < 0.1 ? 2 : 1) : 0 });
+    for (let v = Math.ceil(lo / g) * g; v <= hi; v += g) {
+      s.append(mk('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: 'var(--rule)' }));
+      const t = mk('text', { x: L - 4, y: Y(v) + 3.5, 'text-anchor': 'end' }); t.textContent = fv(v) + (x.rate ? '%' : ''); s.append(t);
+    }
+    let pm = '';
+    h.forEach((r, i) => { const m = r[0].slice(5, 7); if (m !== pm) { if (pm && Number(m) % 3 === 1) { const t = mk('text', { x: X(i), y: H - 5, 'text-anchor': 'middle' }); t.textContent = Number(m) + '月'; s.append(t); s.append(mk('line', { x1: X(i), x2: X(i), y1: T, y2: H - B, stroke: 'var(--rule)' })); } pm = m; } });
+    const up = vs[vs.length - 1] >= vs[0], col = up ? 'var(--up)' : 'var(--down)';
+    s.append(mk('path', { d: h.map((r, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(r[1]).toFixed(1)).join(''), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+    const cx = mk('line', { y1: T, y2: H - B, stroke: 'var(--mute)', 'stroke-dasharray': '3 3', visibility: 'hidden' }), dot = mk('circle', { r: 4, fill: col, stroke: 'var(--bg)', 'stroke-width': 2, visibility: 'hidden' });
+    const tx = mk('text', { y: T + 10, visibility: 'hidden', class: 'tp' });
+    const hit = mk('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' });
+    const show = (e) => {
+      const b = s.getBoundingClientRect(), sx = (e.clientX - b.left) * W / b.width, i = Math.max(0, Math.min(h.length - 1, Math.round((sx - L) / (W - L - R) * (h.length - 1))));
+      const r = h[i]; cx.setAttribute('x1', X(i)); cx.setAttribute('x2', X(i)); dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(r[1]));
+      tx.textContent = r[0].slice(0, 4) + '/' + md(r[0]) + '  ' + r[1].toLocaleString('ja-JP', { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec }) + (x.rate ? '%' : '');
+      const right = X(i) > W / 2; tx.setAttribute('x', right ? X(i) - 6 : X(i) + 6); tx.setAttribute('text-anchor', right ? 'end' : 'start');
+      [cx, dot, tx].forEach((z) => z.setAttribute('visibility', 'visible'));
+    };
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+    hit.addEventListener('pointerleave', () => [cx, dot, tx].forEach((z) => z.setAttribute('visibility', 'hidden')));
+    s.append(cx, dot, tx, hit);
+    const f = el('figure', 'bc'), c1 = x.chg['1y'];
+    const cap = el('figcaption'); cap.append(el('b', '', x.name.replace(/（.+）$/, '')), el('span', 'big ' + (c1 ? cls(c1.c) : ''), c1 ? ' 1年 ' + fmt(c1.c, x.rate, false) : ''));
+    f.append(cap, s); return f;
+  }
+  function bigCharts(list) {
+    const box = $('big'); box.replaceChildren();
+    list.filter((x) => !x.pt && x.hist && x.hist.length > 1).forEach((x) => box.append(bigOne(x)));
+    const hid = list.filter((x) => !x.pt && !x.hist).map((x) => x.name);
+    $('bigNote').textContent = '線の上にカーソル（スマホは指）を置くと、その日の値が出ます。縦軸は指数ごとに1年の安値〜高値に合わせています。' + (hid.length ? hid.join('・') + 'は値を載せられないため省いています。' : '') + (list.some((x) => x.pt) ? '日経平均の半導体／それ以外は、表の行を押すと1年分が出ます。' : '');
   }
   // ---- 日経平均の半導体／それ以外の1年分(行を押すと開く)
   let semi = null;

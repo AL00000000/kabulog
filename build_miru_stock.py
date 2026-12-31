@@ -125,7 +125,9 @@ def build(it, today):
             # 前日比の幅(値の下に小さく出す。本人の指定 2026-12-23)。金利は today がすでに差、日経VIは水準を出さない
             "diff": None if hide or key in RATE else round(v1 - v0, dec),
             # 1年ぶんの形だけ(0〜100に直した値)。水準は入れない。chg[..]["i"] が起点の位置
-            "spark": [round((v - lo) / (hi - lo or 1) * 100) for v in sp]}
+            "spark": [round((v - lo) / (hi - lo or 1) * 100) for v in sp],
+            # 1年ぶんの実際の値(下の「直近1年の推移」の大きいグラフ用。本人の指示 2026-12-31)。日経VIは水準を出さない
+            "hist": None if hide else [[d, round(v, dec)] for d, v in ser[i0:]]}
 
 
 SEMI_RES = {}
