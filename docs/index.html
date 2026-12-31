@@ -72,6 +72,8 @@ header.site h1 .dot { color: var(--accent); }
 body.land #navShade { display: none; }
 body:not(.notes) :is(.embed-note, .athlegend, .subnav-note, .expl) { display: none; }
 body:not(.notes) .hintRow:not(:has(> :not(.expl))) { display: none; }
+/* スマホ(2026-12-31)：上の1行で今のタブ名が「注」まで潰れていたので、サイト名を隠してボタンを詰める */
+@media (max-width: 520px) { header.site h1 { display: none; } header.site { gap: 5px; } .barBtn { padding: 0 7px !important; } #navBtn { flex: 1 1 auto; gap: 4px; } }
 @media (max-width: 720px) { .wrap { padding: 0 8px 8px; } header.site { gap: 6px; } header.site h1 { font-size: .95rem; } .barBtn { padding: 0 9px; } #searchBtn span, #barLand span { display: none; } #barLand { padding: 6px 10px; } }
 a.srcbtn {
   margin-left: auto; align-self: center;

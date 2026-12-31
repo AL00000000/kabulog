@@ -100,6 +100,12 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 .subpage{display:block;width:100%;height:calc(100vh - 120px);min-height:420px;border:1px solid #2c3c50;border-radius:10px;background:#0f1620}
 .embedded .subpage{height:calc(100vh - 90px)}
 @media(max-width:640px),(orientation:landscape) and (max-height:500px){.embedded .subpage{height:calc(100vh - 56px);min-height:300px}.views button{padding:3px 9px;font-size:12.5px}.views .nw-mark{margin-left:3px;padding:0 3px}}
+@media(max-width:640px){/* スマホ(2026-12-31)：左の列を細くして銘柄を1列でも多く出す・上のボタンを1段に */
+.ts-table thead tr.retrow th.retl{text-align:center;padding:21px 1px 1px!important}.retl .retlab{display:block;min-width:0}.retl .retbtn{position:absolute;top:2px;left:4px}.retl .retbtn:last-of-type{left:auto;right:4px}
+.ts-table thead tr.tvrow th.tvl span{display:block}
+.ts-date small{margin-left:1px;font-size:9px}
+#ts .ts-head{gap:4px 6px}.ts-head>button,.ts-pager button{padding:2px 8px!important;font-size:12px!important;min-height:30px}.ts-pager{gap:3px}
+}
 </style>
 <main>
 <header><div class="eyebrow">個人的メモ / 手動更新</div><h1>注目銘柄</h1><p>個別企業の事業・変化・価格から、気になっている銘柄を整理する。</p><small>株ログに掲載するメモは公開されます。余白のローカルTODOとは別の保存先です。</small></header>
@@ -116,7 +122,7 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 <p class="ts-note">各銘柄の注目した理由・確認できた事実などのメモは、銘柄名の横の ● →「騰落率と会社の紹介」の個別ページに載せています（2026-12-31に、この中の「メモ」の切り替えから移しました）。</p></section>
 </main>
 <script src="./stockmemo.js"></script>
-<script src="./attention-ts.js?v=20261231a" defer></script>
+<script src="./attention-ts.js?v=20261231h" defer></script>
 <script>
 (function(){const tabs=[...document.querySelectorAll('.views button')];const V=tabs.map(b=>b.dataset.v);
 /* 本日の上昇・来週決算は株ログのタブと同じページを中に開く。開いたら株ログのNEWも既読にする(本人の指示 2026-12-30) */

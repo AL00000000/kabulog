@@ -522,6 +522,7 @@
   // ---- 10列ずつのページ ----
   // 開いたまとめ列の構成銘柄も1列と数える。画面が狭くて10列が収まらないときは、収まるまで列を減らす
   // (本人の指示 2026-12-19「画面一覧に収まるように」。前は開いた構成銘柄を数えず、1ページ目が16列になってはみ出していた)
+  const NARROW = () => window.matchMedia('(max-width:640px)').matches;
   const PER = 10;
   let per = PER;
   // 開いたまとめ列がある画面だけは、幅に収まるなら10列を超えてよい(次のページへ送ると、開いた瞬間に列ごと消えて見える。本人の指摘 2026-12-21)
@@ -529,6 +530,29 @@
   let cap = CAP;
   let follow = null;         // 今押したまとめ列。別のページに移っても、そのページを表示する
   let page = 0, pages = 1;   // 開くたびに1ページ目から
+  // 列を減らして描き直すとき、今のページの先頭の列が載るページへ移る(前はページ番号のまま中身がずれ、銘柄が飛んだり二重に出たりした・2026-12-31)
+  let anchor = null, settled = false;
+  const colKey = (c) => `${c.kind || ''}:${c.theme || ''}:${(c.s && c.s.code) || ''}:${c.member ? 1 : 0}`;
+  // 全ページを一度描いて、一番幅を取るページに合わせて列数を決めておく(ページをめくるたびに列数とページ数が変わらないように・2026-12-31)
+  // さらに、全部の列を一度並べて各列の幅を測り、ページは「画面の幅に収まるだけ」詰める(スマホで右に空きが残らないように)
+  let colW = null, room = 0, measuring = false;
+  function measure() {
+    const wrap = root.querySelector('.ts-wrap');
+    measuring = true; render(...last); measuring = false;
+    const t = wrap.querySelector('.ts-table'), row = t && [...t.tHead.rows].find((r) => r.querySelector('.ts-name'));
+    colW = null;
+    if (!row || row.cells.length - 1 !== lastCols.length) return;
+    colW = new Map(lastCols.map((c, i) => [colKey(c), row.cells[i + 1].getBoundingClientRect().width]));
+    room = wrap.clientWidth - row.cells[0].getBoundingClientRect().width - 2;
+  }
+  function settle() {
+    if (!last || editing || !root.querySelector('.ts-wrap').clientWidth) return;
+    per = PER; cap = CAP;   // 測る前の描き直しで減った列数を戻す(幅で詰めるので、ここでは減らさない)
+    measure();
+    for (let p = 0; p < pages; p++) { page = p; render(...last); }
+    page = 0; render(...last);
+  }
+  let lastCols = [];
   const pager = el('div', 'ts-pager');
   const prevB = el('button', 'pg-prev', '◀'), nextB = el('button', 'pg-next', ''), info = el('span', 'pg-info', '');
   prevB.type = nextB.type = 'button';
@@ -546,7 +570,7 @@
   function syncPager() {
     pager.hidden = pages < 2;
     if (pages < 2) return;
-    info.textContent = `${page + 1} / ${pages}ページ`;
+    info.textContent = NARROW() ? `${page + 1}/${pages}` : `${page + 1} / ${pages}ページ`;   // スマホは短く(2026-12-31)
     info.title = `1ページ最大${per}列（開いたまとめ列の構成銘柄も1列と数える。開いたまとめ列は画面に収まるなら超えてよい。収まらなければ列を減らす）`;
     nextB.textContent = page + 1 < pages ? '次へ ▶' : '最初へ ▶';
     nextB.setAttribute('aria-label', page + 1 < pages ? '次のページ' : '1ページ目に戻る');
@@ -634,27 +658,36 @@
     // 並べ替え中はページをまたいで動かせるよう全部出す
     // まとめ列と開いた構成銘柄はひとかたまりにして、ページをまたがせない(1ページに収まらないほど大きいときだけ分ける)
     const pageOf = [];
-    let pg = 0, used = 0, whole = false;
+    let pg = 0, used = 0, whole = false, usedW = 0;
+    const byW = !!(colW && room > 0), wOf = (c) => (colW && colW.get(colKey(c))) || 60;
     for (let i = 0; i < allCols.length; i++) {
       if (!allCols[i].member) {
         let n = 1;
         while (allCols[i + n] && allCols[i + n].member) n++;
         const most = Math.max(per, cap);
-        if (used > 0 && n <= most && used + n > most) { pg++; used = 0; }
-        else if (used >= per && n === 1) { pg++; used = 0; }
-        whole = n > 1 && used + n <= most;
+        const blockW = byW ? allCols.slice(i, i + n).reduce((a, c) => a + wOf(c), 0) : 0;
+        if (used > 0 && n <= most && used + n > most) { pg++; used = 0; usedW = 0; }
+        else if (used >= per && n === 1) { pg++; used = 0; usedW = 0; }
+        else if (byW && used > 0 && usedW + blockW > room && blockW <= room) { pg++; used = 0; usedW = 0; }   // 1画面に収まらない大きなかたまりは、今のページの空きから詰める
+        whole = n > 1 && used + n <= most && (!byW || usedW + blockW <= room || used === 0 && blockW <= room);
       }
-      if (!whole && used >= per) { pg++; used = 0; }
-      used++;
+      if (!whole && (used >= per || (byW && used > 0 && usedW + wOf(allCols[i]) > room))) { pg++; used = 0; usedW = 0; }
+      used++; usedW += byW ? wOf(allCols[i]) : 0;
       pageOf.push(pg);
     }
-    pages = editing ? 1 : Math.max(1, (pageOf[pageOf.length - 1] ?? 0) + 1);
+    pages = editing || measuring ? 1 : Math.max(1, (pageOf[pageOf.length - 1] ?? 0) + 1);
     if (follow != null && !editing) {
       const at = allCols.findIndex((c) => c.kind === 'group' && c.theme === follow);
       if (at >= 0) page = pageOf[at];
     }
+    if (anchor != null && !editing) {
+      const at = allCols.findIndex((c) => colKey(c) === anchor);
+      if (at >= 0) page = pageOf[at];
+      anchor = null;
+    }
     if (page >= pages) page = pages - 1;
-    const cols = editing ? allCols : allCols.filter((c, i) => pageOf[i] === page);
+    const cols = editing || measuring ? allCols : allCols.filter((c, i) => pageOf[i] === page);
+    lastCols = cols;
     syncPager();
     const table = el('table', 'ts-table');
     const thead = table.createTHead();
@@ -799,8 +832,10 @@
     wrap.replaceChildren(table);
     wrap.scrollLeft = sl; wrap.scrollTop = st;
     // 画面からはみ出したら1列ずつ減らして描き直す(非表示のタブでは幅が0なので測らない)
-    if (!editing && wrap.clientWidth > 0 && table.scrollWidth > wrap.clientWidth + 1 && per > 3) {
-      if (cols.length > per) cap = cols.length - 1; else per--;
+    if (!editing && !measuring && wrap.clientWidth > 0 && table.scrollWidth > wrap.clientWidth + 1 && (per > 3 || (colW && room > 0 && cols.length > 1))) {
+      if (colW && room > 0 && cols.length > 1) room -= Math.max(4, table.scrollWidth - wrap.clientWidth);   // 幅で詰めているときは、空きの見積もりを減らす
+      else if (cols.length > per) cap = cols.length - 1; else per--;
+      anchor = colKey(cols[0]);
       render(d, live);
       return;
     }
@@ -821,7 +856,7 @@
         const w = wrap.clientWidth;
         if (!last || !w || w === lastW) return;
         lastW = w; per = PER; cap = CAP;   // ページをめくるたびに測り直すと列が飛ぶので、測り直すのは幅が変わったときだけ
-        render(...last);
+        page = 0; settle();
       }, 150);
     }).observe(wrap);
   })();
@@ -862,7 +897,7 @@
   let nowOverride = null;
   const newer = (a, b) => (!a ? b : !b ? a : (b.date > a.date || (b.date === a.date && b.as_of > a.as_of)) ? b : a);
   (function () {
-    const btn = el('button', 'ts-now', '今の値に更新');
+    const btn = el('button', 'ts-now', NARROW() ? '今の値' : '今の値に更新');   // スマホはボタンを1段に収めるため短く(2026-12-31)
     btn.type = 'button';
     btn.title = 'Yahoo!ファイナンスから日本株の現在値(ザラバ)を取り直す。平日9:00〜15:40・1〜2分かかる。このPCで押すとトークン無しで動く(受け口 127.0.0.1:8853)。スマホ等から押すにはGitHub連携のトークンが要り、PCのタスクが1分おきに受け取る';
     root.querySelector('.ts-head').append(btn);
@@ -960,6 +995,7 @@
         if (local) { const saved = local; ls.del(ORDER_KEY); if (JSON.stringify(keyOrder(d)) !== JSON.stringify(saved)) ls.set(ORDER_KEY, JSON.stringify(saved)); }
       } catch (e) { /* 壊れていたら無視 */ }
       render(applyOrder(d), applyMorning(d, live, mo));
+      if (!settled) { settled = true; settle(); }
     };
     if (fresh) return show({ ...ts, groups: list.timeseries_groups || ts.groups || [] });
     root.querySelector('.ts-status').textContent = '株価ファイルから計算中…';
