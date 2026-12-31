@@ -69,6 +69,21 @@
     ],
     "7701": [
       {"title": "個別銘柄紹介（事業別の売上・利益）", "url": "shoukai.html?code=7701", "date": "2026-12-31", "kind": "shoukai"}
+    ],
+    "6855": [
+      {"title": "個別銘柄紹介（事業別の売上・利益）", "url": "shoukai.html?code=6855", "date": "2027-01-01", "kind": "shoukai"}
+    ],
+    "6941": [
+      {"title": "個別銘柄紹介（事業別の売上・利益）", "url": "shoukai.html?code=6941", "date": "2027-01-01", "kind": "shoukai"}
+    ],
+    "7729": [
+      {"title": "個別銘柄紹介（事業別の売上・利益）", "url": "shoukai.html?code=7729", "date": "2027-01-01", "kind": "shoukai"}
+    ],
+    "5401": [
+      {"title": "個別銘柄紹介（事業別の売上・利益）", "url": "shoukai.html?code=5401", "date": "2027-01-01", "kind": "shoukai"}
+    ],
+    "6145": [
+      {"title": "個別銘柄紹介（事業別の売上・利益）", "url": "shoukai.html?code=6145", "date": "2027-01-01", "kind": "shoukai"}
     ]
   }
 }
