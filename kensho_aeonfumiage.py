@@ -181,7 +181,7 @@ a{{color:var(--ink)}}
 .lc .s1{{stroke:var(--s1)}} .lc .dt.s1{{fill:var(--s1);stroke:var(--surface)}} .lc .dt.s1.th{{stroke:var(--s1)}}
 .lc .s2{{stroke:var(--s2)}} .lc .dt.s2{{fill:var(--s2);stroke:var(--surface)}} .lc .dt.s2.th{{stroke:var(--s2)}}
 .lc .s3{{stroke:var(--s3)}} .lc .dt.s3{{fill:var(--s3);stroke:var(--surface)}} .lc .dt.s3.th{{stroke:var(--s3)}}
-.lc .cross{{stroke:var(--ink-3);stroke-width:1}}
+.lc .ring{{fill:none;stroke-width:2.5;pointer-events:none}}
 .tip{{position:absolute;top:4px;background:var(--surface-2);border:1px solid var(--line);padding:4px 8px;font-size:12px;line-height:1.5;pointer-events:none;white-space:nowrap;z-index:2}}
 .tip i{{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}}
 .lgs{{margin-top:4px}} .lg{{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;margin:3px 0}}
@@ -204,7 +204,7 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 </ul></div>
 
 <h2>空売り÷出来高（%）の推移</h2>
-<p class="note">横軸は天井からの位置（6前＝天井の6ヶ月前の20営業日 … 1前＝天井の日を含む直前の20営業日、後＝天井の翌日からの20営業日）。縦軸は各区間の合計の 空売り÷出来高（%）で、どのグラフも0〜60%で揃えた。点線は23銘柄の中央値。白抜きの点は日数が15営業日に満たない区間。グラフに指を置く（カーソルを当てる）と数字が出る。※は天井がまだ決まっていない銘柄。1枚にまとめたのは時期か業種が近い銘柄だけ（多くても3銘柄）。</p>
+<p class="note">横軸は天井からの位置（6前＝天井の6ヶ月前の20営業日 … 1前＝天井の日を含む直前の20営業日、後＝天井の翌日からの20営業日）。縦軸は各区間の合計の 空売り÷出来高（%）で、どのグラフも0〜60%で揃えた。点線は23銘柄の中央値。白抜きの点は日数が15営業日に満たない区間。線や点に指を置く（カーソルを当てる）と、いちばん近い点の銘柄名と数字が出る。※は天井がまだ決まっていない銘柄。1枚にまとめたのは時期か業種が近い銘柄だけ（多くても3銘柄）。</p>
 <div class="cgrid">{charts}</div>
 
 <details class="tbl"><summary>数字の表で見る</summary>
@@ -242,25 +242,34 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 <script>
 document.querySelectorAll('.plot').forEach(function (pl) {{
   var d = JSON.parse(pl.dataset.c), svg = pl.querySelector('svg'), tip = pl.querySelector('.tip');
-  var NS = 'http://www.w3.org/2000/svg', cross = document.createElementNS(NS, 'line');
-  cross.setAttribute('class', 'cross'); cross.setAttribute('y1', {PT}); cross.setAttribute('y2', {GH} - {PB}); cross.style.display = 'none'; svg.appendChild(cross);
+  var NS = 'http://www.w3.org/2000/svg', ring = document.createElementNS(NS, 'circle');
+  ring.setAttribute('r', 7); ring.setAttribute('class', 'ring'); ring.style.display = 'none'; svg.appendChild(ring);
   var X = function (i) {{ return {PL} + i * ({GW} - {PL} - {PR}) / 6; }};
+  var Y = function (v) {{ return {PT} + (1 - v / {YMAX}) * ({GH} - {PT} - {PB}); }};
+  function hide() {{ tip.hidden = true; ring.style.display = 'none'; }}
   function show(ev) {{
-    var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * {GW};
-    var i = Math.max(0, Math.min(6, Math.round((sx - {PL}) / (({GW} - {PL} - {PR}) / 6))));
-    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.style.display = '';
-    var h = '<b>' + d.labs[i] + '</b>';
+    var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * {GW}, sy = (ev.clientY - r.top) / r.height * {GH};
+    var best = null;
     d.ser.forEach(function (s, k) {{
-      h += '<br><i style="background:var(--s' + (k + 1) + ')"></i>' + s.n + '：' + (s.v[i] == null ? '—' : s.v[i].toFixed(1) + '%' + (s.d[i] < 15 ? '（' + s.d[i] + '日分）' : ''));
+      s.v.forEach(function (v, i) {{
+        if (v == null) return;
+        var dist = Math.hypot(X(i) - sx, Y(v) - sy);
+        if (!best || dist < best.dist) best = {{ dist: dist, k: k, i: i, v: v, s: s }};
+      }});
     }});
-    h += '<br><i style="background:var(--md)"></i>中央値：' + d.med[i].toFixed(1) + '%';
-    tip.innerHTML = h; tip.hidden = false;
-    var px = X(i) / {GW} * r.width;
+    if (!best || best.dist > 28) {{ hide(); return; }}
+    ring.setAttribute('cx', X(best.i)); ring.setAttribute('cy', Y(best.v));
+    ring.setAttribute('stroke', 'var(--s' + (best.k + 1) + ')'); ring.style.display = '';
+    tip.innerHTML = '<i style="background:var(--s' + (best.k + 1) + ')"></i><b>' + best.s.n + '</b>　' + d.labs[best.i] + '：<b>' + best.v.toFixed(1) + '%</b>' +
+      (best.s.d[best.i] < 15 ? '（' + best.s.d[best.i] + '営業日分）' : '');
+    tip.hidden = false;
+    var px = X(best.i) / {GW} * r.width, py = Y(best.v) / {GH} * r.height;
     tip.style.left = ''; tip.style.right = '';
-    if (px > r.width / 2) tip.style.right = (r.width - px + 8) + 'px'; else tip.style.left = (px + 8) + 'px';
+    if (px > r.width / 2) tip.style.right = (r.width - px + 10) + 'px'; else tip.style.left = (px + 10) + 'px';
+    tip.style.top = Math.max(0, py - 34) + 'px';
   }}
   svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
-  svg.addEventListener('pointerleave', function () {{ tip.hidden = true; cross.style.display = 'none'; }});
+  svg.addEventListener('pointerleave', hide);
 }});
 </script>
 </div></body></html>'''
