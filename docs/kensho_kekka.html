@@ -130,6 +130,8 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--ctx:#8a8f98}
 :root[data-theme="dark"]{--s1:#338ced;--s2:#e76624;--s3:#00a888;--ctx:#7787a5}
 .chart svg{touch-action:pan-y}
+/* スマホでグラフに指を置いたとき、文字の選択やコピー・翻訳のメニューが出て数字の吹き出しが見えなかった(本人の指摘 2026-12-31) */
+#ch,#ych,#strip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#ch svg,#ych svg,#strip svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chart .hd{cursor:ew-resize} .chart .hd:focus{outline:none} .chart .hd:focus-visible .knob{stroke:var(--ink);stroke-width:2}
 .range{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:10px 14px;margin:10px 0 4px}
 .range .rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;font-size:13px;color:var(--ink-2)}
@@ -316,7 +318,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
       svg.querySelectorAll('.yl').forEach(p=>p.setAttribute('opacity',p.dataset.k===best||big(p.dataset.k)?1:.35));
       tip.innerHTML=`<b style="color:${CC3[best]}">${SHORT[best]||D.names[best]}</b> ${y==='2026前'?'2026年1〜6月':y==='2026後'?'2026年7月〜12月22日（途中）':y+'年'}：<b>${P(v)}</b><br><span class="small">TOPIX ${P(YD[y].TOPIX)}・日経平均 ${P(YD[y].N225)}</span>`;tip.style.display='block';
       const bx=box.getBoundingClientRect();tip.style.left='0px';const tw=tip.offsetWidth;let lx=ev.clientX-bx.left+14;if(lx+tw>bx.width-4)lx=ev.clientX-bx.left-tw-14;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'};
-    hit.addEventListener('pointermove',mv);hit.addEventListener('pointerdown',mv);hit.addEventListener('pointerleave',()=>{tip.style.display='none';cx.setAttribute('visibility','hidden');cd.setAttribute('visibility','hidden');svg.querySelectorAll('.yl').forEach(p=>p.setAttribute('opacity',big(p.dataset.k)||CC3!==C?1:.75))});
+    hit.addEventListener('pointermove',mv);hit.addEventListener('pointerdown',mv);const yhide=()=>{tip.style.display='none';cx.setAttribute('visibility','hidden');cd.setAttribute('visibility','hidden');svg.querySelectorAll('.yl').forEach(p=>p.setAttribute('opacity',big(p.dataset.k)||CC3!==C?1:.75))};hit.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')yhide()});document.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'&&!box.contains(ev.target))yhide()});
     lg.querySelectorAll('input').forEach(e=>e.onchange=()=>{on[e.dataset.k]=e.checked;draw()});
     const all=b=>{lg.querySelectorAll('input').forEach(e=>{e.checked=b;on[e.dataset.k]=b});draw()};document.getElementById('ylon').onclick=()=>all(true);document.getElementById('yloff').onclick=()=>all(false);
     draw()}
@@ -359,14 +361,14 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
     const r=t.getBoundingClientRect(),b=pop.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.left,innerWidth-b.width-8))+'px';pop.style.top=(r.bottom+b.height+10>innerHeight?Math.max(4,r.top-b.height-6):r.bottom+6)+'px'};
   ['mouseover','focusin','click'].forEach(v=>app.addEventListener(v,show));app.addEventListener('mouseleave',()=>pop.style.display='none');addEventListener('scroll',()=>pop.style.display='none',{passive:true});
   // 線グラフ：左のバーの位置を1倍にして描き直す。右のバーまでの騰落率を凡例と線の右端に出す
-  const W=900,H=400,L=46,R=118,T=12,B=26,n=D.wd.length,box=document.getElementById('ch'),on={};K.forEach(k=>on[k]=true);
+  const SM=innerWidth<620,W=SM?440:900,H=SM?340:400,L=SM?36:46,R=SM?96:118,T=12,B=26,n=D.wd.length,box=document.getElementById('ch'),on={};K.forEach(k=>on[k]=true);
   const x=i=>L+(W-L-R)*i/(n-1); let ia=0,ib=n-1,drag=null,raf=0,ly=null;
-  let s0=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;touch-action:none"><g id="gy"></g><g>`;let py='';
-  D.wd.forEach((d,i)=>{const y=d.slice(0,4);if(y!==py&&+y%2===0)s0+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${y}</text>`;py=y});
+  let s0=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;touch-action:pan-y"><g id="gy"></g><g>`;let py='';
+  D.wd.forEach((d,i)=>{const y=d.slice(0,4);if(y!==py&&+y%(SM?4:2)===0)s0+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${y}</text>`;py=y});
   s0+=`</g><defs><clipPath id="pc"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath></defs><g id="ln" clip-path="url(#pc)"></g><g id="lab"></g>`;
   s0+=`<rect id="shL" y="${T}" height="${H-T-B}" fill="var(--bg)" opacity=".6" pointer-events="none"/><rect id="shR" y="${T}" height="${H-T-B}" fill="var(--bg)" opacity=".6" pointer-events="none"/>`;
   s0+=`<line id="cx" y1="${T}" y2="${H-B}" stroke="var(--ink-3)" visibility="hidden"/><circle id="cd" r="4" fill="none" stroke-width="2" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
-  ['a','b'].forEach(k=>{s0+=`<g id="hd_${k}" style="cursor:ew-resize"><rect x="-14" y="${T}" width="28" height="${H-T-B}" fill="transparent"/><line y1="${T}" y2="${H-B}" stroke="var(--brass)" stroke-width="2"/><rect x="-7" y="${T+(H-T-B)/2-16}" width="14" height="32" rx="4" fill="var(--brass)"/><text y="${T+10}" text-anchor="middle" style="fill:var(--brass);font-size:11px"></text></g>`});
+  ['a','b'].forEach(k=>{s0+=`<g id="hd_${k}" style="cursor:ew-resize"><rect x="-24" y="${T}" width="48" height="${H-T-B}" fill="transparent"/><line y1="${T}" y2="${H-B}" stroke="var(--brass)" stroke-width="2"/><rect x="-7" y="${T+(H-T-B)/2-16}" width="14" height="32" rx="4" fill="var(--brass)"/><text y="${T+10}" text-anchor="middle" style="fill:var(--brass);font-size:11px"></text></g>`});
   box.innerHTML=s0+`</svg><div id="tip" style="position:absolute;pointer-events:none;display:none;background:var(--surface);border:1px solid var(--line);padding:6px 9px;font-size:12px;line-height:1.5;max-width:330px"></div>`;
   const svg=box.querySelector('svg'),tip=box.querySelector('#tip'),cx=svg.querySelector('#cx'),cd=svg.querySelector('#cd');
   const b0=k=>{for(let j=ia;j<n;j++)if(D.wnav[k][j]!=null)return D.wnav[k][j];return null};
@@ -379,7 +381,7 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
     const big=k=>BASE.includes(k); // TOPIXと日経平均だけを極端に目立たせる（本人の指示 2026-12-24）。最後に描いて一番手前に出す
     svg.querySelector('#ln').innerHTML=[...A.filter(k=>!big(k)),...A.filter(big)].map(k=>{const p=`<path data-k="${k}" d="${(()=>{let d='',pen=0;D.wnav[k].forEach((_,i)=>{const q=v(k,i);if(q==null){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+Math.max(-50,Math.min(H+50,ly(q))).toFixed(1);pen=1});return d})()}" fill="none" stroke-linejoin="round" `;return big(k)?p+`stroke="var(--bg)" stroke-width="9"/>`+p+`stroke="${CC1[k]}" stroke-width="5"/>`:p+`class="thin" stroke="${CC1[k]}" stroke-width="${CC1===C?1.2:2.2}" opacity="${CC1===C?.45:1}"/>`}).join('');
     const e=A.filter(k=>v(k,ib)!=null).map(k=>[k,ly(v(k,ib))]).sort((a,b)=>a[1]-b[1]);for(let i=1;i<e.length;i++){const g=big(e[i][0])||big(e[i-1][0])?16:12;if(e[i][1]-e[i-1][1]<g)e[i][1]=e[i-1][1]+g}
-    svg.querySelector('#lab').innerHTML=e.map(([k,yy])=>`<text x="${W-R+4}" y="${yy+4}" style="fill:${CC1[k]};${big(k)?'font-size:15px;font-weight:700':CC1===C?'opacity:.75':'font-weight:700'}">${big(k)?SHORT[k]+' ':''}${P(v(k,ib)-1)}</text>`).join('');
+    svg.querySelector('#lab').innerHTML=e.map(([k,yy])=>`<text x="${W-R+4}" y="${yy+4}" style="fill:${CC1[k]};${big(k)?(SM?'font-size:12px;font-weight:700':'font-size:15px;font-weight:700'):CC1===C?'opacity:.75':'font-weight:700'}">${big(k)?SHORT[k]+' ':''}${P(v(k,ib)-1)}</text>`).join('');
     [['a',ia],['b',ib]].forEach(([k,i])=>{const g=svg.querySelector('#hd_'+k);g.setAttribute('transform',`translate(${x(i)},0)`);g.querySelector('text').textContent=D.wd[i].slice(0,7).replace('-','/')});
     const sl=svg.querySelector('#shL'),sr=svg.querySelector('#shR');sl.setAttribute('x',L);sl.setAttribute('width',Math.max(0,x(ia)-L));sr.setAttribute('x',x(ib));sr.setAttribute('width',Math.max(0,W-R-x(ib)));
     document.getElementById('rgTxt').innerHTML=`左のバー <b>${D.wd[ia]}</b> を1倍として、右のバー <b>${D.wd[ib]}</b> まで（${((Date.parse(D.wd[ib])-Date.parse(D.wd[ia]))/(365.25*864e5)).toFixed(1)}年）`;
@@ -391,14 +393,17 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
   ['a','b'].forEach(k=>{const g=svg.querySelector('#hd_'+k);g.addEventListener('pointerdown',ev=>{drag=k;g.setPointerCapture(ev.pointerId);ev.preventDefault();hide()});
     g.addEventListener('pointermove',ev=>{if(drag===k)mv(k,idxAt(ev))});g.addEventListener('pointerup',()=>drag=null);g.addEventListener('pointercancel',()=>drag=null)});
   const hit=svg.querySelector('#hit');
-  hit.addEventListener('pointerdown',ev=>{const i=idxAt(ev);drag=Math.abs(i-ia)<=Math.abs(i-ib)?'a':'b';hit.setPointerCapture(ev.pointerId);ev.preventDefault();hide();mv(drag,i)});
-  hit.addEventListener('pointerup',()=>drag=null);hit.addEventListener('pointercancel',()=>drag=null);hit.addEventListener('pointerleave',hide);
-  hit.addEventListener('pointermove',ev=>{const i=idxAt(ev);if(drag){mv(drag,i);return}
+  // マウスはグラフを押すと近いほうのバーを動かす。指(スマホ)はバーを動かさず、触れた所の吹き出しを出す(バーは黄色のつまみを動かす)
+  hit.addEventListener('pointerdown',ev=>{const i=idxAt(ev);if(ev.pointerType!=='mouse'){showTip(ev,i);return}drag=Math.abs(i-ia)<=Math.abs(i-ib)?'a':'b';hit.setPointerCapture(ev.pointerId);ev.preventDefault();hide();mv(drag,i)});
+  hit.addEventListener('pointerup',()=>drag=null);hit.addEventListener('pointercancel',()=>drag=null);hit.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hide()});
+  document.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'&&!box.contains(ev.target))hide()});
+  hit.addEventListener('pointermove',ev=>{const i=idxAt(ev);if(drag){mv(drag,i);return}showTip(ev,i)});
+  function showTip(ev,i){
     const r=svg.getBoundingClientRect(),py=(ev.clientY-r.top)*H/r.height;let best=null,bd=1e9;K.filter(k=>on[k]&&v(k,i)!=null).forEach(k=>{const d=Math.abs(ly(v(k,i))-py);if(d<bd){bd=d;best=k}});if(!best)return;
     lit(best);cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');cd.setAttribute('cx',x(i));cd.setAttribute('cy',ly(v(best,i)));cd.setAttribute('stroke',CC1[best]);cd.setAttribute('visibility','visible');
     const mi=D.md.indexOf(D.wd[i].slice(0,7)),w=mi>=0?D.mw[best][mi]:null;
     tip.innerHTML=`<b style="color:${CC1[best]}">${D.names[best]}</b><br>${D.wd[i]}：${v(best,i).toFixed(2)}倍（${D.start[best]>D.wd[ia]?D.start[best]:D.wd[ia]}から${P(v(best,i)-1)}）${w!=null?`<br>その月の株の割合 ${Math.round(w*100)}%`:''}<br><span class="small">${D.notes[best]}</span>`;
-    tip.style.display='block';const bx=box.getBoundingClientRect();tip.style.left='0px';const tw=tip.offsetWidth;let lx=ev.clientX-bx.left+14;if(lx+tw>bx.width-4)lx=ev.clientX-bx.left-tw-14;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'});
+    tip.style.display='block';const bx=box.getBoundingClientRect();if(ev.pointerType!=='mouse'){tip.style.left='0px';tip.style.top=(svg.getBoundingClientRect().bottom-bx.top+4)+'px';return}tip.style.left='0px';const tw=tip.offsetWidth;let lx=ev.clientX-bx.left+14;if(lx+tw>bx.width-4)lx=ev.clientX-bx.left-tw-14;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(ev.clientY-bx.top+12)+'px'}
   document.getElementById('lg').innerHTML=K.map(k=>`<label data-k="${k}"><input type="checkbox" checked data-k="${k}"><i style="background:${C[k]}${BASE.includes(k)?';height:6px;width:22px':''}"></i><span${BASE.includes(k)?' style="font-weight:700;color:var(--ink)"':''}></span></label>`).join('');
   document.querySelectorAll('#lg input').forEach(e=>e.onchange=()=>{on[e.dataset.k]=e.checked;draw()});
   const setAll=b=>{document.querySelectorAll('#lg input').forEach(e=>{e.checked=b;on[e.dataset.k]=b});draw()};
@@ -419,6 +424,8 @@ Promise.all(['data','topix'].map(f=>fetch(`./data_kenshokekka/${f}.json`,{cache:
        ln.setAttribute('x1',sx(i));ln.setAttribute('x2',sx(i));ln.setAttribute('visibility','visible');
        tp.innerHTML=`<b style="color:${C[k]}">${SHORT[k]||D.names[k]}</b> ${D.md[i].replace('-','/')}：${w==null?'データなし':'株 '+Math.round(w*100)+'%'}`;tp.style.display='block';
        const b=el.getBoundingClientRect();tp.style.left='0px';const tw=tp.offsetWidth;let lx=ev.clientX-b.left+12;if(lx+tw>b.width-4)lx=ev.clientX-b.left-tw-12;tp.style.left=Math.max(0,lx)+'px';tp.style.top=(r.top-b.top-26)+'px'};
-     sv.addEventListener('pointermove',mvv);sv.addEventListener('pointerdown',mvv);sv.addEventListener('pointerleave',()=>{ln.setAttribute('visibility','hidden');tp.style.display='none'})});}
+     sv.addEventListener('pointermove',mvv);sv.addEventListener('pointerdown',mvv);sv.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse'){ln.setAttribute('visibility','hidden');tp.style.display='none'}})});
+   document.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'&&!el.contains(ev.target)){el.querySelectorAll('.sc').forEach(l=>l.setAttribute('visibility','hidden'));tp.style.display='none'}});}
 }).catch(e=>document.getElementById('app').textContent='読めませんでした：'+e);
+document.addEventListener('contextmenu',ev=>{if(ev.target.closest&&ev.target.closest('#ch,#ych,#strip'))ev.preventDefault()});
 </script></body></html>
