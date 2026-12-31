@@ -2,7 +2,7 @@
  "updated": "2026-12-31",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-31T16:07+09:00",
+ "checked": "2026-12-31T17:37+09:00",
  "news": [
   {
    "watch": "fujifilm-split",
@@ -647,6 +647,16 @@
    "before": true
   },
   {
+   "watch": "fujifilm-split",
+   "id": "dcea654b92c6",
+   "title": "SB C&S、SB OAI Japanの脆弱性診断を再販へ まず「侵入可否診断」から",
+   "src": "ビジネスネットワーク",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE11OGJHU3U3TlN4MUs1REJub0lMc2tkLXE0NWZtSE5JNVIwb1B6VHprMUZha21JUF9WYXE3WUNFeU8zM1Y1M3lSMHk1WEZ4MWdQc3Rr?oc=5",
+   "pub": "2026-12-25T10:28+09:00",
+   "found": "2026-12-31T17:37+09:00",
+   "hit": []
+  },
+  {
    "watch": "resonac",
    "id": "d209c6ae7177",
    "title": "レゾナック・ホールディングスの保有銘柄一覧",
@@ -796,17 +806,6 @@
    "src": "ニュースイッチ by 日刊工業新聞社",
    "url": "https://news.google.com/rss/articles/CBMiQkFVX3lxTE80NjVyMUhRV190UDhCRVY3YlJhdzdRU01VbElYdnE5bzJ3cDdEUm1jaFVxZk90WkNsbl80TmxSeDNpdw?oc=5",
    "pub": "2026-12-24T12:00+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "0069dc28573f",
-   "title": "旭化成、野口研究所からADCのリンカー結合位置を制御する技術を導入",
-   "src": "日経バイオテクONLINE",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1XdjF1d3RYRDVoVl9oVHlyMjM1Z2JUTjVyU3FJNXgxWkFwTWdhYmNpbHNqZ1VDWXlrUGg4cGo1TFdTWkZSVDU5NU9UMGtVU3Fwc3hkRWdrd0VjeUJWTWhFdW5idUE1UQ?oc=5",
-   "pub": "2026-12-24T11:57+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
