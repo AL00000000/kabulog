@@ -93,7 +93,7 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 .ts-table thead tr.retrow th.retl{text-align:left;padding:1px 2px;white-space:nowrap;font-size:11px;color:#cfdbe8}
 .retl .retlab{display:inline-block;min-width:4.6em;text-align:center}
 .retbtn{font:inherit;font-size:10px;line-height:1;min-width:22px;min-height:20px;padding:0 3px;border-radius:5px;border:1px solid #3c5068;background:#152235;color:#68d8d5;cursor:pointer;vertical-align:middle}
-.retbtn:hover{border-color:#68d8d5}.retbtn:focus-visible{outline:2px solid #68d8d5;outline-offset:1px}
+.retl button.retlab{font:inherit;color:#cfdbe8;background:none;border:1px dashed #3c5068;border-radius:5px;padding:1px 3px;cursor:pointer}.retl button.retlab:hover,.retl button.retlab.on{color:#68d8d5;border-color:#68d8d5;border-style:solid}.retrow .ipob{display:block;font-size:8px;line-height:1;color:#9fb3c8;font-weight:600}.retbtn:hover{border-color:#68d8d5}.retbtn:focus-visible{outline:2px solid #68d8d5;outline-offset:1px}
 @media(max-width:640px),(orientation:landscape) and (max-height:500px){.retl .retlab{min-width:4.2em;font-size:10px}.retbtn{min-width:18px;min-height:18px;font-size:9px;padding:0 2px}}
 /* 本日の上昇・来週決算を中で開く枠(本人の指示 2026-12-30) */
 .views{flex-wrap:wrap}.views .nw-mark{margin-left:5px;padding:0 5px;border-radius:8px;font-size:.7em;font-weight:800;background:#ffd34d;color:#1a1300;vertical-align:1px}
@@ -122,7 +122,7 @@ header{border-bottom:1px solid #2c3c50;padding-bottom:20px;margin-bottom:24px}
 <p class="ts-note">各銘柄の注目した理由・確認できた事実などのメモは、銘柄名の横の ● →「騰落率と会社の紹介」の個別ページに載せています（2026-12-31に、この中の「メモ」の切り替えから移しました）。</p></section>
 </main>
 <script src="./stockmemo.js"></script>
-<script src="./attention-ts.js?v=20261231h" defer></script>
+<script src="./attention-ts.js?v=20261231s" defer></script>
 <script>
 (function(){const tabs=[...document.querySelectorAll('.views button')];const V=tabs.map(b=>b.dataset.v);
 /* 本日の上昇・来週決算は株ログのタブと同じページを中に開く。開いたら株ログのNEWも既読にする(本人の指示 2026-12-30) */

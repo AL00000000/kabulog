@@ -626,6 +626,21 @@
   let retKey = ls.get(RET_KEY) || 'ytd';
   if (!RET.some((r) => r[0] === retKey)) retKey = 'ytd';
   let longBase = {};
+  // 3段目のラベルを押すと、その期間の騰落率で列を並べ替える(本人の依頼 2026-12-31)。押すたびに 高い順 → 低い順 → 元の並び。
+  // まとめ列は構成銘柄の単純平均で並べ、開いた構成銘柄はまとめ列のすぐ右で高い順(低い順)に並べる。値が無い列(—)は右端。
+  // 並べ替え中は新高値の銘柄を左に寄せる扱いより、この並べ替えを優先する(AIが決めた)
+  const SORT_KEY = 'attention-ts-retsort';
+  let retSort = ls.get(SORT_KEY) || '';
+  if (!['', 'desc', 'asc'].includes(retSort)) retSort = '';
+  function sortByRet(cols) {
+    if (!retSort || editing) return cols;
+    const dir = retSort === 'asc' ? 1 : -1;
+    const v = (c) => c.kind === 'group' ? mean(c.m.map(retOf)) : retOf(c.s);
+    const cmp = (a, b) => { const x = v(a), y = v(b); if (x == null || y == null) return (x == null) - (y == null); return (x - y) * dir; };
+    const blocks = [];
+    for (const c of cols) { if (c.member && blocks.length) blocks[blocks.length - 1].push(c); else blocks.push([c]); }
+    return blocks.map((b) => [b[0], ...b.slice(1).sort(cmp)]).sort((a, b) => cmp(a[0], b[0])).flat();
+  }
   const retOf = (s) => {
     const b = (longBase[s.code] || {})[retKey];
     return b && b[1] && s.close ? Math.round((s.close / b[1] - 1) * 1000) / 10 : null;
@@ -653,7 +668,7 @@
     // 目標株価に届いた銘柄も一番左へ(新高値と同じ扱い)
     const tgt = new Map(d.stocks.filter((s) => alerts.has(s.code)).map((s) => [s.code, tgtDays(s, d, liveRow ? live : null)]));
     if (athFirst) for (const [code, days] of tgt) if (days.size) athFirst.add(code);
-    const allCols = columns(d, athFirst);
+    const allCols = sortByRet(columns(d, retSort && !editing ? null : athFirst));
     // 10列ずつのページに分ける(本人の指示 2026-12-07。2026-12-20から開いた構成銘柄も1列と数え、画面に収まらなければ列を減らす)。
     // 並べ替え中はページをまたいで動かせるよう全部出す
     // まとめ列と開いた構成銘柄はひとかたまりにして、ページをまたがせない(1ページに収まらないほど大きいときだけ分ける)
@@ -711,10 +726,14 @@
     const rl = el('th', 'ts-date tvl retl'), ri = RET.findIndex((r) => r[0] === retKey);
     const step = (dir) => { retKey = RET[(ri + dir + RET.length) % RET.length][0]; ls.set(RET_KEY, retKey); render(...last); };
     const rbtn = (t, lab, dir) => { const b = el('button', 'retbtn', t); b.type = 'button'; b.setAttribute('aria-label', lab); b.addEventListener('click', (e) => { e.stopPropagation(); step(dir); }); return b; };
-    rl.append(rbtn('◀', '前の期間', -1), el('span', 'retlab', RET[ri][1]), rbtn('▶', '次の期間', 1));
+    const lab = el('button', 'retlab' + (retSort ? ' on' : ''), RET[ri][1] + (retSort === 'desc' ? '▼' : retSort === 'asc' ? '▲' : ''));
+    lab.type = 'button';
+    lab.title = retSort === 'desc' ? '高い順に並べています。押すと低い順' : retSort === 'asc' ? '低い順に並べています。押すと元の並び' : '押すとこの期間の騰落率が高い順に並べ替え';
+    lab.addEventListener('click', (e) => { e.stopPropagation(); retSort = retSort === '' ? 'desc' : retSort === 'desc' ? 'asc' : ''; ls.set(SORT_KEY, retSort); page = 0; render(...last); });
+    rl.append(rbtn('◀', '前の期間', -1), lab, rbtn('▶', '次の期間', 1));
     rl.title = `${RET[ri][1]}：直近の終値 ÷ 基準日の終値 − 1（分割補正済み・配当なし）。` +
       (retKey === 'ytd' ? '基準日は前年最後の取引日。' : '基準日は暦でさかのぼった日（その日が休みなら直前の取引日）。') +
-      '基準日に上場前の銘柄は —。前引け・始値の行が出ていても、ここは直近の終値で計算。◀ ▶ で 3か月・6か月・年初来・2年・3年 を切り替え';
+      '基準日より後に上場した銘柄は、IPOのときに公開価格で買ったとみなして公開価格（分割調整済み）から計算し、「IPO」と小さく付ける（海外株などで公開価格が分からなければ —）。期間の名前を押すと高い順・低い順に並べ替え。前引け・始値の行が出ていても、ここは直近の終値で計算。◀ ▶ で 3か月・6か月・年初来・2年・3年 を切り替え';
     rr.append(rl);
     head.append(el('th', 'ts-date', '日付'));
     // 列を動かすボタン(並べ替え中だけ)
@@ -761,7 +780,11 @@
         r1.append(el('th', 'tv' + (c.member ? ' mem' : ''), yen(s.tv)));
         rp.append(el('th', c.member ? 'mem' : '', price(s, midday ? live : null)));
         { const b = (longBase[s.code] || {})[retKey];
-          rr.append(retCell(retOf(s), c.member ? 'mem' : '', b ? `基準 ${b[0]} の終値 ${b[1].toLocaleString('ja-JP', { maximumFractionDigits: 2 })}` : '基準日に上場前、または基準日の株価が無い')); }
+          const rc = retCell(retOf(s), c.member ? 'mem' : '', !b ? '基準日に上場前で公開価格も分からない、または基準日の株価が無い'
+            : b[2] === 'ipo' ? `${b[0]} 上場。基準日より後の上場なので、IPOのときに公開価格 ${b[1].toLocaleString('ja-JP', { maximumFractionDigits: 2 })}円（分割調整済み）で買ったとみなした騰落率`
+            : `基準 ${b[0]} の終値 ${b[1].toLocaleString('ja-JP', { maximumFractionDigits: 2 })}`);
+          if (b && b[2] === 'ipo') rc.append(el('small', 'ipob', 'IPO'));
+          rr.append(rc); }
         const th = el('th', 'ts-name' + (c.member ? ' mem' : ''));
         if (editing && !c.member) th.append(mover(s.code));
         // 銘柄名を押すと株探のチャートタブを別タブで開く
