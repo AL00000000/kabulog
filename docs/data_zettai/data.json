@@ -2,8 +2,18 @@
  "updated": "2026-12-31",
  "new_at": "",
  "alerts": [],
- "checked": "2026-12-31T21:37+09:00",
+ "checked": "2026-12-31T23:07+09:00",
  "news": [
+  {
+   "watch": "fujifilm-split",
+   "id": "ea400c81b2d2",
+   "title": "日本医用画像技術の種類と主力セグメント",
+   "src": "pando.life",
+   "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9qMXVYTkV0dGVFWGNMWU9UQ29DRW9NVnR1Vy1SY0xaU1RSRzlLMEpHYm5HR2JUamdGUlF5XzMtREhndEZDUW5QS293?oc=5",
+   "pub": "2026-12-31T22:02+09:00",
+   "found": "2026-12-31T23:07+09:00",
+   "hit": []
+  },
   {
    "watch": "resonac",
    "id": "c0930a7f8dce",
@@ -774,16 +784,6 @@
    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1GdmV5WlJuTmlMREtQSVloSTVwSGNESzZ4dmtQVEQ2b3FGblFRaUFVaFdZYlgxZGpEZXhWX0pjQ2lSZkxGVVJmdDZ6MXlyR194WVp2Wm10U0lTeWhB?oc=5",
    "pub": "2026-12-25T08:04+09:00",
    "found": "2026-12-28T07:07+09:00",
-   "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "077449468697",
-   "title": "介護スキマバイトのカイテク､コロナ禍の｢地獄｣から登録者154万人へ劇的成長…｢不適切ケアが起こる根本に目を向ける｣",
-   "src": "東洋経済オンライン",
-   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5fQkV0V2YwMk1nOEFGbk95ckhlQ0xHQTU0aU4wb3NrTVowLVZQcVZ4Z2trMzVQYlhranRKWlZxbmdwcGd1MldnZ1p2LVNhVnhDOTYtRGp1dGh1MEU?oc=5",
-   "pub": "2026-12-25T05:30+09:00",
-   "found": "2026-12-30T22:32+09:00",
    "hit": []
   },
   {
