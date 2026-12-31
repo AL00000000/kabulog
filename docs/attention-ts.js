@@ -742,7 +742,8 @@
         const cd = el('span', 'cd', s.code);
         const dot = memoDot(s.code, s.name);
         if (dot) cd.append(dot);
-        a.append(el('span', 'nm nw', s.short || s.name), cd);   // 見出しは略称で1行に（本人の依頼 2026-12-18）
+        { const nm0 = s.short || String(s.name).replace(/（[^）]*）/g, '');   // 略称が無い海外株などは括弧の中を外す(2026-12-31)
+          a.append(el('span', 'nm' + (s.short || nm0.length <= 7 ? ' nw' : ''), nm0), cd); }   // 見出しは略称で1行に（本人の依頼 2026-12-18）
         th.append(a);
         th.title = s.us && s.cur && s.cur !== 'USD' ? `${s.code} ${s.name}（海外株 ${s.sym}・最新は現地 ${s.us_date} の終値。Yahoo Finance を開く）`
           : s.us ? `${s.code} ${s.name}（米国株・最新は米国 ${s.us_date} の終値。米国株かぶたんのチャートを開く）`

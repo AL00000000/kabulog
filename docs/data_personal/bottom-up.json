@@ -513,7 +513,8 @@
       "recorded_at": "2026-12-19",
       "checked_at": "2026-12-19",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "ベガ"
     },
     {
       "name": "のむら産業",
@@ -545,7 +546,8 @@
       "recorded_at": "2026-12-19",
       "checked_at": "2026-12-19",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "霞ヶ関"
     },
     {
       "name": "ロードスターキャピタル",
@@ -561,7 +563,8 @@
       "recorded_at": "2026-12-19",
       "checked_at": "2026-12-19",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "ロードスター"
     },
     {
       "name": "GROWTH VERSE",
@@ -770,7 +773,8 @@
       "recorded_at": "2026-12-27",
       "checked_at": "2026-12-27",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "バークシャー"
     },
     {
       "name": "サンディスク（Sandisk）",
@@ -786,7 +790,8 @@
       "recorded_at": "2026-12-27",
       "checked_at": "2026-12-27",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "サンディスク"
     },
     {
       "name": "MiniMax（稀宇科技）",
@@ -803,7 +808,8 @@
       "checked_at": "2026-12-27",
       "listed_from": "",
       "listing_source_url": "",
-      "yahoo": "0100.HK"
+      "yahoo": "0100.HK",
+      "short": "MiniMax"
     },
     {
       "name": "コアウィーブ（CoreWeave）",
@@ -819,7 +825,8 @@
       "recorded_at": "2026-12-27",
       "checked_at": "2026-12-27",
       "listed_from": "",
-      "listing_source_url": ""
+      "listing_source_url": "",
+      "short": "コアウィーブ"
     },
     {
       "name": "日本製鉄",
