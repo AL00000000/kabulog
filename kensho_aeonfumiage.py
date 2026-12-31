@@ -50,7 +50,7 @@ for s in ORDER:
     rise = f'天井まで約6ヶ月の上昇率 {s["rise"]*100:+.0f}%（{s["start"]}の前日終値→天井の終値）'
     aft = '' if s['after'] is None else f'／天井後{s["after_days"]}営業日の騰落 {s["after"]*100:+.0f}%'
     trs.append(
-        f'<tr{hl}><td class="l" title="{rise}{aft}"><b>{s["name"]}</b>{mark} <small class="cd">{s["code"]}</small>'
+        f'<tr{hl}><td class="l" title="{rise}{aft}"><a class="kl" href="https://kabutan.jp/stock/chart?code={s["code"]}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{s["name"]}</b></a>{mark} <small class="cd">{s["code"]}</small>'
         f'<small>天井 {s["peak"][2:].replace("-", "/")}（6ヶ月で{s["rise"]*100:+.0f}%）</small>'
         f'<small class="mc">時価総額 {s["mc"]}・売買代金 {s["tv20"]:,.0f}億円（20日平均）</small></td>'
         + "".join(cell(s, i) for i in range(7)) + '</tr>')
@@ -126,7 +126,7 @@ def chart(title, sub, codes):
         st_ = BYC[c]
         pv = '<span class="pv" title="12/29〜30に天井＝まだ高値を更新中">※</span>' if st_['provisional'] else ''
         aft = '' if st_['after'] is None else f'・天井後{st_["after"]*100:+.0f}%'
-        leg.append(f'<div class="lg"><span class="sw s{k+1}"></span><span><b>{st_["name"]}</b>{pv} <small>{st_["code"]}・天井 {st_["peak"][2:].replace("-", "/")}・6ヶ月で{st_["rise"]*100:+.0f}%{aft}</small>'
+        leg.append(f'<div class="lg"><span class="sw s{k+1}"></span><span><a class="kl" href="https://kabutan.jp/stock/chart?code={st_["code"]}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{st_["name"]}</b></a>{pv} <small>{st_["code"]}・天井 {st_["peak"][2:].replace("-", "/")}・6ヶ月で{st_["rise"]*100:+.0f}%{aft}</small>'
                    f'<small>時価総額 {st_["mc"]}・売買代金 {st_["tv20"]:,.0f}億円（20日平均）</small></span></div>')
     leg.append('<div class="lg"><span class="sw md"></span><span><small>23銘柄の中央値</small></span></div>')
     return (f'<div class="cbox"><div class="ct">{title} <small>{sub}</small></div>'
@@ -184,6 +184,7 @@ a{{color:var(--ink)}}
 .lc .ring{{fill:none;stroke-width:2.5;pointer-events:none}}
 .tip{{position:absolute;top:4px;background:var(--surface-2);border:1px solid var(--line);padding:4px 8px;font-size:12px;line-height:1.5;pointer-events:none;white-space:nowrap;z-index:2}}
 .tip i{{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}}
+a.kl{{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-3);text-underline-offset:3px}} a.kl:hover{{text-decoration-color:var(--ink)}}
 .lgs{{margin-top:4px}} .lg{{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;margin:3px 0}}
 .lg small{{color:var(--ink-3);font-size:11px;display:block}} .lg b+small,.lg .pv+small{{display:inline}}
 .sw{{flex:0 0 14px;height:3px;margin-top:8px;border-radius:2px}} .sw.s1{{background:var(--s1)}} .sw.s2{{background:var(--s2)}} .sw.s3{{background:var(--s3)}}
@@ -204,7 +205,7 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 </ul></div>
 
 <h2>空売り÷出来高（%）の推移</h2>
-<p class="note">横軸は天井からの位置（6前＝天井の6ヶ月前の20営業日 … 1前＝天井の日を含む直前の20営業日、後＝天井の翌日からの20営業日）。縦軸は各区間の合計の 空売り÷出来高（%）で、どのグラフも0〜60%で揃えた。点線は23銘柄の中央値。白抜きの点は日数が15営業日に満たない区間。線や点に指を置く（カーソルを当てる）と、いちばん近い点の銘柄名と数字が出る。※は天井がまだ決まっていない銘柄。1枚にまとめたのは時期か業種が近い銘柄だけ（多くても3銘柄）。</p>
+<p class="note">横軸は天井からの位置（6前＝天井の6ヶ月前の20営業日 … 1前＝天井の日を含む直前の20営業日、後＝天井の翌日からの20営業日）。縦軸は各区間の合計の 空売り÷出来高（%）で、どのグラフも0〜60%で揃えた。点線は23銘柄の中央値。白抜きの点は日数が15営業日に満たない区間。線や点に指を置く（カーソルを当てる）と、いちばん近い点の銘柄名と数字が出る。銘柄名を押すと株探のチャート（日足）が別タブで開く。※は天井がまだ決まっていない銘柄。1枚にまとめたのは時期か業種が近い銘柄だけ（多くても3銘柄）。</p>
 <div class="cgrid">{charts}</div>
 
 <details class="tbl"><summary>数字の表で見る</summary>
