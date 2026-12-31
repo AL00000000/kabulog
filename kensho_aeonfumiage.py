@@ -258,23 +258,24 @@ def share(rows):
 import math
 
 
-def dchart(st):
+def dchart(st, pfx=''):
     rows = st['rows']; n = len(rows)
     pk = [r[0] for r in rows].index(st['peak'])
     X = lambda i: PL6 + i * (DW - PL6 - PR6) / (n - 1)
     pr = [r[1] for r in rows]
-    lo, hi = min(pr), max(pr); padp = (hi - lo) * 0.08; lo -= padp; hi += padp
+    prv = [v for v in pr if v is not None]
+    lo, hi = min(prv), max(prv); padp = (hi - lo) * 0.08; lo -= padp; hi += padp
     Y1 = lambda v: PT1 + (hi - v) / (hi - lo) * PH1
     y2top = PT1 + PH1 + GAP6
     day = [None if r[3] in (None, 0) else r[2] / r[3] * 100 for r in rows]
     # 本人の指示 2026-12-31：0〜80%固定だと20〜40%の動きがつぶれるので、銘柄ごとに値のある範囲へ寄せる
     #   範囲は20日平均の線に合わせ、そこからはみ出す毎日の値は枠の端で切る
-    m20 = ma(day)
+    m20 = [None if rows[i][0] is None else v for i, v in enumerate(ma(day))]   # まだ来ていない日・上場前は空ける
     dv = [v for v in m20 if v is not None]
     rlo = max(0, math.floor((min(dv) - 3) / 5) * 5); rhi = math.ceil((max(dv) + 3) / 5) * 5
     rstep = 5
     Y2 = lambda v: y2top + (rhi - v) / (rhi - rlo) * PH2
-    P = [f'<clipPath id="cp{st["code"]}"><rect x="{PL6}" y="{y2top}" width="{DW-PL6-PR6}" height="{PH2}"/></clipPath>']
+    P = [f'<clipPath id="cp{pfx}{st["code"]}"><rect x="{PL6}" y="{y2top}" width="{DW-PL6-PR6}" height="{PH2}"/></clipPath>']
     # 目盛り（株価）
     step = 10 ** math.floor(math.log10((hi - lo) / 3)); 
     for mlt in (1, 2, 5, 10):
@@ -304,15 +305,20 @@ def dchart(st):
                 out.append(f'<polyline points="{" ".join(seg)}" class="{cls}"/>'); seg = []
         return "".join(out)
     P.append(poly(pr, Y1, 'pl'))
-    P.append(f'<g clip-path="url(#cp{st["code"]})">' + poly(day, Y2, 'dl') + '</g>')
+    P.append(f'<g clip-path="url(#cp{pfx}{st["code"]})">' + poly(day, Y2, 'dl') + '</g>')
     P.append(poly(m20, Y2, 'ml'))
     data = {'d': [r[0] for r in rows], 'p': pr, 'r': [None if v is None else round(v, 1) for v in day],
             'm': [None if v is None else round(v, 1) for v in m20], 'pk': pk, 'n': n}
     bef, aft = share(rows[:pk + 1]), share(rows[pk + 1:])
-    chg = (pr[-1] / pr[pk] - 1) * 100
-    pv = pr[pk]
-    stat = (f'<div class="dstat"><span>天井前6ヶ月の空売り <b>{bef:.0f}%</b></span><span>天井後6ヶ月 <b>{aft:.0f}%</b></span>'
-            f'<span>天井後6ヶ月の株価 <b>{chg:+.0f}%</b></span></div>'
+    na = sum(1 for r in rows[pk + 1:] if r[0])           # 天井の後に来ている営業日数
+    lastp = [v for v in pr[pk + 1:] if v is not None]
+    chg = (lastp[-1] / pr[pk] - 1) * 100 if lastp else None
+    nmiss = sum(1 for r in rows if r[0] and r[2] is None)
+    alab = '天井後6ヶ月' if na >= 120 else f'天井後{na}営業日'
+    stat = (f'<div class="dstat"><span>天井前6ヶ月の空売り <b>{bef:.0f}%</b></span>'
+            + (f'<span>{alab}の空売り <b>{aft:.0f}%</b></span><span>{alab}の株価 <b>{chg:+.0f}%</b></span>' if na and aft is not None else '<span>天井の後はまだ来ていない</span>')
+            + (f'<span class="na">空売りの数字が未読の日 {nmiss}日</span>' if nmiss else '')
+            + ('<span class="na">※今も最高値を更新中で天井は暫定</span>' if st.get('prov') else '') + '</div>'
             '<div class="dlg in"><span><i style="border-color:var(--s2);opacity:.4"></i>空売り÷出来高（毎日の値）</span><span><i style="border-color:var(--s2)"></i>同・20営業日の移動平均（その日までの20日分の平均）</span></div>')
     head = (f'<div class="ct"><a class="kl" href="https://kabutan.jp/stock/chart?code={st["code"]}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{st["name"]}</b></a>'
             f' <small>{st["code"]}・起点 {yd(st["origin"])} → 天井 {yd(st["peak"])}（{st["rise"]*100:+,.0f}%）・時価総額 {st["mc"]}・売買代金 {st["tv20"]:,}億円（直近20日平均・12/30まで）</small></div>')
@@ -321,6 +327,21 @@ def dchart(st):
 
 
 daily_cards = "".join(dchart(st) for st in D6)
+
+# ---- 切り替え先その2：23銘柄の天井前後1年の日次（本人の依頼 2026-12-31「天井1年ごとパターンについては、最初の、23銘柄の方についても同じようにやってみてほしい」）
+D23 = json.load(open(DD / 'daily23.json', encoding='utf-8'))['stocks']
+BYC23 = {x['code']: x for x in D}
+for _s in D23:
+    _s['name'] = FULL.get(_s['name'], _s['name'])
+d23_parts = []
+for ph, title in enumerate(PHASES):
+    sts = [x for x in ORDER if phase(x) == ph]
+    if not sts: continue
+    d23_parts.append(f'<h3 class="ph">{title}（{len(sts)}銘柄）</h3>')
+    d23_parts += [dchart(next(z for z in D23 if z['code'] == x['code']), 'b') for x in sts]
+d23_cards = "".join(d23_parts)
+d23_miss = sum(1 for z in D23 for r in z['rows'] if r[0] and r[2] is None)
+d23_missn = "・".join(f"{z['name']} {sum(1 for r in z['rows'] if r[0] and r[2] is None)}日" for z in D23 if any(r[0] and r[2] is None for r in z['rows']))
 
 
 def dsum(st):
@@ -416,9 +437,10 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 .dc .cross{{stroke:var(--ink-3);stroke-width:1}}
 .dlg{{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-2);margin:4px 0 10px}}
 .dlg i{{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}}
+.dstat .na{{color:var(--ink-3)}}
 .dlg.in{{margin:2px 0 0;font-size:11.5px}}
 </style></head><body><div class="wrap viz">
-<div class="pager" role="group" aria-label="表示の切り替え"><button type="button" data-p="main" aria-pressed="true">23銘柄の比較（1ヶ月ずつ）</button><button type="button" data-p="daily" aria-pressed="false">天井前後1年の日ごとの推移（6銘柄）</button></div>
+<div class="pager" role="group" aria-label="表示の切り替え"><button type="button" data-p="main" aria-pressed="true">23銘柄の比較（1ヶ月ずつ）</button><button type="button" data-p="d23" aria-pressed="false">23銘柄の天井前後1年（日ごと）</button><button type="button" data-p="daily" aria-pressed="false">天井前後1年の日ごとの推移（6銘柄）</button></div>
 <section id="p-main">
 <div class="eyebrow">仮説検証 · 2026-12-31</div>
 <h1>イオン型踏み上げトレンド検証 — 天井の何ヶ月前に空売りが多いか</h1>
@@ -500,6 +522,24 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 </ul></div>
 <p class="note">2026-12-31掲載、自動更新なし。作成：<code>kensho_aeonfumiage.py</code></p>
 </section>
+<section id="p-d23" hidden>
+<div class="eyebrow">仮説検証 · 2026-12-31</div>
+<h1>23銘柄の天井前後1年 — 日ごとの空売りの割合と株価</h1>
+<p class="sub">「23銘柄の比較（1ヶ月ずつ）」と同じ23銘柄について、6銘柄のタブと同じ形で、天井の前6ヶ月と後6ヶ月（各120営業日）の毎日の空売り÷出来高と株価を並べた。1枚に1銘柄。</p>
+<div class="raw"><b>本人の依頼（原文ママ）</b>：「天井1年ごとパターンについては、最初の、23銘柄の方についても同じようにやってみてほしい。」「6ヶ月経ってないものっていうのはちょこちょこあると思うんだけど、それは、5ヶ月分とかだけ入れて、6ヶ月目が空欄とか、実践が引かれてないような状態になっても問題ない。」</div>
+<p class="note">見方は6銘柄のタブと同じ。上の段が株価（終値、分割調整済み）、下の段が空売り÷出来高（薄い線が毎日の値、濃い線が20営業日の移動平均）。下の段の縦軸は銘柄ごとに20日平均の線が動く範囲に合わせた。点線の縦線が天井の日。<b>天井から6ヶ月たっていない銘柄は、12/30までで線が終わり、その先は空けてある</b>。上場前の日も空けてある。グラフに指を置く（カーソルを当てる）と、その日の株価と空売りの割合が上下2つの段のあいだに出る。並び順は「23銘柄の比較」と同じ（今も最高値を更新中→天井から1ヶ月たっていない→天井から1ヶ月以上たって下がっている）。</p>
+<div class="dlg"><span><i style="border-color:var(--ink)"></i>株価</span><span><i style="border-color:var(--s2);opacity:.4"></i>空売り÷出来高（毎日）</span><span><i style="border-color:var(--s2)"></i>同・20営業日の移動平均</span></div>
+{('<p class="note"><b>読み取り中</b>：空売りの数字をまだ読んでいない日が計' + str(d23_miss) + '日ある（' + d23_missn + '）。その日は株価の線だけで、空売りの線は切れている。</p>') if d23_miss else ''}
+{d23_cards}
+<h2>やり方と限界</h2>
+<div class="def"><ul>
+<li><b>データ</b>：松井証券アプリの売買分析→過去情報の「売」の日次（現物売・新規売・返済売・空売り）。「23銘柄の比較」で読み取った天井の6ヶ月前〜天井後1ヶ月の分に、天井後2〜6ヶ月の分を2026-12-31に足した。4つの合計がYahoo!ファイナンスの出来高と合うかを確かめている。日ごとの値は <code>docs/data_kensho_aeonfumiage/daily23.json</code>。</li>
+<li><b>天井・起点</b>：「23銘柄の比較」と同じ。今も最高値を更新中の銘柄（※）は天井が暫定で、天井の後はまだない。</li>
+<li><b>キオクシア</b>：株式分割（1→3）前の分は3倍して単位を揃えた。</li>
+<li><b>推計であること</b>：アプリの数字は市場全体の出来高を空売り比率などで振り分けた推計で、空売りにはその日のうちに買い戻す高速取引も含まれる。空売りの残高とは別物。</li>
+</ul></div>
+<p class="note">2026-12-31掲載、自動更新なし。作成：<code>kensho_aeonfumiage.py</code></p>
+</section>
 <script>
 document.querySelectorAll('.plot').forEach(function (pl) {{
   var d = JSON.parse(pl.dataset.c), svg = pl.querySelector('svg'), tip = pl.querySelector('.tip');
@@ -538,9 +578,11 @@ document.querySelectorAll('.plot').forEach(function (pl) {{
     btns.forEach(function (b) {{ b.setAttribute('aria-pressed', String(b.dataset.p === p)); }});
     document.getElementById('p-main').hidden = p !== 'main';
     document.getElementById('p-daily').hidden = p !== 'daily';
+    document.getElementById('p-d23').hidden = p !== 'd23';
   }}
-  btns.forEach(function (b) {{ b.onclick = function () {{ go(b.dataset.p); history.replaceState(null, '', b.dataset.p === 'main' ? location.pathname : '#daily'); }}; }});
+  btns.forEach(function (b) {{ b.onclick = function () {{ go(b.dataset.p); history.replaceState(null, '', b.dataset.p === 'main' ? location.pathname : '#' + b.dataset.p); }}; }});
   if (location.hash === '#daily') go('daily');
+  if (location.hash === '#d23') go('d23');
 }})();
 document.querySelectorAll('.dplot').forEach(function (pl) {{
   var d = JSON.parse(pl.dataset.c), svg = pl.querySelector('svg'), tip = pl.querySelector('.tip');
@@ -550,6 +592,7 @@ document.querySelectorAll('.dplot').forEach(function (pl) {{
   function show(ev) {{
     var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * {DW};
     var i = Math.max(0, Math.min(d.n - 1, Math.round((sx - {PL6}) / (({DW} - {PL6} - {PR6}) / (d.n - 1)))));
+    if (d.d[i] == null) {{ tip.hidden = true; cross.style.display = 'none'; return; }}
     cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.style.display = '';
     var rel = i - d.pk, when = rel === 0 ? '天井の日' : ('天井の' + Math.abs(rel) + '営業日' + (rel < 0 ? '前' : '後'));
     tip.innerHTML = '<b>' + d.d[i] + '</b>（' + when + '）<br>株価 ' + d.p[i].toLocaleString() + '円（天井比 ' + ((d.p[i] / d.p[d.pk] - 1) * 100).toFixed(1) + '%）<br>空売り ' + (d.r[i] == null ? '—' : d.r[i].toFixed(1) + '%') + '（20日平均 ' + (d.m[i] == null ? '—' : d.m[i].toFixed(1) + '%') + '）';
