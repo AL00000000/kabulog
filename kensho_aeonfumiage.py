@@ -42,7 +42,14 @@ def cell(s, i):
             f'title="{tip}">{v:.0f}</td>')
 
 
-ORDER = sorted(D, key=lambda s: (s['group'] != 'orig', s['peak']))
+def phase(s):
+    if s['provisional']:
+        return 0                               # 今も最高値を更新中
+    return 2 if s['after_days'] >= 20 else 1   # 天井から1ヶ月以上 / まだ1ヶ月たっていない
+
+
+PHASES = ['今も最高値を更新中（12/29〜30が天井）', '天井から1ヶ月たっていない（天井 12/03・19営業日）', '天井から1ヶ月以上たって下がっている']
+ORDER = sorted(D, key=lambda s: (phase(s), s['group'] != 'orig', s['peak']))
 trs = []
 for s in ORDER:
     hl = ' class="hl"' if s['code'] == '2914' else ''
@@ -74,18 +81,21 @@ ths = "".join(f'<th title="{t}">{h}</th>' for h, t in zip(SHORT, [
 
 
 # ---- 折れ線グラフ（本人の依頼 2026-12-31：1枚に多くても3銘柄、時期・業種が近いものだけまとめる） ----
-GROUPS = [
-    ('もとの比較：JT・イオン・オリエンタルランド', '生活に身近な大型株', ['2914', '8267', '4661']),
-    ('人材・コンサル', 'リクルートと、コンサルの2社', ['6098', '6532', '446A']),
-    ('半導体メモリ・電子材料・電子部品', '2026年5〜7月に天井', ['285A', '4004', '6976']),
-    ('電線・基板・製造装置', '2026年5〜6月に天井', ['5801', '6787', '7717']),
-    ('精密・装置', '2026年8〜10月に天井', ['8050', '6834', '6227']),
-    ('バイオ創薬', '2社とも2026-12-03に天井', ['4588', '4565']),
-    ('ソフトウェア・セキュリティ', '3社とも12/30が天井（暫定）', ['3858', '4498', '4475']),
-    ('上場して日の浅い成長株', '上場前の区間はない', ['278A', '485A', '657A']),
+GROUPS = [   # (区分, 題, 添え書き, 銘柄)  本人の指示 2026-12-31：更新中を上、天井から1ヶ月以上たって下がっているものを下に固める
+    (0, 'ソフトウェア・セキュリティ', '3社とも12/30が天井（暫定）', ['3858', '4498', '4475']),
+    (0, 'コンサル', '2社とも12/30が天井（暫定）', ['6532', '446A']),
+    (0, 'HiJoJo', '12/29が天井（暫定）・上場前の区間はない', ['657A']),
+    (1, 'バイオ創薬', '2社とも2026-12-03に天井', ['4588', '4565']),
+    (2, 'もとの比較：JT・イオン・オリエンタルランド', '生活に身近な大型株', ['2914', '8267', '4661']),
+    (2, 'リクルート', '2026-10-30に天井', ['6098']),
+    (2, '半導体メモリ・電子材料・電子部品', '2026年5〜7月に天井', ['285A', '4004', '6976']),
+    (2, '電線・基板・製造装置', '2026年5〜6月に天井', ['5801', '6787', '7717']),
+    (2, '精密・装置', '2026年8〜10月に天井', ['8050', '6834', '6227']),
+    (2, '上場して日の浅い成長株', '2社とも上場前の区間はない', ['278A', '485A']),
 ]
 BYC = {s['code']: s for s in D}
-assert sorted(c for _, _, cs in GROUPS for c in cs) == sorted(BYC), '全銘柄がどこかのグラフに入っていない'
+assert sorted(c for _, _, _, cs in GROUPS for c in cs) == sorted(BYC), '全銘柄がどこかのグラフに入っていない'
+assert all(phase(BYC[c]) == ph for ph, _, _, cs in GROUPS for c in cs), '区分とグラフの段が合わない'
 GW, GH, PL, PR, PT, PB, YMAX = 330, 190, 30, 12, 10, 24, 60
 gx = lambda i: PL + i * (GW - PL - PR) / 6
 gy = lambda v: PT + (1 - v / YMAX) * (GH - PT - PB)
@@ -120,7 +130,8 @@ def chart(title, sub, codes):
     parts.append('</svg>')
     data = {'labs': LABS, 'med': [round(m, 1) for m, _ in med],
             'ser': [{'n': BYC[c]['name'], 'v': [None if val(BYC[c], i) is None else round(val(BYC[c], i), 1) for i in range(7)],
-                     'd': [BYC[c]['buckets'][i][2] for i in range(7)]} for c in codes]}
+                     'p': [None if val(BYC[c], i) is None else [round(gx(i), 1), round(gy(val(BYC[c], i)), 1)] for i in range(7)],
+                     'x': [('（' + str(BYC[c]['buckets'][i][2]) + '営業日分）') if BYC[c]['buckets'][i][2] < 15 else '' for i in range(7)]} for c in codes]}
     leg = []
     for k, c in enumerate(codes):
         st_ = BYC[c]
@@ -134,7 +145,86 @@ def chart(title, sub, codes):
             f'<div class="lgs">{"".join(leg)}</div></div>')
 
 
-charts = "".join(chart(*g) for g in GROUPS)
+charts = "".join(f'<h3 class="ph">{PHASES[ph]}</h3><div class="cgrid">' + "".join(chart(*g[1:]) for g in GROUPS if g[0] == ph) + '</div>' for ph in range(3))
+
+# ---- 続きの検証（本人の依頼 2026-12-31）：空売り÷出来高が40%を超えた区間がある銘柄の、天井後1・2・3・6ヶ月の騰落率 ----
+AF = json.load(open(DD / 'after.json', encoding='utf-8'))
+for _c in AF:
+    AF[_c]['name'] = BYC[_c]['name']
+HM = [0, 1, 2, 3, 6]                       # 天井からの月数（20営業日＝1ヶ月）
+HL = ['天井', '1ヶ月後', '2ヶ月後', '3ヶ月後', '半年後']
+OVER = [c for c in BYC if AF[c]['mx'] > 40]
+UNDER = [c for c in BYC if AF[c]['mx'] <= 40]
+RMIN, RMAX = -80, 0
+ax2 = lambda m: PL + m / 6 * (GW - PL - PR)
+ay2 = lambda v: PT + (RMAX - v) / (RMAX - RMIN) * (GH - PT - PB)
+
+
+def rets(c):
+    return [0.0] + AF[c]['rets']
+
+
+def gmed(codes, k):
+    xs = sorted(rets(c)[k] for c in codes if rets(c)[k] is not None)
+    if not xs:
+        return None, 0
+    n = len(xs)
+    return (xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2), n
+
+
+def chart2(title, sub, series, legend):
+    """series: [(名前, [値×5], [メモ×5], 線の種類)]"""
+    parts = [f'<svg viewBox="0 0 {GW} {GH}" class="lc" role="img" aria-label="{title}">']
+    for t in range(RMIN, RMAX + 1, 20):
+        parts.append(f'<line x1="{PL}" x2="{GW-PR}" y1="{ay2(t):.1f}" y2="{ay2(t):.1f}" class="gr"/>'
+                     f'<text x="{PL-5}" y="{ay2(t)+3.5:.1f}" class="ax" text-anchor="end">{t}</text>')
+    for m, h in zip(HM, HL):
+        parts.append(f'<text x="{ax2(m):.1f}" y="{GH-8}" class="ax" text-anchor="{"start" if m == 0 else "middle"}">{h if m else "天井"}</text>')
+    ser = []
+    for k, (nm, vs, memo, cls) in enumerate(series):
+        pts = [(ax2(m), ay2(v)) if v is not None else None for m, v in zip(HM, vs)]
+        run = [q for q in pts if q is not None]
+        parts.append('<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in run) + f'" class="ln {cls}"/>')
+        for q in pts[1:]:
+            if q:
+                parts.append(f'<circle cx="{q[0]:.1f}" cy="{q[1]:.1f}" r="4" class="dt {cls}"/>')
+        ser.append({'n': nm, 'v': [None if v is None else round(v, 1) for v in vs],
+                    'p': [None if q is None else [round(q[0], 1), round(q[1], 1)] for q in pts], 'x': memo})
+    parts.append('</svg>')
+    data = {'labs': HL, 'ser': ser, 'skip0': 1}
+    return (f'<div class="cbox"><div class="ct">{title} <small>{sub}</small></div>'
+            f'<div class="plot" data-c=\'{json.dumps(data, ensure_ascii=False)}\'>{"".join(parts)}<div class="tip" hidden></div></div>'
+            f'<div class="lgs">{legend}</div></div>')
+
+
+def lg_stock(c, k):
+    st_, a = BYC[c], AF[c]
+    last = f'最新（12/30・天井から{a["last"]}営業日）{a["lastret"]:+.0f}%'
+    return (f'<div class="lg"><span class="sw s{k}"></span><span><a class="kl" href="https://kabutan.jp/stock/chart?code={c}" target="_blank" rel="noopener" title="株探のチャート（日足）を開く"><b>{st_["name"]}</b></a>'
+            f' <small>{c}・天井 {st_["peak"][2:].replace("-", "/")}・空売り最大{a["mx"]:.0f}%・{last}</small>'
+            f'<small>時価総額 {st_["mc"]}・売買代金 {st_["tv20"]:,.0f}億円（20日平均）</small></span></div>')
+
+
+def stock_chart(title, sub, codes):
+    series = [(AF[c]['name'], rets(c), [''] + [f'（{d}）' if d else '' for d in AF[c]['dates']], f's{k+1}') for k, c in enumerate(codes)]
+    return chart2(title, sub, series, "".join(lg_stock(c, k + 1) for k, c in enumerate(codes)))
+
+
+MO = [gmed(OVER, k) for k in range(5)]
+MU = [gmed(UNDER, k) for k in range(5)]
+cmp_chart = chart2('中央値の比較', '40%を超えた銘柄 と 超えなかった銘柄', [
+    ('40%を超えた銘柄の中央値', [m for m, n in MO], ['' if not n else f'（{n}銘柄）' for m, n in MO], 's1'),
+    ('超えなかった銘柄の中央値', [m for m, n in MU], ['' if not n else f'（{n}銘柄）' for m, n in MU], 's2')],
+    f'<div class="lg"><span class="sw s1"></span><span>空売り÷出来高が40%を超えた区間がある銘柄の中央値 <small>{len(OVER)}銘柄。測れる銘柄数は1ヶ月後{MO[1][1]}・2ヶ月後{MO[2][1]}・3ヶ月後{MO[3][1]}・半年後{MO[4][1]}</small></span></div>'
+    f'<div class="lg"><span class="sw s2"></span><span>超えなかった銘柄の中央値 <small>{len(UNDER)}銘柄。測れる銘柄数は1ヶ月後{MU[1][1]}・2ヶ月後{MU[2][1]}・3ヶ月後{MU[3][1]}・半年後{MU[4][1]}</small></span></div>')
+AGROUPS = [('イオン・オリエンタルランド・リクルート', '生活・サービスの大型株', ['8267', '4661', '6098']),
+           ('太陽誘電・メイコー・セイコーグループ', '電子部品・基板・精密（5〜8月に天井）', ['6976', '6787', '8050'])]
+assert sorted(c for _, _, cs in AGROUPS for c in cs) == sorted(c for c in OVER if AF[c]['rets'][0] is not None)
+after_charts = cmp_chart + "".join(stock_chart(*g) for g in AGROUPS)
+NOT_YET = [c for c in OVER if AF[c]['rets'][0] is None]
+not_yet = "、".join(f'<a class="kl" href="https://kabutan.jp/stock/chart?code={c}" target="_blank" rel="noopener">{BYC[c]["name"]}</a>'
+                    f'（{c}・天井 {BYC[c]["peak"][5:].replace("-", "/")}・空売り最大{AF[c]["mx"]:.0f}%・12/30まで{AF[c]["last"]}営業日で{AF[c]["lastret"]:+.0f}%・時価総額 {BYC[c]["mc"]}・売買代金 {BYC[c]["tv20"]:,.0f}億円（20日平均））'
+                    for c in NOT_YET)
 
 html = f'''<!doctype html>
 <html lang="ja" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -189,6 +279,7 @@ a.kl{{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink
 .lg small{{color:var(--ink-3);font-size:11px;display:block}} .lg b+small,.lg .pv+small{{display:inline}}
 .sw{{flex:0 0 14px;height:3px;margin-top:8px;border-radius:2px}} .sw.s1{{background:var(--s1)}} .sw.s2{{background:var(--s2)}} .sw.s3{{background:var(--s3)}}
 .sw.md{{background:repeating-linear-gradient(90deg,var(--md) 0 4px,transparent 4px 7px)}}
+h3.ph{{font-size:14.5px;margin:16px 0 8px;padding-left:8px;border-left:3px solid var(--ink-3)}}
 details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:700;font-size:14px}}
 @media (max-width:600px){{.cgrid{{grid-template-columns:1fr}}}}
 </style></head><body><div class="wrap viz">
@@ -201,21 +292,19 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 <div class="key"><ul>
 <li><b>天井に近づくほど空売りの割合は下がる</b>：23銘柄の中央値は 6ヶ月前{med[0][0]:.0f}% → 1ヶ月前{med[5][0]:.0f}% → 天井後1ヶ月{med[6][0]:.0f}%。{len(ok)}銘柄中{n_down}銘柄で1ヶ月前のほうが6ヶ月前より低い。天井の直前に空売りが積み上がって踏み上げで終わる、という形は見えない。</li>
 <li><b>天井後の動きはまちまち</b>（{len(af)}銘柄中{n_af}銘柄で低下）。<b>水準は銘柄ごとにほぼ決まっていて</b>、天井前の空売りの多さと天井後の下げ幅にもはっきりした関係はない。</li>
+<li><b>続きの検証</b>：空売りが40%を超えた{len(OVER)}銘柄は、天井後1〜2ヶ月の下げが超えなかった銘柄より小さい（1ヶ月後の中央値 {MO[1][0]:+.0f}% 対 {MU[1][0]:+.0f}%）が、3ヶ月後・半年後は差がない。大型株が多いことによる差とみられる（<a href="#after">下の節</a>）。</li>
 <li><b>JT</b>は6区間とも26〜37%で中央値並み。騒動の日を含む1ヶ月前は{val(next(s for s in D if s["code"]=="2914"),5):.0f}%で、イオン・オリエンタルランドのような「空売りが特に多い」形ではない。</li>
 </ul></div>
 
 <h2>空売り÷出来高（%）の推移</h2>
-<p class="note">横軸は天井からの位置（6前＝天井の6ヶ月前の20営業日 … 1前＝天井の日を含む直前の20営業日、後＝天井の翌日からの20営業日）。縦軸は各区間の合計の 空売り÷出来高（%）で、どのグラフも0〜60%で揃えた。点線は23銘柄の中央値。白抜きの点は日数が15営業日に満たない区間。線や点に指を置く（カーソルを当てる）と、いちばん近い点の銘柄名と数字が出る。銘柄名を押すと株探のチャート（日足）が別タブで開く。※は天井がまだ決まっていない銘柄。1枚にまとめたのは時期か業種が近い銘柄だけ（多くても3銘柄）。</p>
-<div class="cgrid">{charts}</div>
+<p class="note">横軸は天井からの位置（6前＝天井の6ヶ月前の20営業日 … 1前＝天井の日を含む直前の20営業日、後＝天井の翌日からの20営業日）。縦軸は各区間の合計の 空売り÷出来高（%）で、どのグラフも0〜60%で揃えた。点線は23銘柄の中央値。白抜きの点は日数が15営業日に満たない区間。線や点に指を置く（カーソルを当てる）と、いちばん近い点の銘柄名と数字が出る。銘柄名を押すと株探のチャート（日足）が別タブで開く。※は天井がまだ決まっていない銘柄。1枚にまとめたのは時期か業種が近い銘柄だけ（多くても3銘柄）。今も最高値を更新中の銘柄を上、天井から1ヶ月以上たって下がっている銘柄を下にまとめた。</p>
+{charts}
 
 <details class="tbl"><summary>数字の表で見る</summary>
 <p class="note">濃いほど空売りが多い。見出し・銘柄名・数字にカーソルを当てる（スマホは押す）と説明が出る。JTの銘柄名に色。</p>
 <table><colgroup><col class="c0"><col><col><col><col><col><col><col></colgroup>
 <thead><tr><th class="l" title="時価総額は株探・2026-12-30時点。売買代金は終値×出来高の直近20営業日平均（概算）">銘柄</th>{ths}</tr></thead><tbody>
-<tr class="sep"><td colspan="8">もとの7銘柄（JTとの比較に使った銘柄）</td></tr>
-{"".join(t for t, s in zip(trs, ORDER) if s['group'] == 'orig')}
-<tr class="sep"><td colspan="8">騰落率タブの上昇率ランキング上位から追加</td></tr>
-{"".join(t for t, s in zip(trs, ORDER) if s['group'] != 'orig')}
+{"".join(f'<tr class="sep"><td colspan="8">{PHASES[ph]}</td></tr>' + "".join(t for t, s in zip(trs, ORDER) if phase(s) == ph) for ph in range(3))}
 {medrow}
 </tbody></table>
 </details>
@@ -228,6 +317,19 @@ details.tbl{{margin-top:18px}} details.tbl summary{{cursor:pointer;font-weight:7
 <li><b>天井前の空売りが少ないほど天井後に崩れにくい、とは言えない</b>：1ヶ月前の空売りが7%のPowerXは天井後1ヶ月で−52%、48%のオリエンタルランドは−12%。28%台の太陽誘電・オンコリスも−61%・−62%で、空売りの割合と天井後の下げ幅にははっきりした関係が見えない。</li>
 <li><b>JT</b>：1ヶ月前（ロシア子会社の騒動の日を含む）は{val(next(s for s in D if s["code"]=="2914"),5):.0f}%で、23銘柄の中央値と同じくらい。2ヶ月前の37%が6区間で最も高かった。</li>
 <li><b>同じ狙いの人の影響（AIの判断）</b>：東証全体の空売り比率の「高すぎると底」という見方は広く知られているが、個別株の空売りの割合が天井前に下がることを売りの合図に使う話はほとんど見当たらなかった（2026-12-31にWeb検索1回の範囲。参照：<a href="https://gentosha-go.com/articles/-/16232" target="_blank" rel="noopener">幻冬舎ゴールドオンライン</a>、<a href="https://www.ebc.com/jp/forex/301596.html" target="_blank" rel="noopener">EBC</a>）。この傾向で売る人が増えれば、天井の手前で先回りの売りが出て、効き目が前倒しになりうる。</li>
+</ul></div>
+
+<h2 id="after">続きの検証：空売りが40%を超えた銘柄は、天井の後どれだけ下がったか</h2>
+<div class="raw"><b>本人の依頼（原文ママ）</b>：「空売り比率が 40% を超えたことがある銘柄すべてについて、天井を超えた後の1ヶ月後、2ヶ月後、3ヶ月後、半年後の騰落率をそれぞれ表にして、表にじゃないな、折れ線グラフにしてほしい。」</div>
+<p class="note"><b>選び方（AIが決めた）</b>：上の23銘柄のうち、上のグラフの7区間（天井の6ヶ月前〜天井後1ヶ月、各20営業日の合計）のどこかで空売り÷出来高が40%を超えた{len(OVER)}銘柄。1日だけなら23銘柄中21銘柄が40%を超えるため、区間の合計で見た。騰落率は天井の日の終値から、20・40・60・120営業日後の終値まで（Yahoo!ファイナンスの分割調整済みの終値、配当は含まない）。縦軸はどのグラフも0〜−80%。点に指を置く（カーソルを当てる）と数字と日付が出る。</p>
+<div class="cgrid">{after_charts}</div>
+<p class="note">天井から1ヶ月（20営業日）たっていないため線を引けない銘柄：{not_yet}。</p>
+<div class="key"><ul>
+<li><b>先に注意（AIの判断）</b>：天井は「12/30までで終値が一番高かった日」なので、天井後の騰落率は作り方からして必ずマイナスになる。<b>下げ幅の大きさそのものより、40%を超えた銘柄と超えなかった銘柄の差</b>を見るためのグラフ。</li>
+<li><b>1〜2ヶ月後は、40%を超えた銘柄のほうが下げが小さい</b>：中央値は1ヶ月後 {MO[1][0]:+.0f}%（超えなかった銘柄 {MU[1][0]:+.0f}%）、2ヶ月後 {MO[2][0]:+.0f}%（同 {MU[2][0]:+.0f}%）。</li>
+<li><b>3ヶ月後・半年後は差がない</b>：3ヶ月後 {MO[3][0]:+.0f}%（同 {MU[3][0]:+.0f}%）、半年後 {MO[4][0]:+.0f}%（同 {MU[4][0]:+.0f}%）。半年後まで測れるのは40%超えが{MO[4][1]}銘柄、超えなかった側が{MU[4][1]}銘柄だけ。</li>
+<li><b>空売りが多いから下げが小さい、とは言えない（AIの判断）</b>：40%を超えた側はイオン・オリエンタルランド・リクルート・セイコーグループのような大型で値動きの穏やかな株が多く、超えなかった側はPowerX・テラドローン・キオクシアのような急騰した成長株が多い。差は空売りの多さより、銘柄の性格（大きさ・値動きの荒さ）で説明できてしまう。40%を超えた側でも太陽誘電・メイコーは半年で−66%前後と、超えなかった側と同じくらい崩れている。</li>
+<li><b>同じ狙いの人の影響（AIの判断）</b>：「空売りが多い銘柄は買い戻しが入るので天井後も下げにくい」と考えて天井後に買う人が増えれば、その買いが先に入って、この差は縮むか消えうる。9銘柄・1年分なので、年ごとの変化は測れていない。</li>
 </ul></div>
 
 <h2>やり方と限界</h2>
@@ -245,26 +347,24 @@ document.querySelectorAll('.plot').forEach(function (pl) {{
   var d = JSON.parse(pl.dataset.c), svg = pl.querySelector('svg'), tip = pl.querySelector('.tip');
   var NS = 'http://www.w3.org/2000/svg', ring = document.createElementNS(NS, 'circle');
   ring.setAttribute('r', 7); ring.setAttribute('class', 'ring'); ring.style.display = 'none'; svg.appendChild(ring);
-  var X = function (i) {{ return {PL} + i * ({GW} - {PL} - {PR}) / 6; }};
-  var Y = function (v) {{ return {PT} + (1 - v / {YMAX}) * ({GH} - {PT} - {PB}); }};
   function hide() {{ tip.hidden = true; ring.style.display = 'none'; }}
   function show(ev) {{
     var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * {GW}, sy = (ev.clientY - r.top) / r.height * {GH};
     var best = null;
     d.ser.forEach(function (s, k) {{
-      s.v.forEach(function (v, i) {{
-        if (v == null) return;
-        var dist = Math.hypot(X(i) - sx, Y(v) - sy);
-        if (!best || dist < best.dist) best = {{ dist: dist, k: k, i: i, v: v, s: s }};
+      s.p.forEach(function (q, i) {{
+        if (!q || (d.skip0 && i === 0)) return;
+        var dist = Math.hypot(q[0] - sx, q[1] - sy);
+        if (!best || dist < best.dist) best = {{ dist: dist, k: k, i: i, q: q, s: s }};
       }});
     }});
     if (!best || best.dist > 28) {{ hide(); return; }}
-    ring.setAttribute('cx', X(best.i)); ring.setAttribute('cy', Y(best.v));
+    ring.setAttribute('cx', best.q[0]); ring.setAttribute('cy', best.q[1]);
     ring.setAttribute('stroke', 'var(--s' + (best.k + 1) + ')'); ring.style.display = '';
-    tip.innerHTML = '<i style="background:var(--s' + (best.k + 1) + ')"></i><b>' + best.s.n + '</b>　' + d.labs[best.i] + '：<b>' + best.v.toFixed(1) + '%</b>' +
-      (best.s.d[best.i] < 15 ? '（' + best.s.d[best.i] + '営業日分）' : '');
+    var v = best.s.v[best.i];
+    tip.innerHTML = '<i style="background:var(--s' + (best.k + 1) + ')"></i><b>' + best.s.n + '</b>　' + d.labs[best.i] + '：<b>' + (d.skip0 && v > 0 ? '+' : '') + v.toFixed(1) + '%</b>' + (best.s.x[best.i] || '');
     tip.hidden = false;
-    var px = X(best.i) / {GW} * r.width, py = Y(best.v) / {GH} * r.height;
+    var px = best.q[0] / {GW} * r.width, py = best.q[1] / {GH} * r.height;
     tip.style.left = ''; tip.style.right = '';
     if (px > r.width / 2) tip.style.right = (r.width - px + 10) + 'px'; else tip.style.left = (px + 10) + 'px';
     tip.style.top = Math.max(0, py - 34) + 'px';
