@@ -2,8 +2,18 @@
  "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T13:37+09:00",
+ "checked": "2027-01-01T16:37+09:00",
  "news": [
+  {
+   "watch": "resonac",
+   "id": "0b430be0f7c0",
+   "title": "2027年、半導体業界の7つの注目点",
+   "src": "EE Times Japan",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9wdVNUaW9CNGlOMERoLUQ3a2lWMEtzRjNvWjJkMVVKWEwwYWV5WTZaeFJhZG5NdnB4YzFVTzZLenZXWG4waUJfS1JlSDhPV3dzbWJkRE5NZUpwS2ZhUThwNTlHUkJjODVMRk1WN3FGUGhHZw?oc=5",
+   "pub": "2027-01-01T11:00+09:00",
+   "found": "2027-01-01T16:37+09:00",
+   "hit": []
+  },
   {
    "watch": "fujifilm-split",
    "id": "11c379742e59",
@@ -12,6 +22,16 @@
    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQNWR2RmRaZDRiUVNtYkVraWFDbzRoX2ZSUm9WNmNiYmdySUdvQWhnQm4tRkp0cmZxT2g3d0lRZGJJZVpPVjdTVzgtcktuU2dLVGpNRmZIVkpXdmphYkR0V3ZtNVVxcDVHd1FyRDUxcGtQaDNJZnk1cXM2ajJES3lUNdIBgAFBVV95cUxQNWR2RmRaZDRiUVNtYkVraWFDbzRoX2ZSUm9WNmNiYmdySUdvQWhnQm4tRkp0cmZxT2g3d0lRZGJJZVpPVjdTVzgtcktuU2dLVGpNRmZIVkpXdmphYkR0V3ZtNVVxcDVHd1FyRDUxcGtQaDNJZnk1cXM2ajJES3lUNQ?oc=5",
    "pub": "2027-01-01T10:00+09:00",
    "found": "2027-01-01T13:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "392e1a151f00",
+   "title": "広瀬すず、今年は舞台にも挑戦 2026年の抱負を語る「いい意味でマイペースに」",
+   "src": "山陽新聞",
+   "url": "https://news.google.com/rss/articles/CBMi7wJBVV95cUxPWHljOTlqWHNsdkRpNXFMVGxveko2Y25NZGI1X25pZy12ZFJHSlRQLTVuNDlJUFB1SUZJMVVjTkU3SnFHN2twQlNlSGRFa2dULXB1ZkRETDlLcUZLdmR6YlN3WU1sUHZmNXNlZ0ZZbWUzdjdKSWd6aXNGZk5oM0Jfa0xmOHhBZ0xTYzhPYjlwY21ObDBZR2E0V2dnSUF1bkFxd0U0bG9henNGb0pUQkNkbkJiR043ZnRHaTktTTFTTnRqbzJYV2xCakxrcHVIVUVXRFVORE9RM1FpTE1nUm9vb2FuWktXN1dKeTUzNGZkaU9ILVNjRmlVR3E1TnBFRzlJVXByWFFxek15enJPVWN5cHhaVnpJTkFpUW92b3ZNRnh3cWplWkdmejFCWTJlQkMxcnJ3RkVacGNUMENwcGJqSUtfeU94YWhIWVNIUGpHX0NzZHlMWjB5aHZkYzZ4dTJvSjUtSG04UTJBT2NCTE5F?oc=5",
+   "pub": "2027-01-01T01:34+09:00",
+   "found": "2027-01-01T16:37+09:00",
    "hit": []
   },
   {
@@ -470,6 +490,16 @@
   },
   {
    "watch": "resonac",
+   "id": "033d7fe10e6a",
+   "title": "〈レゾナック〉社内ポータルで「キャリア自律」を推進",
+   "src": "Infoseek",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1jYWYxUTNJV1VLNkpVdk5jZWdfaEVIQ1kwZklSWnRVREpGTUZ3SHFZSnJEcDV2Q3pOWTBvUklhZDNnU2RvR1JrSmN5VU96WmVVTlpHZm5uNG15NS1rLXI4bGpqdmxFTTg2bllla05kUkZKdw?oc=5",
+   "pub": "2026-12-27T23:40+09:00",
+   "found": "2027-01-01T16:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
    "id": "de725c8e3bb4",
    "title": "(株)レゾナック・ホールディングス【SHWDY】：株価・株式情報",
    "src": "Yahoo!ファイナンス",
@@ -766,16 +796,6 @@
    "hit": []
   },
   {
-   "watch": "fujifilm-split",
-   "id": "871241a6505e",
-   "title": "NTTドコモビジネスの「docomo business SIGN」、富士フイルムメディカルの医療機器リモート保守基盤に採用（クラウド Watch）",
-   "src": "Yahoo!ニュース",
-   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Da0R0bXBIQUlvZnRsMlhzR0lnXzJlNGZfVGJZRFV3dmUxak5CVWpVeDZjemJTWTJwel9rY3lHMnUwbFJPWVljNndWV2d6STJhVlFDVUlOeFNIakhqYmtUWmNrd3o0N1ZVamtSQVBFMThfWjNkT2p3MFJkZHl3b1k?oc=5",
-   "pub": "2026-12-25T13:00+09:00",
-   "found": "2026-12-30T22:32+09:00",
-   "hit": []
-  },
-  {
    "watch": "resonac",
    "id": "d209c6ae7177",
    "title": "レゾナック・ホールディングスの保有銘柄一覧",
@@ -945,27 +965,6 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "a2cc10411c3b",
-   "title": "レゾナックＨＤ・真岡氏 改革、成長モードへ軸足",
-   "src": "化学工業日報 電子版",
-   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5LZmk1REQ0N1ctNzJ3RW5WMHBfcng3TW1yVHQxYlgtWlVWaVJXaEhNX1kwdTlmSWRna3dvWm9Hb0ktd3hCbkN2YjB0dk9RdnBhYnpB?oc=5",
-   "pub": "2026-12-23T05:00+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "1cb5f47c49c6",
-   "title": "トヨタ、箱根駅伝の運営車をＥＶ化",
-   "src": "化学工業日報 電子版",
-   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5uSGFjdFAyc0RkV3RNaVF0aURBU0NXYTc3U0U1R3BwTG5jT2JnUEx0VUQ0RzhISWZ2TWNwOUdZdE9Kd241MzJQNjVYWmdJRWE4dE1F?oc=5",
-   "pub": "2026-12-23T05:00+09:00",
-   "found": "2026-12-29T00:07+09:00",
-   "hit": []
   },
   {
    "watch": "resonac",
