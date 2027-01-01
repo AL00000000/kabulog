@@ -2,7 +2,7 @@
  "updated": "2027-01-02",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-02T02:07+09:00",
+ "checked": "2027-01-02T02:37+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -272,6 +272,16 @@
    "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB4QkV5NmQ1WGt5SHlqUmowaTczS3JqWVlPd1BFZFB5M09iLXBURVFGVVA0VG9SeUpEbmM0NDdxOUNvRTFYS0lfSnVodU9LdWdNWnM3Zldia1BRZw?oc=5",
    "pub": "2026-12-30T17:00+09:00",
    "found": "2027-01-02T01:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "6a09ef289edd",
+   "title": "決算発表直後に上昇したTOPIX100構成銘柄は？ 株価騰落率TOP20（2026年9-11月発表分） 野村證券・滝沢弘量",
+   "src": "野村證券",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE01VnJ6a2hMVDBDWDhYaTJGVF8yX1ZxQnU4WjhVWTYwUEprcHJ0YWdJaFdkLUJ0Z0daX0lrZHJOWUtma1ZDbHR1MkpBaV91TnRQOURkMHJyMFVJcFFzZC13?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-02T02:37+09:00",
    "hit": []
   },
   {
@@ -979,17 +989,6 @@
    "src": "Yahoo!ファイナンス",
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFB2LWhIeE55SmdpWVFqSG1Hc25NLVUwYlFpRm5UUkR1M3l0a3g1dUgzNVZZejZPcFQxd3YxRjY2ZmxoRnRfZGJYUHZvUzd6UXZLRGxjalloMmdEazdaT2Jv?oc=5",
    "pub": "2026-12-24T03:02+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "04b016592e35",
-   "title": "独インフィニオン、レゾナックとSiC材料の複数年供給契約 AI需要視野に200ミリウエハーへの移行加速",
-   "src": "電波新聞デジタル",
-   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1UMnBPdHVpQlYzTm16UVpwRXRTSFpjYldBSVdzcHdlMFNkUFFRbGl5RnluNzFrNU1mbzZ3SmpyZ3dNeW5XSmpNbjQ2R3hiX21NZGc?oc=5",
-   "pub": "2026-12-24T00:15+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
