@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アクティビストの株主提案</title>
+<style>
+:root{--bg:#0a0f1c;--surface:#101830;--line:#1e2a48;--ink:#dbe4f5;--ink2:#9fb0cd;--ink3:#8394b3;--gold:#ffd166;--blue:#4da3ff;--red:#ff6b78;--chip:#1a2645}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:24px;line-height:1.4;margin:0 0 6px}h2{font-size:19px;margin:38px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+p{margin:8px 0}.s{color:var(--ink2);font-size:13.5px}a{color:var(--blue)}
+ul.pt{margin:12px 0;padding-left:1.2em}ul.pt li{margin:5px 0}b.g{color:var(--gold)}
+.num{font-variant-numeric:tabular-nums}
+.cat{border-bottom:1px solid var(--line)}
+.cat summary{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 3.4em 11.5em;gap:12px;align-items:center;padding:8px 2px;cursor:pointer;list-style:none}
+.cat summary::-webkit-details-marker{display:none}
+.cat summary>span:first-child::before{content:"＋";color:var(--ink3);margin-right:6px}.cat[open] summary>span:first-child::before{content:"－"}
+.bar{height:12px;background:var(--chip);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.pc{text-align:right;font-weight:700}.yr{color:var(--ink2);font-size:12.5px;text-align:right}
+.cat div.in{padding:2px 2px 14px 1.6em;font-size:14px;color:var(--ink2)}.cat div.in p{margin:4px 0}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:3px;padding:0 6px;margin-right:6px;color:var(--gold)}.tag.ai{color:var(--ink2)}
+.hd{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 3.4em 11.5em;gap:12px;font-size:12px;color:var(--ink3);padding:6px 2px;border-bottom:1px solid var(--line)}.hd span:nth-child(n+3){text-align:right}
+button{font:inherit;color:inherit}
+.fund{display:grid;grid-template-columns:minmax(0,17em) 4em minmax(0,1fr);gap:12px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.fund button{background:none;border:0;padding:0;text-align:left;color:var(--blue);cursor:pointer}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ctl select,.ctl input{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 8px;max-width:100%}.ctl input{flex:1 1 12em}
+:is(button,select,input,summary):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;line-height:1.55}
+th{position:sticky;top:0;background:var(--surface);color:var(--ink2);font-size:12px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);z-index:1}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.c1{width:6.6em;white-space:nowrap}.c2{width:13em}.c3{width:11em}.c5{width:9.5em}
+td small{display:block;color:var(--ink3);font-size:12px}td a{color:var(--ink);font-weight:700;text-decoration:none}td a:hover{text-decoration:underline}
+.ch{display:inline-block;background:var(--chip);border-radius:3px;padding:1px 7px;margin:0 4px 4px 0;font-size:12.5px}.ch.on{background:#4a3a0c;color:var(--gold)}
+.det{color:var(--ink2);font-size:12.5px}.win{color:var(--gold);font-weight:700}.hi{color:var(--red);font-weight:700}
+#more[hidden]{display:none!important}
+#more{display:block;margin:16px auto;background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:8px 22px;cursor:pointer}
+@media(max-width:760px){
+.cat summary,.hd{grid-template-columns:minmax(0,1fr) 3.4em}.cat summary .bar{grid-column:1/-1;grid-row:2}.cat summary .yr{grid-column:1/-1;text-align:left}.hd span:nth-child(2),.hd span:nth-child(4){display:none}
+.fund{grid-template-columns:minmax(0,1fr) 4em}.fund span:last-child{grid-column:1/-1;color:var(--ink2)}
+thead{display:none}table,tbody,tr,td,td[class]{display:block;width:100%}tr{border-bottom:1px solid var(--line);padding:10px 0}td{border:0;padding:2px 0}td.c1{color:var(--ink3);font-size:12.5px}td small{display:inline;margin-left:6px}td.c5 small{display:block;margin:0}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>アクティビストの株主提案</h1>
+<p class="s">アクティビスト＝株を買って会社に経営の変更を求める投資家（物言う株主）。2024年1月〜2026年12月に、どの会社へ何を求めたかをまとめたもの。</p>
+<ul class="pt" id="pt"></ul>
+
+<h2>どんな提案が多いか</h2>
+<p class="s" id="catnote"></p>
+<div class="hd"><span>提案の種類（押すと理由）</span><span></span><span>割合</span><span>2024→2025→2026年</span></div>
+<div id="cats"></div>
+
+<h2>ファンドごとの癖</h2>
+<p class="s">4件以上出したファンド。よく出す提案を多い順に3つ。名前を押すと下の表がそのファンドだけになる。</p>
+<div id="funds"></div>
+
+<h2 id="list">どの会社に何を求めたか</h2>
+<div class="ctl">
+<select id="sf" aria-label="ファンド"></select><select id="sk" aria-label="提案の種類"></select>
+<select id="sy" aria-label="年"><option value="">すべての年</option><option>2026</option><option>2025</option><option>2024</option></select>
+<select id="ss" aria-label="並び"><option value="d">新しい順</option><option value="t">賛成率が高い順</option><option value="cap">時価総額が大きい順</option></select>
+<input id="q" type="search" placeholder="会社名・コードで探す" aria-label="会社名・コードで探す"></div>
+<p class="s" id="cnt" aria-live="polite"></p>
+<table><thead><tr><th class="c1">提案日</th><th class="c2">会社</th><th class="c3">ファンド</th><th>提案</th><th class="c5">結果・最高賛成率</th></tr></thead><tbody id="rows"></tbody></table>
+<button id="more" type="button">続きを表示</button>
+
+<h2>数え方と出どころ</h2>
+<ul class="pt s">
+<li>1件＝1つの会社に、1つのファンドが、1回の総会に向けて出した提案のまとまり。1件に複数の種類が入るので、割合を足すと100%を超える。取り下げた提案も含む。</li>
+<li>賛成率は、その件の議案のうち一番高かったもの。会社が反対率で開示したものは「100−反対率」で直した概算（棄権を含むため少しずれる）。</li>
+<li>会社の定款を変える議案や、特定の株主から株を買い取る議案は、過半数ではなく3分の2以上の賛成が要る。</li>
+<li>土台は<a href="https://activist-blog.com/shareholdersproposal/" target="_blank" rel="noopener">「アクティビストのことがわかるブログ」の株主提案一覧</a>（2024年〜2026年7月末）。アクティビストかどうかの区分もこの一覧に従った。提案の種類はAIが付け直した。</li>
+<li>賛成率は、オアシス・ダルトン・AVI・3D・カナメの臨時報告書47件（EDINETの原本）と突き合わせ、1件だけ違ったので原本に直した（クスリのアオキ2024年）。ほかは突き合わせていない。</li>
+<li><b>2026年8月〜11月中旬は漏れがある。</b>11月15日以降は手元のTDnet開示から足したが、その前は見つかった分だけ。</li>
+<li id="mkt"></li>
+</ul>
+</div>
+<script>
+// 理由：[原文]＝提案書・開示の原文を読んで要約、[AI]＝AIの一般的な説明（個別の提案書で確かめたものではない）
+const WHY={
+div:[['原文','ゴールドクレスト（ストラテジックキャピタル）：自己資本をため込みすぎてROE（Return on Equity・自己資本利益率）が10年間8%を超えず、株価も解散価値を下回っている。'],['原文','M&Aキャピタル（パナ）：現預金が時価総額の約36%に当たり、ほとんど利益を生んでいない。'],['AI','DOE（Dividend on Equity・自己資本に対する配当の割合）や配当性向（利益のうち配当に回す割合）で水準を指定する形が多い。']],
+buy:[['AI','余った現金を返すことと、1株あたりの価値を上げることが狙い。'],['原文','ゴールドクレスト：社長側が議決権の59.7%を持つため少数株主の意見が通らない。だから社長側の株を会社が買い取れ、という変化形。']],
+elect:[['AI','今の取締役会では変わらないと見て、自分たちが選んだ人を入れる。会社と合意して取り下げる例もある。']],
+remove:[['原文','杉村倉庫（リム）：親会社の証券会社から来た会長・社長には倉庫業の知見がなく、PBR（Price Book-value Ratio・株価純資産倍率）1倍割れを直す意思も見えない。']],
+decide:[['原文','ゴールドクレスト：配当を取締役会だけで決めているため、株主の意見が配当に反映されない。'],['AI','これが通らないと増配の提案自体を出せない会社があり、増配とセットで出ることが多い。賛成率は高めに出やすい。']],
+stock:[['原文','イエローハット（ストラテジックキャピタル）：PBRが1.07倍とプライム平均の1.5倍を下回る。役員が株価を上げたくなる仕組みをもっとはっきりさせるべき。']],
+outside:[['AI','経営陣を見張る側を多数派にして、身内だけで決めにくくする。']],
+cost:[['原文','杉村倉庫（リム）：ROEが株主の求める利回りを下回ったまま放置され、中期計画にもROEの目標がない。'],['AI','東証が2023年に出した「資本コストや株価を意識した経営」の要請を根拠に使うものが多い。']],
+pay:[['原文','杉村倉庫（リム）：取締役会が課題をどう評価しているかは、一人ひとりの報酬に表れる。見えるようにして株主が歯止めをかける。']],
+cross:[['AI','取引先との付き合いで持つ株（政策保有株）は利益を生みにくく、経営陣の味方の票にもなるため、売って株主に返すか成長に使えという主張。']],
+pill:[['AI','買収防衛策は経営陣を守る道具になりやすく、株主が高く売る機会を減らすという主張。']],
+agm:[['原文','プロネクサスの調査記事：ダルトン系が、有価証券報告書を総会の前に読めるようにすることなどを求めて、2026年に集中して提案した。']],
+parent:[['原文','杉村倉庫（リム）：株の50%強を持つ親会社から社長が来る人事が続き、少数株主と利益がぶつかる。'],['AI','親会社にお金を預ける・貸す取引の禁止や、上場子会社を持ち続ける理由の説明を求めるものもここに入れた。']],
+panel:[['AI','会社だけで検討させず、社外の人を入れた委員会で、売却や非公開化も含む戦略や不祥事を調べさせる。']],
+cancel:[['AI','買い戻した自社株を消し、あとで市場に出てくる心配をなくす。']],
+amakudari:[['原文','杉村倉庫（リム）：大株主からの「天下り」が続き、株価の割安と同業に劣る業績につながっている。']],
+other:[['AI','株式分割、取締役の任期を1年に、株主優待の廃止、株主との面談の義務づけなど。']]};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p0=x=>Math.round(x*100)+'%';let D,L,lim=40;
+fetch('./data_proposal/data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{D=j;L=Object.fromEntries(j.cats);init()}).catch(()=>{$('cnt').textContent='データを読み込めませんでした。'});
+const share=(rs,k)=>rs.length?rs.filter(r=>r.k.includes(k)).length/rs.length:0;
+function init(){
+ const R=D.rows,N=R.length,Y=y=>R.filter(r=>r.d.startsWith(y));
+ const any=(...ks)=>R.filter(r=>ks.some(k=>r.k.includes(k))).length/N;
+ const voted=R.filter(r=>r.top!=null&&r.n!=='メディパルHD').map(r=>r.top).sort((a,b)=>a-b),m=voted.length,med=m%2?voted[(m-1)/2]:(voted[m/2-1]+voted[m/2])/2;
+ const win=R.filter(r=>/可決/.test(r.s));
+ $('pt').innerHTML=[
+ `一番多いのは<b class="g">お金を返せ</b>。増配か自社株買いを求めたものが、全${N}件の<b class="g">${p0(any('div','buy'))}</b>。`,
+ `次が<b class="g">取締役を入れ替えろ</b>（選任か解任）で${p0(any('elect','remove'))}。2024年${p0(Y('2024').filter(r=>r.k.includes('elect')||r.k.includes('remove')).length/Y('2024').length)}→2026年${p0(Y('2026').filter(r=>r.k.includes('elect')||r.k.includes('remove')).length/Y('2026').length)}と増えている。`,
+ `<b class="g">ほとんどは否決。</b>一部でも可決されたのは${win.length}件（${p0(win.length/N)}）。一番賛成が集まった議案でも、賛成率は真ん中の値で${med.toFixed(0)}%。`,
+ `可決：${win.map(r=>esc(r.n)+r.d.slice(0,4)).join('、')}。`].map(x=>`<li>${x}</li>`).join('');
+ $('catnote').textContent=`全${N}件（${new Set(R.map(r=>r.c)).size}社）のうち、その提案が入っていた割合。1件に複数入るので合計は100%を超える。`;
+ $('cats').innerHTML=D.cats.map(([k,l])=>[k,l,share(R,k)]).sort((a,b)=>(a[0]==='other')-(b[0]==='other')||b[2]-a[2]).map(([k,l,s])=>`<details class="cat"><summary><span>${l}</span><span class="bar"><i style="width:${s*100/.4}%"></i></span><span class="pc num">${p0(s)}</span><span class="yr num">${['2024','2025','2026'].map(y=>p0(share(Y(y),k))).join(' → ')}</span></summary><div class="in">${WHY[k].map(([t,x])=>`<p><span class="tag ${t==='AI'?'ai':''}">${t==='AI'?'AIの説明':'原文の要約'}</span>${x}</p>`).join('')}<p><button type="button" data-k="${k}" style="background:none;border:0;padding:0;color:var(--blue);cursor:pointer">この提案を受けた会社を見る（${R.filter(r=>r.k.includes(k)).length}件）</button></p></div></details>`).join('');
+ const F=Object.entries(R.reduce((a,r)=>((a[r.f]=a[r.f]||[]).push(r),a),{})).sort((a,b)=>b[1].length-a[1].length);
+ $('funds').innerHTML=F.filter(f=>f[1].length>=4).map(([f,rs])=>`<div class="fund"><button type="button" data-f="${esc(f)}">${esc(f)}</button><span class="num">${rs.length}件</span><span>${D.cats.filter(c=>c[0]!=='other').map(c=>[c[1],share(rs,c[0])]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(c=>c[1]).map(c=>`${c[0]} ${p0(c[1])}`).join('／')}</span></div>`).join('');
+ $('sf').innerHTML='<option value="">すべてのファンド</option>'+F.map(f=>`<option value="${esc(f[0])}">${esc(f[0])}（${f[1].length}）</option>`).join('');
+ $('sk').innerHTML='<option value="">すべての提案</option>'+D.cats.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+ $('mkt').textContent=`時価総額（TradingView）と売買代金（直近20営業日の1日平均・Yahoo Financeの終値×出来高）は${D.price_date}時点。上場廃止などで取れないものは「不明」。`;
+ for(const i of ['sf','sk','sy','ss','q'])$(i).addEventListener('input',()=>{lim=40;draw()});
+ $('more').onclick=()=>{lim+=60;draw()};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-f]');if(!b)return;$('sf').value=b.dataset.f||'';$('sk').value=b.dataset.k||'';$('sy').value='';$('q').value='';lim=40;draw();$('list').scrollIntoView()});
+ draw()}
+const oku=v=>v==null?'不明':v>=10000?(v/10000).toFixed(1)+'兆円':v.toLocaleString('ja-JP')+'億円',va=v=>v==null?'不明':(v>=10?Math.round(v).toLocaleString('ja-JP'):v.toFixed(v<1?2:1))+'億円';
+function draw(){
+ const f=$('sf').value,k=$('sk').value,y=$('sy').value,s=$('ss').value,q=$('q').value.normalize('NFKC').trim().toLowerCase();
+ let a=D.rows.filter(r=>(!f||r.f===f)&&(!k||r.k.includes(k))&&(!y||r.d.startsWith(y))&&(!q||(r.n+r.c).normalize('NFKC').toLowerCase().includes(q)));
+ if(s==='t')a=[...a].sort((x,z)=>(z.top??-1)-(x.top??-1));if(s==='cap')a=[...a].sort((x,z)=>(z.cap??-1)-(x.cap??-1));
+ $('cnt').textContent=`${a.length}件`;
+ $('rows').innerHTML=a.slice(0,lim).map(r=>{const w=/可決/.test(r.s);
+ return `<tr><td class="c1 num">${r.d.replace(/-/g,'/').replace(/^20/,'')}</td><td class="c2"><a href="https://kabutan.jp/stock/?code=${r.c}" target="_blank" rel="noopener">${esc(r.n)}</a><small class="num">${r.c}</small><small>時価総額 ${oku(r.cap)}</small><small>売買代金 ${va(r.val)}</small></td><td class="c3">${esc(r.f)}${r.h?`<small>保有 ${esc(r.h)}</small>`:''}</td><td>${r.k.map(x=>`<span class="ch${x===k?' on':''}">${L[x]}</span>`).join('')}${r.t.length?`<div class="det">${r.t.map(esc).join('／')}</div>`:''}</td><td class="c5"><span class="${w?'win':''}">${r.s}</span>${r.top!=null?` <span class="num ${!w&&r.top>=40?'hi':''}">${r.top.toFixed(1)}%</span>`:''}${r.m?`<small>${esc(r.m)}</small>`:''}</td></tr>`}).join('');
+ $('more').hidden=a.length<=lim}
+</script>
+</body></html>
