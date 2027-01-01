@@ -73,7 +73,8 @@ const oku=v=>v==null?'不明':(v>=10000?(v/10000).toFixed(2)+'兆円':Math.round
 const fm=v=>{if(v==null)return '<span class="na">不明</span>';const o=v/100;const s=(Math.abs(o)>=10?Math.round(o).toLocaleString():o.toFixed(1));return (v<0?'<span class="neg">△'+s.replace('-','')+'億</span>':s+'億')};
 const pct=(v,d=1)=>v==null||!isFinite(v)?'<span class="na">—</span>':(v<0?'<span class="neg">'+v.toFixed(d)+'%</span>':v.toFixed(d)+'%');
 const pt=v=>v==null?'':(v>0?'<span class="pos">+'+v.toFixed(1)+'</span>':v<0?'<span class="neg">'+v.toFixed(1)+'</span>':'±0');
-const quoteText=q=>q?`時価総額 ${oku(q.cap_oku)}・売買代金 ${q.tv_oku==null?'不明':q.tv_oku.toLocaleString()+'億円/日'}（${q.tv_days||20}日平均・${(q.asof||'').replaceAll('-','/')}時点）`:'時価総額 不明・売買代金 不明';
+const perText=q=>q.per!=null?q.per.toLocaleString()+'倍':(q.per_note||'不明');
+const quoteText=q=>q?`時価総額 ${oku(q.cap_oku)}・売買代金 ${q.tv_oku==null?'不明':q.tv_oku.toLocaleString()+'億円/日'}（${q.tv_days||20}日平均）・PER ${perText(q)}（${(q.asof||'').replaceAll('-','/')}時点）`:'時価総額 不明・売買代金 不明・PER 不明';
 // 本文の目印: [AI]…はAIの解釈、[会社]…は会社の記載
 // 文の途中の目印も変える(2026-12-30。前は文頭だけで、途中の [会社] が文字のまま出ていた)
 const mark=s=>esc(s).replace(/\[AI\]/g,'<span class="ai">AIの解釈</span>').replace(/\[会社\]/g,'<span class="co">会社の記載</span>');
@@ -230,7 +231,7 @@ function shoukai(j){
     m.insertAdjacentHTML('beforeend',`<h2>業績予想の修正の履歴</h2>${j.revisions_note?`<p class="note">${mark(j.revisions_note)}</p>`:''}<table class="rev"><tbody>${j.revisions.map(r=>`<tr><td>${esc(r.date)}</td><td>${tg(r.dir)}</td><td>${mark(r.text)}</td></tr>`).join('')}</tbody></table>`);
   }
   if(j.events&&j.events.length)m.insertAdjacentHTML('beforeend',`<h2>事業の売却・分離・再編</h2><ul>${j.events.map(e=>`<li>${esc(e.date)} ${mark(e.text)}</li>`).join('')}</ul>`);
-  m.insertAdjacentHTML('beforeend',`<h2>数字の出どころ</h2><p class="note">${mark(j.fy_note||'')}</p><ul>${j.sources.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul><p class="note">時価総額＝最新の終値×発行済株式数（株探・自己株式を含む）。売買代金＝終値×出来高の直近${j.quote&&j.quote.tv_days||20}営業日の平均（Yahoo）。「AIの解釈」と付いたところ以外は会社の資料にある数字・記載です。</p>`);
+  m.insertAdjacentHTML('beforeend',`<h2>数字の出どころ</h2><p class="note">${mark(j.fy_note||'')}</p><ul>${j.sources.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul><p class="note">時価総額＝最新の終値×発行済株式数（株探・自己株式を含む）。売買代金＝終値×出来高の直近${j.quote&&j.quote.tv_days||20}営業日の平均（Yahoo）。PER＝株価÷会社予想の今期1株利益（株探の表示値。PERはPrice Earnings Ratio・株価収益率）。「AIの解釈」と付いたところ以外は会社の資料にある数字・記載です。</p>`);
 }
 
 async function list(){

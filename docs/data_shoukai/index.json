@@ -13,7 +13,9 @@
     "asof": "2026-12-30",
     "cap_oku": 1669,
     "tv_oku": 13.4,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 27.5,
+    "per_note": null
    },
    "order": null
   },
@@ -28,7 +30,9 @@
     "asof": "2026-12-30",
     "cap_oku": 39539,
     "tv_oku": 176.4,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 8.7,
+    "per_note": null
    },
    "order": null
   },
@@ -43,7 +47,9 @@
     "asof": "2026-12-30",
     "cap_oku": 1249,
     "tv_oku": 29.8,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 35.3,
+    "per_note": null
    },
    "order": null
   },
@@ -58,7 +64,9 @@
     "asof": "2026-12-30",
     "cap_oku": 867,
     "tv_oku": 30.1,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 10.6,
+    "per_note": null
    },
    "order": null
   },
@@ -73,7 +81,9 @@
     "asof": "2026-12-30",
     "cap_oku": 1486,
     "tv_oku": 14.4,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 11.9,
+    "per_note": null
    },
    "order": null
   },
@@ -88,7 +98,9 @@
     "asof": "2026-12-30",
     "cap_oku": 5859,
     "tv_oku": 54.9,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 17.6,
+    "per_note": null
    },
    "order": null
   },
@@ -103,7 +115,9 @@
     "asof": "2026-12-30",
     "cap_oku": 347,
     "tv_oku": 1.9,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 17.5,
+    "per_note": null
    },
    "order": null
   },
@@ -118,7 +132,9 @@
     "asof": "2026-12-30",
     "cap_oku": 15342,
     "tv_oku": 40.7,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 24.5,
+    "per_note": null
    },
    "order": null
   },
@@ -133,7 +149,9 @@
     "asof": "2026-12-30",
     "cap_oku": 30707,
     "tv_oku": 147.1,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 9.3,
+    "per_note": null
    },
    "order": null
   },
@@ -148,7 +166,9 @@
     "asof": "2026-12-30",
     "cap_oku": 701,
     "tv_oku": 8.3,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 20.0,
+    "per_note": null
    },
    "order": null
   },
@@ -163,7 +183,9 @@
     "asof": "2026-12-30",
     "cap_oku": 27776,
     "tv_oku": 480.7,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 36.8,
+    "per_note": null
    },
    "order": null
   },
@@ -178,7 +200,9 @@
     "asof": "2026-12-30",
     "cap_oku": 32135,
     "tv_oku": 1574.4,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 36.0,
+    "per_note": null
    },
    "order": null
   },
@@ -193,7 +217,9 @@
     "asof": "2026-12-30",
     "cap_oku": 26185,
     "tv_oku": 38.8,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 20.0,
+    "per_note": null
    },
    "order": null
   },
@@ -208,7 +234,9 @@
     "asof": "2026-12-30",
     "cap_oku": 708,
     "tv_oku": 238.4,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 56.3,
+    "per_note": null
    },
    "order": null
   },
@@ -223,7 +251,9 @@
     "asof": "2026-12-30",
     "cap_oku": 53389,
     "tv_oku": 148.0,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 18.5,
+    "per_note": null
    },
    "order": null
   },
@@ -238,7 +268,9 @@
     "asof": "2026-12-30",
     "cap_oku": 272497,
     "tv_oku": 526.9,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 28.9,
+    "per_note": null
    },
    "order": null
   },
@@ -253,7 +285,9 @@
     "asof": "2026-12-30",
     "cap_oku": 87396,
     "tv_oku": 238.7,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 15.0,
+    "per_note": null
    },
    "order": null
   },
@@ -268,7 +302,9 @@
     "asof": "2026-12-30",
     "cap_oku": 66050,
     "tv_oku": 173.0,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 14.3,
+    "per_note": null
    },
    "order": null
   },
@@ -283,7 +319,9 @@
     "asof": "2026-12-30",
     "cap_oku": 28182,
     "tv_oku": 126.5,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 8.9,
+    "per_note": null
    },
    "order": null
   },
@@ -298,7 +336,9 @@
     "asof": "2026-12-30",
     "cap_oku": 124115,
     "tv_oku": 159.7,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 20.6,
+    "per_note": null
    },
    "order": null
   },
@@ -313,7 +353,9 @@
     "asof": "2026-12-30",
     "cap_oku": 17937,
     "tv_oku": 129.2,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 10.2,
+    "per_note": null
    },
    "order": 8
   },
@@ -328,7 +370,9 @@
     "asof": "2026-12-30",
     "cap_oku": 62430,
     "tv_oku": 152.0,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 42.6,
+    "per_note": null
    },
    "order": 7
   },
@@ -343,7 +387,9 @@
     "asof": "2026-12-30",
     "cap_oku": 21841,
     "tv_oku": 105.7,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 9.7,
+    "per_note": null
    },
    "order": 3
   },
@@ -358,7 +404,9 @@
     "asof": "2026-12-30",
     "cap_oku": 13124,
     "tv_oku": 102.3,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": null,
+    "per_note": "赤字予想"
    },
    "order": 2
   },
@@ -373,7 +421,9 @@
     "asof": "2026-12-30",
     "cap_oku": 79451,
     "tv_oku": 162.1,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 12.3,
+    "per_note": null
    },
    "order": 1
   },
@@ -388,7 +438,9 @@
     "asof": "2026-12-30",
     "cap_oku": 270,
     "tv_oku": 1.1,
-    "tv_days": 20
+    "tv_days": 20,
+    "per": 6.7,
+    "per_note": null
    },
    "order": 0
   }

@@ -212,6 +212,8 @@
   "asof": "2026-12-30",
   "cap_oku": 5859,
   "tv_oku": 54.9,
-  "tv_days": 20
+  "tv_days": 20,
+  "per": 17.6,
+  "per_note": null
  }
 }

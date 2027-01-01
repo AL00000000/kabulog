@@ -5,9 +5,10 @@
   python shoukai/build.py --no-quote … 数字は取り直さない
 
 会社ごとのデータは docs/data_shoukai/<コード>.json(手で書く。書き方は shoukai/README.md)。
-時価総額 = 最新の終値 × 発行済株式数(株探・自己株式を含む)。売買代金 = 終値×出来高 の直近20営業日の平均(Yahoo)。
+時価総額 = 最新の終値 × 発行済株式数(株探・自己株式を含む)。売買代金 = 終値×出来高 の直近20営業日の平均(Yahoo)。PER = 株探の表示値(会社予想の今期EPSベース)。
 一覧の new_at は「会社が増えた日」だけ進む(株ログのタブのNEW。本人の指示を別のClaudeが具体化・2026-12-28)。"""
 import json
+import re
 import sys
 import time
 from datetime import datetime, timezone, timedelta
@@ -20,9 +21,33 @@ PAGES = BASE / "docs" / "data_memo" / "pages.json"
 JST = timezone(timedelta(hours=9))
 
 
+PER_RE = re.compile(r'data-help="PER".*?<tbody>\s*<tr>\s*<td>([^<]*)<', re.S)
+
+
+def kabutan_info(code):
+    """株探の銘柄ページから 発行済株式数 と 予想PER(会社予想ベース・株探の表示値) を取る。
+    PERが「－」(赤字予想・予想なし)なら "loss"。"""
+    import urllib.request
+    import fetch_period as fp
+    req = urllib.request.Request(fp.KABUTAN_URL.format(code=code), headers={"User-Agent": fp.UA})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        html = r.read().decode("utf-8", "replace")
+    m = fp.SHARES_RE.search(html)
+    n = int(m.group(1).replace(",", "")) if m else None
+    per = None
+    m = PER_RE.search(html)
+    if m:
+        t = m.group(1).strip().replace(",", "")
+        try:
+            per = float(t)
+        except ValueError:
+            per = "loss" if t in ("－", "-", "―") else None
+    return n, per
+
+
 def quote(code):
     import fetch_period as fp
-    q = {"asof": None, "cap_oku": None, "tv_oku": None, "tv_days": 20}
+    q = {"asof": None, "cap_oku": None, "tv_oku": None, "tv_days": 20, "per": None}
     try:
         bars = fp.fetch_bars(code + ".T")
         now = datetime.now(JST)
@@ -31,8 +56,12 @@ def quote(code):
         last = bars[-20:]
         q["asof"] = last[-1][0]
         q["tv_oku"] = round(sum(c * v for _, c, v in last) / len(last) / 1e8, 1)
-        n = fp.fetch_shares(code)
+        n, per = kabutan_info(code)
         q["cap_oku"] = round(bars[-1][1] * n / 1e8) if n else None
+        q["per"] = per
+        q["per_note"] = "赤字予想" if per == "loss" else None
+        if per == "loss":
+            q["per"] = None
     except Exception as e:  # noqa: BLE001
         print(f"{code}: 時価総額・売買代金が取れない {e!r}", file=sys.stderr)
     return q
