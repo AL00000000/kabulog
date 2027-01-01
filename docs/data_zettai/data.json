@@ -2,7 +2,7 @@
  "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T16:37+09:00",
+ "checked": "2027-01-01T17:37+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -212,6 +212,16 @@
    "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE54M0hHVXFiYk9xREJPOEZROVk3WDRQNkJRdVM0Q0dLdWhILXp3OHpVdWQ3d083dDhPOTVjaV9CSWYtcF9Vc0pNNHMyVVVCRWRLZmRDRlJQTkc1ZHlyOXZ3NE9BZXQzQVBaa1A2NQ?oc=5",
    "pub": "2026-12-30T18:00+09:00",
    "found": "2026-12-30T22:32+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "e8db36441338",
+   "title": "レゾナック・ホールディングス[4004]の株価・株主優待など。",
+   "src": "日本経済新聞",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBqblFSM3ZtZG1FcnVlRWNBSy01V0hPMC1MVHB0Y1Y2alFkWU1JQ1Z3M0NEUUFnNVVOZkdycnQ4alhsa3JCSFNlalZVMGFFcy1uOUZJV1JtRUtGQQ?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-01T17:37+09:00",
    "hit": []
   },
   {
@@ -951,17 +961,6 @@
    "src": "Bloomberg.com",
    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5EYTl4bmYzQnYzU2FtdzhweVZsblV0eU1BOXRrcTdOcVhyMmxVdEo4OVZpMVhCRERSci02dmVtQ194dTlwVEJScUNUX0ZVVFp1dExyMjY0aTE1cmdMUHRqeUwzX1ZWYkVkNTZNTHZrY0lFTC1ELWw0?oc=5",
    "pub": "2026-12-23T14:37+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "5c7d5022a564",
-   "title": "揚羽[9330]：揚羽、〈レゾナック〉の「キャリア自律」を促す、SharePoint社内ポータル構築を伴走支援 2026年12月23日(適時開示) ：日経会社情報DIGITAL",
-   "src": "日本経済新聞",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9UZzlBemVPcmhOc0c3TDRpTGo5Ty1YRFd1VzZqZWRfdUxiMXRpTVVQQmpDaERodWJFUVhJVldBVUxVdlJEZnJUMHpTMktOT1RmR2lQVnNBcy0xUl9wRkdGM3ZUcGNPaDR6Znc?oc=5",
-   "pub": "2026-12-23T08:00+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
