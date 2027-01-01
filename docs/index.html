@@ -5639,9 +5639,12 @@ document.querySelectorAll("iframe.embed").forEach(f => f.addEventListener("load"
     const name = Object.keys(VIEW_ID).find(k => VIEW_ID[k] === v.id), t = document.querySelector(`.tab[data-tab="${name}"]`);
     const norm = x => x.replace(/NEW$/, "").replace(/[\s、・。]/g, "");
     if (!h || !t || norm(h.textContent) !== norm(t.textContent)) return;
-    const st = d.createElement("style");
-    st.textContent = "header.top h1{display:none!important}header.top{padding-top:6px!important;padding-bottom:6px!important}header.top p{margin-top:0!important}";
-    d.head.append(st);
+    /* その見出しの要素だけを隠す(ページが後から見出しを書き換えたとき、例えば個別銘柄紹介の会社名は、隠さない) */
+    h.style.setProperty("display", "none", "important");
+    const p = h.parentElement.querySelector("p");
+    h.parentElement.style.setProperty("padding-top", "6px", "important");
+    h.parentElement.style.setProperty("padding-bottom", "6px", "important");
+    if (p) p.style.setProperty("margin-top", "0", "important");
   } catch (e) { /* 別サイトの埋め込みは触れない */ }
 }));
 /* 仮説検証・毎日更新の後半・更新終了は普段は畳んでおく。畳んだ中のタブを開いているときはボタンを強調して、見失わないようにする */
