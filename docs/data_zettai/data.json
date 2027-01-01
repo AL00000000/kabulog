@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T23:37+09:00",
+ "checked": "2027-01-02T01:37+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -252,6 +252,16 @@
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9mVGNvT0VIa1BUTXBoaVpPS2xjTnowWk5HNklEOUFxRUJiM1A1Y2MzVWV5OVR2UFpnLTdaMHl4OEE3V3BfbGpHZmVMSG82NGpTa19Bc2RWRXFYLTVKaEtJ?oc=5",
    "pub": "2026-12-30T17:00+09:00",
    "found": "2027-01-01T20:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "snbl",
+   "id": "217dbea354b3",
+   "title": "(株)新日本科学【2395】：掲示板",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB4QkV5NmQ1WGt5SHlqUmowaTczS3JqWVlPd1BFZFB5M09iLXBURVFGVVA0VG9SeUpEbmM0NDdxOUNvRTFYS0lfSnVodU9LdWdNWnM3Zldia1BRZw?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-02T01:37+09:00",
    "hit": []
   },
   {
