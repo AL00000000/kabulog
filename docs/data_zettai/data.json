@@ -2,7 +2,7 @@
  "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T20:37+09:00",
+ "checked": "2027-01-01T21:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -508,6 +508,16 @@
    "hit": []
   },
   {
+   "watch": "fujifilm-split",
+   "id": "3a7e31033e25",
+   "title": "旭化成、ヘルスケア事業で追加Ｍ＆Ａ検討",
+   "src": "化学工業日報 電子版",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBwS0JPRlVIcEoybldvOTJIOUlTdFpGeGtNZXlRWklkNmxLUjVvZzk3TDVadzVESzRQdGIxTmtBakVxYXE1NkNxOFhXQzREUkVkVHhZ?oc=5",
+   "pub": "2026-12-28T05:01+09:00",
+   "found": "2027-01-01T21:07+09:00",
+   "hit": []
+  },
+  {
    "watch": "resonac",
    "id": "4c8dd3c53e1a",
    "title": "米ヘッジファンドのインダス、日本の電子材料株に熱視線－再編期待 フォトギャラリー | TBS CROSS DIG with Bloomberg",
@@ -814,16 +824,6 @@
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "1c0aa090db94",
-   "title": "富士フイルムホールディングス(株)【4901】：今の株価の理由は？値動きの背景をAIが解説",
-   "src": "Yahoo!ファイナンス",
-   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE52Y3ZNOWtPaXJJVll0QlRKcXA4VUZ5SThJR3FCaXYxUEMxREpJdmFmM3VDRWFmX2lZT2F0U2c3cDZLbDRwdm5wRWFjOTJBbmwzdXpJSXdXODhGZjJoQy1r?oc=5",
-   "pub": "2026-12-25T15:54+09:00",
-   "found": "2026-12-28T03:07+09:00",
-   "hit": []
   },
   {
    "watch": "resonac",
