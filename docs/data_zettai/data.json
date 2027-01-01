@@ -2,7 +2,7 @@
  "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T17:37+09:00",
+ "checked": "2027-01-01T18:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -22,6 +22,16 @@
    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQNWR2RmRaZDRiUVNtYkVraWFDbzRoX2ZSUm9WNmNiYmdySUdvQWhnQm4tRkp0cmZxT2g3d0lRZGJJZVpPVjdTVzgtcktuU2dLVGpNRmZIVkpXdmphYkR0V3ZtNVVxcDVHd1FyRDUxcGtQaDNJZnk1cXM2ajJES3lUNdIBgAFBVV95cUxQNWR2RmRaZDRiUVNtYkVraWFDbzRoX2ZSUm9WNmNiYmdySUdvQWhnQm4tRkp0cmZxT2g3d0lRZGJJZVpPVjdTVzgtcktuU2dLVGpNRmZIVkpXdmphYkR0V3ZtNVVxcDVHd1FyRDUxcGtQaDNJZnk1cXM2ajJES3lUNQ?oc=5",
    "pub": "2027-01-01T10:00+09:00",
    "found": "2027-01-01T13:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "916907ecec2a",
+   "title": "撮影体験特化の新デジカメ 富士フイルム、若年層照準",
+   "src": "山陽新聞",
+   "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5vSS05N3B0YmtZMUFWT0dlcEY2TUZoZG15dW11c3dwSGI0dW1tYUFWVEtuRno5Q3dpRlhlV2cxU01pYjdwQnp3LTRpUl9MY0NEZFdzc2c2a3U2VWNPWDdVREdEZzh3RlVKUUxQZjRHZllzNkIwM1NQS1I4SnY?oc=5",
+   "pub": "2027-01-01T05:39+09:00",
+   "found": "2027-01-01T18:07+09:00",
    "hit": []
   },
   {
@@ -793,16 +803,6 @@
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE52Y3ZNOWtPaXJJVll0QlRKcXA4VUZ5SThJR3FCaXYxUEMxREpJdmFmM3VDRWFmX2lZT2F0U2c3cDZLbDRwdm5wRWFjOTJBbmwzdXpJSXdXODhGZjJoQy1r?oc=5",
    "pub": "2026-12-25T15:54+09:00",
    "found": "2026-12-28T03:07+09:00",
-   "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "5d5b13a0fd4d",
-   "title": "フォーティネットが「2027年のサイバーセキュリティ予測」、AIエージェントの権限が新たな標的に",
-   "src": "ビジネスネットワーク",
-   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE81eTVodjJ1UExDOEpMY2J4aHpDOHU1ckJFekJFVzdBTC1lLXdpbWoxcmdKU3VWd1Z6eFlIc3BkNmdORE1pcDY2QnYtd3RPQjcwV3FN?oc=5",
-   "pub": "2026-12-25T14:52+09:00",
-   "found": "2026-12-30T22:32+09:00",
    "hit": []
   },
   {
