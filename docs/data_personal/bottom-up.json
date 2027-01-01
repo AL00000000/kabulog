@@ -959,6 +959,23 @@
       "checked_at": "2026-12-31",
       "listed_from": "",
       "listing_source_url": ""
+    },
+    {
+      "name": "パロアルトネットワークス（Palo Alto Networks）",
+      "code": "PANW",
+      "approach": "",
+      "theme": "米国株",
+      "bullish": "",
+      "bearish": "",
+      "facts": "NASDAQ上場。専業のサイバーセキュリティ会社で時価総額が最大。2026年2月にCyberArk（管理者権限の守り）を約250億ドルで買収完了。2026年12月31日終値時点の時価総額は約4,220億ドル（約68.6兆円・1ドル162.4円）、20営業日平均の売買代金は約37億ドル（約6,000億円）（yfinanceで取得）。",
+      "next_check": "",
+      "source_url": "https://finance.yahoo.com/quote/PANW",
+      "source_note": "本人の指示（2027-01-01・「注目銘柄タブ欄のアメリカタブの中にパロアルト入れて。」）。「アメリカタブ」は海外株の枠（theme 米国株）と読んだ（AIの判断）。",
+      "recorded_at": "2027-01-01",
+      "checked_at": "2027-01-01",
+      "listed_from": "",
+      "listing_source_url": "",
+      "short": "パロアルト"
     }
   ],
   "timeseries_order": [
