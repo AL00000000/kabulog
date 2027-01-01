@@ -5883,6 +5883,8 @@ async function markUpdates() {
 markUpdates();
 
 /* 季節性トレードのタブは、中で触れている時期の2週間前から、その時期が終わるまでNEW欄に置き続ける(本人の指示 2026-12-30)。
+   年末の売買は大納会(ふつう12/30)の15:30で終わり(本人の指示 2027-01-01「12月30日の15時半を境にニュータブから削除」)。
+   大発会は当日の15:30で終わり(AIの決め)。年末が終わっても大発会の2週間前に入っていれば残り、中のページは大発会を先に開く。
    時期は中のページに合わせる。足したら SEASONS に足す(日付は年ごとに計算)。土日・12/31〜1/3・成人の日(1月第2月曜)は休み。祝日はほかに見ていない */
 (function () {
   const D = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
@@ -5895,15 +5897,21 @@ markUpdates();
     const fast = step(dai, -1);                                    // 最速日(翌年のNISA枠で買える最初の日)
     let hak = D(y + 1, 1, 4); while (off(hak)) hak = new Date(hak.getTime() + 864e5);   // 大発会
     return [
-      { name: `年末の売買（最速日 ${fmt(fast)} の5営業日前〜5営業日後）`, start: step(fast, -5), end: step(fast, 5) },
-      { name: `大発会の始値と終値（${fmt(hak)}）`, start: hak, end: hak },
+      { key: "nenmatsu", name: `年末の売買（最速日 ${fmt(fast)} の5営業日前〜大納会 ${fmt(dai)} 15:30）`, start: step(fast, -5), end: close(dai) },
+      { key: "daihakkai", name: `大発会の始値と終値（${fmt(hak)} 15:30まで）`, start: hak, end: close(hak) },
     ];
   };
-  const t = new Date(ymdJST(new Date()) + "T00:00:00Z");
-  const hit = [...SEASONS(t.getUTCFullYear() - 1), ...SEASONS(t.getUTCFullYear())]
-    .filter(s => t >= new Date(s.start.getTime() - 14 * 864e5) && t <= s.end);
+  const close = d => new Date(d.getTime() + 6.5 * 36e5);          // その日の15:30(JST)＝06:30 UTC
+  const now = new Date();
+  const y = +ymdJST(now).slice(0, 4);
+  const hit = [...SEASONS(y - 1), ...SEASONS(y)]
+    .filter(s => now >= new Date(s.start.getTime() - 14 * 864e5 - 9 * 36e5) && now < s.end);   // 始まり＝2週間前の0:00(JST)
   const btn = document.querySelector('.tab[data-tab="seasonal"]');
   if (!hit.length || !btn) return;
+  if (!hit.some(s => s.key === "nenmatsu")) {                      // 年末が終わったら大発会のページを先に開く
+    const fr = document.querySelector('#view-seasonal iframe');
+    if (fr) { fr.dataset.src = "./seasonal_daihakkai.html"; if (fr.getAttribute("src")) fr.src = fr.dataset.src; }
+  }
   btn.dataset.pin = "1";
   btn.title = "いまの時期の話題：" + hit.map(s => s.name).join("／") + "。その時期の2週間前から終わるまでNEW欄に置く";
   const tag = document.createElement("span");
