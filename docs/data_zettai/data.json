@@ -2,7 +2,7 @@
  "updated": "2027-01-02",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-02T01:37+09:00",
+ "checked": "2027-01-02T02:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -182,6 +182,16 @@
    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFA4UlhveWVYRnE5S010RWo3elFmSk9aOTVydEtwZEQ0MkhabkVtLV8yQ0QwMlJqa1VTWWJFWEN3b1MyT3NIRHlmTnpmLTFYSk51VXVqOUZn?oc=5",
    "pub": "2026-12-31T18:11+09:00",
    "found": "2026-12-31T18:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "16586c39e60a",
+   "title": "あなたの「鼻年齢」は何歳？ 意外と気づきにくい「嗅覚」の衰えで「命の危険」も、チェック方法は？",
+   "src": "au Webポータル",
+   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBDWlJPd3EwWUtXOWRSYy1BUDhnVXF6M21rWXlqLUJWUFRMbW15bTI2bFdhdFZOcnUycVBtbWJCSXFDY3VBb1VJM01IT0F1Vjhsc0pkckpIekRRMXN5MkREcEZJZm53cTNIdEJ4bzNn?oc=5",
+   "pub": "2026-12-31T10:00+09:00",
+   "found": "2027-01-02T02:07+09:00",
    "hit": []
   },
   {
@@ -779,16 +789,6 @@
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBVSF95eFVISnJWT0VEM1ZKcnl2Sy1QRC15OXlfZzdLYWVtOGxHZ19uVUN3V1NRdkd2UHh5OWZsbmNRTGxMQm5HdWFJVDBZZ1JheE8tWWZ1VDg4ZVM2SDI0?oc=5",
    "pub": "2026-12-25T17:00+09:00",
    "found": "2026-12-29T06:37+09:00",
-   "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "a1362565f493",
-   "title": "SCREENホールディングス 2027年1月1日付で系列会社SCREEN HD Shanghaiの董事長・総経理に立木守幸氏",
-   "src": "プリント&プロモーション",
-   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5obXhtRGw0LTBUZnI3NmQ3b19LN29SSlRzZ3J1RFQ1cVAwVVNsZnVfRWQ0QllqUUJSbWJaNkVod3hQSEttd25yeXpzaw?oc=5",
-   "pub": "2026-12-25T17:00+09:00",
-   "found": "2026-12-30T18:07+09:00",
    "hit": []
   },
   {
