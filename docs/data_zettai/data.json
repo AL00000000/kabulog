@@ -2,8 +2,18 @@
  "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T12:37+09:00",
+ "checked": "2027-01-01T13:37+09:00",
  "news": [
+  {
+   "watch": "fujifilm-split",
+   "id": "11c379742e59",
+   "title": "岐阜を動かすトップの声　リーダーズボイス２０２７【１５３社を掲載】",
+   "src": "ｄメニューニュース",
+   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQNWR2RmRaZDRiUVNtYkVraWFDbzRoX2ZSUm9WNmNiYmdySUdvQWhnQm4tRkp0cmZxT2g3d0lRZGJJZVpPVjdTVzgtcktuU2dLVGpNRmZIVkpXdmphYkR0V3ZtNVVxcDVHd1FyRDUxcGtQaDNJZnk1cXM2ajJES3lUNdIBgAFBVV95cUxQNWR2RmRaZDRiUVNtYkVraWFDbzRoX2ZSUm9WNmNiYmdySUdvQWhnQm4tRkp0cmZxT2g3d0lRZGJJZVpPVjdTVzgtcktuU2dLVGpNRmZIVkpXdmphYkR0V3ZtNVVxcDVHd1FyRDUxcGtQaDNJZnk1cXM2ajJES3lUNQ?oc=5",
+   "pub": "2027-01-01T10:00+09:00",
+   "found": "2027-01-01T13:37+09:00",
+   "hit": []
+  },
   {
    "watch": "fujifilm-split",
    "id": "c7a298317202",
@@ -762,16 +772,6 @@
    "src": "Yahoo!ニュース",
    "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Da0R0bXBIQUlvZnRsMlhzR0lnXzJlNGZfVGJZRFV3dmUxak5CVWpVeDZjemJTWTJwel9rY3lHMnUwbFJPWVljNndWV2d6STJhVlFDVUlOeFNIakhqYmtUWmNrd3o0N1ZVamtSQVBFMThfWjNkT2p3MFJkZHl3b1k?oc=5",
    "pub": "2026-12-25T13:00+09:00",
-   "found": "2026-12-30T22:32+09:00",
-   "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "cfab98a3bfa2",
-   "title": "NTTドコモビジネス、医療機器遠隔保守向けセキュリティー通信サービス 富士フイルムメディカルが採用",
-   "src": "医療テックニュース",
-   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9qUVZabUxwRTF4Z2dHcl9tbnZjNm1ScFpQdFluTVNnbWhPWVlYZVZ1MjJuRFllclE1ZFNneVFxSGJPbGtjNHRpWjhvamQyVzFXZGFFMXNvZms4bTFWUUV2eW9mWGZGbTFDekRpZTB3UFRoUQ?oc=5",
-   "pub": "2026-12-25T11:19+09:00",
    "found": "2026-12-30T22:32+09:00",
    "hit": []
   },
