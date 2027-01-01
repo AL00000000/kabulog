@@ -2,7 +2,7 @@
  "updated": "2027-01-02",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-02T02:37+09:00",
+ "checked": "2027-01-02T03:07+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -222,6 +222,16 @@
    "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5ITFJZZVJTd3lYUnNEYXpzV2RpTE9kaDVvTy1SZDg3MDhYQlhXeUtlQklZb1BKN0ZFck5XMG9GUF9fSmhnQUhxeTZyTGgxRk91bWlvMzNrbFlTTWt0REE?oc=5",
    "pub": "2026-12-31T04:00+09:00",
    "found": "2026-12-31T04:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "0bd6ad00c012",
+   "title": "【2026】ヨドバシ福袋「夢のお年玉箱」全種類の中身をネタバレ！",
+   "src": "もばさい！",
+   "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE04amNNa1dVcmJkcHJkMGtCRW53Um4zZHFuMlBmdkV6TlJWSW1SbGZmTFNDWkhGNndUVWRZWFVPeGhDNG9uMnRHQXU1Z1lUaEljSUQ2X2d5d01GQjA5TldrcXAxck8?oc=5",
+   "pub": "2026-12-30T19:46+09:00",
+   "found": "2027-01-02T03:07+09:00",
    "hit": []
   },
   {
@@ -779,16 +789,6 @@
    "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5jNzF6WU44SzN0cDVzZkEyc2NQMEVYNDR2dHNQZnB6X1dGZjJjZzNGQ0RxTW5MTjB2X3J2YXNhbDE2VXhpNDRyUzVnRXU2NEFiVWxCazBhaUU?oc=5",
    "pub": "2026-12-25T17:00+09:00",
    "found": "2026-12-28T08:07+09:00",
-   "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "5457d313d3ba",
-   "title": "富士フイルムホールディングス(株)【4901】：ニュース・最新情報",
-   "src": "Yahoo!ファイナンス",
-   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9PbVI0VWJtUG5QRFJKcnB2ekNiWlVUZ2Ftb2RKeG5hNm11cWlsd1FnekdGdmZvc0J3bzVlaDRUNlZzejd5ZFRJcEJUNmxjQnljRlVoZUx6RlI?oc=5",
-   "pub": "2026-12-25T17:00+09:00",
-   "found": "2026-12-28T09:07+09:00",
    "hit": []
   },
   {
