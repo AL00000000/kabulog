@@ -2,7 +2,7 @@
  "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T21:07+09:00",
+ "checked": "2027-01-01T23:37+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -252,6 +252,16 @@
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9mVGNvT0VIa1BUTXBoaVpPS2xjTnowWk5HNklEOUFxRUJiM1A1Y2MzVWV5OVR2UFpnLTdaMHl4OEE3V3BfbGpHZmVMSG82NGpTa19Bc2RWRXFYLTVKaEtJ?oc=5",
    "pub": "2026-12-30T17:00+09:00",
    "found": "2027-01-01T20:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "5a4749e76493",
+   "title": "時価総額上位",
+   "src": "日本経済新聞",
+   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1SYzJGVGh6R183WTBhTzQ0Mno5eWhNT0VGYTFpY1RWMUJZMUFIZ21KbWxyaVB1N0Nyb1JNazlQeWRxbXZ6WFBPMjRoRnVXNTdoVl9kYlhNMG5NWC1ubVh3WDdodFNMNnNra3hqZ1I0eTNtOVE1YXFJ?oc=5",
+   "pub": "2026-12-30T15:50+09:00",
+   "found": "2027-01-01T23:37+09:00",
    "hit": []
   },
   {
@@ -970,17 +980,6 @@
    "src": "電波新聞デジタル",
    "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1UMnBPdHVpQlYzTm16UVpwRXRTSFpjYldBSVdzcHdlMFNkUFFRbGl5RnluNzFrNU1mbzZ3SmpyZ3dNeW5XSmpNbjQ2R3hiX21NZGc?oc=5",
    "pub": "2026-12-24T00:15+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "ae4b012560ad",
-   "title": "米ヘッジファンドのインダス、日本の電子材料株に熱視線－再編期待",
-   "src": "Bloomberg.com",
-   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5EYTl4bmYzQnYzU2FtdzhweVZsblV0eU1BOXRrcTdOcVhyMmxVdEo4OVZpMVhCRERSci02dmVtQ194dTlwVEJScUNUX0ZVVFp1dExyMjY0aTE1cmdMUHRqeUwzX1ZWYkVkNTZNTHZrY0lFTC1ELWw0?oc=5",
-   "pub": "2026-12-23T14:37+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
