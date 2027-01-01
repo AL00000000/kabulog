@@ -2,7 +2,7 @@
  "updated": "2027-01-01",
  "new_at": "",
  "alerts": [],
- "checked": "2027-01-01T18:07+09:00",
+ "checked": "2027-01-01T20:37+09:00",
  "news": [
   {
    "watch": "resonac",
@@ -232,6 +232,26 @@
    "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBqblFSM3ZtZG1FcnVlRWNBSy01V0hPMC1MVHB0Y1Y2alFkWU1JQ1Z3M0NEUUFnNVVOZkdycnQ4alhsa3JCSFNlalZVMGFFcy1uOUZJV1JtRUtGQQ?oc=5",
    "pub": "2026-12-30T17:00+09:00",
    "found": "2027-01-01T17:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "snbl",
+   "id": "f52aaa057bd7",
+   "title": "(株)新日本科学【2395】：株価・株式情報（夜間PTS含む）",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9rby1WWUhjcTFDLURwUFJpcmNuTnBMc3daTmNqOUZPTE9DRWhsNEUwZEpReE9mNTBFNzUzVDV0UllMemNCR0IzS2ZsQXBubWM1blE?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-01T20:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "snbl",
+   "id": "91a21ffdbb64",
+   "title": "(株)新日本科学【2395】：板気配",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9mVGNvT0VIa1BUTXBoaVpPS2xjTnowWk5HNklEOUFxRUJiM1A1Y2MzVWV5OVR2UFpnLTdaMHl4OEE3V3BfbGpHZmVMSG82NGpTa19Bc2RWRXFYLTVKaEtJ?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-01T20:37+09:00",
    "hit": []
   },
   {
