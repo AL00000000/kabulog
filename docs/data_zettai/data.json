@@ -1,9 +1,45 @@
 {
  "updated": "2027-01-02",
- "new_at": "",
+ "new_at": "2027-01-02T14:07",
  "alerts": [],
- "checked": "2027-01-02T03:07+09:00",
+ "checked": "2027-01-02T14:07+09:00",
  "news": [
+  {
+   "watch": "saize",
+   "id": "74a63ae33fc2",
+   "title": "値上げばかりの外食市場に異変…丸亀製麺・ジョイフル・安楽亭、続々引き下げ 2027年は「値下げの年」となるか",
+   "src": "千葉テレビ放送株式会社",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1yVG1kSmQ5NXMtNFV6MVBPTWg3QWxQSlNKWEJDMjdQSFZsOXhFRDBjdExZV3VDeHZLTVpGSXgtY1RYbXJmQzdWa2E3ODFWSnd3NUxlSGJVdGhwbzNnaTdN?oc=5",
+   "pub": "2027-01-02T10:26+09:00",
+   "found": "2027-01-02T14:07+09:00",
+   "hit": [
+    "安楽亭 値上げ|価格改定|価格を改定|価格見直し|料金改定|価格転嫁"
+   ],
+   "code": "7562",
+   "quote": {
+    "asof": null,
+    "cap_oku": 173,
+    "tv_oku": null
+   }
+  },
+  {
+   "watch": "saize",
+   "id": "f9c2e059c6cf",
+   "title": "物価高なのに値下げ、丸亀製麺・ジョイフル・安楽亭…客離れで値上げ路線に終止符？ 外食業界に起きる異変（ENCOUNT）",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1JOFFpTk9sNzV1eE1pMnBXVS1tR1laZ192bDhFakRnbFpMSTBfS1MwS3pPbGlGb0VWZTNIR0c1X0tJaEc2Zm9TQXpVaXdUYi1TazlVY1UyQzVSNmdtS1ZaU1JpdU91V3Fob0E5dy1hWERSVEh2c0hZUUhRZkpvam8?oc=5",
+   "pub": "2027-01-02T10:20+09:00",
+   "found": "2027-01-02T14:07+09:00",
+   "hit": [
+    "安楽亭 値上げ|価格改定|価格を改定|価格見直し|料金改定|価格転嫁"
+   ],
+   "code": "7562",
+   "quote": {
+    "asof": null,
+    "cap_oku": 173,
+    "tv_oku": null
+   }
+  },
   {
    "watch": "resonac",
    "id": "0b430be0f7c0",
@@ -295,6 +331,56 @@
    "hit": []
   },
   {
+   "watch": "fujifilm-split",
+   "id": "f56138b17af5",
+   "title": "富士フイルムホールディングス(株)【4901】：企業情報（決算時期・代表者名・大株主情報・IR動画など）",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1iaVhna3NPcVdjeE42SWNSZnpnazJzbTlZLWd4NVpSSnctNnphYlpJTG85c3NEd0NQSDZlSDl0YzFQUlpJU01LZzFGemRISjZhQWM5ei1ySF9TZXRZ?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-02T14:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "35fc010eaa9f",
+   "title": "富士フイルムホールディングス(株)【4901】：株主優待",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE05cGdCUzRERmNTTGFXdFBEcUhXajYxdFY1ZWZMNnRUVTRnOTFrM0t2WmNwbE9kQkVac3pHektYVHpNNmVRWkVXS1I4Qk44dExwdUMwLU5DcFZMYnpKMlkw?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-02T14:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "7463db60faa3",
+   "title": "富士フイルムホールディングス(株)【4901】：決算情報",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBBNkxaa1lMRWkzd0RFQ1kzZ2thakFEcThsY0lGd2h5OGtBYUYyNzA4MUtMLXhoSDZyZVBzQVFIWnRMa1B6X3VjRVBLMlFtSWUtUDlrLW4zQl95cVNhUFNUeA?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-02T14:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "snbl",
+   "id": "cdce48bc8a09",
+   "title": "(株)新日本科学【2395】：企業情報（決算時期・代表者名・大株主情報・IR動画など）",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE56bWZYOWd4WVk4dXBEek05SDRNTEdiUUVGVFVvYTgtWUExQy1yQl8zc1YyaVRCdXl5Qmowa3EwQ01XR2wyX1ZzaW1OckF0RG5weTRIU1I1clVLNE9s?oc=5",
+   "pub": "2026-12-30T17:00+09:00",
+   "found": "2027-01-02T14:07+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "1c0aa090db94",
+   "title": "富士フイルムホールディングス(株)【4901】：今の株価の理由は？値動きの背景をAIが解説",
+   "src": "Yahoo!ファイナンス",
+   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE52Y3ZNOWtPaXJJVll0QlRKcXA4VUZ5SThJR3FCaXYxUEMxREpJdmFmM3VDRWFmX2lZT2F0U2c3cDZLbDRwdm5wRWFjOTJBbmwzdXpJSXdXODhGZjJoQy1r?oc=5",
+   "pub": "2026-12-30T15:54+09:00",
+   "found": "2027-01-02T14:07+09:00",
+   "hit": []
+  },
+  {
    "watch": "resonac",
    "id": "5a4749e76493",
    "title": "時価総額上位",
@@ -382,6 +468,16 @@
    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE13ZU5ELWo2azV2WkZFZmtsM3ZOM3VaRnlkN0VtWjVPSjlrYzZxREJ0MjJiQjNUTUxTR25sMVVkY21BbzZlMmw4MEVWLVloMDNPbWVBOHlHdEgzYU5IMm05SHBGQ2h3TDdfRHFyUVhvM0hlX2h0?oc=5",
    "pub": "2026-12-29T00:05+09:00",
    "found": "2026-12-29T00:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "resonac",
+   "id": "61dfc121b365",
+   "title": "日の出町児童センター（おひさまひろば）",
+   "src": "吹田市公式ウェブサイト",
+   "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE53RFhWLXYxNi1XM1MxYmQ3ZS1qOF9pTXdmQ1hHOC10TEJGbTMwbmtxNzJFbldsR3dNcmEwZXh2bmdEUl8xZnJxWTgtT1IxdVN3alg0cF9kUGh1Z09vWm9oaFBGU1lWVjdDSzRfU2lnTF9sWm56aE9jOA?oc=5",
+   "pub": "2026-12-28T17:00+09:00",
+   "found": "2027-01-02T14:07+09:00",
    "hit": []
   },
   {
@@ -506,6 +602,16 @@
    "found": "2026-12-31T05:15+09:00",
    "hit": [],
    "before": true
+  },
+  {
+   "watch": "resonac",
+   "id": "e9cb48896e5c",
+   "title": "アジアでみた裸足の少年らに「豊かになり日本へ」 沖縄ツーリスト・東良和会長 (AERA DIGITAL)",
+   "src": "Yahoo!ニュース",
+   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNZ2dpWVNSSC1DOFBqSnhhTFhMTW1MWXlsR3poX0VfSDAtNGk0UkNnNS1hcWRSV2tueGNEdFJVeUVhdS1oZTFGWEg0Q3JHdTN1MmhaRTlJRFcwQXJuVlptU21RcHU0WGxrRGhKeHJTeXR3dEZfTEJYNzZ3Rk5GTmhEVHM5LUF6NDB2MzRoZFN3?oc=5",
+   "pub": "2026-12-28T07:00+09:00",
+   "found": "2027-01-02T14:07+09:00",
+   "hit": []
   },
   {
    "watch": "resonac",
@@ -664,16 +770,6 @@
    "hit": []
   },
   {
-   "watch": "fujifilm-split",
-   "id": "b79a64f90963",
-   "title": "「お正月を写そう♪2027 ビジュいいチェキ™」篇 2026年12月26日（土）より全国で放映開始 | 富士フイルム [日本]",
-   "src": "Fujifilm [Global]",
-   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBUaGFDRzhMVy1vSFBwcTlZaWRfakc3ekQxYmpJTEtWR0ZFUEFjN0txMU1HbmlDaUVEWjJEbW1XN2hvVTllZmFfQXZ0TDlKUFNyaVVKYkJnekExZw?oc=5",
-   "pub": "2026-12-26T17:00+09:00",
-   "found": "2026-12-30T22:32+09:00",
-   "hit": []
-  },
-  {
    "watch": "resonac",
    "id": "aa1cd9720aa5",
    "title": "データセンター投資熱は「そもそも無理筋」 半導体材料大手レゾナック、社長が明かす業界のリアル（ITmedia ビジネスオンライン）",
@@ -708,16 +804,6 @@
    "hit": []
   },
   {
-   "watch": "fujifilm-split",
-   "id": "adcaf35b3af4",
-   "title": "ビーライズ、広島大と手術動画をAIで解析 術後記録の作成や若手医師の教育で活用へ",
-   "src": "医療テックニュース",
-   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1jOVV4VGFrbmhZdWJxYmlGRXpTUzNTUmRZM09SNThsSnRGVzNvOE9aakNLUkdSTzMzQkNSV3BlWGFmLUF3S0l1bmtWVlNkWHo3OW9WOWltT1F6Tldkc3BYYw?oc=5",
-   "pub": "2026-12-25T17:12+09:00",
-   "found": "2026-12-30T22:32+09:00",
-   "hit": []
-  },
-  {
    "watch": "resonac",
    "id": "9f9166f37055",
    "title": "(株)レゾナック・ホールディングス【4004】：株価・株式情報（夜間PTS含む）",
@@ -734,28 +820,6 @@
    "title": "(株)レゾナック・ホールディングス【4004】：掲示板",
    "src": "Yahoo!ファイナンス",
    "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBxazVzaDVtSHJ4LXVYT2hxMGEwdlRHbnBsTm5ZTldpV2IyVkVhZXlTaWJEUk4zSHhNMVN1VE41TjMweHNzOFJTNFR5UDdTTTZET2JNMV9IckV3Zw?oc=5",
-   "pub": "2026-12-25T17:00+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "04c81fb8ec62",
-   "title": "富士フイルムホールディングス(株)【4901】：掲示板",
-   "src": "Yahoo!ファイナンス",
-   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1JR3RaYTFXYTd0UGdqb1BDNk1VMGg4SS1CRW1jS1dvTmhRVHJEZ2hOeU5KaHF5akt0bUtEeTNKSjQ0enB1YWhHcWxPQWY0N0FZQWhnT09qYlpldw?oc=5",
-   "pub": "2026-12-25T17:00+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "9b418c77c650",
-   "title": "富士フイルムホールディングス(株)【4901】：株価・株式情報（夜間PTS含む）",
-   "src": "Yahoo!ファイナンス",
-   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9VZEx4b2hOYjNkb19xWU1aMmhLemdVWkRSUldrQWxqVW1SY1k2UDR5c0J2UmRpWTVBZjY1RmpYMVBTTWI5UENQNTRHYl9CNnBJWWc?oc=5",
    "pub": "2026-12-25T17:00+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
@@ -968,27 +1032,6 @@
    "src": "レスポンス（Response.jp）",
    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1HR3NmR3lGVGtDOFNKeWdSLWJuU1NyMGFINVNwR3NGMHdpaERMNGtOQTFVeEc0Ul9Fa2NqTXlxb1ZseFRxZEc5VGFHZVMtSGU3eVllaEhGX19CeGwyNzJj?oc=5",
    "pub": "2026-12-24T06:30+09:00",
-   "found": "2026-12-28T00:48+09:00",
-   "hit": [],
-   "before": true
-  },
-  {
-   "watch": "resonac",
-   "id": "0d769747c136",
-   "title": "ルネサス、米ＰＬＭ企業買収 エコシステム拡大狙う",
-   "src": "化学工業日報 電子版",
-   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9Bb3VHRk1IQVl0eWpiTjZmZTBhU1Nmckc2VFlkV3dsT1d0UzYyX2tKMFkyWFFxVWF2cHpwdmsyaG9yWVdoNzlSN0ZnckZfSjA2cUxj?oc=5",
-   "pub": "2026-12-24T05:03+09:00",
-   "found": "2026-12-29T14:37+09:00",
-   "hit": []
-  },
-  {
-   "watch": "resonac",
-   "id": "335de1d4d47f",
-   "title": "(株)レゾナック・ホールディングス【4004】：株主優待",
-   "src": "Yahoo!ファイナンス",
-   "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFB2LWhIeE55SmdpWVFqSG1Hc25NLVUwYlFpRm5UUkR1M3l0a3g1dUgzNVZZejZPcFQxd3YxRjY2ZmxoRnRfZGJYUHZvUzd6UXZLRGxjalloMmdEazdaT2Jv?oc=5",
-   "pub": "2026-12-24T03:02+09:00",
    "found": "2026-12-28T00:48+09:00",
    "hit": [],
    "before": true
