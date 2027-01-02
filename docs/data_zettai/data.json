@@ -2,7 +2,7 @@
  "updated": "2027-01-02",
  "new_at": "2027-01-02T14:07",
  "alerts": [],
- "checked": "2027-01-02T16:37+09:00",
+ "checked": "2027-01-02T19:37+09:00",
  "news": [
   {
    "watch": "saize",
@@ -442,6 +442,16 @@
   },
   {
    "watch": "fujifilm-split",
+   "id": "0bf351723ef4",
+   "title": "グーグルAIのコード流出、サイバー兵器としての悪用に業界警戒",
+   "src": "NewsPicks",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9tcEhINVZQSXRaME5XYmdCeEpLRzhvVkFtdkdTelpTWWhhT1Z0TUIwQ2pBMUtNMjd3Q1Z1RFBBTUI0NzJOS2M5aHFNanNLSTJyNmF5YUdjbERZTU5PQ1BnQkpFV2ljdnJvTkd3SUZtbmNPQnB2NUE?oc=5",
+   "pub": "2026-12-30T00:52+09:00",
+   "found": "2027-01-02T19:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
    "id": "a3253a8168fd",
    "title": "富士フイルム、前工程・後工程・フィジカルAIのワンストップソリューション提供 半導体材料事業で30年度売上高5000億円の前倒し目指す",
    "src": "電波新聞デジタル",
@@ -671,16 +681,6 @@
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5JQ00wcDBFMU5nY1NROE9tRk91MlpyVWRZOTlLeUlLSGM5ZWxianFNNUtzVTZrbTVRWmVDZk1BRTNFVXY5ZTVEa2Vnd2R5UmF3ZF9R?oc=5",
    "pub": "2026-12-28T05:01+09:00",
    "found": "2026-12-28T06:07+09:00",
-   "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "ac82bd5fcef6",
-   "title": "Ｍｅｉｊｉ、新抗菌薬が承認 既存薬併用で世界展開",
-   "src": "化学工業日報 電子版",
-   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1HUUVOSEU5MHoxcEt4WXRMMm03T1diTWFZSDNoMERoWHhtRTlzdUxtc1VWUFpGM3E5ajE3d19aMGkxcHRKMXNyb3Z6cUYwVDRxb1Vz?oc=5",
-   "pub": "2026-12-28T05:01+09:00",
-   "found": "2026-12-30T03:07+09:00",
    "hit": []
   },
   {
