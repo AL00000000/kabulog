@@ -2,7 +2,7 @@
  "updated": "2027-01-02",
  "new_at": "2027-01-02T14:07",
  "alerts": [],
- "checked": "2027-01-02T14:37+09:00",
+ "checked": "2027-01-02T16:37+09:00",
  "news": [
   {
    "watch": "saize",
@@ -58,6 +58,16 @@
    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQNWR2RmRaZDRiUVNtYkVraWFDbzRoX2ZSUm9WNmNiYmdySUdvQWhnQm4tRkp0cmZxT2g3d0lRZGJJZVpPVjdTVzgtcktuU2dLVGpNRmZIVkpXdmphYkR0V3ZtNVVxcDVHd1FyRDUxcGtQaDNJZnk1cXM2ajJES3lUNdIBgAFBVV95cUxQNWR2RmRaZDRiUVNtYkVraWFDbzRoX2ZSUm9WNmNiYmdySUdvQWhnQm4tRkp0cmZxT2g3d0lRZGJJZVpPVjdTVzgtcktuU2dLVGpNRmZIVkpXdmphYkR0V3ZtNVVxcDVHd1FyRDUxcGtQaDNJZnk1cXM2ajJES3lUNQ?oc=5",
    "pub": "2027-01-01T10:00+09:00",
    "found": "2027-01-01T13:37+09:00",
+   "hit": []
+  },
+  {
+   "watch": "fujifilm-split",
+   "id": "e36de6e1ae3f",
+   "title": "フジフイルム スクエア 写真歴史博物館 企画写真展「土門拳 人を撮る ―昭和・写真鬼（しゃしんき）の眼（め）―」",
+   "src": "朝日新聞",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBxeF9CNnhTNl9oMDRENEFreGR3WEFBMEcxdC13cVVqRC1MMWk0OFh2WFJDVGc1M3Fia1Z6bjg1VlV1RDVFLTYxR2d3dEFyV2JFV0M2ZndjVmc1OGs?oc=5",
+   "pub": "2027-01-01T07:45+09:00",
+   "found": "2027-01-02T16:37+09:00",
    "hit": []
   },
   {
@@ -671,16 +681,6 @@
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1HUUVOSEU5MHoxcEt4WXRMMm03T1diTWFZSDNoMERoWHhtRTlzdUxtc1VWUFpGM3E5ajE3d19aMGkxcHRKMXNyb3Z6cUYwVDRxb1Vz?oc=5",
    "pub": "2026-12-28T05:01+09:00",
    "found": "2026-12-30T03:07+09:00",
-   "hit": []
-  },
-  {
-   "watch": "fujifilm-split",
-   "id": "c2b66dd47164",
-   "title": "製薬業界２７年展望、変わる競争軸 カギ握る総合力",
-   "src": "化学工業日報 電子版",
-   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5wdld4M0czdTVpSllmQ0tTemxoQjFJeDFrWjZKbXg2VTl3RUJIZ3NuTF9FWW1QdDRUaWlpajNZdVZfMFlUS2pUUHV3VDUyQ2J5aERN?oc=5",
-   "pub": "2026-12-28T05:01+09:00",
-   "found": "2026-12-31T10:07+09:00",
    "hit": []
   },
   {
