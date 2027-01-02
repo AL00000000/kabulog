@@ -160,7 +160,13 @@ def save_raw(src, rec):
 
 def cmd_live():
     b, _ = fetch(SBI_URL)
-    rec = parse_sbi(decode_sbi(b))
+    html = decode_sbi(b)
+    rec = parse_sbi(html)
+    # 年始などの全面停止中は、同じURLが200で「臨時メンテナンスのお知らせ」を返す。
+    # 構成変更ではないので失敗にせず、次の回に任せる(題名で判定し、それ以外の読み取り失敗は従来どおり止める)
+    if not rec and re.search(r"<title>[^<]*メンテナンス[^<]*</title>", html):
+        print("SBI: メンテナンス中のため今回は取得なし")
+        return
     if not rec:
         raise SystemExit("SBIのページからランキングを読み取れませんでした(構成変更の可能性)")
     rec["src"] = "sbi"
