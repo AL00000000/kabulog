@@ -1,5 +1,5 @@
 {
-  "researched_at": "2026-12-19",
+  "researched_at": "2027-01-02",
   "scope": "終値・日中高値の連続更新の始点118日を対象に、直前1〜14暦日のニュース候補を調査。67対象月の検索と企業・政府の発表照合。月単位の検索は全日付の記事精査や網羅を意味しない。",
   "searches": [
     {
@@ -751,6 +751,78 @@
         "TSMC 22.6 billion Texas 2nm fab Dec 17 2026 official",
         "Howard Lutnick Senate Banking export controls hearing December 17 2026",
         "BIS Federal Register Entity List 47 effective December 18 2026"
+      ]
+    },
+    {
+      "checked_at": "2027-01-02",
+      "period_start": "2026-12-21",
+      "period_end": "2026-12-31",
+      "price_rows_added": 8,
+      "previous_price_end": "2026-12-18",
+      "new_record_dates": [],
+      "drop_dates": [],
+      "new_drop_dates": [],
+      "event_ids": [
+        "us-chip-export-bill-2026dec",
+        "intel-china-ai-commitments-2026dec",
+        "china-rare-earth-curbs-considered-2026dec",
+        "sk-hynix-ai-fund-2026dec",
+        "sk-hynix-hbm4e-2026dec"
+      ],
+      "reviewed_event_ids": [
+        "bis-entity-list-47-dec2026",
+        "nvidia-china-shipments-paused-2026dec"
+      ],
+      "conclusion": "12/21〜12/31の確定日足8日を追加。終値・日中高値の新高値と終値5%以上の新急落はなし。12/22は-4.57%。米輸出管理法案、Intel対中購入意向、中国レアアース規制検討報道、SK hynixファンドとHBM4Eを追加。価格との因果は未判定。",
+      "preservation_note": "従来8213日を保持。再取得時の過去の小数値差は採用せず、新規8日のみ追加。",
+      "sources": [
+        {
+          "label": "米政府出版局 議会通過法案本文 12/22",
+          "url": "https://www.govinfo.gov/app/details/BILLS-119s6088enr"
+        },
+        {
+          "label": "Reuters 下院採決 12/21",
+          "url": "https://www.investing.com/news/stock-market-news/us-house-approves-broad-chips-exportcontrol-legislation-sends-bill-to-trump-5098584"
+        },
+        {
+          "label": "AP 大統領の意向 12/27",
+          "url": "https://apnews.com/article/c71d4ef00d5decd2a4ab04734edd265d"
+        },
+        {
+          "label": "Reuters 12/22 市場解説",
+          "url": "https://www.streetinsider.com/Reuters/Wall%2BSt%2Bfalls%2Bas%2Bchip%2Bexport%2Bcurbs%2Bjolt%2BAI%2Btrade/27503844.html"
+        },
+        {
+          "label": "Reuters 12/22 関係者報道",
+          "url": "https://www.investing.com/news/stock-market-news/exclusiveintel-wins-major-china-ai-chip-commitments-as-nvidia-falters-5099561"
+        },
+        {
+          "label": "Reuters 12/23 関係者報道",
+          "url": "https://www.investing.com/news/stock-market-news/exclusive-china-weighs-broader-rare-earth-export-curbs-in-showdown-over-us-chip-bill-sources-say-5102036"
+        },
+        {
+          "label": "SK hynix SEC 6-K 取締役会決議",
+          "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526508936/d157104d6k.htm"
+        },
+        {
+          "label": "Reuters 12/24 公表報道",
+          "url": "https://www.fidelity.com/news/article/technology/202612231749RTRSNEWSCOMBINED_KBN3XS2BI-OUSBS_1"
+        },
+        {
+          "label": "SK hynix 12/27 公式発表",
+          "url": "https://news.skhynix.com/en/mass-production-hbm4e/"
+        },
+        {
+          "label": "Reuters 12/27 量産報道",
+          "url": "https://www.streetinsider.com/Reuters/SK%2BHynix%2Bstarts%2BHBM4E%2Bchip%2Bproduction%2Bas%2BSamsung%2Brivalry%2Bintensifies/27514875.html"
+        }
+      ],
+      "searches": [
+        "US S6088 chip export controls December 2026 congressional bill",
+        "Intel China AI chip commitments Reuters December 22 2026",
+        "China rare earth export curbs Reuters December 23 2026",
+        "SK hynix December 2026 AI fund SEC 6-K HBM4E production",
+        "SOX semiconductor stocks December 21-31 2026 news"
       ]
     }
   ]

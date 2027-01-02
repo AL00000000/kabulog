@@ -1,5 +1,5 @@
 {
-  "researched_at": "2026-12-19",
+  "researched_at": "2027-01-02",
   "scope": "半導体史の主要事象と、高値更新直前1〜14暦日のニュース候補。原因や網羅性を保証しない。",
   "pending": [
     {
@@ -2725,6 +2725,107 @@
         }
       ],
       "checked_at": "2026-12-19"
+    },
+    {
+      "id": "us-chip-export-bill-2026dec",
+      "date": "2026-12-21",
+      "title": "米下院が先端半導体の輸出管理法案を可決",
+      "short": "米半導体輸出規制法案",
+      "kind": "industry",
+      "evidence": "議会通過・法案本文を確認",
+      "note": "米上院の可決に続き、下院は331対0でS.6088を可決。特定の集積回路の輸出許可や関連措置を定める。12/27にトランプ大統領は署名も拒否もしない意向を表明。成立日・施行細則は正式記録を要確認。12/22の米株報道は輸出規制懸念を指摘したが、SOXの値動きの原因は断定しない。",
+      "sources": [
+        {
+          "label": "米政府出版局 議会通過法案本文 12/22",
+          "url": "https://www.govinfo.gov/app/details/BILLS-119s6088enr"
+        },
+        {
+          "label": "Reuters 下院採決 12/21",
+          "url": "https://www.investing.com/news/stock-market-news/us-house-approves-broad-chips-exportcontrol-legislation-sends-bill-to-trump-5098584"
+        },
+        {
+          "label": "AP 大統領の意向 12/27",
+          "url": "https://apnews.com/article/c71d4ef00d5decd2a4ab04734edd265d"
+        },
+        {
+          "label": "Reuters 12/22 市場解説",
+          "url": "https://www.streetinsider.com/Reuters/Wall%2BSt%2Bfalls%2Bas%2Bchip%2Bexport%2Bcurbs%2Bjolt%2BAI%2Btrade/27503844.html"
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "id": "intel-china-ai-commitments-2026dec",
+      "date": "2026-12-22",
+      "title": "Intelの新AIチップに中国顧客が購入意向との報道",
+      "short": "Intel 中国AIチップ購入意向",
+      "kind": "industry",
+      "evidence": "Reuters 関係者報道・正式受注未確認",
+      "note": "Reutersは関係者の話として、ByteDance、Alibaba、TencentなどがIntelの新AIチップに購入を約束したと報道。1人は200万個超と説明したが、確定注文はまだなく、価格・発売日も未発表とした。NVIDIAを巡る中国向け供給の不透明感が背景との報道。売上計上や出荷を意味しない。",
+      "sources": [
+        {
+          "label": "Reuters 12/22 関係者報道",
+          "url": "https://www.investing.com/news/stock-market-news/exclusiveintel-wins-major-china-ai-chip-commitments-as-nvidia-falters-5099561"
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "id": "china-rare-earth-curbs-considered-2026dec",
+      "date": "2026-12-23",
+      "title": "中国が米半導体法案への対抗措置としてレアアース規制拡大を検討との報道",
+      "short": "中国レアアース規制検討",
+      "kind": "industry",
+      "evidence": "Reuters 関係者報道・政策決定未確認",
+      "note": "Reutersは関係者2人の話として、中国が米国の半導体輸出規制法案への対応でレアアース輸出の追加制限を検討していると報道。全面禁輸も選択肢とされたが、実施決定や対象・時期は確認できない。",
+      "sources": [
+        {
+          "label": "Reuters 12/23 関係者報道",
+          "url": "https://www.investing.com/news/stock-market-news/exclusive-china-weighs-broader-rare-earth-export-curbs-in-showdown-over-us-chip-bill-sources-say-5102036"
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "id": "sk-hynix-ai-fund-2026dec",
+      "date": "2026-12-24",
+      "title": "SK hynixがAI・半導体ファンドに100億ドルの出資計画を公表",
+      "short": "SK hynix AI・半導体ファンド",
+      "kind": "industry",
+      "evidence": "取締役会決議・会社開示",
+      "note": "12/23に取締役会が外部ファンドへの約13.4兆ウォン（100億ドル）の出資案を承認。2027年にファンド設立後、四半期ごとの払い込みを予定。金額と期間は変更され得る。工場設備投資や出資完了を意味しない。",
+      "sources": [
+        {
+          "label": "SK hynix SEC 6-K 取締役会決議",
+          "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526508936/d157104d6k.htm"
+        },
+        {
+          "label": "Reuters 12/24 公表報道",
+          "url": "https://www.fidelity.com/news/article/technology/202612231749RTRSNEWSCOMBINED_KBN3XS2BI-OUSBS_1"
+        }
+      ],
+      "checked_at": "2027-01-02"
+    },
+    {
+      "id": "sk-hynix-hbm4e-2026dec",
+      "date": "2026-12-27",
+      "title": "SK hynixがHBM4Eの開発完了と初期量産開始を発表",
+      "short": "SK hynix HBM4E量産開始",
+      "kind": "industry",
+      "evidence": "会社公式発表・Reuters報道",
+      "note": "8層32GBのHBM4Eについて、SK hynixは開発完了と初期量産開始を発表。顧客認証に向けた製品供給を想定するが、具体的な顧客向け出荷開始日は確認できない。日曜発表のため米国市場の対応日は12/28。",
+      "sources": [
+        {
+          "label": "SK hynix 12/27 公式発表",
+          "url": "https://news.skhynix.com/en/mass-production-hbm4e/"
+        },
+        {
+          "label": "Reuters 12/27 量産報道",
+          "url": "https://www.streetinsider.com/Reuters/SK%2BHynix%2Bstarts%2BHBM4E%2Bchip%2Bproduction%2Bas%2BSamsung%2Brivalry%2Bintensifies/27514875.html"
+        }
+      ],
+      "checked_at": "2027-01-02",
+      "market_date": "2026-12-28"
     }
   ]
 }
